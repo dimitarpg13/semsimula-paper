@@ -144,7 +144,7 @@ The foil's context differs from the valid one in more than its referent. It name
 
 L4's state after three layers gives the pronoun twin 0.75 when the bound person is named first (PCa). It gives 0.59 when the bound person is named last (PCb), an interval that includes chance. On the explicit pronoun level the same state is at 0.28, below chance. A state that carried the referent would not change sign with the wording of the definition.
 
-### 5.4 Why GPT-2 passes TB1 and the two-layer models do not (author's question, 2026-11-28)
+### 5.4 Why GPT-2 passes TB1 and the two-layer models do not
 
 **The question.** The explicit definition worked in B-logic, where the ladder models were at least as good as GPT-2. Why does GPT-2 score 0.90 on PX's foil while SR2-NP and G2 stay at chance?
 

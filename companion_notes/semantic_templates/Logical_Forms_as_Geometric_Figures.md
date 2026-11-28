@@ -2,12 +2,12 @@
 
 **Where do short logical arguments end up in the state space of a trained conservative model, and can each form be frozen as a small geometric figure? A preliminary look (CPU, 2026-11-25)**
 
-The author proposed the experiment: pass modus ponens, modus tollens and disjunctive syllogism through a converged landscape, find the smallest subspace that encloses each, and capture the representations as figures that can be frozen and memorised. It was run without registered calls, at the author's request. It feeds the template programme ([Implementing_Semantic_Templates_A_Path.md](../Implementing_Semantic_Templates_A_Path.md)) and the author's proposal of templates as geometric structures at several scales.
+The author proposed the experiment: pass modus ponens, modus tollens and disjunctive syllogism through a converged landscape, find the smallest subspace that encloses each, and capture the representations as figures that can be frozen and memorised. It was run without registered calls. It feeds the template programme ([Implementing_Semantic_Templates_A_Path.md](../Implementing_Semantic_Templates_A_Path.md)) and the author's proposal of templates as geometric structures at several scales.
 
 **In brief.**
 - A form can be frozen as 21 numbers, the distances between seven nodes. After layer 1 the frozen figure identifies the form of a new argument 85 to 88% of the time (chance 20%), and a figure frozen on one model reads another model's arguments 78 to 89% of the time.
 - The figure describes the frame of the sentences, which clause is restated where, and whether it is negated. It is not evidence of logic: no validity signal was found beyond negation, and the models' predictions follow copying.
-- The embedding alone identifies the forms better than the final state. The layers do not build the figure; they keep most of it and make it more alike across models. **Update 2026-11-27 (the author's question):** this holds for verbatim arguments, where the figure is which clause repeats. On tests built so that the words cannot decide, the picture reverses: when the form must be carried to "Therefore" (task A, [Summary_State_Test.md](Summary_State_Test.md)) the embedding reads 20 to 22% against the states' 54 to 62%, and when only a context sentence sets the form (B-logic and its control, [BLogic_Test.md](BLogic_Test.md)) the embedding ties at 0.5 by construction while the states at "Therefore" carry which clause the context bound. Templates there rank; they do not fire.
+- The embedding alone identifies the forms better than the final state. The layers do not build the figure; they keep most of it and make it more alike across models. This holds for verbatim arguments, where the figure is which clause repeats. On tests built so that the words cannot decide, the picture reverses: when the form must be carried to "Therefore" (task A, [Summary_State_Test.md](Summary_State_Test.md)) the embedding reads 20 to 22% against the states' 54 to 62%, and when only a context sentence sets the form (B-logic and its control, [BLogic_Test.md](BLogic_Test.md)) the embedding ties at 0.5 by construction while the states at "Therefore" carry which clause the context bound. Templates there rank; they do not fire.
 - Four times more training tokens changed none of this.
 
 ---
@@ -49,7 +49,7 @@ The author proposed the experiment: pass modus ponens, modus tollens and disjunc
 
 $$\bar{X} = \frac{C X}{\lVert C X \rVert_F}, \qquad C = I_7 - \tfrac{1}{7} \mathbf{1} \mathbf{1}^\top .$$
 
-The symbols, in words (added 2026-11-25 at the author's request):
+The symbols, in words:
 
 - $X$ is the argument's node matrix: 7 rows, one per node in the order c1, a1, c2, a2, p2, th, cn, and $d = 384$ columns. Row $i$ is the state of node $i$.
 - $\mathbf{1}$ is the column of seven ones, and $\mathbf{1}^\top$ the same as a row. Their product $\mathbf{1} \mathbf{1}^\top$ is the $7 \times 7$ matrix with every entry equal to 1.
@@ -89,7 +89,7 @@ $$
 
 and two point sets with equal Gram matrices differ by an orthogonal map. The distances determine the Gram matrix of a centred figure, so the 21 distances are a complete description of a figure up to rotation and reflection. They discard where in the state space the figure sits and how it is turned.
 
-The symbols (added 2026-11-25 at the author's request):
+The symbols:
 
 - $X$ is the node matrix of one argument, 7 rows (nodes) by $d = 384$ columns, and $\bar{X}$ the figure of §1: $X$ centred over its nodes and scaled to unit Frobenius norm. Same shape, 7 by 384.
 - $R$ is a $d \times d$ **orthogonal matrix**, $R R^{\top} = I_d$: a rotation or reflection of the whole state space. Since the nodes are rows, $\bar{X} R$ applies the same rotation to all seven nodes at once. It moves the figure without bending it.

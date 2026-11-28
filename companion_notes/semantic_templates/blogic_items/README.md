@@ -1,6 +1,6 @@
 # Task B-logic: Draft Items
 
-**What this folder is.** The draft of task B-logic, for the author's review (2026-11-27): a logical form set by context. The source of every sentence is `notebooks/conservative_arch/scaleup/debug/template_blogic_clauses.py`; this page is generated from it by `notebooks/conservative_arch/scaleup/debug/template_blogic_review.py`, so corrections go into the source and the page is regenerated. Nothing has been extracted or scored. Background: task B as first proposed (identical strings whose meaning, a word sense or a pronoun's referent, is set only by a context sentence; recorded in [Template_Programme_Status_and_Plan.md](../Template_Programme_Status_and_Plan.md), §4) and the author's request to combine it with the logical forms. Results: [BLogic_Test.md](../BLogic_Test.md).
+**What this folder is.** The draft of task B-logic, for the author's review (2026-11-27): a logical form set by context. The source of every sentence is `notebooks/conservative_arch/scaleup/debug/template_blogic_clauses.py`; this page is generated from it by `notebooks/conservative_arch/scaleup/debug/template_blogic_review.py`, so corrections go into the source and the page is regenerated. Nothing has been extracted or scored. Background: task B as first proposed (identical strings whose meaning, a word sense or a pronoun's referent, is set only by a context sentence; recorded in [Template_Programme_Status_and_Plan.md](../Template_Programme_Status_and_Plan.md), §4), here combined with the logical forms. Results: [BLogic_Test.md](../BLogic_Test.md).
 
 **The design.** Each frame has two clauses P and Q, a signal S and an unrelated clause U. Every premise of a frame has S as its second sentence, so within a frame the premise is the same string; only a context sentence before it differs, saying what S means. The context makes the premise a valid form, its fallacy twin, or a foil:
 
@@ -38,7 +38,7 @@ Context sentences run from 11 to 20 GPT-2 tokens.
 | 2026-11-27 | all frames | reviewed by the author: "makes sense"; no change. |
 | 2026-11-27 | control contexts | the both-clauses contexts (variants a and b) reviewed by the author: they read well; no change. |
 
-**The control** (added 2026-11-27, BLogic_Test.md §5.4): contexts that name both clauses, in two orders; all of them on [control.md](control.md). Example, frame 1, MP, variant a: `Here, "the blue flag is up" means that the bank is closed, and nothing about whether the high street is quiet.`
+**The control** (BLogic_Test.md §5.4): contexts that name both clauses, in two orders; all of them on [control.md](control.md). Example, frame 1, MP, variant a: `Here, "the blue flag is up" means that the bank is closed, and nothing about whether the high street is quiet.`
 
 ## The frames
 

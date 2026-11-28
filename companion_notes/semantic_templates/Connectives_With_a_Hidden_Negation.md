@@ -1,6 +1,6 @@
 # Connectives With a Hidden Negation: the "Unless" Problem
 
-**What this note is.** A statement and analysis of one limit of the template matchers built so far: a connective whose meaning contains a negation that its words do not show. "Unless" is the case in hand. The note follows the format of the earlier reports: definitions, the problem, the mathematics, an example, the measurements, and the directions to explore. Written 2026-11-25 at the author's request, from the SR2-2B runs ([Template_Matchers_on_the_Dynamics_SR2_2B.md](Template_Matchers_on_the_Dynamics_SR2_2B.md), [The_Embedding_Template_Matcher.md](The_Embedding_Template_Matcher.md)).
+**What this note is.** A statement and analysis of one limit of the template matchers built so far: a connective whose meaning contains a negation that its words do not show. "Unless" is the case in hand. The note follows the format of the earlier reports: definitions, the problem, the mathematics, an example, the measurements, and the directions to explore. Written 2026-11-25, from the SR2-2B runs ([Template_Matchers_on_the_Dynamics_SR2_2B.md](Template_Matchers_on_the_Dynamics_SR2_2B.md), [The_Embedding_Template_Matcher.md](The_Embedding_Template_Matcher.md)).
 
 **In brief.**
 - "Unless P, Q" means "if not P, then Q", which is "P or Q". Its truth function is the disjunction's, but its words and its layout are a conditional's. In every vector read so far its connective sits with the conditional connectives.

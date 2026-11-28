@@ -9,7 +9,7 @@ This is the report of the test pre-registered in [Template_Matchers_on_the_Dynam
 - **The result that the calls did not foresee: one wording dominates the hard set.** "Unless" was filed under the disjunctions, but in every particle vector read here its connective sits among the conditional wordings. Without it, no template fires on any fallacy for the embedding, the displacement matcher, the state after layer 0 and the states after both layers, and the gap to the embedding shrinks to 0.036 for the displacement, 0.063 for the well frame, and nothing measurable for the state after layer 0 (+0.007).
 - **The hit on TD2 is an operating point.** At the same rate of near-miss fires the displacement matcher and the embedding catch the same share of paraphrases. The matcher on the trained **states** (after both layers) catches 2 to 8 points more than the embedding, clear of zero at two of the four rates.
 - **The hit on TD5 is the same wording again.** Every other disjunctive wording is detected 95 to 98% of the time by both matchers.
-- So the evolution of the particles, at two layers, is **not** shown to identify logical forms better than the words. It does not contradict the idea either: layer 1, where the particles leave the wells, reads worse in every vector, which is the point the deeper models are meant to test. **Update 2026-11-27 (the author's question):** on the later tests that need context the layer states beat the embedding by a wide margin; the displacements and well frames have not been read there ([Template_Matchers_on_the_Dynamics.md](Template_Matchers_on_the_Dynamics.md), §9).
+- So the evolution of the particles, at two layers, is **not** shown to identify logical forms better than the words. It does not contradict the idea either: layer 1, where the particles leave the wells, reads worse in every vector, which is the point the deeper models are meant to test. On the later tests that need context the layer states beat the embedding by a wide margin; the displacements and well frames have not been read there ([Template_Matchers_on_the_Dynamics.md](Template_Matchers_on_the_Dynamics.md), §9).
 
 ---
 
@@ -312,7 +312,7 @@ No joint matcher improves R1, and the reason is not known. The search picked 5 p
 1. **The layer-0 displacement carries no form information beyond the embedding's,** because it is close to affine in the entry state. A direct test is the whitened Gram matrix of the displacement against the one of the entry state, premise by premise.
 2. **The paraphrase ranking of the trained states is a small real gain** (2 to 8 points at fixed near-miss rates), and it belongs to the states, not to the path. Post hoc; to be confirmed on new clauses.
 3. **"Unless" is a conditional with a denial inside it, and the model has it so.** A template for it would be MP or DS1 read through "if not". Whether its cloud, refitted as a form of its own, keeps the unseen wordings clean is not tested.
-4. **Depth (the conjecture the author asked to verify) is untouched by this run.** Eight layers have shorter steps, close to their own flow. If the path carries a signature, it should show in the displacements of later layers, which at two layers are the worst readings.
+4. **Depth (the depth conjecture) is untouched by this run.** Eight layers have shorter steps, close to their own flow. If the path carries a signature, it should show in the displacements of later layers, which at two layers are the worst readings.
 
 ## 8. Further directions
 

@@ -1,6 +1,6 @@
 # What the Matchers Read: Embedding, Layer States and Wells
 
-**What this note is.** The author asked whether the matcher built on the embedding is using the convergence of the model, and whether the semantic signatures are still taken from the model's evolution. This note records that discussion (2026-11-25), with the readings that answer it on SR2-2B and with two statements of the first answer corrected by later measurements. It is the reason the next matchers are built as they are ([Template_Matchers_on_the_Dynamics.md](Template_Matchers_on_the_Dynamics.md)). The matcher itself is reported in [Template_Matcher_From_Geometry.md](Template_Matcher_From_Geometry.md).
+**What this note is.** Is the matcher built on the embedding using the convergence of the model, and are the semantic signatures still taken from the model's evolution? This note records the answer (2026-11-25), with the readings that answer it on SR2-2B and with two statements of the first answer corrected by later measurements. It is the reason the next matchers are built as they are ([Template_Matchers_on_the_Dynamics.md](Template_Matchers_on_the_Dynamics.md)). The matcher itself is reported in [Template_Matcher_From_Geometry.md](Template_Matcher_From_Geometry.md).
 
 **In brief.**
 - The embedding has not been moved by any well, so a matcher on it uses no convergence. It is the control.
@@ -9,7 +9,7 @@
 - On SR2-2B the particles move **away** from the well that dominates them on entry, at both layers. The author accepts this: what matters is that the matcher uses the evolution, not that the particles settle in wells.
 - Two matchers on the evolution were run on SR2-2B (displacements, well frame; §6). A third, iterated settling, is parked.
 - **Well frames parked (the author, 2026-11-27).** The well-frame reading depends on a bank whose size the model did not choose (eight wells fixed in advance, few of them used); making it informative would need model-chosen well counts, which are not practical now. Details at the definition site, [Template_Matchers_on_the_Dynamics.md](Template_Matchers_on_the_Dynamics.md), §3.
-- **Update 2026-11-27 (the author's question).** Why the embedding scores well (§3) is a property of verbatim premises. On tests built so that the words cannot decide, the picture reverses: when the form must be carried to "Therefore" (task A, [Summary_State_Test.md](Summary_State_Test.md)) the embedding reads 20 to 22% against the states' 54 to 62%, and when only a context sentence sets the form (B-logic and its control, [BLogic_Test.md](BLogic_Test.md)) the embedding ties at 0.5 by construction while the states at "Therefore" carry which clause the context bound. Templates there rank; they do not fire. The readings that beat it there are the states, not the displacements or well frames ([Template_Matchers_on_the_Dynamics.md](Template_Matchers_on_the_Dynamics.md), §9).
+- Why the embedding scores well (§3) is a property of verbatim premises. On tests built so that the words cannot decide, the picture reverses: when the form must be carried to "Therefore" (task A, [Summary_State_Test.md](Summary_State_Test.md)) the embedding reads 20 to 22% against the states' 54 to 62%, and when only a context sentence sets the form (B-logic and its control, [BLogic_Test.md](BLogic_Test.md)) the embedding ties at 0.5 by construction while the states at "Therefore" carry which clause the context bound. Templates there rank; they do not fire. The readings that beat it there are the states, not the displacements or well frames ([Template_Matchers_on_the_Dynamics.md](Template_Matchers_on_the_Dynamics.md), §9).
 
 ---
 
@@ -163,7 +163,7 @@ Two layers give a particle a path of two steps. The flow readings on the code mo
 
 The three models integrate over the same total time, so an eight-layer step is four times shorter than a two-layer one. Part of the fall is simply that a shorter step is closer to the flow.
 
-**Conjecture (the author asked to verify it).** At eight layers a layer is close to its own flow, so the path a particle takes means more, and more layers give a matcher a longer path to read. Templates read from the evolution should then improve with depth.
+**Conjecture (to be verified).** At eight layers a layer is close to its own flow, so the path a particle takes means more, and more layers give a matcher a longer path to read. Templates read from the evolution should then improve with depth.
 
 **What the readings do not say.** They are per layer. Refining the whole stack still fails at every depth (2.695 nats at $k = 4$ for L8-CODE). And no reading links a layer that is close to its flow to a better signature. That is what the runs have to show.
 

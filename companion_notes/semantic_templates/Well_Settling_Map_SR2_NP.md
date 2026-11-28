@@ -145,7 +145,7 @@ At $\varepsilon = 0.1$ the five channels are warm from positions 4, 8, 45, 229 a
 
 ## 2. The problem
 
-The author's question (2026-11-24): during training everything moves, including the wells, so in which regions of semantic space, and from which point in training, can a search for the patterns that become templates start? The theory note turns the question into its Definition 6: a region (the basin of well $k$ at layer $\ell$, at positions past a warm-up, over a window of checkpoints) is admissible when the well is live, dominant, context-tame, settled and read at warm positions. Its Proposition 3 shows that inside such a region a signature observed along a trajectory is reproducible to first order in the tolerances.
+The question: during training everything moves, including the wells, so in which regions of semantic space, and from which point in training, can a search for the patterns that become templates start? The theory note turns the question into its Definition 6: a region (the basin of well $k$ at layer $\ell$, at positions past a warm-up, over a window of checkpoints) is admissible when the well is live, dominant, context-tame, settled and read at warm positions. Its Proposition 3 shows that inside such a region a signature observed along a trajectory is reproducible to first order in the tolerances.
 
 This report measures the five clauses on one trained model. It asks four concrete questions, one per call:
 

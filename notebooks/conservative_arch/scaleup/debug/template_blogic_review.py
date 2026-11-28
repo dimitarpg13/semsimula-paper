@@ -26,7 +26,7 @@ for i, (P, Q, S, U) in enumerate(B.FRAMES):
     except ValueError as e: problems.append(f'frame {i + 1}: no copula to deny in {e}')
 
 R = ['# Task B-logic: Draft Items', '',
-     '**What this folder is.** The draft of task B-logic, for the author\'s review (2026-11-27): a logical form set by context. The source of every sentence is `' + SRC + '`; this page is generated from it by `notebooks/conservative_arch/scaleup/debug/template_blogic_review.py`, so corrections go into the source and the page is regenerated. Nothing has been extracted or scored. Background: task B as first proposed (identical strings whose meaning, a word sense or a pronoun\'s referent, is set only by a context sentence; recorded in [Template_Programme_Status_and_Plan.md](../Template_Programme_Status_and_Plan.md), §4) and the author\'s request to combine it with the logical forms. Results: [BLogic_Test.md](../BLogic_Test.md).', '',
+     '**What this folder is.** The draft of task B-logic, for the author\'s review (2026-11-27): a logical form set by context. The source of every sentence is `' + SRC + '`; this page is generated from it by `notebooks/conservative_arch/scaleup/debug/template_blogic_review.py`, so corrections go into the source and the page is regenerated. Nothing has been extracted or scored. Background: task B as first proposed (identical strings whose meaning, a word sense or a pronoun\'s referent, is set only by a context sentence; recorded in [Template_Programme_Status_and_Plan.md](../Template_Programme_Status_and_Plan.md), §4), here combined with the logical forms. Results: [BLogic_Test.md](../BLogic_Test.md).', '',
      '**The design.** Each frame has two clauses P and Q, a signal S and an unrelated clause U. Every premise of a frame has S as its second sentence, so within a frame the premise is the same string; only a context sentence before it differs, saying what S means. The context makes the premise a valid form, its fallacy twin, or a foil:', '',
      '| S means | conditional ("If P, then Q. S.") | disjunctive ("Either P or Q. S.") |', '| --- | --- | --- |',
      '| P | MP, valid | the affirmed P, twin of DS1 |', '| Q | AC, twin of MP | the affirmed Q, twin of DS2 |', '| not Q | MT, valid | DS2, valid |', '| not P | DA, twin of MT | DS1, valid |', '| U | foil: decides nothing | foil: decides nothing |', '',
@@ -39,7 +39,7 @@ R += [f'- {p}' for p in problems] + ([''] if problems else [])
 R += [f'Context sentences run from {min(lens)} to {max(lens)} GPT-2 tokens.', '', '**Size.** 20 frames × 2 frames of premise × 5 meanings × 3 wordings × 2 flavours = 1,200 premises per model.', '']
 if B.REVIEW_LOG:
     R += ['**The author\'s corrections.**', '', '| date | item | change |', '| --- | --- | --- |'] + [f'| {d} | {it} | {c} |' for d, it, c in B.REVIEW_LOG] + ['']
-R += ['**The control** (added 2026-11-27, BLogic_Test.md §5.4): contexts that name both clauses, in two orders; all of them on [control.md](control.md). Example, frame 1, MP, variant a: `' + B.control_contexts(0, 'both_a')['P'] + '`', '']
+R += ['**The control** (BLogic_Test.md §5.4): contexts that name both clauses, in two orders; all of them on [control.md](control.md). Example, frame 1, MP, variant a: `' + B.control_contexts(0, 'both_a')['P'] + '`', '']
 R += ['## The frames', '', '| # | P | Q | signal S | unrelated U |', '| --- | --- | --- | --- | --- |']
 R += [f'| {i + 1} | {P} | {Q} | {S} | {U} |' for i, (P, Q, S, U) in enumerate(B.FRAMES)] + ['']
 R += ['## The context sentences', '']

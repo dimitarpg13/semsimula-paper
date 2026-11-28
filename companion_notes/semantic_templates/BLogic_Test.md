@@ -99,7 +99,7 @@ Both clauses are named in every version, so a state that only marks mentions can
 
 ### 5.4a Same templates, ranked rather than fired (discussion with the author, 2026-11-27)
 
-The author asked whether B-logic builds templates of its own. It does not, and the point matters for what the result means.
+Does B-logic build templates of its own? It does not, and the point matters for what the result means.
 
 - **The templates are the original ones.** The clouds are fitted on the 60 verbatim development clauses, as in the depth tests and Test 2, with each reading's particle count and subspace dimension from its depth run; task A's reader keeps its clouds on the development premises' "Therefore" states. No B-logic premise is used to fit anything. The B-logic premise has the same particles (connective, clause 1, clause 2, second sentence, "Therefore"); its context sentence is not a particle.
 - **The templates rank these premises; they do not fire on them.** The 1% false-fire rule almost never fires outside verbatim premises: 0 to 21% detection beyond L0 and C2 in Test 2, never in task A. The B-logic scores ask only whether the version that the context makes valid gets a higher score on its template than the foil or the twin of the same premise. What is shown is that the template's score moves in the right direction under context, not that it crosses its threshold. A firing rule set for such premises is a separate step.
@@ -111,7 +111,7 @@ The author asked whether B-logic builds templates of its own. It does not, and t
 
 ### 5.5 The control: design and calls
 
-**Status (2026-11-27).** Set up at the author's request; contexts on [blogic_items/control.md](blogic_items/control.md); **calls and the wording of the contexts confirmed by the author on 2026-11-27, before any score of the control was computed.**
+**Status (2026-11-27).** Contexts on [blogic_items/control.md](blogic_items/control.md); **calls and the wording of the contexts confirmed by the author on 2026-11-27, before any score of the control was computed.**
 
 - **Contexts.** Every version names both clauses; only the clause the signal is tied to differs. Variant a: `Here, "S" means that X, and nothing about whether O.` Variant b: `Here, "S" says nothing about whether O; it means that X.` X is the meaning (P, Q, not P, not Q or U) and O the other clause (both clauses for the foil). In variant a the clause named last before the premise is the unbound one; in variant b it is the bound one. A state that marks only the most recent mention would score above chance in one variant and below it in the other.
 - **Premises.** The approved frames, the same wordings and kinds: 1,200 per model (levels BCa and BCb). The premise again starts at the same position in every version, so token identity and the embedding tie exactly.
