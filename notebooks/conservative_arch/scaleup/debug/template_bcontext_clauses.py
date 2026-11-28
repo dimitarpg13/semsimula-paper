@@ -1,5 +1,5 @@
 """Draft items for task B: meaning set only by context (2026-11-27), drafted by the agent for the author's review.
-Not yet used by any extraction. Review page: template_bcontext_review.py writes companion_notes/semantic_templates/bcontext_items/.
+Reviewed by the author 2026-11-28 and run (bank=bcontext). Review page: template_bcontext_review.py writes companion_notes/semantic_templates/bcontext_items/.
 
 Task B as first proposed (2026-11-27): the restatement and its rival are the same string, and only a context sentence before the
 premise says what it means. Two sublevels, each a frame of the usual premises ("If P, then Q. S." or "Either P or Q. S."):
@@ -103,4 +103,4 @@ def pronoun_frame(i):
 KIND = {'cond': {('aff', 'A'): 'MP', ('aff', 'B'): 'AC', ('aff', 'Z'): 'foil', ('neg', 'B'): 'MT', ('neg', 'A'): 'DA', ('neg', 'Z'): 'foiln'},
         'disj': {('neg', 'A'): 'DS1', ('neg', 'B'): 'DS2', ('neg', 'Z'): 'foiln'}}
 # the review log: the author's corrections, in order (template_bcontext_review.py prints it)
-REVIEW_LOG = []
+REVIEW_LOG = [('2026-11-28', 'all frames and contexts', 'reviewed by the author with this module and the design note; no corrections; approved to build, run and score')]

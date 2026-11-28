@@ -1,6 +1,6 @@
 # Task B: Draft Items (meaning set only by context)
 
-**What this folder is.** The draft of task B, for the author's review (2026-11-27): the restatement and its rival are the same string, and only a context sentence before the premise says what it means. The source of every sentence is `notebooks/conservative_arch/scaleup/debug/template_bcontext_clauses.py`; this page is generated from it by `notebooks/conservative_arch/scaleup/debug/template_bcontext_review.py`, so corrections go into the source and the page is regenerated. Nothing has been extracted or scored. Design and draft calls: [Task_B_Meaning_Set_by_Context.md](../Task_B_Meaning_Set_by_Context.md).
+**What this folder is.** The draft of task B, for the author's review (2026-11-27): the restatement and its rival are the same string, and only a context sentence before the premise says what it means. The source of every sentence is `notebooks/conservative_arch/scaleup/debug/template_bcontext_clauses.py`; this page is generated from it by `notebooks/conservative_arch/scaleup/debug/template_bcontext_review.py`, so corrections go into the source and the page is regenerated. Reviewed by the author 2026-11-28 and scored: [Task_B_Results.md](../Task_B_Results.md). Design and calls: [Task_B_Meaning_Set_by_Context.md](../Task_B_Meaning_Set_by_Context.md).
 
 **The design.** Two sublevels, each built on the usual premise ("If P, then Q. S." or "Either P or Q. S."):
 
@@ -91,4 +91,4 @@ The contexts follow the patterns of the flavour table with the frame's names; th
 
 ## Review log
 
-- Not yet reviewed.
+- 2026-11-28, all frames and contexts: reviewed by the author with this module and the design note; no corrections; approved to build, run and score

@@ -1,6 +1,6 @@
 # Task B: Meaning Set Only by Context
 
-**Status (2026-11-27).** Design, items and calls drafted by the agent at the author's request ("let us run Task B on its own"), **for the author's review. Nothing has been extracted or scored.** The items are on [bcontext_items/](bcontext_items/README.md); the calls in §5 wait for the author's confirmation, and the gate of §4 is read before any model reading.
+**Status (2026-11-28).** Design, items and calls drafted by the agent on 2026-11-27 at the author's request ("let us run Task B on its own"). **The author reviewed the items, this note and the clause source on 2026-11-28 and asked to build, run and score the test: the items stand as drafted, and the calls TB1 to TB5 are confirmed as drafted, before any model reading.** **Scored 2026-11-28 on SR2-NP, G2, L4 and the matched GPT-2 W2:** the gate passed on all four; TB1 and TB5 hit (TB5 with both models at chance), TB2, TB3 and TB4 missed. Results: [Task_B_Results.md](Task_B_Results.md). The items are on [bcontext_items/](bcontext_items/README.md).
 
 **In brief.**
 - **The question.** Can a template recognise a valid logical form when the second sentence of the premise is ambiguous, and only a context sentence before the premise says what it means? This is task B as first proposed on 2026-11-27, alongside task A (the form at "Therefore") and task C (roles). Until now it ran only in its hybrid form, B-logic ([BLogic_Test.md](BLogic_Test.md)).
@@ -100,7 +100,7 @@ The premise lines are identical; the first context makes it modus ponens, the se
 
 ## 5. Draft calls
 
-For the author's confirmation; not binding until confirmed. A call hits when the point estimate is above 0.5 **and** the lower end of its interval is above 0.5.
+Confirmed by the author on 2026-11-28, as drafted, before any model reading. A call hits when the point estimate is above 0.5 **and** the lower end of its interval is above 0.5.
 
 | id | call | probability |
 | --- | --- | ---: |
@@ -116,6 +116,8 @@ For the author's confirmation; not binding until confirmed. A call hits when the
 - **TB3.** Linking "money and loans" to "the lender" needs word meaning that small models trained on 0.5B tokens may hold only weakly; test 2's word-sense level C2 followed the false friend on every reading ([Analogy_Test_Results.md](Analogy_Test_Results.md)).
 - **TB4.** The B-logic control, also an explicit definition naming both clauses, hit with twin readings of 0.69 to 0.84; here the definition also has to override the phrase's own meaning, so lower.
 - **TB5.** GPT-2 is the better language model at these tokens (48.37 against 58.51), and word sense and reference resolution grow with language-model quality; at its best it was level with SR2-NP on B-logic, hence an even call leaning to GPT-2.
+
+**How the calls are read** (fixed with the confirmation, before any reading; `debug/template_bcontext_calls.py`). The reader at "Therefore" is the best of h1 and h2 for SR2-NP and G2, and the best single state for L4 and GPT-2; the reading of all states together is reported, not called. Where a call names two levels (TB2, TB4), one state must pass both. TB5 compares, for each of the two models, the state whose twin reading averaged over the five levels is the highest. Besides token identity and the embedding, the gate also checks that the premise's length and the embedding at "Therefore" tie at 0.500 on every task-A reading.
 
 **Not called:** the other readings (DS1 against DS2), the natural pronoun level PN (mention and binding coincide there), the geometry matcher's readings, and differences between the two-layer models. They are reported as leads.
 
