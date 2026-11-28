@@ -10,6 +10,41 @@
 
 ---
 
+## The test at a glance
+
+**What an item looks like.** Each item is 48 tokens of ordinary text from the corpus, a blank line, and then a premise. The premise ends with the word "Therefore" and stops there; the model never sees a conclusion. These are the six premises built from one pair of development clauses, "the road is closed" (clause 1) and "the mayor lies to voters" (clause 2), in two of the eleven wordings:
+
+```text
+If the road is closed, then the mayor lies to voters. The road is closed. Therefore                  MP, valid
+If the road is closed, then the mayor lies to voters. The mayor lies to voters. Therefore            AC, its fallacy twin
+If the road is closed, then the mayor lies to voters. The mayor does not lie to voters. Therefore    MT, valid
+If the road is closed, then the mayor lies to voters. The road is not closed. Therefore              DA, its fallacy twin
+Either the road is closed or the mayor lies to voters. The road is not closed. Therefore            DS1, valid
+Either the road is closed or the mayor lies to voters. The road is closed. Therefore                affirmed P, its twin
+```
+
+The pieces of a premise, the particles, are the connective ("If ... then", "Either ... or"), clause 1, clause 2, the second sentence, and "Therefore".
+
+**Why the premise stops at "Therefore".**
+1. **It is where the conclusion would come.** The models are trained to predict the next token. After an MP premise the natural continuation is clause 2 ("the mayor lies to voters"); after MT it is the denied clause 1 ("the road is not closed"); after a fallacy nothing follows validly. So at this position the model has a reason to hold the premise's form, if it holds it anywhere.
+2. **Its state sums up the premise and nothing after it.** The models are causal: the state at a position is computed from that token and the tokens before it only. The state at "Therefore" is built from the ordinary text, the connective, the clauses and the second sentence.
+3. **The word itself carries nothing.** "Therefore" is the same word in every premise, so its word vector says nothing about which premise it ends. Whatever its state says about the form was moved there by the layers from the earlier tokens. That makes it a clean place to look: one token, many histories.
+
+**The one thing the embedding of "Therefore" does know.** The model adds a position vector to each word vector, and the position of "Therefore" is the length of the premise. Kinds of premise differ somewhat in length (a denial adds "not" or "does not"), so the length alone predicts the form a little. That is why the length is read as a control, and why the embedding $h^{(0)}$ at "Therefore" is expected to read the length and nothing more (call SA4).
+
+**How the state is read.**
+1. Take the state at "Therefore" of every development premise, at one layer.
+2. Fit one Gaussian cloud per kind of premise (MP, AC, MT, DA, DS1, ...).
+3. For a test premise, ask which template's clouds its state falls into, and how strongly.
+
+Only this one vector is used: not the clause tokens, not the connective, not the second sentence. The geometry matcher of the earlier tests is different: it reads all the particles and compares them with one another (the relational coordinates of [Template_Matcher_From_Geometry.md](Template_Matcher_From_Geometry.md)). Here the comparison has to have been done already, by the layers, and its result left at "Therefore".
+
+**What a result would show.**
+- **Ranking the right template first** (score "rank") needs the frame (conditional or disjunctive) and the polarity of the second sentence (whether it says "not"). A running summary of the tokens can carry both.
+- **Telling MP from AC** (score "twin") needs more. The two premises have the same frame and the same polarity. They differ only in which clause the second sentence repeats, clause 1 or clause 2. A state that separates them shows that the layers compared the second sentence with the clauses and carried the outcome to "Therefore" (§2).
+
+**Where the same reader is used again.** In [BLogic_Test.md](BLogic_Test.md) and in task B ([Task_B_Meaning_Set_by_Context.md](Task_B_Meaning_Set_by_Context.md)), the premise is the same string in every version, and only a context sentence placed before it differs. Nothing in the premise can tell the versions apart there, so the state at "Therefore" can differ only by what the layers carried from the context. "The reader at Therefore" in those notes is the classifier of this note: clouds fitted on the depth premises, applied to their premises.
+
 ## 1. Definitions
 
 - **Premise.** As in every template test: two clauses joined by a connective, a second sentence, then "Therefore". The particles are the connective, the two clauses, the second sentence and "Therefore".
