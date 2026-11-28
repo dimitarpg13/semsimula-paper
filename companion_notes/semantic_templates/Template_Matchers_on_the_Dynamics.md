@@ -17,6 +17,7 @@
 7. [Caveats](#7-caveats)
 8. [Reproduce](#8-reproduce)
 9. [Later evidence: the tests that need context (2026-11-27)](#9-later-evidence-the-tests-that-need-context-2026-11-27)
+10. [References](#10-references)
 
 ---
 
@@ -47,6 +48,8 @@ $$
 q_k = (h-\mu_k)^{\top} P_k (h-\mu_k), \qquad \pi_k \propto w_k e^{-q_k/2} .
 $$
 
+What these symbols are, and the mechanics behind them, is set out in §3.1, with references in §10.
+
 **Parked (the author, 2026-11-27): the well frame is an impractical construct for now.** It reads a particle's position among a bank of eight wells whose number was fixed in advance, to fit memory, not chosen by the model; training optimised the next-token loss against that number, and the trained layers use few of the wells: one or two in every layer after the first, three to eight at layer 0, on every model measured ([Minimum_Well_Count_for_Conservative_Models.md](../Minimum_Well_Count_for_Conservative_Models.md), §2). Making well coordinates informative would need a model that chooses its own number of wells, and wells selective for content. That has never been tried and is not practical now, so this line of inquiry is not pursued. The well frames stay in the extraction, since they cost nothing, and are reported where they are computed, but no test is built around them. On SR2-2B the layer-0 well frame reads better than layer 1's on unseen wordings (0.685 against 0.528), but every layer-1 reading drops about as much (the state from 0.864 to 0.643), so that comparison does not isolate the well count ([Template_Matchers_on_the_Dynamics_SR2_2B.md](Template_Matchers_on_the_Dynamics_SR2_2B.md), §5.2).
 
 **Revisit (the author, 2026-11-27):** if SR2 or PMX is trained on 4B tokens, the well frames are read again on that model. There is a reason to expect more there: layer 1's need for well directions grows with training, from 8 at 0.5B tokens to 12 at the end of the 2B decay, while layer 0 fills its 32 at both budgets ([Well_Screen_and_Precision.md](../depth_ladder/Well_Screen_and_Precision.md)). For PMX the extraction reads the context bank's wells; whether to read its Poisson-mode wells too is open.
@@ -59,6 +62,58 @@ $$
 | the single layers; the states after layer 0 and 1 | | secondary readings |
 
 Everything after the vector is as in the geometry matcher and unchanged: centring and whitening by ordinary text, the cosines and norms between particles, the relational coordinates, one Gaussian cloud per kind of premise with one covariance, the discriminant subspace, the 1% false-fire rule, plus the connective's position along the axis from disjunctive to conditional wordings. The number of particles $m$ (1 to 8) and the subspace dimension $d$ (6, 10, 15, 20, 25, 31) are chosen by the same search for every matcher: the best content-wise five-fold score on the development clauses. Nothing else is tuned.
+
+### 3.1 The wells in mechanical terms: $P_k$, $B_k$, $q_k$ and the stiff coordinates
+
+Added at the author's request (2026-11-28). The definitions are those of the code, `notebooks/conservative_arch/parf/model_aniso_gaussian_vtheta.py` (the well bank) and `notebooks/conservative_arch/parf/cfc_baoab.py` (the integrator).
+
+**The potential.** The context potential is a mixture of Gaussian wells, each with a negative sign so that every well attracts:
+
+$$
+V_{\theta}(h) = -\sum_{k=1}^{K} w_k \exp\left(-\tfrac{1}{2} q_k\right), \qquad q_k = (h-\mu_k)^{\top} P_k (h-\mu_k) .
+$$
+
+Here $h$ is a token's state, a vector of width 384, and $K = 8$ is the number of wells. Each well has four parts, and all four are computed from the context $\xi$ (the five context channels side by side) and from the layer's depth code. So the landscape a token moves in changes with what came before it and with the layer.
+- **The centre** $\mu_k$ is where the well is deepest.
+- **The weight** $w_k$ is how deep the well is. The weights come from a softmax, so they sum to a fixed scale.
+- **The precision matrix** $P_k$ sets the well's shape.
+- **The factor** $B_k$ is part of the precision matrix:
+
+$$
+P_k = \mathrm{diag}(a_k) + B_k B_k^{\top}, \qquad a_k \in \mathbb{R}^{384}, \quad a_k \gt 0, \qquad B_k \in \mathbb{R}^{384 \times 4} .
+$$
+
+**What $P_k$ is.** In statistics, $P_k$ is the precision matrix, the inverse of the covariance of the Gaussian bump. A large precision in a direction means the bump is narrow there. The diagonal part $\mathrm{diag}(a_k)$ alone would give an ellipsoid aligned with the coordinate axes. The low-rank part $B_k B_k^{\top}$ adds four directions of extra precision that need not be aligned with anything: its column space is spanned by the four columns of $B_k$. In the trained models the diagonal precision is capped at $2/384$ by construction (`precision_max` in Cell 5 of the notebook), which keeps it small. So any direction in which a well is sharp is sharp because of $B_k$.
+
+**What $q_k$ is.** $q_k$ is the squared Mahalanobis distance of the token from the centre of well $k$: the distance measured in units of the well's own width, direction by direction. The radius $r_k = \sqrt{q_k}$ is that distance in widths. A token at $r_k = 1$ sits one width out, wherever that is for this well. Splitting $q_k$ along the two parts of $P_k$ gives
+
+$$
+q_k = \sum_{i=1}^{384} a_{k,i} (h-\mu_k)_i^2 + \lVert u_k \rVert^2, \qquad u_k = B_k^{\top}(h-\mu_k) \in \mathbb{R}^4 .
+$$
+
+**What the share $\pi_k$ is.** The quantity $g_k = w_k e^{-q_k/2}$ is how much well $k$ contributes to the potential at the token, and $\pi_k$ is $g_k$ normalised over the eight wells. It is the same quantity as the responsibility of component $k$ in a Gaussian mixture model: the probability that the token belongs to well $k$ ([Bishop 2006](#10-references), §9.2). A token deep inside one well has that well's share near 1.
+
+**The force: a spring per well.** The force on a token is minus the gradient of the potential, and for these wells it is exactly a sum of linear springs whose strength fades with distance:
+
+$$
+f(h) = -\nabla_h V_{\theta} = -\sum_k g_k P_k (h-\mu_k) .
+$$
+
+Each well pulls the token toward its centre with a stiffness matrix $g_k P_k$, and the pull dies away as the token leaves the well, because $g_k$ falls as $e^{-q_k/2}$. Near a well's centre the potential is close to a quadratic bowl, and $g_k P_k$ is its curvature (its Hessian). This is the setting of small oscillations in classical mechanics ([Goldstein, Poole and Safko 2002](#10-references), ch. 6; [Landau and Lifshitz 1976](#10-references), §21 and §23):
+- the eigenvectors of the stiffness matrix are the normal modes, the directions in which the token oscillates independently;
+- each eigenvalue $\kappa$ gives an angular frequency $\omega = \sqrt{\kappa / m}$, with $m$ the token's mass.
+
+With the layer's damping $\gamma$ added, each normal mode is a damped harmonic oscillator ([Landau and Lifshitz 1976](#10-references), §25).
+
+**Why "stiff".** In numerical integration, a system is stiff when some of its modes oscillate much faster than the step can follow. An explicit step, such as the velocity-Verlet step these models used before the CfC integrator, is stable for a harmonic mode only while $\omega \Delta t \lt 2$, where $\Delta t$ is the layer's time step ([Hairer, Lubich and Wanner 2006](#10-references); [Leimkuhler and Matthews 2015](#10-references)). Past that, the state grows geometrically from layer to layer. In these models the fast modes are the sharp directions of the wells, which are the directions of $B_k$, so those are the stiff directions. The `[resonance]` line of the training log reports $\omega \Delta t$ and the share of modes over the wall of 2.
+
+**How the integrator handles them.** The remedy is to integrate the fast linear part exactly and step only the slow remainder explicitly. This is the idea behind multiple-time-step methods ([Tuckerman, Berne and Martyna 1992](#10-references)) and exponential integrators ([Hochbruck and Ostermann 2010](#10-references)). For a harmonic mode, the exact flow over one step is a rotation in phase space, so it stays stable however sharp the well becomes.
+- **The CfC/BAOAB integrator** does this for the diagonal part of each well's curvature. Its derivation is in [Closed_Form_and_Hybrid_Integration_Strategies_for_Fock-PARFLM.md](../Closed_Form_and_Hybrid_Integration_Strategies_for_Fock-PARFLM.md) and [Blended_CfC_BAOAB_Deep_Dive.md](../Blended_CfC_BAOAB_Deep_Dive.md).
+- **The SR2 recipe** (`LOWRANK_DAMPED_FLOW`) extends it to the low-rank part. It gathers the stiff directions of all wells into one matrix, $G = [\sqrt{g_1} B_1, \dots, \sqrt{g_K} B_K]$, and takes the eigenvectors of $L = G G^{\top}$. It keeps the 16 stiffest (`max_modes=16` in Cell 5's printout) and moves the token along them as exact forced, damped oscillators, friction included. The diagonal springs stay with the CfC substep. The friction substep acts only on the directions outside these modes, as the SR2 banner of Cell 5b says. The kick takes what is not harmonic at all: the change of the force as the token moves within the step, and any other force.
+
+**What the stiff coordinates $u_k$ are.** $u_k = B_k^{\top}(h - \mu_k)$ lists where the token sits relative to the centre of well $k$ along that well's four stiff directions. Each coordinate is scaled by the length of its column of $B_k$, so the four are not an orthonormal frame. Their squared length $\lVert u_k \rVert^2$ is exactly the stiff part of $q_k$. The well-frame vector reads $u_k$ on entry to the layer and its change over the layer's step: where the token starts in each well's sharp directions, and how far it swings along them during the step. The integrator works with the eigenmodes of $L$, which span the same directions as all the $B_k$ together, weighted by each well's $g_k$. The per-well $u_k$ keep the wells apart, which the summed modes do not.
+
+**Why the radius and the share are in the well frame too.** $r_k$ says how many widths out the token sits from each well, and its change over the step says whether the layer moved it in or out. $\log \pi_k$ says which wells the token is in. Together with $u_k$, they give a token's position in the landscape in the landscape's own coordinates, rather than in the 384 raw coordinates of the state.
 
 ## 4. The test
 
@@ -146,3 +201,15 @@ The models are SR2-NP, G2 and L4; the matched GPT-2 reads form and binding at "T
 ### 9.3 The test this suggests (not a call)
 
 Feed task A's reader the displacement and the well-frame vector of "Therefore", layer by layer, on the task A premises and the B-logic control, and compare it with the state at "Therefore" on the same premises. A displacement or well frame that matches or beats the state there would be the first evidence that the evolution carries form and binding. A reading below the state would confirm that in these models the context sits in the states and the wells only pass it on. Whether the stored arrays hold these vectors at "Therefore", or a new extraction is needed, is to be checked. Calls would be written and confirmed before scoring.
+
+## 10. References
+
+- Bishop, C. M. (2006). *Pattern Recognition and Machine Learning*. Springer. §2.3 (the Gaussian distribution, the precision matrix and the Mahalanobis distance); §9.2 (mixtures of Gaussians and responsibilities).
+- Mahalanobis, P. C. (1936). On the generalised distance in statistics. *Proceedings of the National Institute of Sciences of India*, 2, 49–55.
+- Goldstein, H., Poole, C. and Safko, J. (2002). *Classical Mechanics*, 3rd ed. Addison-Wesley. Ch. 6 (oscillations: the quadratic approximation near equilibrium, normal modes and frequencies).
+- Landau, L. D. and Lifshitz, E. M. (1976). *Mechanics*, 3rd ed. (Course of Theoretical Physics, vol. 1). Pergamon. §21 (small oscillations), §23 (oscillations of systems with more than one degree of freedom), §25 (damped oscillations).
+- Hairer, E., Lubich, C. and Wanner, G. (2006). *Geometric Numerical Integration: Structure-Preserving Algorithms for Ordinary Differential Equations*, 2nd ed. Springer. The Störmer–Verlet method and its linear stability, and the treatment of highly oscillatory problems.
+- Leimkuhler, B. and Matthews, C. (2015). *Molecular Dynamics: With Deterministic and Stochastic Numerical Methods*. Springer. Verlet stability limits, and the splitting methods of the BAOAB family used here.
+- Tuckerman, M., Berne, B. J. and Martyna, G. J. (1992). Reversible multiple time scale molecular dynamics. *The Journal of Chemical Physics*, 97(3), 1990–2001.
+- Hochbruck, M. and Ostermann, A. (2010). Exponential integrators. *Acta Numerica*, 19, 209–286.
+- In this repository: [Closed_Form_and_Hybrid_Integration_Strategies_for_Fock-PARFLM.md](../Closed_Form_and_Hybrid_Integration_Strategies_for_Fock-PARFLM.md) (the exact harmonic propagator and operator splitting), [Blended_CfC_BAOAB_Deep_Dive.md](../Blended_CfC_BAOAB_Deep_Dive.md) (the CfC/BAOAB integrator), [Minimum_Well_Count_for_Conservative_Models.md](../Minimum_Well_Count_for_Conservative_Models.md) (how many wells and stiff directions the trained banks use).
