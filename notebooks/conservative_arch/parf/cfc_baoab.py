@@ -882,13 +882,38 @@ def _psd_eig_desc(Ms: torch.Tensor) -> Tuple[torch.Tensor, torch.Tensor]:
     zero weight (the first token of a sequence, whose occupation is zero, or
     wells switched off) leaves a 16-fold repeated eigenvalue c after the shift
     (2026-10-11). Whenever the SVD succeeds the result is the SVD's, bit for bit.
+
+    The fallback is per matrix (2026-11-29). It used to redo the whole batch with
+    ``eigh`` when any one matrix failed, so a token after position p could move
+    every token's modes by rounding, position 0 included: causality test 1 on
+    PMX-K16-NP flagged one float step from a failure at a later position
+    (Stage3f, SS7.4). Now the batch is halved until each failing matrix is alone,
+    the rest keep their SVD, and only the failing matrices use ``eigh``, so each
+    token's result depends on its own matrix alone.
     """
     try:
         Y, lam, _ = torch.linalg.svd(Ms)
         return Y, lam
     except torch.linalg.LinAlgError:
-        lam, Y = torch.linalg.eigh(Ms)                       # ascending
-        return Y.flip(-1), lam.flip(-1)
+        pass
+    flat = Ms.reshape(-1, *Ms.shape[-2:])
+    Y = torch.empty_like(flat)
+    lam = flat.new_empty(flat.shape[:-1])
+
+    def solve(lo: int, hi: int) -> None:
+        try:
+            Y[lo:hi], lam[lo:hi], _ = torch.linalg.svd(flat[lo:hi])
+        except torch.linalg.LinAlgError:
+            if hi - lo == 1:
+                w, V = torch.linalg.eigh(flat[lo:hi])        # ascending
+                Y[lo:hi], lam[lo:hi] = V.flip(-1), w.flip(-1)
+            else:
+                mid = (lo + hi) // 2
+                solve(lo, mid)
+                solve(mid, hi)
+
+    solve(0, flat.shape[0])
+    return Y.reshape(Ms.shape), lam.reshape(Ms.shape[:-1])
 
 
 def indefinite_lowrank_modes(

@@ -1,0 +1,36 @@
+============================================================
+MATCHED GPT-2 BASELINE — FINAL RESULTS
+============================================================
+
+Architecture: GPT-2 (pre-LN)
+  d=384  n_layers=8  n_heads=6  d_ff=5376
+  Total params:       76,614,144
+  Non-embedding:      57,118,848
+  Tied embeddings:    False
+
+Training:
+  LR=0.0012  weight_decay=0.1  batch=32
+  Total steps:        32,500
+  Total tokens:       0.53B
+
+Best result (step 32,500):
+  val_loss @1024:     3.7802
+  val_PPL  @1024:     43.83
+  val_loss @512:      3.7802
+  val_PPL  @512:      43.83
+
+Kaplan prediction:    PPL ≈ 30–35  (val_loss ≈ 3.4–3.5)
+
+────────────────────────────────────────────────────────────
+Comparison with Fock joint arm (28,500-anneal endpoint, same val set):
+                              Fock     GPT-2     delta
+  final (decayed)            81.47     43.83    -37.64
+  settled (last 3)           81.58     44.07    -37.51
+  best                       80.75     43.83    -36.92
+
+  Params: Fock 76.8M vs GPT-2 76.6M (1.0x). A GPT-2 win here is strong evidence for
+  attention; a Fock win is weaker than it looks, at 1.0x the parameters.
+  Ratio (Fock / GPT-2, settled): 1.85x
+────────────────────────────────────────────────────────────
+
+Summary saved to /content/drive/MyDrive/semsimula_matched_gpt2_baseline_owt/results_d384_L8_h6_untied_ff5376_wsd_lr0p0012/gpt2_baseline_summary.json

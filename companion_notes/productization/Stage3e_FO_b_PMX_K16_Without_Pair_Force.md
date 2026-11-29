@@ -102,7 +102,7 @@ LAYER_CHECKPOINT=False,                   # speed switch, same arithmetic
 PAIR_POTENTIAL='none'                     # the one new change; VPHI_GRAD_PATH and VPHI_ANALYTIC_FORCE stay at their defaults
 ```
 
-Then run Cell 0 → 1 → 1b → 1c → 1d → 2 → 3 → 4 → 5 → 5b → 6. Check that Cell 0 prints the tag of §2 and Cell 5 reports 76,440,514 parameters.
+Then run Cell 0 → 1 → 1b → 1c → 1d → 2 → 3 → 4 → 5 → 5b → 6. Check that Cell 0 prints the tag of §2 and Cell 5 reports 76,440,515 parameters (the 76,440,514 trainable ones of §3 plus one non-trainable parameter the notebook also counts).
 
 **Expected time.** FO-b-PMX-K16 took 1.33 s per step with the pair force, about 12 hours. Removing the pair force took SR2 from 1.28 to 0.68 s per step. The wells cost FO-b-PMX-K16 about 0.05 s per step over SR2, and they stay. So expect about 0.7 to 0.8 s per step: 6.5 to 7.5 hours of training on an A100, one session, plus about an hour for the diagnostic cells.
 

@@ -47,6 +47,7 @@ RG = sys.argv[7] if len(sys.argv) > 7 else 'default'
 #   'tied'          TIE_EMBEDDINGS = True (SR2-NP-T, 2026-11-22)
 #   'fob'           FIRST_ORDER_OVERDAMPED = True (FO-b-PMX-K16-NP, 2026-11-24)
 #   'bb<m>', 'afree' VTHETA_B_BOTTLENECK = m, VTHETA_A_CONTEXT_FREE = True (twin PB, 2026-11-22)
+#   'L<n>'          LADDER_L = n, e.g. L8 (SR2-NP-L8, 2026-11-28)
 #   'pmx<M>'        POISSON_WELLS_EXACT = True, POISSON_WELLS_EXACT_MODES = M (PMX, 2026-10-11);
 #                   with pm64 and sr2, e.g. ... pm64 sr2 pmx16
 #   e.g. PM1:  ... OUT semsimula_..._pm64_L2probe_..._noattn False live live none default pm64
@@ -67,6 +68,8 @@ for _extra in sys.argv[8:]:
         _subs = (("PAIR_POTENTIAL  = 'sparse_topk'", "PAIR_POTENTIAL  = 'none'"),)
     elif _extra == 'fob':                      # FO-b (2026-11-24, FO-b-PMX-K16-NP): first-order overdamped flow
         _subs = (("FIRST_ORDER_OVERDAMPED = False", "FIRST_ORDER_OVERDAMPED = True"),)
+    elif _re.fullmatch(r'L\d+', _extra):      # SR2-NP-L8 (2026-11-28): number of layers
+        _subs = (("LADDER_L         = 2            #", f"LADDER_L         = {int(_extra[1:])}            #"),)
     elif _extra == 'tied':                     # SR2-NP-T (2026-11-22): input embedding and output head tied
         _subs = (("TIE_EMBEDDINGS  = False", "TIE_EMBEDDINGS  = True"),)
     elif _re.fullmatch(r'bb\d+', _extra):      # twin PB (2026-11-22): B_proj through a bottleneck

@@ -185,7 +185,7 @@ T3 (hybrid context channels) stays a candidate behind its CPU speed bound. Secon
 
 1. VF0, F3.1 without the pair force ([VF0_F31_Without_Pair_Force.md](../depth_ladder/VF0_F31_Without_Pair_Force.md)): **trained and scored 2026-11-26**, settled 61.06: VF-a and VN1 hit, VN2 misses (4.4% above SR2-NP). Without the pair force the exact stiff-mode flow is the better design (§7.2 of the note).
 2. Twin PB ([Stage3c_Twin_PB_Precision_Bottleneck.md](Stage3c_Twin_PB_Precision_Bottleneck.md)): set up, calls binding.
-3. PMX-K16-NP, the fourth corner of order × pair force on the line with sixteen wells ([Stage3f_PMX_K16_Without_Pair_Force.md](Stage3f_PMX_K16_Without_Pair_Force.md)): build check passed, calls PN1 to PN5 confirmed by the author on 2026-11-24.
+3. PMX-K16-NP, the fourth corner of order × pair force on the line with sixteen wells ([Stage3f_PMX_K16_Without_Pair_Force.md](Stage3f_PMX_K16_Without_Pair_Force.md)): build check passed, calls PN1 to PN5 confirmed by the author on 2026-11-24; trained 2026-11-28 to 29, settled 54.21 (0.06% below PMX-K16); PN1, PN2, PN4 hit, PN3 missed by 0.03, PN5 on the CPU.
 
 The tied arms of the grid follow; their order is open.
 

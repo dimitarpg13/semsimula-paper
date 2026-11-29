@@ -1,0 +1,224 @@
+/Users/dimitargueorguiev/git/ml/semsimula-paper/notebooks/conservative_arch/scaleup/debug/template_depth_analysis.py:38: RuntimeWarning: Mean of empty slice.
+  q[f'{tag} by wording'] = {w: float((F[te & (wi == w) & np.isin(K, list(VAL))] == want[te & (wi == w) & np.isin(K, list(VAL))]).mean()) for w in WS}
+/Users/dimitargueorguiev/.pyenv/versions/3.12.11/lib/python3.12/site-packages/numpy/core/_methods.py:129: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/Users/dimitargueorguiev/git/ml/semsimula-paper/notebooks/conservative_arch/scaleup/debug/template_depth_analysis.py:38: RuntimeWarning: Mean of empty slice.
+  q[f'{tag} by wording'] = {w: float((F[te & (wi == w) & np.isin(K, list(VAL))] == want[te & (wi == w) & np.isin(K, list(VAL))]).mean()) for w in WS}
+/Users/dimitargueorguiev/.pyenv/versions/3.12.11/lib/python3.12/site-packages/numpy/core/_methods.py:129: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/Users/dimitargueorguiev/git/ml/semsimula-paper/notebooks/conservative_arch/scaleup/debug/template_depth_analysis.py:38: RuntimeWarning: Mean of empty slice.
+  q[f'{tag} by wording'] = {w: float((F[te & (wi == w) & np.isin(K, list(VAL))] == want[te & (wi == w) & np.isin(K, list(VAL))]).mean()) for w in WS}
+/Users/dimitargueorguiev/.pyenv/versions/3.12.11/lib/python3.12/site-packages/numpy/core/_methods.py:129: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/Users/dimitargueorguiev/git/ml/semsimula-paper/notebooks/conservative_arch/scaleup/debug/template_depth_analysis.py:38: RuntimeWarning: Mean of empty slice.
+  q[f'{tag} by wording'] = {w: float((F[te & (wi == w) & np.isin(K, list(VAL))] == want[te & (wi == w) & np.isin(K, list(VAL))]).mean()) for w in WS}
+/Users/dimitargueorguiev/.pyenv/versions/3.12.11/lib/python3.12/site-packages/numpy/core/_methods.py:129: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/Users/dimitargueorguiev/git/ml/semsimula-paper/notebooks/conservative_arch/scaleup/debug/template_depth_analysis.py:38: RuntimeWarning: Mean of empty slice.
+  q[f'{tag} by wording'] = {w: float((F[te & (wi == w) & np.isin(K, list(VAL))] == want[te & (wi == w) & np.isin(K, list(VAL))]).mean()) for w in WS}
+/Users/dimitargueorguiev/.pyenv/versions/3.12.11/lib/python3.12/site-packages/numpy/core/_methods.py:129: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/Users/dimitargueorguiev/git/ml/semsimula-paper/notebooks/conservative_arch/scaleup/debug/template_depth_analysis.py:38: RuntimeWarning: Mean of empty slice.
+  q[f'{tag} by wording'] = {w: float((F[te & (wi == w) & np.isin(K, list(VAL))] == want[te & (wi == w) & np.isin(K, list(VAL))]).mean()) for w in WS}
+/Users/dimitargueorguiev/.pyenv/versions/3.12.11/lib/python3.12/site-packages/numpy/core/_methods.py:129: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/Users/dimitargueorguiev/git/ml/semsimula-paper/notebooks/conservative_arch/scaleup/debug/template_depth_analysis.py:38: RuntimeWarning: Mean of empty slice.
+  q[f'{tag} by wording'] = {w: float((F[te & (wi == w) & np.isin(K, list(VAL))] == want[te & (wi == w) & np.isin(K, list(VAL))]).mean()) for w in WS}
+/Users/dimitargueorguiev/.pyenv/versions/3.12.11/lib/python3.12/site-packages/numpy/core/_methods.py:129: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/Users/dimitargueorguiev/git/ml/semsimula-paper/notebooks/conservative_arch/scaleup/debug/template_depth_analysis.py:38: RuntimeWarning: Mean of empty slice.
+  q[f'{tag} by wording'] = {w: float((F[te & (wi == w) & np.isin(K, list(VAL))] == want[te & (wi == w) & np.isin(K, list(VAL))]).mean()) for w in WS}
+/Users/dimitargueorguiev/.pyenv/versions/3.12.11/lib/python3.12/site-packages/numpy/core/_methods.py:129: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/Users/dimitargueorguiev/git/ml/semsimula-paper/notebooks/conservative_arch/scaleup/debug/template_depth_analysis.py:38: RuntimeWarning: Mean of empty slice.
+  q[f'{tag} by wording'] = {w: float((F[te & (wi == w) & np.isin(K, list(VAL))] == want[te & (wi == w) & np.isin(K, list(VAL))]).mean()) for w in WS}
+/Users/dimitargueorguiev/.pyenv/versions/3.12.11/lib/python3.12/site-packages/numpy/core/_methods.py:129: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/Users/dimitargueorguiev/git/ml/semsimula-paper/notebooks/conservative_arch/scaleup/debug/template_depth_analysis.py:38: RuntimeWarning: Mean of empty slice.
+  q[f'{tag} by wording'] = {w: float((F[te & (wi == w) & np.isin(K, list(VAL))] == want[te & (wi == w) & np.isin(K, list(VAL))]).mean()) for w in WS}
+/Users/dimitargueorguiev/.pyenv/versions/3.12.11/lib/python3.12/site-packages/numpy/core/_methods.py:129: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/Users/dimitargueorguiev/git/ml/semsimula-paper/notebooks/conservative_arch/scaleup/debug/template_depth_analysis.py:38: RuntimeWarning: Mean of empty slice.
+  q[f'{tag} by wording'] = {w: float((F[te & (wi == w) & np.isin(K, list(VAL))] == want[te & (wi == w) & np.isin(K, list(VAL))]).mean()) for w in WS}
+/Users/dimitargueorguiev/.pyenv/versions/3.12.11/lib/python3.12/site-packages/numpy/core/_methods.py:129: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/Users/dimitargueorguiev/git/ml/semsimula-paper/notebooks/conservative_arch/scaleup/debug/template_depth_analysis.py:38: RuntimeWarning: Mean of empty slice.
+  q[f'{tag} by wording'] = {w: float((F[te & (wi == w) & np.isin(K, list(VAL))] == want[te & (wi == w) & np.isin(K, list(VAL))]).mean()) for w in WS}
+/Users/dimitargueorguiev/.pyenv/versions/3.12.11/lib/python3.12/site-packages/numpy/core/_methods.py:129: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/Users/dimitargueorguiev/git/ml/semsimula-paper/notebooks/conservative_arch/scaleup/debug/template_depth_analysis.py:38: RuntimeWarning: Mean of empty slice.
+  q[f'{tag} by wording'] = {w: float((F[te & (wi == w) & np.isin(K, list(VAL))] == want[te & (wi == w) & np.isin(K, list(VAL))]).mean()) for w in WS}
+/Users/dimitargueorguiev/.pyenv/versions/3.12.11/lib/python3.12/site-packages/numpy/core/_methods.py:129: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/Users/dimitargueorguiev/git/ml/semsimula-paper/notebooks/conservative_arch/scaleup/debug/template_depth_analysis.py:38: RuntimeWarning: Mean of empty slice.
+  q[f'{tag} by wording'] = {w: float((F[te & (wi == w) & np.isin(K, list(VAL))] == want[te & (wi == w) & np.isin(K, list(VAL))]).mean()) for w in WS}
+/Users/dimitargueorguiev/.pyenv/versions/3.12.11/lib/python3.12/site-packages/numpy/core/_methods.py:129: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/Users/dimitargueorguiev/git/ml/semsimula-paper/notebooks/conservative_arch/scaleup/debug/template_depth_analysis.py:38: RuntimeWarning: Mean of empty slice.
+  q[f'{tag} by wording'] = {w: float((F[te & (wi == w) & np.isin(K, list(VAL))] == want[te & (wi == w) & np.isin(K, list(VAL))]).mean()) for w in WS}
+/Users/dimitargueorguiev/.pyenv/versions/3.12.11/lib/python3.12/site-packages/numpy/core/_methods.py:129: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/Users/dimitargueorguiev/git/ml/semsimula-paper/notebooks/conservative_arch/scaleup/debug/template_depth_analysis.py:38: RuntimeWarning: Mean of empty slice.
+  q[f'{tag} by wording'] = {w: float((F[te & (wi == w) & np.isin(K, list(VAL))] == want[te & (wi == w) & np.isin(K, list(VAL))]).mean()) for w in WS}
+/Users/dimitargueorguiev/.pyenv/versions/3.12.11/lib/python3.12/site-packages/numpy/core/_methods.py:129: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/Users/dimitargueorguiev/git/ml/semsimula-paper/notebooks/conservative_arch/scaleup/debug/template_depth_analysis.py:38: RuntimeWarning: Mean of empty slice.
+  q[f'{tag} by wording'] = {w: float((F[te & (wi == w) & np.isin(K, list(VAL))] == want[te & (wi == w) & np.isin(K, list(VAL))]).mean()) for w in WS}
+/Users/dimitargueorguiev/.pyenv/versions/3.12.11/lib/python3.12/site-packages/numpy/core/_methods.py:129: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/Users/dimitargueorguiev/git/ml/semsimula-paper/notebooks/conservative_arch/scaleup/debug/template_depth_analysis.py:38: RuntimeWarning: Mean of empty slice.
+  q[f'{tag} by wording'] = {w: float((F[te & (wi == w) & np.isin(K, list(VAL))] == want[te & (wi == w) & np.isin(K, list(VAL))]).mean()) for w in WS}
+/Users/dimitargueorguiev/.pyenv/versions/3.12.11/lib/python3.12/site-packages/numpy/core/_methods.py:129: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/Users/dimitargueorguiev/git/ml/semsimula-paper/notebooks/conservative_arch/scaleup/debug/template_depth_analysis.py:38: RuntimeWarning: Mean of empty slice.
+  q[f'{tag} by wording'] = {w: float((F[te & (wi == w) & np.isin(K, list(VAL))] == want[te & (wi == w) & np.isin(K, list(VAL))]).mean()) for w in WS}
+/Users/dimitargueorguiev/.pyenv/versions/3.12.11/lib/python3.12/site-packages/numpy/core/_methods.py:129: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/Users/dimitargueorguiev/git/ml/semsimula-paper/notebooks/conservative_arch/scaleup/debug/template_depth_analysis.py:38: RuntimeWarning: Mean of empty slice.
+  q[f'{tag} by wording'] = {w: float((F[te & (wi == w) & np.isin(K, list(VAL))] == want[te & (wi == w) & np.isin(K, list(VAL))]).mean()) for w in WS}
+/Users/dimitargueorguiev/.pyenv/versions/3.12.11/lib/python3.12/site-packages/numpy/core/_methods.py:129: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/Users/dimitargueorguiev/git/ml/semsimula-paper/notebooks/conservative_arch/scaleup/debug/template_depth_analysis.py:38: RuntimeWarning: Mean of empty slice.
+  q[f'{tag} by wording'] = {w: float((F[te & (wi == w) & np.isin(K, list(VAL))] == want[te & (wi == w) & np.isin(K, list(VAL))]).mean()) for w in WS}
+/Users/dimitargueorguiev/.pyenv/versions/3.12.11/lib/python3.12/site-packages/numpy/core/_methods.py:129: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/Users/dimitargueorguiev/git/ml/semsimula-paper/notebooks/conservative_arch/scaleup/debug/template_depth_analysis.py:38: RuntimeWarning: Mean of empty slice.
+  q[f'{tag} by wording'] = {w: float((F[te & (wi == w) & np.isin(K, list(VAL))] == want[te & (wi == w) & np.isin(K, list(VAL))]).mean()) for w in WS}
+/Users/dimitargueorguiev/.pyenv/versions/3.12.11/lib/python3.12/site-packages/numpy/core/_methods.py:129: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/Users/dimitargueorguiev/git/ml/semsimula-paper/notebooks/conservative_arch/scaleup/debug/template_depth_analysis.py:38: RuntimeWarning: Mean of empty slice.
+  q[f'{tag} by wording'] = {w: float((F[te & (wi == w) & np.isin(K, list(VAL))] == want[te & (wi == w) & np.isin(K, list(VAL))]).mean()) for w in WS}
+/Users/dimitargueorguiev/.pyenv/versions/3.12.11/lib/python3.12/site-packages/numpy/core/_methods.py:129: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/Users/dimitargueorguiev/git/ml/semsimula-paper/notebooks/conservative_arch/scaleup/debug/template_depth_analysis.py:38: RuntimeWarning: Mean of empty slice.
+  q[f'{tag} by wording'] = {w: float((F[te & (wi == w) & np.isin(K, list(VAL))] == want[te & (wi == w) & np.isin(K, list(VAL))]).mean()) for w in WS}
+/Users/dimitargueorguiev/.pyenv/versions/3.12.11/lib/python3.12/site-packages/numpy/core/_methods.py:129: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/Users/dimitargueorguiev/git/ml/semsimula-paper/notebooks/conservative_arch/scaleup/debug/template_depth_analysis.py:38: RuntimeWarning: Mean of empty slice.
+  q[f'{tag} by wording'] = {w: float((F[te & (wi == w) & np.isin(K, list(VAL))] == want[te & (wi == w) & np.isin(K, list(VAL))]).mean()) for w in WS}
+/Users/dimitargueorguiev/.pyenv/versions/3.12.11/lib/python3.12/site-packages/numpy/core/_methods.py:129: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/Users/dimitargueorguiev/git/ml/semsimula-paper/notebooks/conservative_arch/scaleup/debug/template_depth_analysis.py:38: RuntimeWarning: Mean of empty slice.
+  q[f'{tag} by wording'] = {w: float((F[te & (wi == w) & np.isin(K, list(VAL))] == want[te & (wi == w) & np.isin(K, list(VAL))]).mean()) for w in WS}
+/Users/dimitargueorguiev/.pyenv/versions/3.12.11/lib/python3.12/site-packages/numpy/core/_methods.py:129: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/Users/dimitargueorguiev/git/ml/semsimula-paper/notebooks/conservative_arch/scaleup/debug/template_depth_analysis.py:38: RuntimeWarning: Mean of empty slice.
+  q[f'{tag} by wording'] = {w: float((F[te & (wi == w) & np.isin(K, list(VAL))] == want[te & (wi == w) & np.isin(K, list(VAL))]).mean()) for w in WS}
+/Users/dimitargueorguiev/.pyenv/versions/3.12.11/lib/python3.12/site-packages/numpy/core/_methods.py:129: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/Users/dimitargueorguiev/git/ml/semsimula-paper/notebooks/conservative_arch/scaleup/debug/template_depth_analysis.py:38: RuntimeWarning: Mean of empty slice.
+  q[f'{tag} by wording'] = {w: float((F[te & (wi == w) & np.isin(K, list(VAL))] == want[te & (wi == w) & np.isin(K, list(VAL))]).mean()) for w in WS}
+/Users/dimitargueorguiev/.pyenv/versions/3.12.11/lib/python3.12/site-packages/numpy/core/_methods.py:129: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/Users/dimitargueorguiev/git/ml/semsimula-paper/notebooks/conservative_arch/scaleup/debug/template_depth_analysis.py:38: RuntimeWarning: Mean of empty slice.
+  q[f'{tag} by wording'] = {w: float((F[te & (wi == w) & np.isin(K, list(VAL))] == want[te & (wi == w) & np.isin(K, list(VAL))]).mean()) for w in WS}
+/Users/dimitargueorguiev/.pyenv/versions/3.12.11/lib/python3.12/site-packages/numpy/core/_methods.py:129: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/Users/dimitargueorguiev/git/ml/semsimula-paper/notebooks/conservative_arch/scaleup/debug/template_depth_analysis.py:38: RuntimeWarning: Mean of empty slice.
+  q[f'{tag} by wording'] = {w: float((F[te & (wi == w) & np.isin(K, list(VAL))] == want[te & (wi == w) & np.isin(K, list(VAL))]).mean()) for w in WS}
+/Users/dimitargueorguiev/.pyenv/versions/3.12.11/lib/python3.12/site-packages/numpy/core/_methods.py:129: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/Users/dimitargueorguiev/git/ml/semsimula-paper/notebooks/conservative_arch/scaleup/debug/template_depth_analysis.py:38: RuntimeWarning: Mean of empty slice.
+  q[f'{tag} by wording'] = {w: float((F[te & (wi == w) & np.isin(K, list(VAL))] == want[te & (wi == w) & np.isin(K, list(VAL))]).mean()) for w in WS}
+/Users/dimitargueorguiev/.pyenv/versions/3.12.11/lib/python3.12/site-packages/numpy/core/_methods.py:129: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/Users/dimitargueorguiev/git/ml/semsimula-paper/notebooks/conservative_arch/scaleup/debug/template_depth_analysis.py:38: RuntimeWarning: Mean of empty slice.
+  q[f'{tag} by wording'] = {w: float((F[te & (wi == w) & np.isin(K, list(VAL))] == want[te & (wi == w) & np.isin(K, list(VAL))]).mean()) for w in WS}
+/Users/dimitargueorguiev/.pyenv/versions/3.12.11/lib/python3.12/site-packages/numpy/core/_methods.py:129: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/Users/dimitargueorguiev/git/ml/semsimula-paper/notebooks/conservative_arch/scaleup/debug/template_depth_analysis.py:38: RuntimeWarning: Mean of empty slice.
+  q[f'{tag} by wording'] = {w: float((F[te & (wi == w) & np.isin(K, list(VAL))] == want[te & (wi == w) & np.isin(K, list(VAL))]).mean()) for w in WS}
+/Users/dimitargueorguiev/.pyenv/versions/3.12.11/lib/python3.12/site-packages/numpy/core/_methods.py:129: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/Users/dimitargueorguiev/git/ml/semsimula-paper/notebooks/conservative_arch/scaleup/debug/template_depth_analysis.py:38: RuntimeWarning: Mean of empty slice.
+  q[f'{tag} by wording'] = {w: float((F[te & (wi == w) & np.isin(K, list(VAL))] == want[te & (wi == w) & np.isin(K, list(VAL))]).mean()) for w in WS}
+/Users/dimitargueorguiev/.pyenv/versions/3.12.11/lib/python3.12/site-packages/numpy/core/_methods.py:129: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/Users/dimitargueorguiev/git/ml/semsimula-paper/notebooks/conservative_arch/scaleup/debug/template_depth_analysis.py:38: RuntimeWarning: Mean of empty slice.
+  q[f'{tag} by wording'] = {w: float((F[te & (wi == w) & np.isin(K, list(VAL))] == want[te & (wi == w) & np.isin(K, list(VAL))]).mean()) for w in WS}
+/Users/dimitargueorguiev/.pyenv/versions/3.12.11/lib/python3.12/site-packages/numpy/core/_methods.py:129: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/Users/dimitargueorguiev/git/ml/semsimula-paper/notebooks/conservative_arch/scaleup/debug/template_depth_analysis.py:38: RuntimeWarning: Mean of empty slice.
+  q[f'{tag} by wording'] = {w: float((F[te & (wi == w) & np.isin(K, list(VAL))] == want[te & (wi == w) & np.isin(K, list(VAL))]).mean()) for w in WS}
+/Users/dimitargueorguiev/.pyenv/versions/3.12.11/lib/python3.12/site-packages/numpy/core/_methods.py:129: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/Users/dimitargueorguiev/git/ml/semsimula-paper/notebooks/conservative_arch/scaleup/debug/template_depth_analysis.py:38: RuntimeWarning: Mean of empty slice.
+  q[f'{tag} by wording'] = {w: float((F[te & (wi == w) & np.isin(K, list(VAL))] == want[te & (wi == w) & np.isin(K, list(VAL))]).mean()) for w in WS}
+/Users/dimitargueorguiev/.pyenv/versions/3.12.11/lib/python3.12/site-packages/numpy/core/_methods.py:129: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/Users/dimitargueorguiev/git/ml/semsimula-paper/notebooks/conservative_arch/scaleup/debug/template_depth_analysis.py:38: RuntimeWarning: Mean of empty slice.
+  q[f'{tag} by wording'] = {w: float((F[te & (wi == w) & np.isin(K, list(VAL))] == want[te & (wi == w) & np.isin(K, list(VAL))]).mean()) for w in WS}
+/Users/dimitargueorguiev/.pyenv/versions/3.12.11/lib/python3.12/site-packages/numpy/core/_methods.py:129: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/Users/dimitargueorguiev/git/ml/semsimula-paper/notebooks/conservative_arch/scaleup/debug/template_depth_analysis.py:38: RuntimeWarning: Mean of empty slice.
+  q[f'{tag} by wording'] = {w: float((F[te & (wi == w) & np.isin(K, list(VAL))] == want[te & (wi == w) & np.isin(K, list(VAL))]).mean()) for w in WS}
+/Users/dimitargueorguiev/.pyenv/versions/3.12.11/lib/python3.12/site-packages/numpy/core/_methods.py:129: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/Users/dimitargueorguiev/git/ml/semsimula-paper/notebooks/conservative_arch/scaleup/debug/template_depth_analysis.py:38: RuntimeWarning: Mean of empty slice.
+  q[f'{tag} by wording'] = {w: float((F[te & (wi == w) & np.isin(K, list(VAL))] == want[te & (wi == w) & np.isin(K, list(VAL))]).mean()) for w in WS}
+/Users/dimitargueorguiev/.pyenv/versions/3.12.11/lib/python3.12/site-packages/numpy/core/_methods.py:129: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/Users/dimitargueorguiev/git/ml/semsimula-paper/notebooks/conservative_arch/scaleup/debug/template_depth_analysis.py:38: RuntimeWarning: Mean of empty slice.
+  q[f'{tag} by wording'] = {w: float((F[te & (wi == w) & np.isin(K, list(VAL))] == want[te & (wi == w) & np.isin(K, list(VAL))]).mean()) for w in WS}
+/Users/dimitargueorguiev/.pyenv/versions/3.12.11/lib/python3.12/site-packages/numpy/core/_methods.py:129: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/Users/dimitargueorguiev/git/ml/semsimula-paper/notebooks/conservative_arch/scaleup/debug/template_depth_analysis.py:38: RuntimeWarning: Mean of empty slice.
+  q[f'{tag} by wording'] = {w: float((F[te & (wi == w) & np.isin(K, list(VAL))] == want[te & (wi == w) & np.isin(K, list(VAL))]).mean()) for w in WS}
+/Users/dimitargueorguiev/.pyenv/versions/3.12.11/lib/python3.12/site-packages/numpy/core/_methods.py:129: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/Users/dimitargueorguiev/git/ml/semsimula-paper/notebooks/conservative_arch/scaleup/debug/template_depth_analysis.py:38: RuntimeWarning: Mean of empty slice.
+  q[f'{tag} by wording'] = {w: float((F[te & (wi == w) & np.isin(K, list(VAL))] == want[te & (wi == w) & np.isin(K, list(VAL))]).mean()) for w in WS}
+/Users/dimitargueorguiev/.pyenv/versions/3.12.11/lib/python3.12/site-packages/numpy/core/_methods.py:129: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/Users/dimitargueorguiev/git/ml/semsimula-paper/notebooks/conservative_arch/scaleup/debug/template_depth_analysis.py:38: RuntimeWarning: Mean of empty slice.
+  q[f'{tag} by wording'] = {w: float((F[te & (wi == w) & np.isin(K, list(VAL))] == want[te & (wi == w) & np.isin(K, list(VAL))]).mean()) for w in WS}
+/Users/dimitargueorguiev/.pyenv/versions/3.12.11/lib/python3.12/site-packages/numpy/core/_methods.py:129: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/Users/dimitargueorguiev/git/ml/semsimula-paper/notebooks/conservative_arch/scaleup/debug/template_depth_analysis.py:38: RuntimeWarning: Mean of empty slice.
+  q[f'{tag} by wording'] = {w: float((F[te & (wi == w) & np.isin(K, list(VAL))] == want[te & (wi == w) & np.isin(K, list(VAL))]).mean()) for w in WS}
+/Users/dimitargueorguiev/.pyenv/versions/3.12.11/lib/python3.12/site-packages/numpy/core/_methods.py:129: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/Users/dimitargueorguiev/git/ml/semsimula-paper/notebooks/conservative_arch/scaleup/debug/template_depth_analysis.py:38: RuntimeWarning: Mean of empty slice.
+  q[f'{tag} by wording'] = {w: float((F[te & (wi == w) & np.isin(K, list(VAL))] == want[te & (wi == w) & np.isin(K, list(VAL))]).mean()) for w in WS}
+/Users/dimitargueorguiev/.pyenv/versions/3.12.11/lib/python3.12/site-packages/numpy/core/_methods.py:129: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/Users/dimitargueorguiev/git/ml/semsimula-paper/notebooks/conservative_arch/scaleup/debug/template_depth_analysis.py:38: RuntimeWarning: Mean of empty slice.
+  q[f'{tag} by wording'] = {w: float((F[te & (wi == w) & np.isin(K, list(VAL))] == want[te & (wi == w) & np.isin(K, list(VAL))]).mean()) for w in WS}
+/Users/dimitargueorguiev/.pyenv/versions/3.12.11/lib/python3.12/site-packages/numpy/core/_methods.py:129: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/Users/dimitargueorguiev/git/ml/semsimula-paper/notebooks/conservative_arch/scaleup/debug/template_depth_analysis.py:38: RuntimeWarning: Mean of empty slice.
+  q[f'{tag} by wording'] = {w: float((F[te & (wi == w) & np.isin(K, list(VAL))] == want[te & (wi == w) & np.isin(K, list(VAL))]).mean()) for w in WS}
+/Users/dimitargueorguiev/.pyenv/versions/3.12.11/lib/python3.12/site-packages/numpy/core/_methods.py:129: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/Users/dimitargueorguiev/git/ml/semsimula-paper/notebooks/conservative_arch/scaleup/debug/template_depth_analysis.py:38: RuntimeWarning: Mean of empty slice.
+  q[f'{tag} by wording'] = {w: float((F[te & (wi == w) & np.isin(K, list(VAL))] == want[te & (wi == w) & np.isin(K, list(VAL))]).mean()) for w in WS}
+/Users/dimitargueorguiev/.pyenv/versions/3.12.11/lib/python3.12/site-packages/numpy/core/_methods.py:129: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/Users/dimitargueorguiev/git/ml/semsimula-paper/notebooks/conservative_arch/scaleup/debug/template_depth_analysis.py:38: RuntimeWarning: Mean of empty slice.
+  q[f'{tag} by wording'] = {w: float((F[te & (wi == w) & np.isin(K, list(VAL))] == want[te & (wi == w) & np.isin(K, list(VAL))]).mean()) for w in WS}
+/Users/dimitargueorguiev/.pyenv/versions/3.12.11/lib/python3.12/site-packages/numpy/core/_methods.py:129: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/Users/dimitargueorguiev/git/ml/semsimula-paper/notebooks/conservative_arch/scaleup/debug/template_depth_analysis.py:38: RuntimeWarning: Mean of empty slice.
+  q[f'{tag} by wording'] = {w: float((F[te & (wi == w) & np.isin(K, list(VAL))] == want[te & (wi == w) & np.isin(K, list(VAL))]).mean()) for w in WS}
+/Users/dimitargueorguiev/.pyenv/versions/3.12.11/lib/python3.12/site-packages/numpy/core/_methods.py:129: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/Users/dimitargueorguiev/git/ml/semsimula-paper/notebooks/conservative_arch/scaleup/debug/template_depth_analysis.py:38: RuntimeWarning: Mean of empty slice.
+  q[f'{tag} by wording'] = {w: float((F[te & (wi == w) & np.isin(K, list(VAL))] == want[te & (wi == w) & np.isin(K, list(VAL))]).mean()) for w in WS}
+/Users/dimitargueorguiev/.pyenv/versions/3.12.11/lib/python3.12/site-packages/numpy/core/_methods.py:129: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/Users/dimitargueorguiev/git/ml/semsimula-paper/notebooks/conservative_arch/scaleup/debug/template_depth_analysis.py:38: RuntimeWarning: Mean of empty slice.
+  q[f'{tag} by wording'] = {w: float((F[te & (wi == w) & np.isin(K, list(VAL))] == want[te & (wi == w) & np.isin(K, list(VAL))]).mean()) for w in WS}
+/Users/dimitargueorguiev/.pyenv/versions/3.12.11/lib/python3.12/site-packages/numpy/core/_methods.py:129: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/Users/dimitargueorguiev/git/ml/semsimula-paper/notebooks/conservative_arch/scaleup/debug/template_depth_analysis.py:38: RuntimeWarning: Mean of empty slice.
+  q[f'{tag} by wording'] = {w: float((F[te & (wi == w) & np.isin(K, list(VAL))] == want[te & (wi == w) & np.isin(K, list(VAL))]).mean()) for w in WS}
+/Users/dimitargueorguiev/.pyenv/versions/3.12.11/lib/python3.12/site-packages/numpy/core/_methods.py:129: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/Users/dimitargueorguiev/git/ml/semsimula-paper/notebooks/conservative_arch/scaleup/debug/template_depth_analysis.py:38: RuntimeWarning: Mean of empty slice.
+  q[f'{tag} by wording'] = {w: float((F[te & (wi == w) & np.isin(K, list(VAL))] == want[te & (wi == w) & np.isin(K, list(VAL))]).mean()) for w in WS}
+/Users/dimitargueorguiev/.pyenv/versions/3.12.11/lib/python3.12/site-packages/numpy/core/_methods.py:129: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/Users/dimitargueorguiev/git/ml/semsimula-paper/notebooks/conservative_arch/scaleup/debug/template_depth_analysis.py:38: RuntimeWarning: Mean of empty slice.
+  q[f'{tag} by wording'] = {w: float((F[te & (wi == w) & np.isin(K, list(VAL))] == want[te & (wi == w) & np.isin(K, list(VAL))]).mean()) for w in WS}
+/Users/dimitargueorguiev/.pyenv/versions/3.12.11/lib/python3.12/site-packages/numpy/core/_methods.py:129: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)

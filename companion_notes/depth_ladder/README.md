@@ -25,7 +25,9 @@
 | §5.13 (code) | the per-layer flow on code, refinement attribution (TKF-A), the router-off cost (RO-COST), K2-CODE | [Code_Refinement_and_Router_Probes.md](Code_Refinement_and_Router_Probes.md) |
 | §5.13 (code) | V_φ-force checkpointing, the memory switch that let the eight-layer arms train | [VPhi_Force_Checkpointing.md](VPhi_Force_Checkpointing.md) |
 | §5.13 (2B) | the 2B-token runs: SR2-2B, the decay gain, well occupancy along training | [Two_Billion_Token_Runs.md](Two_Billion_Token_Runs.md) |
-| plan | a conservative model at parity with GPT-2 at 2B tokens: SR2-NP-L8-2B, the parameter-matched GPT-2, decay branches, proposed calls (draft, not scheduled) | [Conservative_Parity_at_2B_Plan.md](Conservative_Parity_at_2B_Plan.md) |
+| plan | a conservative model at parity with GPT-2 at 2B tokens: SR2-NP-L8 at 2B untied and tied, the parameter-matched GPT-2 FF14 (width 384, feed-forward 14 times the width), decay branches, calls (proposed), parameter-matched widths (Appendix A) | [Conservative_Parity_at_2B_Plan.md](Conservative_Parity_at_2B_Plan.md) |
+| plan, run | FF14, the GPT-2 with SR2-NP-L8's width, depth and parameter count (feed-forward 14 times the width), at 0.5B tokens: configuration, build check, call CP16; settled 44.07, CP16 misses: the conservative model leads before the decay, the transformer's decay gain is twice as large | [FF14_Parameter_Matched_GPT2.md](FF14_Parameter_Matched_GPT2.md) |
+| plan, run | L8-PMX-K16-NP, SR2-NP-L8 with the 16 exact wells: do the wells pay at eight layers? Configuration, build check, memory and time, calls LW1 to LW4 (confirmed), the per-matrix solver fallback (set up) | [L8_PMX_K16_NP_Wells_at_Depth.md](L8_PMX_K16_NP_Wells_at_Depth.md) |
 | §5.13 | the one-layer model SR2-L1 and the decay gain against the optimizer's noise | [SR2_L1_and_Decay_Noise.md](SR2_L1_and_Decay_Noise.md) |
 | §5.13 | the well screen (K4-R6, K2-R6) and whether the wells can share a precision core | [Well_Screen_and_Precision.md](Well_Screen_and_Precision.md) |
 | §5.13 | second order as memory: six probes of the mechanism | [Second_Order_Memory_Probes.md](Second_Order_Memory_Probes.md) |

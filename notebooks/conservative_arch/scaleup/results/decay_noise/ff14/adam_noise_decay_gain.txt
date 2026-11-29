@@ -1,0 +1,16 @@
+FF14_s25000: step 25000  lr now 9.04e-04  val ppl 58.33
+   sum sqrt(v): all 1797.6  vocab-sized 915.1  rest 882.5   G_pred = eta/4 * sum: all 0.539  rest 0.265   median |m|/sqrt(v) 0.147
+FF14_best: step 32500  lr now 6.00e-05  val ppl 43.83
+   sum sqrt(v): all 2320.0  vocab-sized 1242.7  rest 1077.2   G_pred = eta/4 * sum: all 0.696  rest 0.323   median |m|/sqrt(v) 0.152
+
+sum sqrt(v) by tensor shape:
+             shape        FF14_s25000          FF14_best
+      (50257, 384)              915.1             1242.7
+       (5376, 384)              344.1              431.6
+       (384, 5376)              288.5              372.2
+       (1152, 384)              140.9              155.1
+        (384, 384)               71.1               79.7
+        (512, 384)               24.0               26.4
+            (384,)               10.6                9.0
+           (1152,)                1.9                1.5
+           (5376,)                1.5                1.7

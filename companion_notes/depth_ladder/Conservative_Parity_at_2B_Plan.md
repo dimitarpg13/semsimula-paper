@@ -1,6 +1,6 @@
 # A Conservative Model at Parity with GPT-2 at 2B Tokens: Plan
 
-**Status.** Draft plan, 2026-11-28. On 2026-11-29 the author decided to run SR2-NP-L8 at 2B tokens twice, once with untied embeddings and once with tied embeddings (§4.1), and named FF14, a GPT-2 at eight layers and width 384 whose feed-forward layers are 14 times the width instead of 4, as the transformer the L8 runs are compared against: it matches the untied L8 in width, depth, embeddings and total parameters, and therefore also in the parameters between the embedding and the head (§4.1, Appendix A). FF14 at 0.53B tokens is the next GPU run, after PMX-K16-NP. It replaces W512 (width 512, untied), named earlier the same day and dropped before it ran: the author ruled that the comparison keeps the semantic space at 384. The calls written against W512 (CP11 to CP13) were confirmed and are withdrawn unscored with it; the same predictions against FF14 (CP14 to CP16, §6) are proposed and not yet confirmed, as are CP1 to CP10. The runs reverse the decision of 2026-11-25 (no 2B-token runs in the depth series) for these arms only. That decision was taken for the template readings; this plan is about the language model.
+**Status.** Draft plan, 2026-11-28. On 2026-11-29 the author decided to run SR2-NP-L8 at 2B tokens twice, once with untied embeddings and once with tied embeddings (§4.1), and named FF14, a GPT-2 at eight layers and width 384 whose feed-forward layers are 14 times the width instead of 4, as the transformer the L8 runs are compared against: it matches the untied L8 in width, depth, embeddings and total parameters, and therefore also in the parameters between the embedding and the head (§4.1, Appendix A). FF14 at 0.53B tokens ran on 2026-11-29 and settled at 44.07: SR2-NP-L8 is 1.118 times it, so CP16 misses. Before the learning-rate decay SR2-NP-L8 was 7 to 10% below FF14; the transformer gains twice as much from the decay (0.381 nats against 0.184; [FF14_Parameter_Matched_GPT2.md](FF14_Parameter_Matched_GPT2.md), §6). It replaces W512 (width 512, untied), named earlier the same day and dropped before it ran: the author ruled that the comparison keeps the semantic space at 384. The calls written against W512 (CP11 to CP13) were confirmed and are withdrawn unscored with it; the same predictions against FF14 (CP14 to CP16, §6) are proposed and not yet confirmed, as are CP1 to CP10. The runs reverse the decision of 2026-11-25 (no 2B-token runs in the depth series) for these arms only. That decision was taken for the template readings; this plan is about the language model.
 
 **The question.** Is a truly conservative language model, at the same depth and width as the matched GPT-2, at least as good as it after 2B training tokens on OpenWebText, and as good as a GPT-2 of the same width, depth and number of parameters (FF14, §4.1)? And if it overtakes GPT-2 there, does the evidence support that it stays ahead at 4B, 6B or 8B tokens?
 
@@ -89,7 +89,7 @@ with $L$ the validation loss, $D$ the number of training tokens, $E$ the loss th
 | SR2-NP-L8-2B | SR2-NP-L8 at 130,000 steps; untied embeddings, as at 0.5B | 2.13B | to run |
 | SR2-NP-L8-T-2B | the same with tied input and output embeddings (`TIE_EMBEDDINGS = True`, output bias kept), as SR2-NP-T | 2.13B | to run |
 | **FF14-2B** | **the comparison for the untied L8:** GPT-2 at 8 layers and width 384 (6 heads of 64) with feed-forward width 5,376 (14 times the width) and untied embeddings, 76,614,144 parameters (1.0003 times the untied L8); W2's recipe otherwise | 2.13B | to run |
-| FF14 | the same at 32,500 steps | 0.53B | to run: next GPU run |
+| FF14 | the same at 32,500 steps | 0.53B | settled 44.07 (2026-11-29) |
 | FF14-T-2B | FF14 with tied embeddings, 57,315,456 parameters (1.0004 times the tied L8): the comparison for the tied L8 | 2.13B | proposed; the author decides |
 | GPT-2-2B | the matched GPT-2 (8 layers, width 384, peak learning rate 1.2e-3): the same width as L8 | 2.13B | done: settled 42.69 |
 | W640-2B | GPT-2 at 8 layers and width 640 (10 heads of 64), matched to L8's non-embedding parameters | 2.13B | superseded by FF14 |
@@ -111,7 +111,7 @@ with $L$ the validation loss, $D$ the number of training tokens, $E$ the loss th
 - **Why not W512 or W640.** Both change the width. W512 matched the total and not the body; W640 the body and not the total; no width matches both (Appendix A). The author ruled on 2026-11-29 that the comparison keeps the semantic space at 384, so W512 was dropped before it ran and W640 is superseded by FF14, which matches both.
 - **GPT-2-2B stays the reference** at L8's width with GPT-2's own shape and size.
 
-**FF14 at both budgets.** FF14 is trained twice, as separate runs: 32,500 steps (0.53B tokens) and 130,000 steps (2.13B, with the branches of §4.2). The 0.53B run is a separate run with the ladder's warmup, like W2, so it pairs with the existing SR2-NP-L8 (49.27). It takes a few GPU hours and runs before either L8 trunk, as the next GPU run after PMX-K16-NP (decided 2026-11-29; setup and build check in [FF14_Parameter_Matched_GPT2.md](FF14_Parameter_Matched_GPT2.md)): it gives the like-for-like comparison at 0.5B at once (CP16), and its settled number places CP14 and CP15 before the 2B runs land. FF14-T, the tied form, is the matched partner of the tied L8; whether it runs at 2B is the author's decision.
+**FF14 at both budgets.** FF14 is trained twice, as separate runs: 32,500 steps (0.53B tokens) and 130,000 steps (2.13B, with the branches of §4.2). The 0.53B run is a separate run with the ladder's warmup, like W2, so it pairs with the existing SR2-NP-L8 (49.27). It takes a few GPU hours and runs before either L8 trunk, as the next GPU run after PMX-K16-NP (decided 2026-11-29; setup and build check in [FF14_Parameter_Matched_GPT2.md](FF14_Parameter_Matched_GPT2.md)): it gives the like-for-like comparison at 0.5B at once (CP16), and its settled number places CP14 and CP15 before the 2B runs land. It ran on 2026-11-29: 44.07, and CP16 misses (§6). FF14-T, the tied form, is the matched partner of the tied L8; whether it runs at 2B is the author's decision.
 
 **The parameter match by width (W640, superseded).** L8's untied input and output embeddings hold $2 \times 50{,}257 \times 384$, about 38.6M, parameters, so its body holds about 38M. A GPT-2 block holds $12 d^2$ parameters, so eight blocks match 38M at $d \approx 629$; width 640 gives 39.3M, and about 72M in total with its tied embedding. Width 640 at eight layers stays within the 8-to-16-layer range of the transformer baselines.
 
@@ -170,9 +170,11 @@ CP1 to CP10 proposed 2026-11-28 and 2026-11-29, **not confirmed**; each is confi
 | CP13 (withdrawn) | at 0.53B tokens, SR2-NP-L8 (49.27) is at most 1.02 times W512's settled perplexity | 25% |
 | CP14 | SR2-NP-L8-2B settles at most 1.02 times FF14-2B's settled perplexity | 35% |
 | CP15 | SR2-NP-L8-2B settles at or below FF14-2B | 20% |
-| CP16 | at 0.53B tokens, SR2-NP-L8 (49.27) is at most 1.02 times FF14's settled perplexity | 25% |
+| CP16 | at 0.53B tokens, SR2-NP-L8 (49.27) is at most 1.02 times FF14's settled perplexity | 25%; **MISS** (1.118; FF14 44.07) |
 
 **Reasoning.** CP1, CP2: the three readings of §2 span 0.961 to 1.019, and the GPT-2-like reading sits at the tolerance. CP3 is CP1 without the batch difference. CP4: W640 has about the same parameters and a transformer's per-parameter efficiency at these budgets; the conservative model is not expected to match it. CP5: four budgets give wide intervals on $\beta$. CP6: SR2-NP passes at two layers, and depth does not change the force's form. CP7: the tie cost 1.44% at two layers and 0.5B tokens. CP8: CP1 less the tie's expected cost. CP10: CP4 less the tie's cost. CP9: with more tokens the shared matrix has more data to serve both the input and the output, but the 0.53B branches warm up longer than the separate 0.5B runs, so the comparison is between branches of the same trunk. CP14 to CP16 keep CP11 to CP13's numbers. FF14 has 2.7 times W2's body and is expected to settle below W2, so it is harder to match than GPT-2-2B (CP1, CP2); how much a feed-forward widened this far gains is not known from any run here, so the numbers are not moved. CP16: SR2-NP-L8 is already 1.019 times W2; the call hits only if FF14 settles at 48.30 or above, at most 0.14% below W2, and a GPT-2 with 2.7 times W2's body is expected to do better than that.
+
+**CP16 scored, 2026-11-29.** FF14 settled at 44.07, so SR2-NP-L8 is 1.118 times it and CP16 misses by a wide margin: the call needed FF14 at 48.30 or above. The order of the two models reverses inside the decay: at the peak learning rate SR2-NP-L8 is 7 to 10% below FF14 (mean ratio 0.928 from step 15,000 to the decay start), and the decay gives FF14 0.381 nats against SR2-NP-L8's 0.184. For CP14 and CP15 this moves the question from the stable-phase level, where the conservative model is ahead, to the size of the decay gain at 2B. The decay branches of §4.2 measure both at the same budgets. CP14 and CP15 are unchanged and still unconfirmed.
 
 **How the outcomes read.** Against FF14, the like-for-like comparison: CP14 hit is parity at the same width, depth and parameter count; CP15 hit is a conservative model ahead of a transformer of the same width, depth and size, with the feed-forward shape the remaining difference. In the table below, "parameter-matched transformer" now means FF14 (CP15) where it said W640 (CP4).
 
@@ -194,7 +196,8 @@ CP1 to CP10 proposed 2026-11-28 and 2026-11-29, **not confirmed**; each is confi
 | SR2-NP-L8-T-2B, A100 80 GB, layer checkpointing off | about 87 h (the output product has the same size tied or untied) | 4 |
 | L8-T branches at 0.53B, 1.01B and 1.50B | about 44 h (80 GB) | 2 |
 | GPT-2-2B branches, and its trunk if it is rerun | about 11 h plus a few hours | 1 |
-| FF14 at 0.5B | about 4 h (estimated) | 1 |
+| FF14 at 0.5B | 3.9 h (ran 2026-11-29) | 1 |
+| L8-PMX-K16-NP at 0.5B, before the trunks (proposed) | 42 to 50 h (estimated, layer checkpointing on) | 2 to 3 |
 | FF14-2B with branches | about 18 h for the trunk, and a day in all (estimated) | 1 to 2 |
 | FF14-T-2B with branches, if run | about the same as FF14-2B | 1 to 2 |
 
@@ -210,7 +213,9 @@ CP1 to CP10 proposed 2026-11-28 and 2026-11-29, **not confirmed**; each is confi
 
 **Both L8 trunks with their branches** come to about 254 GPU hours, about 11 days on 80 GB cards with nothing else running; the two trunks alone about 174 hours.
 
-The GPU is serial. These arms queue behind, or between, the arms already queued (PMX-K16-NP, the SR2-L8 pair-force twin, SR2-NP-L4, N-live). The order is the author's decision when the plan is started.
+The GPU is serial. These arms queue behind, or between, the arms already queued (the SR2-L8 pair-force twin, SR2-NP-L4, N-live). The order is the author's decision when the plan is started.
+
+**Wells at depth before the trunks (proposed 2026-11-29).** L8-PMX-K16-NP, SR2-NP-L8 with the 16 exact wells, asks whether the wells' 7.3% at two layers survives at eight ([L8_PMX_K16_NP_Wells_at_Depth.md](L8_PMX_K16_NP_Wells_at_Depth.md), calls LW1 to LW4 confirmed by the author on 2026-11-29). If it does, the trunk recipe is weighed between the two before the trunks take their hours.
 
 ## 8. Before launch
 

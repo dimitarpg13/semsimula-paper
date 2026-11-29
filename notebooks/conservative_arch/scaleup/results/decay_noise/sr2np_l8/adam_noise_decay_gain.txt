@@ -1,0 +1,19 @@
+L8_s22500: step 22500  lr now 1.16e-03  val ppl 56.58
+   sum sqrt(v): all 831.7  vocab-sized 439.0  rest 392.7   G_pred = eta/4 * sum: all 0.250  rest 0.118   median |m|/sqrt(v) 0.133
+L8_best: step 31000  lr now 1.08e-04  val ppl 47.43
+   sum sqrt(v): all 841.6  vocab-sized 432.4  rest 409.2   G_pred = eta/4 * sum: all 0.252  rest 0.123   median |m|/sqrt(v) 0.146
+SR2NP_s22500: step 22500  lr now 1.16e-03  val ppl 67.28
+   sum sqrt(v): all 846.5  vocab-sized 465.9  rest 380.5   G_pred = eta/4 * sum: all 0.254  rest 0.114   median |m|/sqrt(v) 0.128
+
+sum sqrt(v) by tensor shape:
+             shape          L8_s22500            L8_best       SR2NP_s22500
+      (50257, 384)              438.0              431.5              464.9
+     (12288, 1920)              206.0              217.1              185.6
+      (3072, 1920)              108.5              117.9              123.5
+        (240, 384)               33.4               30.9               26.9
+       (1024, 384)               27.1               26.5               30.0
+       (8, 5, 384)                9.0                7.9                0.0
+       (2, 5, 384)                0.0                0.0                8.6
+         (8, 1920)                6.8                7.1                3.2
+          (12288,)                1.3                1.2                1.7
+          (50257,)                1.0                0.9                1.0

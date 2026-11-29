@@ -835,6 +835,8 @@ where $c_{ts} = A_{ts}$ is a constant. Each term $\phi(h_t - h_s)$ is a scalar f
 
 ---
 
+<a name="n-cm-content-xi"></a>
+
 ## 8. Alternative E: content-addressed $\xi$ pooling
 
 **Orthogonal to A-D.** Alternatives A through D all replace the *pair*

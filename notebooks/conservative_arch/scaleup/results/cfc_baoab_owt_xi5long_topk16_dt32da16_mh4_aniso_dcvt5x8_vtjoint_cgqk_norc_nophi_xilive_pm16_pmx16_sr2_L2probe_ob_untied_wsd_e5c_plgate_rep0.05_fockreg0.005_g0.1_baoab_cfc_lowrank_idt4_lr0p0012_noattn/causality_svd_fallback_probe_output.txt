@@ -1,0 +1,4 @@
+base: 4 svd calls, failures []
+draw 0: logits at <= 31: max |d| 0.000e+00, moved at 0 of 96 (sequence, position) pairs; 4 svd calls, failures []
+draw 1: logits at <= 31: max |d| 0.000e+00, moved at 0 of 96 (sequence, position) pairs; 4 svd calls, failures []
+draw 2: logits at <= 31: max |d| 1.526e-05, moved at 86 of 96 (sequence, position) pairs; 4 svd calls, failures [('FAIL', (3, 512, 32, 32), 'linalg.svd: (Batch element 795): The algorithm failed to converge because the input matrix is ill-conditioned or has too')]

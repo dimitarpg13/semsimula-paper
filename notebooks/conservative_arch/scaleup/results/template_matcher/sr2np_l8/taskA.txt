@@ -1,0 +1,11 @@
+l8 length  R1u 0.497 rank 0.412 twin 0.572 para 0.009 | known det 0.00 0.00 0.02 0.00 fires 0.019 | unseen det 0.00 0.00 0.02 0.00 fires 0.013
+l8 h0      R1u 0.500 rank 0.194 twin 0.522 para 0.000 | known det 0.00 0.00 0.00 0.00 fires 0.000 | unseen det 0.00 0.00 0.00 0.00 fires 0.000
+l8 h1      R1u 0.500 rank 0.455 twin 0.731 para 0.003 | known det 0.00 0.00 0.00 0.00 fires 0.000 | unseen det 0.00 0.00 0.00 0.00 fires 0.000
+l8 h2      R1u 0.499 rank 0.493 twin 0.734 para 0.022 | known det 0.00 0.00 0.00 0.00 fires 0.004 | unseen det 0.00 0.00 0.00 0.00 fires 0.003
+l8 h3      R1u 0.492 rank 0.516 twin 0.728 para 0.022 | known det 0.00 0.00 0.00 0.00 fires 0.021 | unseen det 0.00 0.00 0.00 0.00 fires 0.017
+l8 h4      R1u 0.479 rank 0.546 twin 0.733 para 0.033 | known det 0.00 0.00 0.00 0.00 fires 0.030 | unseen det 0.00 0.00 0.00 0.00 fires 0.045
+l8 h5      R1u 0.474 rank 0.570 twin 0.740 para 0.031 | known det 0.00 0.00 0.00 0.00 fires 0.023 | unseen det 0.00 0.00 0.00 0.00 fires 0.055
+l8 h6      R1u 0.473 rank 0.539 twin 0.752 para 0.017 | known det 0.00 0.00 0.00 0.00 fires 0.042 | unseen det 0.00 0.00 0.00 0.00 fires 0.057
+l8 h7      R1u 0.479 rank 0.575 twin 0.746 para 0.019 | known det 0.00 0.00 0.00 0.00 fires 0.056 | unseen det 0.00 0.00 0.00 0.00 fires 0.045
+l8 h8      R1u 0.484 rank 0.584 twin 0.750 para 0.015 | known det 0.00 0.00 0.00 0.00 fires 0.029 | unseen det 0.00 0.00 0.00 0.00 fires 0.035
+l8 states  R1u 0.476 rank 0.560 twin 0.743 para 0.030 | known det 0.00 0.00 0.00 0.00 fires 0.054 | unseen det 0.00 0.00 0.00 0.00 fires 0.052

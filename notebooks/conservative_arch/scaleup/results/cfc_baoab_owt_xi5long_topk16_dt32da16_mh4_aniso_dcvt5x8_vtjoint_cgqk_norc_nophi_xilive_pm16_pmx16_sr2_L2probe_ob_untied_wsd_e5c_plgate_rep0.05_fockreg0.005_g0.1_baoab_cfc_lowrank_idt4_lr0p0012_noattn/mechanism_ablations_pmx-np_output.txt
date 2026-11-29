@@ -1,0 +1,10 @@
+MECHANISM ABLATIONS: pmx  K = 16  (pm16_pmx16_sr2, best checkpoint; 4 x 4 x 512 tokens, batch seed 20261009)
+   base perplexity 55.24   xi channel alphas [0.366, 0.508, 0.88, 0.982, 0.997]
+   xi_swap       perplexity   5850.28   change +10489.74%  (per-sequence spread 49.07%, n = 16)
+   xi_posmean    perplexity   1913.57   change +3363.81%  (per-sequence spread 40.90%, n = 16)
+   vphi_off      perplexity     55.24   change    +0.00%  (per-sequence spread 0.00%, n = 16)
+   wells_swap    perplexity     55.24   change    -0.00%  (per-sequence spread 0.20%, n = 16)
+   wells_off     perplexity    138.35   change  +150.43%  (per-sequence spread 24.06%, n = 16)
+   content_swap  perplexity   5858.11   change +10503.91%  (per-sequence spread 49.18%, n = 16)
+   xi_ctx_swap   perplexity    247.34   change  +347.71%  (per-sequence spread 45.00%, n = 16)
+   xi_ctx_posmean perplexity    111.13   change  +101.15%  (per-sequence spread 27.79%, n = 16)
