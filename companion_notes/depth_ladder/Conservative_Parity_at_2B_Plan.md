@@ -1,0 +1,360 @@
+# A Conservative Model at Parity with GPT-2 at 2B Tokens: Plan
+
+**Status.** Draft plan, 2026-11-28. On 2026-11-29 the author decided to run SR2-NP-L8 at 2B tokens twice, once with untied embeddings and once with tied embeddings (§4.1), and named FF14, a GPT-2 at eight layers and width 384 whose feed-forward layers are 14 times the width instead of 4, as the transformer the L8 runs are compared against: it matches the untied L8 in width, depth, embeddings and total parameters, and therefore also in the parameters between the embedding and the head (§4.1, Appendix A). FF14 at 0.53B tokens is the next GPU run, after PMX-K16-NP. It replaces W512 (width 512, untied), named earlier the same day and dropped before it ran: the author ruled that the comparison keeps the semantic space at 384. The calls written against W512 (CP11 to CP13) were confirmed and are withdrawn unscored with it; the same predictions against FF14 (CP14 to CP16, §6) are proposed and not yet confirmed, as are CP1 to CP10. The runs reverse the decision of 2026-11-25 (no 2B-token runs in the depth series) for these arms only. That decision was taken for the template readings; this plan is about the language model.
+
+**The question.** Is a truly conservative language model, at the same depth and width as the matched GPT-2, at least as good as it after 2B training tokens on OpenWebText, and as good as a GPT-2 of the same width, depth and number of parameters (FF14, §4.1)? And if it overtakes GPT-2 there, does the evidence support that it stays ahead at 4B, 6B or 8B tokens?
+
+## Contents
+
+- [1. Where it starts: SR2-NP-L8 at 0.5B tokens](#1-where-it-starts-sr2-np-l8-at-05b-tokens)
+- [2. What 2B tokens could give](#2-what-2b-tokens-could-give)
+- [3. What a win at 2B would and would not show](#3-what-a-win-at-2b-would-and-would-not-show)
+- [4. The arms](#4-the-arms)
+- [5. What the claim needs](#5-what-the-claim-needs)
+- [6. Proposed calls](#6-proposed-calls)
+- [7. Cost and queue](#7-cost-and-queue)
+- [8. Before launch](#8-before-launch)
+- [9. The link to the template work](#9-the-link-to-the-template-work)
+- [10. Why the conservative core comes this close: the context-mixing hypothesis](#10-why-the-conservative-core-comes-this-close-the-context-mixing-hypothesis)
+- [Appendix A. Parameter-matched GPT-2 widths](#appendix-a-parameter-matched-gpt-2-widths)
+
+## 1. Where it starts: SR2-NP-L8 at 0.5B tokens
+
+SR2-NP-L8 is the conservative second-order core SR2 without the pair force, at eight layers: SR2-NP's configuration with only the number of layers changed, so the integration step is 1 instead of 4 and the total integration time is the same. It finished on 2026-11-28 (32,500 steps, 0.53B tokens). **Settled 49.27**, the mean of the last three evals.
+
+| model | layers | parameters | settled at 0.5B | ratio to W2 |
+| --- | ---: | ---: | ---: | ---: |
+| SR2-NP | 2 | 76.4M | 58.51 | 1.210 |
+| SR2-NP-L8 | 8 | 76.6M | 49.27 | 1.019 |
+| matched GPT-2, W2 | 8 | 33.7M | 48.37 | 1 |
+
+- **Depth.** Against SR2-NP the ratio is about 0.84 at every eval from step 10,000 to the end. The layers share their weights, so depth adds steps, not parameters.
+- **Against GPT-2.** L8 led W2 in the stable phase of the schedule (about 0.87 of W2's perplexity at steps 20,000 to 25,000). W2 gained more in the decay and ends 1.9% ahead. The ladder and W2 are evaluated on different batches, so only the settled numbers are compared, not the curves.
+- **The best checkpoint is batch-selected.** The best eval, 47.43 at step 31,000, is an easy eval batch: every ladder run dips about 3% at that step (F3.1-NP, SR2-TE, SR2-NP-CFDP, FO-b-PMX-K16-NP). The settled number is the result.
+- **Conservative, as measured.** SR2-NP-L8 passes the conservativity test on its trained weights in all eight layers: at fixed context, the antisymmetric part of the force's Jacobian is at most $9.1 \times 10^{-7}$ and the loop work at most $4.6 \times 10^{-7}$, the float32 floor, as for SR2-NP in both of its layers ([conservativity_test_output.txt](../../notebooks/conservative_arch/scaleup/results/cfc_baoab_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_nophi_xilive_sr2_L8probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_lr0p0012_noattn/conservativity_test_output.txt)). There is no pair force, no reverse channel and no attention. The causality check is clean too (leak tax $+7.3 \times 10^{-7}$).
+
+## 2. What 2B tokens could give
+
+The 2B-token budget is SR2-2B's: 130,000 steps of 32 sequences of 512 tokens, 2.13B tokens. Two models already have both budgets:
+
+| model | settled at 0.5B | settled at 2B | change |
+| --- | ---: | ---: | ---: |
+| SR2 (2 layers) | 58.32 | 48.58 | −16.7% |
+| GPT-2 (8 layers, width 384) | 48.37 | 42.69 | −11.7% |
+
+Three ways to carry L8 from 0.5B to 2B:
+
+| assumption | L8 at 2B | ratio to GPT-2 at 2B |
+| --- | ---: | ---: |
+| it gains what GPT-2 gained | 43.5 | 1.019 |
+| the gap to GPT-2 shrinks as SR2's did | 43.2 | 1.013 |
+| it gains what SR2 gained | 41.0 | 0.961 |
+
+The middle row: SR2's log gap to GPT-2 fell from 0.187 at 0.5B to 0.129 at 2B, a factor of 0.69; the same factor on L8's log gap of 0.018 gives 1.013. Parity or better is likely, and a slight loss is possible.
+
+**The third row is the main reason for the run.** If L8 gains what SR2 gained, it ends below GPT-2 at 2B: a conservative model ahead of a transformer of the same depth and width at the same tokens. If that held at larger budgets, the conservative model would be the better one at 4B, 6B or 8B tokens. Section 3 sets out what it takes to show that.
+
+## 3. What a win at 2B would and would not show
+
+A win at 2B would not by itself show that the conservative model stays ahead at 4B to 8B. Two reasons, both testable.
+
+**3.1 A faster gain is partly the starting point and partly the size.**
+
+- SR2 gained 16.7% against GPT-2's 11.7%, but it started much further behind (1.206 of GPT-2). A model further from its limit has more left to gain.
+- L8 has 76.6M parameters, GPT-2 33.7M (14.2M outside the embedding). By the usual rule of thumb of about 20 training tokens per parameter, GPT-2 is past its token-optimal budget at 2B (about 0.7B) and its returns are flattening; L8's is about 1.5B.
+- So at 4B to 8B a 76M model is expected to pull away from a 34M one whatever its architecture. A crossover at 2B followed by a widening gap is what a parameter effect alone would produce. It would not show that the conservative dynamics scale better.
+
+The control that separates the two is a parameter-matched GPT-2 at the same width and depth (arm FF14, §4).
+
+**3.2 Two budgets per model are not a trend.** To argue about 4B to 8B, each model needs a fitted curve,
+
+$$
+L(D) = E + B D^{-\beta},
+$$
+
+with $L$ the validation loss, $D$ the number of training tokens, $E$ the loss the model would reach with unlimited data, and $B$, $\beta$ the size and the rate of the gain from more data. The question is then whether the two models' curves diverge, through a larger $\beta$ or a lower $E$ for the conservative model, or only sit at an offset. A curve needs at least four budgets per model. The schedule makes this cheap (§4.2).
+
+**3.3 What a win would mean, stated carefully.**
+
+- On its own: a conservative model at the same depth and width reaches the transformer's perplexity at 2B tokens and passes it. That is publishable on its own, with the interpretability that comes with the model.
+- With the parameter-matched GPT-2 and the fitted curves: the stronger statement about 4B to 8B tokens, backed by evidence rather than extrapolation.
+- In every form: the per-step compute is stated, about eight times GPT-2's (§7). A reader will ask what GPT-2 does with the same GPU hours.
+
+## 4. The arms
+
+### 4.1 The main runs
+
+| arm | what | tokens | status |
+| --- | --- | ---: | --- |
+| SR2-NP-L8-2B | SR2-NP-L8 at 130,000 steps; untied embeddings, as at 0.5B | 2.13B | to run |
+| SR2-NP-L8-T-2B | the same with tied input and output embeddings (`TIE_EMBEDDINGS = True`, output bias kept), as SR2-NP-T | 2.13B | to run |
+| **FF14-2B** | **the comparison for the untied L8:** GPT-2 at 8 layers and width 384 (6 heads of 64) with feed-forward width 5,376 (14 times the width) and untied embeddings, 76,614,144 parameters (1.0003 times the untied L8); W2's recipe otherwise | 2.13B | to run |
+| FF14 | the same at 32,500 steps | 0.53B | to run: next GPU run |
+| FF14-T-2B | FF14 with tied embeddings, 57,315,456 parameters (1.0004 times the tied L8): the comparison for the tied L8 | 2.13B | proposed; the author decides |
+| GPT-2-2B | the matched GPT-2 (8 layers, width 384, peak learning rate 1.2e-3): the same width as L8 | 2.13B | done: settled 42.69 |
+| W640-2B | GPT-2 at 8 layers and width 640 (10 heads of 64), matched to L8's non-embedding parameters | 2.13B | superseded by FF14 |
+| W640 | the same at 32,500 steps | 0.53B | superseded by FF14 |
+| W512, W512-2B | GPT-2 at 8 layers and width 512, untied, matched to the untied L8's total | 0.53B, 2.13B | dropped before running |
+
+**Three GPT-2 references, each matching L8 in one respect.**
+
+| reference | matches the untied L8 in | does not match |
+| --- | --- | --- |
+| GPT-2-2B (width 384, tied) | depth and width, the semantic space of 384 | parameters: 33.7M against 76.6M |
+| **FF14-2B (width 384, feed-forward 5,376, untied)** | width, depth, untied embeddings, total parameters (76.61M against 76.59M), the body (37.82M against 38.00M) | the shape of the feed-forward layers (14 times the width, against GPT-2's usual 4) |
+| W640-2B (width 640, tied; superseded) | depth, the body (39.4M against about 38.0M) | width; total parameters (71.9M) |
+| W512-2B (width 512, untied; dropped) | depth, untied embeddings, total parameters (77.0M against 76.6M) | width; the body (25.2M against about 38.0M) |
+
+**FF14 is the comparison for both L8 runs.** It keeps GPT-2's width of 384, the semantic space L8 works in, and its depth of 8, and widens only the inner layer of each feed-forward block, from 1,536 to 5,376. At width 384 GPT-2's embedding matrices are exactly as large as L8's, so matching the total also matches the parameters between the embedding and the head: 37.82M against L8's 38.00M (FF14 counts its position embedding there; L8 has none). Untied, FF14 matches the untied L8 to 0.03%; tied, the same model matches the tied L8 to 0.04%. If L8 is ahead of FF14, neither the parameter count nor the width explains it. Width 5,373 would match exactly; 5,376 is 14 times 384.
+
+- **What differs is the shape.** A feed-forward 14 times the width is far from GPT-2's usual 4. At a fixed parameter count the shape of a transformer is generally found to matter much less than its size, but 14 lies outside the range usually studied, so FF14 is a parameter control, not a tuned baseline.
+- **Why not W512 or W640.** Both change the width. W512 matched the total and not the body; W640 the body and not the total; no width matches both (Appendix A). The author ruled on 2026-11-29 that the comparison keeps the semantic space at 384, so W512 was dropped before it ran and W640 is superseded by FF14, which matches both.
+- **GPT-2-2B stays the reference** at L8's width with GPT-2's own shape and size.
+
+**FF14 at both budgets.** FF14 is trained twice, as separate runs: 32,500 steps (0.53B tokens) and 130,000 steps (2.13B, with the branches of §4.2). The 0.53B run is a separate run with the ladder's warmup, like W2, so it pairs with the existing SR2-NP-L8 (49.27). It takes a few GPU hours and runs before either L8 trunk, as the next GPU run after PMX-K16-NP (decided 2026-11-29; setup and build check in [FF14_Parameter_Matched_GPT2.md](FF14_Parameter_Matched_GPT2.md)): it gives the like-for-like comparison at 0.5B at once (CP16), and its settled number places CP14 and CP15 before the 2B runs land. FF14-T, the tied form, is the matched partner of the tied L8; whether it runs at 2B is the author's decision.
+
+**The parameter match by width (W640, superseded).** L8's untied input and output embeddings hold $2 \times 50{,}257 \times 384$, about 38.6M, parameters, so its body holds about 38M. A GPT-2 block holds $12 d^2$ parameters, so eight blocks match 38M at $d \approx 629$; width 640 gives 39.3M, and about 72M in total with its tied embedding. Width 640 at eight layers stays within the 8-to-16-layer range of the transformer baselines.
+
+**W640 would have served both L8 runs, as FF14 now does.** Tying changes only the embeddings, so the untied and the tied L8 have the same body, and W640 matches both there. In total parameters it sits between them: its embedding is wider (640 against 384), so it holds about 71.9M, against 76.6M untied and 57.3M tied. A GPT-2 matched to the tied L8 in total parameters would need width about 554, which matches neither body nor total of anything else in the plan; it is not run.
+
+**Both embeddings, untied and tied.** The untied input and output embeddings hold $50{,}257 \times 384 = 19{,}298{,}688$ parameters more than tied ones. Tied, L8 holds 57,295,369 parameters (SR2-NP-L8's 76,594,057 less one embedding matrix; to be confirmed by the CPU build). At two layers, tying cost 1.44% (SR2-NP-T 59.35 against SR2-NP 58.51), so it makes parity harder. Both are run:
+
+- **Untied** continues the 0.5B result (49.27) and is the model most likely to reach parity.
+- **Tied** treats the embeddings as GPT-2 does, so the two models differ in what sits between the embedding and the head and in nothing else at the ends. It closes part of the parameter gap: 57.3M against 33.7M in total, instead of 76.6M. It does not close the body gap, about 38M against 14.2M; FF14-T, the tied FF14, closes both.
+- **The pair shows what the tie costs at depth and with tokens.** The tie's cost has been measured only at two layers and 0.5B tokens.
+
+No tied L8 exists at 0.5B, so the tied run takes the 0.53B branch (§4.2) as well: without it, the tie's cost at 0.5B and eight layers is unknown.
+
+### 4.2 The decay branches
+
+The schedule is warmup, stable and decay (WSD): with `WSD_WARMUP_FRAC = 0.05` and `WSD_STABLE_FRAC = 0.60`, the 130,000-step run warms up to step 6,500, holds the peak learning rate to step 84,500, and decays to step 130,000. A model in the stable phase can be branched: from a trunk checkpoint at step $b$, decay to a total of $T = b / 0.65$ steps, so the branch's decay is the same 35% of its length as in the main runs.
+
+| branch point | total steps | tokens | decay steps |
+| ---: | ---: | ---: | ---: |
+| 21,125 | 32,500 | 0.53B | 11,375 |
+| 40,000 | 61,538 | 1.01B | 21,538 |
+| 59,500 | 91,538 | 1.50B | 32,038 |
+
+Every branch point has to fall before step 84,500, where the trunk's decay begins; that holds for any branch total up to 130,000 steps, so every budget up to 2.13B is available from this trunk. With the main run this gives four budgets per model: 0.53B, 1.01B, 1.50B and 2.13B. The 0.53B branch differs from the separate 0.5B run only in its warmup (6,500 steps against 1,625), so it doubles as a check that the separate 0.5B runs can stand in for it. It is optional for L8, whose 0.5B run exists.
+
+**The branches are planned before the trunk is launched.** Saving the trunk at the branch points costs nothing before the run and cannot be done after it: a trunk that has passed a branch point without a snapshot cannot be branched there.
+
+Each model gets the same branches, with the same decay fraction. For GPT-2-2B, the saved checkpoints (steps 25,000, 75,000, 100,000, 125,000) do not include 40,000 and 59,500, and its warmup has to be checked against these step numbers; if they do not fit, its trunk is rerun with snapshots (about 11 hours).
+
+## 5. What the claim needs
+
+1. **A tolerance written before the run.** "No worse" means settled at most 1.02 times the reference's: at most 43.54 against GPT-2-2B, and at most 1.02 times FF14-2B's settled number once it exists. For the $L = 4$ live arm the book called 1.006 parity within eval noise, and the ladder's eval scatter is about 2%.
+2. **All models scored on the same tokens.** After training, each final checkpoint (both L8 runs, GPT-2-2B and FF14-2B, and FF14-T-2B if it runs) is evaluated on one held-out set of identical windows (512 tokens each, from the OpenWebText validation split), and the ratio is reported with an interval from resampling the windows. This removes the eval-batch difference of §1.
+3. **The conservativity test on the trained checkpoints**, at 0.5B and at 2B: every layer, at fixed context, asymmetry and loop at the float32 floor, as for SR2-NP. "Truly conservative" is then measured, not assumed.
+4. **Parameters and compute in the same sentence as the result.** Against GPT-2-2B depth and width are matched and parameters are not (76.6M against 33.7M); against FF14-2B width, depth and parameters are matched and the feed-forward shape is not. The per-step cost is about eight times GPT-2's at width 384.
+5. **One seed per arm**, stated.
+
+## 6. Proposed calls
+
+CP1 to CP10 proposed 2026-11-28 and 2026-11-29, **not confirmed**; each is confirmed or revised by the author before SR2-NP-L8-2B is launched. **CP11 to CP13 were proposed and confirmed by the author on 2026-11-29 against W512, and withdrawn unscored the same day when W512 was dropped before it ran.** CP14 to CP16 carry the same predictions over to FF14, proposed 2026-11-29 and not yet confirmed. CP4 and CP10, against W640, lapse with it.
+
+| id | prediction | proposed |
+| --- | --- | ---: |
+| CP1 | SR2-NP-L8-2B settles at most 1.02 times GPT-2-2B's settled perplexity (at most 43.54) | 60% |
+| CP2 | SR2-NP-L8-2B settles below GPT-2-2B (below 42.69) | 40% |
+| CP3 | on identical held-out tokens, the ratio of SR2-NP-L8-2B to GPT-2-2B has the upper end of its interval at most 1.02 | 50% |
+| CP4 (lapsed with W640) | SR2-NP-L8-2B settles at or below W640-2B | 15% |
+| CP5 | over the four budgets, the fitted rate of gain from data of SR2-NP-L8 is larger than GPT-2's, with the interval of the difference above zero | 35% |
+| CP6 | the SR2-NP-L8-2B checkpoint passes the conservativity test in every layer | 95% |
+| CP7 | the tie costs less than 2% at 2B: SR2-NP-L8-T-2B settles at most 1.02 times SR2-NP-L8-2B | 65% |
+| CP8 | SR2-NP-L8-T-2B settles at most 1.02 times GPT-2-2B's settled perplexity (at most 43.54) | 40% |
+| CP9 | the tie costs less at 2B than at 0.53B: the tied-to-untied ratio of the 2B runs is below that of their 0.53B branches | 55% |
+| CP10 (lapsed with W640) | SR2-NP-L8-T-2B settles at or below W640-2B | 10% |
+| CP11 (withdrawn) | SR2-NP-L8-2B settles at most 1.02 times W512-2B's settled perplexity | 35% |
+| CP12 (withdrawn) | SR2-NP-L8-2B settles at or below W512-2B | 20% |
+| CP13 (withdrawn) | at 0.53B tokens, SR2-NP-L8 (49.27) is at most 1.02 times W512's settled perplexity | 25% |
+| CP14 | SR2-NP-L8-2B settles at most 1.02 times FF14-2B's settled perplexity | 35% |
+| CP15 | SR2-NP-L8-2B settles at or below FF14-2B | 20% |
+| CP16 | at 0.53B tokens, SR2-NP-L8 (49.27) is at most 1.02 times FF14's settled perplexity | 25% |
+
+**Reasoning.** CP1, CP2: the three readings of §2 span 0.961 to 1.019, and the GPT-2-like reading sits at the tolerance. CP3 is CP1 without the batch difference. CP4: W640 has about the same parameters and a transformer's per-parameter efficiency at these budgets; the conservative model is not expected to match it. CP5: four budgets give wide intervals on $\beta$. CP6: SR2-NP passes at two layers, and depth does not change the force's form. CP7: the tie cost 1.44% at two layers and 0.5B tokens. CP8: CP1 less the tie's expected cost. CP10: CP4 less the tie's cost. CP9: with more tokens the shared matrix has more data to serve both the input and the output, but the 0.53B branches warm up longer than the separate 0.5B runs, so the comparison is between branches of the same trunk. CP14 to CP16 keep CP11 to CP13's numbers. FF14 has 2.7 times W2's body and is expected to settle below W2, so it is harder to match than GPT-2-2B (CP1, CP2); how much a feed-forward widened this far gains is not known from any run here, so the numbers are not moved. CP16: SR2-NP-L8 is already 1.019 times W2; the call hits only if FF14 settles at 48.30 or above, at most 0.14% below W2, and a GPT-2 with 2.7 times W2's body is expected to do better than that.
+
+**How the outcomes read.** Against FF14, the like-for-like comparison: CP14 hit is parity at the same width, depth and parameter count; CP15 hit is a conservative model ahead of a transformer of the same width, depth and size, with the feed-forward shape the remaining difference. In the table below, "parameter-matched transformer" now means FF14 (CP15) where it said W640 (CP4).
+
+| outcome | reading |
+| --- | --- |
+| CP1 hit, CP2 miss | parity at matched depth and width at 2B; the book's parity statement extends from 0.5B to 2B |
+| CP2 hit, CP4 and CP5 miss | ahead at 2B, explained by size; no claim about 4B to 8B |
+| CP2 and CP5 hit, CP4 miss | the conservative curve falls faster than the same-size-in-depth transformer's; the 4B-to-8B case rests on the curves, with the parameter confound stated |
+| CP2, CP4 and CP5 hit | ahead of a parameter-matched transformer and on a steeper curve: the strong claim |
+| CP1 miss | the 0.5B parity does not carry to 2B at this depth |
+
+## 7. Cost and queue
+
+| arm | GPU time | Colab sessions |
+| --- | --- | --- |
+| SR2-NP-L8-2B, A100 80 GB, layer checkpointing off | about 87 h | 4 |
+| SR2-NP-L8-2B, A100 40 GB, layer checkpointing on | about 129 h | 6 |
+| L8 branches at 1.01B and 1.50B | about 36 h (80 GB) | 2 |
+| SR2-NP-L8-T-2B, A100 80 GB, layer checkpointing off | about 87 h (the output product has the same size tied or untied) | 4 |
+| L8-T branches at 0.53B, 1.01B and 1.50B | about 44 h (80 GB) | 2 |
+| GPT-2-2B branches, and its trunk if it is rerun | about 11 h plus a few hours | 1 |
+| FF14 at 0.5B | about 4 h (estimated) | 1 |
+| FF14-2B with branches | about 18 h for the trunk, and a day in all (estimated) | 1 to 2 |
+| FF14-T-2B with branches, if run | about the same as FF14-2B | 1 to 2 |
+
+**How the main run's hours are derived.**
+
+- **Steps.** 2B tokens is SR2-2B's budget: 130,000 steps of 32 sequences of 512 tokens, 2.13B tokens, four times the 32,500 steps of SR2-NP-L8.
+- **Speed, measured on SR2-NP-L8, evals and checkpoint saves included.** Session 2 (A100 80 GB, layer checkpointing off): 9,135 steps in 22,107 s, so 2.42 seconds per step; training alone is 2.26, and each eval and save every 500 steps adds about 75 s. Session 1 (checkpointing on): 23,500 steps in 84,101 s, so 3.58 seconds per step.
+- **Totals.** 130,000 steps at 2.42 s is about 87 h; at 3.58 s about 129 h.
+- **Colab sessions.** A session is capped at 24 h, of which about 23.5 h train after the autosave and the resume. On 80 GB cards the run takes 4 sessions (three full, one of about 16 h); on 40 GB cards 6. The card is not chosen, so a mix lands in between: 4 to 6 sessions, or 4 to 6 days of GPU time with nothing else running.
+- **Against GPT-2.** GPT-2 at width 384 runs 0.30 seconds per step (2B tokens in 10.75 h), so the conservative model costs about eight times as much per step. FF14's times are estimates from its size: per token it does about 1.7 times W2's matrix work (37.8M block and 19.3M output parameters, against 14.2M and 19.3M).
+
+**What is already known at these budgets.** SR2-NP-L8 at 0.5B tokens (49.27) is already close to SR2-2B, two layers at 2.13B tokens (48.58). GPT-2 at 2B settled at 42.69.
+
+**Both L8 trunks with their branches** come to about 254 GPU hours, about 11 days on 80 GB cards with nothing else running; the two trunks alone about 174 hours.
+
+The GPU is serial. These arms queue behind, or between, the arms already queued (PMX-K16-NP, the SR2-L8 pair-force twin, SR2-NP-L4, N-live). The order is the author's decision when the plan is started.
+
+## 8. Before launch
+
+- **Cell 0.** SR2-NP-L8's (`REVERSE_CHANNEL = False`, `XI_GRAD_PATH = 'live'`, `LOWRANK_DAMPED_FLOW = True`, `PAIR_POTENTIAL = 'none'`, `LADDER_L = 8`) with SR2-2B's 130,000 steps. To be checked line by line against SR2-2B's actual Cell 0 and against SR2-NP-L8's session 1. Layer checkpointing follows the card: off on 80 GB, on on 40 GB, and a resume uses the setting the session it resumes was trained with.
+- **Snapshots** at the branch points (steps 21,125, 40,000 and 59,500), set before launch: the trunk passes them once. The notebook's `SNAPSHOT_STEPS` does not serve: its snapshots are weights only, with no optimizer state, so they cannot feed a resume, and each step must be a multiple of the eval interval of 500, which 21,125 is not. A branch needs a full checkpoint (model and AdamW state) kept for good at each branch point: new code, checked on the CPU. The 21,125 branch is optional for L8 (§4.2); 40,000 and 59,500 are multiples of 500.
+- **A branch option** in the notebook: resume a trunk checkpoint at step $b$ with the schedule overridden (stable phase ends at $b$, total $T$). The schedule is now computed from fractions of the total, so this is new code, with a CPU check that the learning rate follows the intended curve.
+- **FF14's Cell 0** in `colab_matched_gpt2_baseline_openwebtext.ipynb`: `D_FF = 5376`, `TIE_EMBEDDINGS = False`, with W2's `LR = 1.2e-3` and `LR_SCHEDULE = 'wsd'`, and `TOTAL_STEPS = 130_000` for the 2B run. The notebook's tag now carries the feed-forward width when it is not 4 times the model width (2026-11-29; every existing tag unchanged), so FF14 gets its own folders (`_d384_L8_h6_untied_ff5376_wsd_lr0p0012` at 0.53B). The counts, 76,614,144 untied and 57,315,456 tied, were confirmed by the CPU build of 2026-11-29. The peak learning rate was swept for the usual feed-forward width; whether to check it for FF14 is open.
+- **GPT-2 branch checkpoints.** The GPT-2 notebook saves full checkpoints (model and optimizer) every `CKPT_INTERVAL = 25_000` steps, which miss 21,125, 40,000 and 59,500. The branch points are added as explicit steps for FF14 (and FF14-T) and a GPT-2-2B rerun. A branch is then a resume of that checkpoint with `TOTAL_STEPS = SCHEDULE_STEPS` set to the branch's total, if the resume follows the schedule of the new total; to be checked on the CPU.
+- **The same-token evaluation script** (§5, item 2), written and checked on W2 and SR2-NP-L8 at 0.5B before any 2B result exists.
+- **The calls of §6 confirmed.**
+
+## 9. The link to the template work
+
+The plan is about the language model, but the same checkpoint would serve the template line, and the template line has its own questions about tokens. They are recorded here so that the decision to launch weighs both.
+
+### 9.1 Do more tokens help the template readings?
+
+Not shown so far; the evidence points the other way, and it can be tested on the CPU before any GPU time is spent.
+
+- **At two layers, more tokens did not improve the readings.** SR2 went from 58.32 at 0.5B tokens to 48.58 at 2B, 17% in perplexity, yet the logic figures and the geometry matcher showed SR2-2B no better than SR2. That is the basis of the decision of 2026-11-25.
+- **What has helped so far looks like depth, not tokens.** In task B the only hits came from the deeper models at 0.5B tokens: GPT-2 W2 after layer 7 (0.896) and L4 after layer 3 (0.625); the two-layer models stayed at chance ([Task_B_Results.md](../semantic_templates/Task_B_Results.md)).
+- **SR2-NP-L8 at 0.5B has not been read yet.** DL1 to DL5 and GA3 ([Depth_and_Architecture_Battery.md](../semantic_templates/Depth_and_Architecture_Battery.md)) say whether depth helps the readings at all on this recipe. If it does not, 2B tokens are unlikely to rescue it.
+
+### 9.2 The well-frame matcher and the token count
+
+The well-frame matcher reads, for each well of a layer's bank, the share, the radius, the stiff coordinates and their change over the step ([Template_Matchers_on_the_Dynamics.md](../semantic_templates/Template_Matchers_on_the_Dynamics.md), §3 and §3.1). The expectation behind it: with enough training tokens, the wells settle where they belong and the coordinates become meaningful.
+
+**What was actually tested.**
+
+- **The token budget.** The dynamics matchers (TD1 to TD5) were scored on SR2-2B, at 2.13B tokens, not on a 0.5B model. The well-frame matcher missed both of its calls there: on unseen wordings it fell 0.141 below the embedding (TD3), and on paraphrases it gained 0.081, short of the 0.10 mark (TD4). So too few tokens do not explain the miss, unless 2B is still too few.
+- **The premises.** All five calls used verbatim premises, where the words decide. The embedding sees the words directly, so a dynamics reading can only add noise to them. That is the worst place to look for value in the well frame.
+
+**Where the expectation should show, and has not been tested.** Where the words cannot help: the state at "Therefore" in task A, the B-logic control and task B. On those tests only the layer states have been read; the dynamics note lists the well-frame reading there as open (§9.3 of that note). There is a reason to expect it to do well there: the well centres are not fixed places. The centre of well $k$ at layer $\ell$ is
+
+$$
+\mu_k = W_k (\xi + c_{\ell}) + b_k ,
+$$
+
+so it moves with the context $\xi$. "The wells in their rightful place" means the place this context puts them, and the stiff coordinates $u_k$ measure the token relative to the context, which is what the binding tests need.
+
+**What argues against more tokens alone fixing it.**
+
+- **The trained banks use few wells.** Every layer after the first puts its weight on one or two of its eight wells; layer 0 on three to eight ([Minimum_Well_Count_for_Conservative_Models.md](../Minimum_Well_Count_for_Conservative_Models.md), §2). A frame dominated by one well carries about one well's coordinates, whatever the training length.
+- **Training widens the use a little.** Layer 1 needs 8 well directions at 0.5B tokens and 12 at the end of the 2B decay; layer 0 fills its 32 at both budgets ([Well_Screen_and_Precision.md](Well_Screen_and_Precision.md)). Tokens help, modestly.
+- **The objective does not change.** The next-token loss does not reward wells at semantic landmarks. More tokens refine the wells in the direction that loss wants, which need not be semantic.
+
+### 9.3 Two CPU tests, and how they decide
+
+1. **The battery on GPT-2-2B against W2.** The 2B checkpoint is local (`semsimula_matched_gpt2_baseline_owt_2B_tokens`), with exactly W2's architecture (8 layers, width 384, peak learning rate 1.2e-3, batch 32) and only the token count changed. The GPT-2 extraction path exists, so it is a few hours of CPU, and it measures what 4 times the tokens does to the readings of an eight-layer model.
+2. **The well frame at "Therefore" on SR2 against SR2-2B.** The same architecture, 4 times the tokens, read on the task A premises, the B-logic control and task B, against the state at "Therefore" on the same premises. The vector extraction keeps only the states, so this needs a re-extraction: a one-line change in `template_vectors_extract.py` to keep the well-frame (and displacement) kinds, then about two runs per model with the existing readers, a few hours of CPU per model, one model at a time.
+
+**How they decide.**
+
+| outcome | reading |
+| --- | --- |
+| GPT-2-2B reads clearly better than W2, above all on task B and the B-logic twin | more tokens matter at this depth; SR2-NP-L8-2B is worth its GPU time for the templates too |
+| GPT-2-2B reads no better than W2 | the 0.5B decision stands for the templates; the GPU time goes to the queued arms, and the run is justified by the parity question alone |
+| the well frame improves from 0.5B to 2B and approaches or beats the state | first support for the well-frame expectation; the 4B revisit and SR2-NP-L8-2B become well motivated for it |
+| the well frame stays below the state at both budgets | the context sits in the states and the wells only pass it on, as the dynamics note reads now |
+
+**The same checkpoint serves both lines.** SR2-NP-L8-2B gives the parity result and a deep model at 2B tokens for the well-frame reading. The rule for revisiting the well frames names SR2 or PMX at 4B tokens (the dynamics note, §3), so 2B is an early look, not that revisit. Both CPU tests can run on the template line at any time, and test 2 can run while the plan's arms train.
+
+## 10. Why the conservative core comes this close: the context-mixing hypothesis
+
+**The turn.** For most of the programme the conservative models were expected to stay well behind attention, for lack of expressivity: the Conservative Obstruction Theorem (book, Theorem 87) shows that no scalar potential on the tokens alone gives attention's asymmetric, content-decoupled, normalised routing, and the first conservative models settled 4 to 5 times above a parameter-matched GPT-2 on OpenWebText. The SR2-2B run (1.14 times GPT-2 at two layers and 2.13B tokens) and SR2-NP-L8 (1.02 times W2 at eight layers and 0.53B tokens) are the first results that put the conservative core close to the transformer. The book records this turn in §23.13 (p. 379 to 382, built 2026-11-29), with a pointer after Corollary 88 (p. 290).
+
+**Why the theorem does not stand in the way.** Its corollary allows routing through auxiliary state, and every Gen 3 model has it, built into the potential in two layers:
+
+- **The context channels** $\xi$ are a causal softmax read of the earlier states: a learned distance prior plus a query–key content term ($d_{\mathrm{k}} = 48$), with the states as values (family E of the context-mixing taxonomy).
+- **The joint well bank** makes every well's centre, weight and stiff directions a function of all five channels at once, so the mixed context sets the shape of the landscape.
+
+The read is asymmetric, decouples coupling from content, and is normalised: the three properties the theorem denies a potential on the tokens alone. The force on a token stays the gradient of $V_\theta(\xi, h)$ in its own state at fixed $\xi$, which is what the conservativity test checks.
+
+**The hypothesis (the author's).** The attention-like context mixing inside the joint $V_\theta$ is what lets the conservative core come this close to attention.
+
+**Evidence so far, none decisive.**
+
+- Recall runs through the channels: removing the second layer's read of an earlier occurrence costs about 0.4 nats per recalled token on OpenWebText and 0.8 on code; the pair force carries none.
+- Constraining how the bank follows the context (twin PB) costs 7.9%.
+- The content term alone, added to an early checkpoint, was worth only 2.1%. So the credit, if the hypothesis holds, goes to the context path as a whole, not to content addressing alone.
+
+**The tests.** Two retrains of SR2-NP-L8, each against it at 0.53B tokens:
+
+| retrain | what it removes | what a large loss would mean |
+| --- | --- | --- |
+| no content term | the query–key term of the channels; the distance prior stays | content addressing carries the gain |
+| context-free bank | the bank's dependence on the context channels; the wells stay where training put them | the context-conditioned potential carries the gain |
+
+A large loss in the second and a small one in the first would place the effect in the context-conditioned potential. Neither retrain is set up; calls would be written before either runs.
+
+**Stored gradient noise at eight layers (measured 2026-11-29).** `debug/adam_noise_decay_gain.py` on SR2-NP-L8's step-22,500 and best checkpoints against SR2-NP's step 22,500 (`results/decay_noise/sr2np_l8/adam_noise_decay_gain.txt`):
+
+| reading | SR2-NP-L8 | SR2-NP |
+| --- | ---: | ---: |
+| predicted decay gain at step 22,500 | 0.250 | 0.254 |
+| measured decay gain (last five pre-decay evals to settled) | 0.184 | 0.187 |
+| measured over predicted | 0.74 | 0.74 |
+| summed square-root second moment outside the vocabulary-sized matrices | 393 | 381 |
+
+At a fixed integration time, depth from two to eight layers adds no stored gradient noise to the shared bank, unlike one layer to two. One candidate reason, untested: each layer's gradient comes through a step a quarter as long.
+
+## Appendix A. Parameter-matched GPT-2 widths
+
+**What is counted.** A GPT-2 of width $d$, 8 layers, vocabulary $V = 50{,}257$ and context 512 holds
+
+$$
+N(d) = e V d + 512 d + 8 (12 d^2 + 13 d) + 2 d ,
+$$
+
+with $e = 1$ for tied input and output embeddings and $e = 2$ for untied ones. The terms are the token embedding (and, untied, the output matrix, which has no bias in the GPT-2 notebook), the position embedding, eight blocks (attention $4d^2 + 4d$, a feed-forward of width $4d$ with $8d^2 + 5d$, two LayerNorms $4d$), and the final LayerNorm. At $d = 384$, tied, the formula gives 33,691,776, the count in the matched GPT-2's logs (`params_total`).
+
+**The targets.** The untied SR2-NP-L8 holds 76,594,057 parameters (Cell 5). The tied L8 holds 57,295,369 by subtraction of one $50{,}257 \times 384$ matrix (19,298,688), to be confirmed by the CPU build. Both have the same body, about 38.0M parameters between the embedding and the head, the output bias of 50,257 included.
+
+**GPT-2 untied, against the untied L8, by width** (W512 was dropped before running; the width stays 384, and FF14 below matches by the feed-forward width). Setting $N(d)$ with $e = 2$ equal to 76,594,057 gives $d = 510.2$.
+
+| GPT-2 variant (8 layers) | heads of 64 | untied total | ratio to untied L8 | body (eight blocks) |
+| --- | ---: | ---: | ---: | ---: |
+| W448 | 7 | 64,574,720 | 0.843 | 19.3M |
+| **W512** | 8 | **76,945,408** | **1.005** | 25.2M |
+| W576 | 9 | 90,102,528 | 1.176 | 31.9M |
+| W640 | 10 | 104,046,080 | 1.358 | 39.4M |
+
+**The other matches.**
+
+| reference | matches L8 in | does not match |
+| --- | --- | --- |
+| W640, tied | the body (39.4M against about 38.0M) | the total (71.9M) |
+| W512, untied | the total (77.0M against 76.6M), with both embeddings untied | the body (25.2M against about 38.0M) |
+| **FF14 (width 384, feed-forward 5,376), untied or tied** | the width, the total and the body, for both L8 runs | the feed-forward shape |
+| GPT-2 untied at width 384 | the width and untied embeddings | the total (53.0M; 53.04M with an output bias like L8's) and the body |
+
+- **No single width matches both the total and the body.** A GPT-2 spends a larger share of its parameters on the embeddings than L8 does, and the embedding grows with the width. Matching the total gives a GPT-2 a smaller body; matching the body gives it a larger total.
+- **With the same treatment of the embeddings, the gap to the width-384 GPT-2 is about 23.6M either way:** 57.3M against 33.7M tied, 76.6M against 53.0M untied. It is L8's larger body, mostly the bank's context projections; twin PB, which narrowed them, held 22.2M fewer parameters and settled 7.9% worse.
+- **Against the tied L8 (57.3M)**, a tied GPT-2 would match the total at width about 554; the nearest widths with heads of 64 hold 51.2M (512) and 61.2M (576). None of these is run: the tied L8 is compared with GPT-2-2B (the same embedding treatment and width) and, if it runs, FF14-T (width, total and body).
+- **W640 untied** would hold about 104.0M, because its embedding is 640 wide; tied it would hold 71.9M; neither is run.
+- **Depth instead of width.** The earlier route to a parameter-matched GPT-2, 22 layers at width 384 untied (77.8M, the G1 control of the $L = 4$ live arm), was dropped on 2026-11-27: the transformer baselines stay at 8 to 16 layers. W512 matched the parameters at L8's depth by width instead; FF14 matches them at L8's depth and width.
+
+**The feed-forward width instead of the model width.** A GPT-2 block of width $d$ with feed-forward width $f$ holds $4d^2 + 2df + f + 9d$ parameters (attention $4d^2 + 4d$, feed-forward $2df + f + d$, two LayerNorms $4d$); at $f = 4d$ this is the $12d^2 + 13d$ above. At $d = 384$ the embeddings are exactly L8's, so one value of $f$ matches the untied total, the tied total and the body at once: $f = 5{,}372.7$.
+
+| feed-forward width | times the width | untied total | ratio to untied L8 | tied total | ratio to tied L8 | body (eight blocks) |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1,536 | 4 | 52,990,464 | 0.692 | 33,691,776 | 0.588 | 14.2M |
+| 5,120 | 13.3 | 75,039,232 | 0.980 | 55,740,544 | 0.973 | 36.2M |
+| **5,376** | **14** | **76,614,144** | **1.0003** | **57,315,456** | **1.0004** | **37.8M** |
+| 5,632 | 14.7 | 78,189,056 | 1.021 | 58,890,368 | 1.028 | 39.4M |
+
+L8's body is 37,996,681 parameters (the untied total less its two embedding matrices; the output bias included). The notebook's own "non-embedding" count for the untied FF14 (57,118,848) includes the output matrix, which this note counts with the embeddings.
