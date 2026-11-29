@@ -38,13 +38,33 @@ $$
 h^{(0)}_t = E[x] + P[t] \in \mathbb{R}^{384} .
 $$
 
-Each premise follows 48 tokens of ordinary text and a blank line, so its tokens sit at positions 50 and later. The vector is then **whitened** by ordinary text. With $\bar{h}$ and $C = U \Lambda U^{\top}$ the mean and covariance of 12,288 ordinary tokens,
+Each premise follows 48 tokens of ordinary text and a blank line, so its tokens sit at positions 50 and later. The vector is then **whitened** by ordinary text.
+
+**The ordinary-text sample.** The 12,288 tokens come from the OpenWebText validation tokens (`openwebtext_val_2M.npy`). The sample is 96 windows of 160 tokens, window $i$ starting at token $300{,}000 + 700 i$ for $i = 0, \dots, 95$. The model is run on each window, and the vector of every token at positions 32 to 159 is kept: $96 \times 128 = 12{,}288$ vectors. The first 32 positions of each window are left out so that every kept token has at least 32 tokens of context before it. That matters for the layer states, not for the embedding itself. The same tokens serve every model.
+
+**Mean, covariance and their eigenvectors.** All 12,288 vectors are used. Their mean is $\bar{h}$, and their covariance is
+
+$$
+C = \frac{1}{N - 1} \sum_{n=1}^{N} (h_n - \bar{h})(h_n - \bar{h})^{\top} , \qquad N = 12{,}288 ,
+$$
+
+a symmetric $384 \times 384$ matrix. Its eigendecomposition is $C = U \Lambda U^{\top}$. The columns of $U$ are the 384 orthonormal eigenvectors: the directions along which ordinary text varies, uncorrelated with one another. $\Lambda$ is the diagonal matrix of the matching eigenvalues, each the variance of ordinary text along its direction. Eigenvalues that come out slightly negative through rounding are set to zero. The mean eigenvalue is $\bar{\lambda} = \mathrm{tr}(C) / 384$. The code is `template_depth_test.py` (`np.cov`, then `np.linalg.eigh`). With these,
 
 $$
 z = (\Lambda + 0.1 \bar{\lambda} I)^{-1/2} U^{\top} (h^{(0)} - \bar{h}) ,
 $$
 
-where $\bar{\lambda}$ is the mean eigenvalue. The small ridge keeps directions of tiny variance from dominating. Whitening makes a cosine measure similarity relative to how embeddings usually vary, not in raw units.
+where $0.1 \bar{\lambda} I$ is a ridge added to every eigenvalue. The small ridge keeps directions of tiny variance from dominating. Whitening makes a cosine measure similarity relative to how embeddings usually vary, not in raw units.
+
+**What the ridge does to each direction.** Along an eigendirection of $C$ with eigenvalue $\lambda$, ordinary text has variance $\lambda$ before whitening and
+
+$$
+\frac{\lambda}{\lambda + 0.1 \bar{\lambda}}
+$$
+
+after it. A direction with $\lambda \gg 0.1 \bar{\lambda}$ ends with variance close to 1, the full whitening. A direction with $\lambda \ll 0.1 \bar{\lambda}$ ends with variance close to $\lambda / (0.1 \bar{\lambda})$, far below 1. Without the ridge, a direction along which ordinary text barely varies would be scaled up to unit variance, and its noise would count as much as any informative direction. With the ridge it is damped: it keeps its small share. The cost runs the other way. Every direction above the ridge counts about equally, whether its variance comes from a steady signal or from rare large jumps.
+
+Every kind of vector the matchers read is whitened in this way, with the same ridge, from the same 12,288 tokens: the embedding, each layer's state, each displacement and each well-frame vector. Each kind gets its own $\bar{h}$, $U$ and $\Lambda$, computed from that kind's vectors at those tokens.
 
 The matcher never sees which token a particle is. It sees $z$ only through the angles and lengths below.
 
