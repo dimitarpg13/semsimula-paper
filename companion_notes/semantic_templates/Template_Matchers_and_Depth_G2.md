@@ -44,13 +44,13 @@
 | --- | ---: | ---: |
 | gap of the trained step, ordinary text | **0.236** | 0.045 |
 | gap at 2, 4, 8 substeps, ordinary text | 0.103, 0.017, 0.004 | 0.024, 0.007, 0.002 |
-| gap of the trained step, premises | 0.259 | 0.033 |
+| gap of the trained step, 32 short premises | 0.259 | 0.033 |
 | cosine of the trained displacement with the flow's | 0.996 | 0.999 |
 | median length of the displacement, ordinary text | 4.87 | 7.82 |
 | median length of the entry state | 2.90 | 19.60 |
 | cosine of the two layers' displacements, ordinary text | 0.41 | |
 
-Both layers converge: 4 substeps are within 2% of 16, 8 within 0.4%. **The gap sits in layer 0.** Its trained step moves a particle by 4.9, more than its entry length (2.9), and lands 24% away from the flow's end point. Layer 1 moves its particles by 7.8 from states of length 19.6 (the LayerNorm's scale), a smaller step relative to the state, and its trained step is within 5% of its flow.
+The premise row is read on the first batch of the extraction, which runs the items in order of length: the 32 shortest premises, all 13 tokens long, in the wordings "Q if P" and "P or Q", 27 of them on development clauses and 5 on test clauses. It is a narrow sample; the calls read the ordinary-text row. Both layers converge: 4 substeps are within 2% of 16, 8 within 0.4%. **The gap sits in layer 0.** Its trained step moves a particle by 4.9, more than its entry length (2.9), and lands 24% away from the flow's end point. Layer 1 moves its particles by 7.8 from states of length 19.6 (the LayerNorm's scale), a smaller step relative to the state, and its trained step is within 5% of its flow.
 
 ## 3. The matchers
 

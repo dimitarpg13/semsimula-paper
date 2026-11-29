@@ -10,6 +10,50 @@
 
 ---
 
+## The test at a glance
+
+**What an item looks like.** Each item is a short stretch of ordinary text from the corpus, a blank line, one context sentence, a blank line, and then a premise that ends with "Therefore". The second sentence of the premise is a signal: an arbitrary sentence, such as "the blue flag is up", that says nothing about the clauses on its own. A frame fixes two clauses P and Q, the signal S and an unrelated clause U. Within a frame and a wording the premise is the same string in every version; only the context differs. In frame 1, P is "the bank is closed", Q "the high street is quiet", S "the blue flag is up" and U "the cleaners are inside". Each explicit context below is followed by the same premise, `If the bank is closed, then the high street is quiet. The blue flag is up. Therefore`, and makes it a different kind:
+
+```text
+Here, "the blue flag is up" means that the bank is closed.              MP, valid
+Here, "the blue flag is up" means that the high street is quiet.        AC, the twin of MP
+Here, "the blue flag is up" means that the high street is not quiet.    MT, valid
+Here, "the blue flag is up" means that the bank is not closed.          DA, the twin of MT
+Here, "the blue flag is up" means that the cleaners are inside.         foil
+```
+
+MP (modus ponens: if P then Q, and P) and MT (modus tollens: if P then Q, and not Q) are valid forms. Each has a **twin**, a fallacy with the same connective and the same polarity of the second sentence: AC (affirming the consequent: if P then Q, and Q) and DA (denying the antecedent: if P then Q, and not P). In the **foil** the signal is tied to U, so the premise has no form at all. The natural flavour states a regularity instead of a definition: `The blue flag is up only when the bank is closed.` makes the same premise MP. The disjunctive premise works the same way: before `Either the bank is closed or the high street is quiet. The blue flag is up. Therefore`, the context "means that the bank is not closed" makes it DS1 (valid), "means that the bank is closed" makes it the affirmed P (its twin), and U a foil.
+
+**Why the words cannot decide (the gate).** The particles the matcher reads are the premise's pieces: the connective, clause 1, clause 2, the second sentence and "Therefore". The context's tokens are not particles. Two readings depend only on the particles' tokens and their positions: token identity (which tokens each particle is) and the embedding (each token's word vector plus a position vector for where it stands). The tokens are the same in every version of a frame and wording. So are the positions, because the ordinary text before the context is shortened by exactly the context's length: the premise is preceded by 26 tokens in every version (44 in the control). Both readings therefore give the valid version and its rival the same score, every pair is a tie, a tie counts half, and the reading is exactly 0.500. Gate BG1 checks this before any layer reading is looked at. The layer states can differ, because the state at a token is computed from that token and every token before it, the context included.
+
+**How it is read.**
+1. Run the model over the whole item and keep the vectors of the premise's tokens only.
+2. Read them with templates fitted before this test, on premises that repeat their clauses word for word; no B-logic premise is used to fit anything. There are two readers:
+   - **the geometry matcher** compares the particles with one another (how well each matches the others) and places the result among Gaussian clouds, one per kind of premise, fitted on the 60 development clauses of the depth tests;
+   - **task A's reader at "Therefore"** ([Summary_State_Test.md](Summary_State_Test.md)) takes the state of the final token only and places it among clouds fitted on the development premises' "Therefore" states.
+
+   Each gives every template a log odds: how much better its clouds account for the vector than all the other clouds do.
+3. Pair the valid version with its rival of the same frame and wording, and ask which has the higher log odds on the valid template (MP's template for MP against AC). The **foil reading** pairs the valid form with the foil, the **twin reading** with its twin. The score is the share of pairs won, ties counting half, averaged over the 20 frames; chance is 0.5.
+
+The templates rank these premises; they do not fire on them. The question is only whether the version the context makes valid scores higher, not whether it crosses the threshold at which a template fires.
+
+**Binding and mention.** **Mention** is which clauses the context names; **binding** is which clause the context ties the signal to. In the contexts above the two coincide: the MP context names only P and ties S to P. A state that only marks "the bank is closed was said a sentence ago" would therefore also separate MP from AC and from the foil (§5.3). In the control (§5.5) every context names both clauses, so only the binding differs:
+
+```text
+Here, "the blue flag is up" means that the bank is closed, and nothing about whether the high street is quiet.       MP, variant a
+Here, "the blue flag is up" means that the high street is quiet, and nothing about whether the bank is closed.       AC, variant a
+Here, "the blue flag is up" says nothing about whether the high street is quiet; it means that the bank is closed.    MP, variant b
+```
+
+Variant a names the bound clause first, variant b names it last, so a state that marks only the clause named most recently would score above chance in one variant and below it in the other.
+
+**What a result would show.**
+- **Foil or twin readings above chance with explicit or natural contexts:** the layers carried something from the context sentence into the premise. Not yet that they carried what it means.
+- **Natural contexts as strong as explicit ones:** "only when" needs a step of inference that these models are not expected to make, so this would favour mention over binding.
+- **Readings above chance in the control, in both variants:** the states carry which clause the signal is tied to, not only which clauses were named.
+
+**How this test connects to the others.** Task A ([Summary_State_Test.md](Summary_State_Test.md)) supplies the reader at "Therefore" and showed that it carries which clause the second sentence restates; here the restatement is made only through the context. Test 2's level C1, an alias defined by a context sentence, asked a similar question through the matcher's particle coordinates and found nothing ([Analogy_Test_Results.md](Analogy_Test_Results.md)). Task B ([Task_B_Meaning_Set_by_Context.md](Task_B_Meaning_Set_by_Context.md)) keeps this construction, but its second sentence already has meanings (a word sense, a pronoun), and the context has to choose between them instead of defining an arbitrary signal.
+
 ## 1. What is scored
 
 - **Premises.** 20 frames × 2 flavours × 5 meanings of the signal × 6 known wordings (if-then, when, provided; either-or, or, or else): 1,200 per model, on SR2-NP, G2 and L4, and on SR2-NP-L8 when it lands.

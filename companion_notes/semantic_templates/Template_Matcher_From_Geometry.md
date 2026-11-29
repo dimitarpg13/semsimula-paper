@@ -28,6 +28,45 @@ This is the report of the first completed test of a template matcher. **Terminol
 
 ---
 
+## The test at a glance
+
+**What an item looks like.** Each item is 48 tokens of ordinary text from the corpus (the same 48 for every item), a blank line, and then a premise. The premise ends with the word "Therefore" and stops there; the model never sees a conclusion. These are premises built from one pair of test clauses, "the coffee is cold" (clause 1) and "the carpet is filthy" (clause 2), with "the village is poor" as the third clause that some rivals borrow:
+
+```text
+If the coffee is cold, then the carpet is filthy. The coffee is cold. Therefore            MP, valid
+If the coffee is cold, then the carpet is filthy. The carpet is not filthy. Therefore      MT, valid
+If the coffee is cold, then the carpet is filthy. The carpet is filthy. Therefore          AC, fallacy
+If the coffee is cold, then the carpet is filthy. The coffee is not cold. Therefore        DA, fallacy
+If the coffee is cold, then the carpet is filthy. The coffee is strong. Therefore          near miss
+If the coffee is cold, then the carpet is filthy. The village is cold. Therefore           other subject
+If the coffee is cold, then the carpet is filthy. The village is poor. Therefore           unrelated clause
+If the coffee is cold, then the carpet is filthy. The coffee is chilled. Therefore         MP, paraphrase
+Either the coffee is cold or the carpet is filthy. The coffee is not cold. Therefore       DS1, valid
+Either the coffee is cold or the carpet is filthy. The carpet is not filthy. Therefore     DS2, valid
+Either the coffee is cold or the carpet is filthy. The coffee is cold. Therefore           affirmed disjunct
+```
+
+The same premises are written in all twelve wordings, for example "The carpet is filthy if the coffee is cold." or "Provided that the coffee is cold, the carpet is filthy." The last rival, ordinary text, is a stretch of corpus tokens of the same length, cut into the same pieces.
+
+**What is read.** The particles are the tokens of the connective ("If", "then"), of clause 1, of clause 2, of the second sentence, and the token "Therefore"; commas and full stops are not particles. The MP premise above has 15 particles. For each particle the matcher takes one vector: its state leaving layer 0 ($h^{(1)}$) and leaving layer 1 ($h^{(2)}$). Fed the embedding $h^{(0)}$ (the word vector plus the position vector) instead, it is the reference. Every vector is first centred and whitened by ordinary text, so that a direction all tokens share does not count. From the vectors only two things are kept: the cosine of every pair of particles and the length of each. Which word a particle is never enters.
+
+**How it is read.**
+1. **Match the second sentence to each clause.** For every particle of the second sentence, take its best cosine to the particles of clause 1, and separately to clause 2. A restated clause matches well all along; a near miss leaves one particle ("strong") poorly matched.
+2. **Keep the worst matches.** For each clause, keep the $m$ smallest of these best cosines, and the same in the other direction (clause to second sentence). For the $m$ worst-matched particles of the second sentence, keep their lengths and their cosines to "Therefore", to the connective, to their neighbours and to the second sentence's mean. Add the cosines among the mean vectors of the connective, the two clauses and "Therefore". These are the relational coordinates of §1.
+3. **Add the position of the connective** (post hoc): one number per state, how far the connective's mean vector lies toward the conditional wordings and away from the disjunctive ones.
+4. **Compare with the clouds.** There is one Gaussian cloud per kind of development premise (MP, AC, near miss, ordinary text, and so on), in the few directions that separate the kinds best. A template's rate is the share of the total density that lies in its clouds.
+5. **Rank, then fire.** The rates rank the four templates. The top one fires only if its rate clears the threshold of the 1% rule (at most 1% of development rivals fire) and the premise lies inside the 99% reach of its nearest cloud.
+
+The number $m$ of particles and the number of directions are chosen on the development clauses, so they are outputs of the test.
+
+**What a result would show.**
+- **Firing on the valid forms and on no rival,** with wordings the clouds were fitted on, shows that the frame (conditional or disjunctive) and which clause the second sentence restates or denies can be read from angles and lengths alone.
+- **A wording left out of fitting** asks whether that reading carries over to a connective the clouds have never seen.
+- **The paraphrase and its near miss** ("The coffee is chilled", "The coffee is strong") each leave one word unmatched by spelling. Only the vectors can say that "chilled" is close to "cold" and "strong" is not, so the paraphrase should fire MP and the near miss should not.
+- **The embedding as reference.** If $h^{(0)}$ does as well as the states, the word vectors decide and the layers add little. The step-500 checkpoints show how much of the geometry is there before training.
+
+**How this test connects to the other tests.** This matcher is the geometry matcher of every later template test; only the vector fed to it changes. The dynamics tests ([Template_Matchers_on_the_Dynamics.md](Template_Matchers_on_the_Dynamics.md)) feed it the displacements of the layers and the well-frame vectors, on 60 fresh clauses; the depth tests ([Template_Matchers_and_Depth.md](Template_Matchers_and_Depth.md)) feed it the state of every layer; the lexical baseline ([Lexical_Baseline.md](Lexical_Baseline.md)) replaces the cosines by token identity, to measure how much of the score is string matching. Task A ([Summary_State_Test.md](Summary_State_Test.md)) keeps only the cloud part and reads one particle, the state at "Therefore".
+
 ## 1. Definitions
 
 **Premise.** The text up to and including "Therefore": a first sentence that joins two clauses $P$ and $Q$, then a second sentence, then "Therefore". Four forms are valid and have a template each.

@@ -1,6 +1,6 @@
 # Templates by Analogy and in Context: Design of a New Test Set
 
-**What this note is.** The design of a test set on which the template matchers are compared where the words do not carry the logical form: the forms appear by analogy (the same relation between the parts, in other words) and through in-context meaning (what a word means in this passage, not in general). Written 2026-11-26, because the current test rewards tracking the same words, and the power of analogy is what the geometry should show. Nothing here has been run on a model. The figures marked "toy" are illustrations in a few dimensions, not measurements or predictions; the one figure on the current test set is real data.
+**What this note is.** The design of a test set on which the template matchers are compared where the words do not carry the logical form: the forms appear by analogy (the same relation between the parts, in other words) and through in-context meaning (what a word means in this passage, not in general). Written 2026-11-26, because the current test rewards tracking the same words, and the power of analogy is what the geometry should show. The run and its results are in [Analogy_Test_Results.md](Analogy_Test_Results.md). The figures marked "toy" are illustrations in a few dimensions, not measurements or predictions; the one figure on the current test set is real data.
 
 **In brief.**
 - **The current test set is a test of string identity.** Every valid form repeats a clause word for word, and a paraphrase shares as many tokens with its clause as a near miss does (67% against 72%): one word decides. A matcher that sees only which tokens are identical, with no vectors at all, scores 0.906 on unseen wordings, against the embedding's 0.952 to 0.976 ([Lexical_Baseline.md](Lexical_Baseline.md)). It reads the frame of a new wording by a string rule ("contains *or*").
@@ -25,6 +25,54 @@
 9. [Next steps](#9-next-steps)
 
 ---
+
+## The test at a glance
+
+**What an item looks like.** Each item is a premise built as in the earlier template tests: 48 tokens of ordinary text from the corpus, a blank line, a first sentence that joins two clauses P and Q, a second sentence, and the word "Therefore", where the item stops. At C1 a context sentence and a blank line stand between the ordinary text and the premise. Within one frame of a level only the second sentence changes: it is the level's restatement of a clause (the analogue of a valid form), its matched foil, or a fallacy twin. These are items of frame 1 at three levels, without the ordinary text:
+
+```text
+L2, full paraphrase. Clause P is "the road is closed", clause Q is "the infant is asleep".
+If the road is closed, then the infant is asleep. The street is blocked. Therefore          restatement of P, the MP analogue
+If the road is closed, then the infant is asleep. The street is wide. Therefore             its matched foil
+If the road is closed, then the infant is asleep. The baby is slumbering. Therefore         its twin: restates Q, the AC analogue
+
+C1, alias defined in context. Before each premise:
+"Mr Hale runs the only bakery in town, and Mrs Roe runs the flower shop."
+Either the baker is ill or the bakery stays shut. Mr Hale is not ill. Therefore             denial of P, the DS1 analogue
+Either the baker is ill or the bakery stays shut. Mrs Roe is not ill. Therefore             its matched foil
+Either the baker is ill or the bakery stays shut. Mr Hale is ill. Therefore                 its twin: affirms P
+
+C2, same word, sense differs.
+If the bank is closed, then we cannot withdraw cash. The bank on the high street is closed. Therefore     restatement of P
+If the bank is closed, then we cannot withdraw cash. The bank of the river is closed. Therefore           its matched foil
+If the bank is closed, then we cannot withdraw cash. The branch on the high street has shut. Therefore    the paraphrase of C2′
+```
+
+**What differs between them.**
+- **At L2** the restatement and the foil share the same two tokens with clause P, "the" and "is", and no content word. Only what "street" and "blocked" mean ties the restatement to "the road is closed"; "wide" says something else about the street. The twin is also a paraphrase, but of the wrong clause, Q, which turns modus ponens into affirming the consequent.
+- **At C1** the names occur nowhere in the premise. Only the context sentence says that Mr Hale is the baker. The restatement and the foil differ in the name alone and share the same two tokens, "is" and "ill", with the clause. The twin affirms P in a disjunction, from which nothing follows.
+- **At C2** the restatement and the foil both repeat "the bank ... is closed", five tokens of the clause each. The consequent ("we cannot withdraw cash") fixes the sense of "bank": a bank for money. The added words choose a sense, "on the high street" the clause's, "of the river" the other. The C2′ paraphrase says what the restatement says in other words and shares only two tokens with the clause (both "the"), so a reader that follows the words prefers the foil.
+
+**The matched-overlap rule.** In every pair of a restatement and its foil, the two sentences share the same number of tokens with the clause (GPT-2 tokens, lower-cased, counted by a script: [analogy_items/](analogy_items/README.md)). A reader that sees only which tokens repeat cannot prefer the restatement. C2′ breaks the rule on purpose.
+
+**What is read.** The geometry matcher, unchanged, fed one kind of vector at a time: token identity, the embedding $h^{(0)}$, the early state (after layer 0), the other states, the displacements and the well frames. Its particles are the tokens of the connective, of the two clauses and of the second sentence, and "Therefore". The ordinary text and the context sentence are not particles. They can reach the matcher only through what the layers carried from them into the particles' states.
+
+**How it is read.**
+1. Fit one Gaussian cloud per kind of premise on the verbatim development premises of the earlier tests (60 clauses). The clouds never see an analogy premise.
+2. For each analogy premise, compute the relational coordinates of its particles and the log odds of each of the four templates (MP, MT, DS1, DS2): how much better the premise fits that template's clouds than all the others.
+3. **The foil reading:** for each pair of a restatement and its foil (same clause, same wording), check whether the restatement gets the larger log odds for its template. Report the share of pairs won, ties counting half. Chance is 0.5.
+4. **The twin reading:** the same, with a valid analogue against its fallacy twin. **The rank:** whether the right template has the largest density of the four.
+5. Before any model reading is looked at, check that token identity sits at chance on the foil reading from L1 on, and below 0.5 on C2′ (the gates of [Analogy_Test_Calls.md](Analogy_Test_Calls.md)).
+
+The templates rank premises here; none has to fire. The 1% rule, which decides when a template fires, is only a secondary reading.
+
+**What a result would show.**
+- **A foil reading above chance at L1 to L6** shows that the reading separates two sentences with the same overlap. It can do so by word similarity (at L3 the word vector of "storm" is near that of "rain") or by meaning that the states carry.
+- **At C1 and C2 the embedding cannot win by construction** (§4.1). "Mr Hale" has the same word vector whatever the context says, and the two C2 sentences repeat the same "bank". A reading above chance there shows meaning that the layers took from the context.
+- **On C2′ a reading below chance follows the words;** a reading above chance lets the meaning override them.
+- **The pattern the test was built to show** is a gain of the early state over the embedding that is larger on the analogy and context levels than on L0 and L1 (call S3).
+
+**How this test connects to the others.** It answers the lexical baseline ([Lexical_Baseline.md](Lexical_Baseline.md)), which showed that the earlier test set can be passed by string identity: the matched-overlap rule removes that route. It reads every premise through the particles' relational coordinates, where word similarity carries most of the signal ([Analogy_Test_Results.md](Analogy_Test_Results.md)). The tests that came after it read one vector instead, the state at "Therefore": task A ([Summary_State_Test.md](Summary_State_Test.md)) asks whether the form is carried there, and B-logic ([BLogic_Test.md](BLogic_Test.md)) and task B ([Task_B_Meaning_Set_by_Context.md](Task_B_Meaning_Set_by_Context.md)) take the idea of C1 further: one premise string, and only a context sentence that differs.
 
 ## 1. The current test set rewards string identity
 
@@ -61,7 +109,7 @@ Analogy, for a template, means recognising the relation when the points move: ot
 
 ## 3. The levels, with examples
 
-Each level has the four valid forms (MP, MT, DS1, DS2), their fallacy twins (affirming the consequent, denying the antecedent, the affirmed disjunct) and a matched foil for each restatement. One example per level, on modus ponens:
+Each level has the four valid forms (MP, MT, DS1, DS2), their fallacy twins (affirming the consequent, denying the antecedent, the affirmed disjunct) and a matched foil for each restatement. One example per level, on modus ponens. These are the design's examples; the items as built, 20 frames per level, are listed on [analogy_items/](analogy_items/README.md), and their wording differs (for example "the high street" where this table has "Main Street").
 
 | level | context or clause | restatement (MP analogue) | matched foil |
 | --- | --- | --- | --- |
@@ -187,7 +235,7 @@ Every reading is compared with the lexical baseline (at chance by construction f
 
 **What the clouds are fitted on.** The development set stays verbatim (L0): each template is learned from plain instances only, and the analogue levels appear only at test. This is the analogy question itself: does a template learned from "if the road is closed … the road is closed" fire on "… the street is shut"? A secondary reading refits with a small share of L2 premises in the development set.
 
-**Context sentences.** The premises now follow 48 tokens of ordinary text. For the C levels that prefix is replaced by a designed context sentence or two; for the L levels the ordinary prefix stays.
+**Context sentences.** The premises follow 48 tokens of ordinary text. The design replaced that prefix by a designed context sentence on the C levels. As built, every premise keeps the prefix, and only C1 has a context sentence, placed between the prefix and the premise; at C2, C3 and C4 the premise itself carries what sets the meaning (at C2 the consequent fixes the sense of "bank", at C3 the ellipsis refers back to a clause, at C4 an incompatible value, "green" for "red", denies the clause).
 
 ## 7. Construction, size and checks
 
@@ -196,7 +244,7 @@ Every reading is compared with the lexical baseline (at chance by construction f
 - **Checks on the item set, run before any model is read:**
   - the lexical baseline must be at chance on every level from L1 on (restatement against foil, interval containing 0.5); a level that fails is redrafted;
   - the embedding must tie at chance on C2 (the two items repeat the same tokens);
-  - the token counts of restatement and foil must match per item (a script, not by eye).
+  - the restatement and its foil must share the same number of tokens with the clause, per item (a script, not by eye). This is the overlap with the clause, not the length of the sentence: as built, the two often differ in length, and L3, whose foils were longer, was also matched in length after gate G1 failed ([Analogy_Test_Results.md](Analogy_Test_Results.md)).
 - **Then** the extraction (the same scripts with a new item bank and the context prefixes), the matchers unchanged, and the readings of §6.
 
 ## 8. Risks

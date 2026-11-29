@@ -46,12 +46,12 @@
 | --- | ---: | ---: | ---: | ---: |
 | gap of the trained step, ordinary text | **0.789** | 0.019 | 0.083 | 0.133 |
 | gap at 2, 4, 8 substeps, ordinary text | 0.174, 0.045, 0.002 | 0.005, 0.002, 0.001 | 0.013, 0.003, 0.001 | 0.030, 0.006, 0.002 |
-| gap of the trained step, premises | 0.773 | 0.017 | 0.090 | 0.112 |
+| gap of the trained step, 32 short premises | 0.773 | 0.017 | 0.090 | 0.112 |
 | cosine of the trained displacement with the flow's | 0.998 | 1.000 | 0.999 | 0.994 |
 | median length of the displacement, ordinary text | 7.11 | 5.29 | 6.90 | 8.97 |
 | median length of the entry state | 2.92 | 19.60 | 19.60 | 19.60 |
 
-The cosine of successive displacements is 0.89, 0.87 and 0.75 (layers 0 and 1, 1 and 2, 2 and 3). At two layers it is 0.41.
+The premise row is read on the first batch of the extraction, which runs the items in order of length: the 32 shortest premises, all 13 tokens long, in the wordings "Q if P" and "P or Q", 27 of them on development clauses and 5 on test clauses. It is a narrow sample; the calls read the ordinary-text row. The cosine of successive displacements is 0.89, 0.87 and 0.75 (layers 0 and 1, 1 and 2, 2 and 3). At two layers it is 0.41.
 
 Every reference is converged: 8 substeps are within 0.002 of 16. The mean gap over the layers is **0.256** at four layers and **0.140** at two (0.236 and 0.045). Layer 0 makes the difference. With half the step of G2's layer 0, L4's layer 0 moves a particle further (7.1 against 4.9, from an entry length of 2.9) and lands 79% of the displacement away from its flow's end point, although in the same direction (cosine 0.998). So the trained layer 0 has learned a stiffer first step at four layers. The later layers are close to their flow in both models, and at four layers they move further from it with depth (0.02, 0.08, 0.13).
 

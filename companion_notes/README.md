@@ -354,6 +354,7 @@
 - [Gradient_Starvation_Investigation](Gradient_Starvation_Investigation.md): gradient starvation across the ladder: the investigation and the gradient paths it opened
 - [Hyperparameter_Tuning_Checklist](Hyperparameter_Tuning_Checklist.md): every tunable knob of the ladder, with the evidence on whether it binds
 - [Measuring_the_Price_of_Conservativity](Measuring_the_Price_of_Conservativity.md): a $\lambda$-gated relaxation protocol to measure what conservativity costs (proposed)
+- [depth_ladder/Conservative_Parity_at_2B_Plan](depth_ladder/Conservative_Parity_at_2B_Plan.md): plan (draft, not scheduled): SR2-NP-L8 at 2B tokens against GPT-2 of the same depth and width; the parameter-matched control, decay branches for token curves, proposed calls, cost; the template questions about tokens and the well frame
 - [Refinement_Experiments_and_Variable_Step_Training](Refinement_Experiments_and_Variable_Step_Training.md): the refinement experiments of the depth ladder and the variable-step arm SR4a-CODE
 - [CUDA_Memory_Errors_with_SPLM_Designs](CUDA_Memory_Errors_with_SPLM_Designs.md): a catalogue of the out-of-memory events in the PARF arms of the May 2026 pilot
 - [Structured_VTheta_Memory_Anatomy](Structured_VTheta_Memory_Anatomy.md): why fewer $V_\theta$ parameters do not prevent out-of-memory errors

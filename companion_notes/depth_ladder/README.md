@@ -25,6 +25,7 @@
 | §5.13 (code) | the per-layer flow on code, refinement attribution (TKF-A), the router-off cost (RO-COST), K2-CODE | [Code_Refinement_and_Router_Probes.md](Code_Refinement_and_Router_Probes.md) |
 | §5.13 (code) | V_φ-force checkpointing, the memory switch that let the eight-layer arms train | [VPhi_Force_Checkpointing.md](VPhi_Force_Checkpointing.md) |
 | §5.13 (2B) | the 2B-token runs: SR2-2B, the decay gain, well occupancy along training | [Two_Billion_Token_Runs.md](Two_Billion_Token_Runs.md) |
+| plan | a conservative model at parity with GPT-2 at 2B tokens: SR2-NP-L8-2B, the parameter-matched GPT-2, decay branches, proposed calls (draft, not scheduled) | [Conservative_Parity_at_2B_Plan.md](Conservative_Parity_at_2B_Plan.md) |
 | §5.13 | the one-layer model SR2-L1 and the decay gain against the optimizer's noise | [SR2_L1_and_Decay_Noise.md](SR2_L1_and_Decay_Noise.md) |
 | §5.13 | the well screen (K4-R6, K2-R6) and whether the wells can share a precision core | [Well_Screen_and_Precision.md](Well_Screen_and_Precision.md) |
 | §5.13 | second order as memory: six probes of the mechanism | [Second_Order_Memory_Probes.md](Second_Order_Memory_Probes.md) |
@@ -50,7 +51,7 @@
 - **First against second order.** [First_vs_Second_Order_Series.md](First_vs_Second_Order_Series.md), [Code_Set_First_vs_Second_Order.md](Code_Set_First_vs_Second_Order.md), [SR_Series_Settling_and_Refinement.md](SR_Series_Settling_and_Refinement.md), then [Second_Order_Memory_Probes.md](Second_Order_Memory_Probes.md).
 - **Refinement and the continuous flow.** [Refinement_Invariance_Tests.md](Refinement_Invariance_Tests.md), [Refinement_Readiness_RR.md](Refinement_Readiness_RR.md), [Code_Refinement_and_Router_Probes.md](Code_Refinement_and_Router_Probes.md).
 - **The wells.** [Poisson_Mode_Wells_PM1_PMX.md](Poisson_Mode_Wells_PM1_PMX.md), [Code_Dead_Wells_and_Screens.md](Code_Dead_Wells_and_Screens.md), [Well_Screen_and_Precision.md](Well_Screen_and_Precision.md).
-- **Depth and data.** [L4_Diagnosis_and_D_Series.md](L4_Diagnosis_and_D_Series.md), [Code_Depth_Runs.md](Code_Depth_Runs.md), [SR2_L1_and_Decay_Noise.md](SR2_L1_and_Decay_Noise.md), [Two_Billion_Token_Runs.md](Two_Billion_Token_Runs.md).
+- **Depth and data.** [L4_Diagnosis_and_D_Series.md](L4_Diagnosis_and_D_Series.md), [Code_Depth_Runs.md](Code_Depth_Runs.md), [SR2_L1_and_Decay_Noise.md](SR2_L1_and_Decay_Noise.md), [Two_Billion_Token_Runs.md](Two_Billion_Token_Runs.md), [Conservative_Parity_at_2B_Plan.md](Conservative_Parity_at_2B_Plan.md).
 - **Routing and couplings.** [Abstract_Gating_Runs.md](Abstract_Gating_Runs.md), [Exchange_Field_Routes_XR.md](Exchange_Field_Routes_XR.md), [Coupling_Removal_Costs_CD.md](Coupling_Removal_Costs_CD.md), [Synchronization_Tests_SY.md](Synchronization_Tests_SY.md).
 - **Cost.** [CPU_Inference_Benchmark.md](CPU_Inference_Benchmark.md), [VPhi_Force_Checkpointing.md](VPhi_Force_Checkpointing.md).
 

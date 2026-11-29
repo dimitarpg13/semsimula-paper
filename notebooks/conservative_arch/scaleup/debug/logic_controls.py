@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Controls for logic_figures.py (2026-11-25), added after its first numbers were read.
 
-    python3 logic_controls.py OUT FOLDER [name=<stem>] [threads=8]
+    python3 logic_controls.py OUT FOLDER [name=<stem>] [threads=8] [base=nospace]
 
   NR   modus ponens' frame with four unrelated clauses ("If P_i, then Q_j. P_k. Therefore, Q_l."): the connectives
        without any recurrence
@@ -10,6 +10,9 @@
   Reaction: after "... Therefore," each of the four clauses P, Q, not P, not Q is scored. The gain of a clause is its
   loss per token after "<passage> Therefore," with no argument, minus its loss after the argument: what the argument
   adds, with the clause's own difficulty and length removed.
+  The baseline context ends with " Therefore," (leading space), the same token as in the arguments. base=nospace gives the
+  first runs' baseline, "Therefore," without the space: after the blank line that ends the prefix GPT-2 spells it as a different
+  token (26583 against 8447), so those gains carried a small offset per candidate (corrected 2026-11-28).
 """
 import sys
 from pathlib import Path
@@ -54,7 +57,8 @@ def score(ctx, cands):
         out.append(float(-lp[torch.arange(len(c)), torch.tensor(c)].mean()))
     return out
 cand = [[enc.encode(" " + c) for c in row] for row in C]
-base = np.array([score(list(prefix) + enc.encode("Therefore,"), cand[i]) for i in range(n)])
+BASE = "Therefore," if OPTS.get('base') == 'nospace' else " Therefore,"
+base = np.array([score(list(prefix) + enc.encode(BASE), cand[i]) for i in range(n)])
 gain = {}
 for f in FORMS:
     G_ = []

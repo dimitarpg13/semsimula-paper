@@ -21,6 +21,50 @@ Companion note to [*Implementing Semantic Templates: A Path*](../Implementing_Se
 
 ---
 
+## The test at a glance
+
+**What one measurement point is.** One token of ordinary text, at one layer, in one checkpoint of one model. The model is SR2-NP: two layers, a bank of eight Gaussian wells, no pair force. Its run folder keeps three checkpoints: step 500 (inside the warm-up of the learning rate), step 22,500 (shortly after the learning rate starts to fall) and step 31,000 (the best checkpoint, late in the fall). The same 8,192 tokens of OpenWebText validation text, 16 windows of 512 tokens spaced evenly over the set, go through all three checkpoints, so every token can be followed from one checkpoint to the next. Here is one of them:
+
+```text
+SR2-NP, token 6,544 of 8,192 (window 12, position 400)
+
+layer   step     owning well   its dominance share   distance from well 5's centre
+0       500      well 3        0.15                  0.61 widths
+0       22,500   well 5        0.74                  0.19 widths
+0       31,000   well 5        0.77                  0.19 widths
+1       500      well 5        0.94                  1.55 widths
+1       22,500   well 5        1.00                  1.78 widths
+1       31,000   well 5        1.00                  2.24 widths
+```
+
+**The words in that table.**
+- **The state** is the vector of 384 numbers that the layer receives for the token, before its step: at layer 0 the embedded token, at layer 1 what layer 0 produced. The states are the positions of the token's trajectory; the wells are the landscape it moves in.
+- **A well** is one Gaussian bump of the potential. At every token each well has a centre, a width in every direction and a weight, all set by the token's context (five running averages of the earlier states). So the same well sits somewhere else at every token.
+- **The dominance share** of a well is the fraction of the pull on the state that this well carries. **The owning well** is the well with the largest share.
+- **The distance in widths** is the distance from the well's centre measured in the well's own width along each direction, so 1 is one width out. It is the well radius of §3.
+
+The token follows the population. At step 500, layer 0, well 3 owns 69% of the tokens, well 0 18% and well 6 8%; by step 22,500 well 5 owns every token at both layers. At the best checkpoint the middle 80% of the tokens sit between 0.17 and 0.26 widths from well 5's centre at layer 0, and between 1.76 and 2.19 widths at layer 1, where this token, at 2.24, is a little farther out than most (the report's §5.1 and §5.3).
+
+**Why everything is measured in the well's own units.** Between two checkpoints, training can re-express all states and wells in new coordinates. Comparing a token's raw vectors at step 22,500 and step 31,000 would mix that change of coordinates with real motion. The distance in widths, the dominance share and the stiff coordinates (the components of the token's offset from the centre along the four directions in which the well is narrowest) do not change under such a re-expression (Proposition 1). So only they are compared.
+
+**What is read, per well, from all 8,192 tokens.** One quantity per clause of the admissibility criterion of §6:
+1. **Live:** the fraction of the tokens the well owns.
+2. **Dominant:** on those tokens, the median dominance share.
+3. **Context-tame:** how far the context moves the well's centre away from its average centre, in widths of the well (the context spread of §4), next to the same motion in plain units, relative to the centre's length.
+4. **Settled:** between two consecutive checkpoints, whether the well owns the same tokens (the overlap of the two sets), whether the distances in widths have the same distribution, and whether the tokens keep their order by distance and by the length of their stiff coordinates (two rank correlations, §5).
+5. **Warm:** set by the position alone. Token 6,544 sits at position 400, where four of the five context channels give less than a tenth of their weight to the text missing before the window's start; the slowest channel passes that mark only at position 459.
+
+**How it is read, step by step.** Run the 16 windows through each checkpoint. At each layer, record the bank's centres, widths and weights at every token, and the state the layer receives. Compute the per-token quantities above. Collect them per well and checkpoint (clauses 1 to 3). Then compare each well's tokens between step 500 and step 22,500, and between step 22,500 and step 31,000 (clause 4).
+
+**What a result would show.** A region is a place to look for templates only if what happens there repeats: the same tokens, at the same depth in the well, in the same order, at the next checkpoint and in the next context.
+- If a well keeps its tokens and their order between two checkpoints, a pattern recorded at the first can be looked for at the second.
+- If it keeps the tokens but reorders them (rank correlations well below 1), a pattern that tells tokens apart inside the well is still being redrawn by training.
+- If the context moves a well by less than one of its widths, the well is the same place in every context. If it moves it by more, a pattern found in one context is somewhere else in the next.
+
+**How this test connects to the other tests.** The full report, with its tables and figures, is [Well_Settling_Map_SR2_NP.md](Well_Settling_Map_SR2_NP.md). The well frames that the geometry matcher was fed in the dynamics tests ([Template_Matchers_on_the_Dynamics.md](Template_Matchers_on_the_Dynamics.md)) are built from the same per-token quantities: the dominance shares, the distances in widths and the stiff coordinates. The figures note ([Logical_Forms_as_Geometric_Figures.md](Logical_Forms_as_Geometric_Figures.md), §9) sets the wells aside as a reader of logical form because this map finds one well owning every token. The well screen ([Well_Screen_and_Precision.md](../depth_ladder/Well_Screen_and_Precision.md)) measures what the wells that own no token still contribute (§8, second amendment).
+
+---
+
 ## 1. The problem
 
 The author's observation (2026-11-24): *during training everything moves, including the wells. We need to identify regions in semantic space and time in which we can start looking for patterns on which semantic templates will be constructed; not all regions in semantic space and time are appropriate for this task.*

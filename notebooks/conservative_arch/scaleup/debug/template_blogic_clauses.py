@@ -1,5 +1,5 @@
 """Draft items for task B-logic: a logical form set by context (2026-11-27), drafted by the agent for the author's review.
-Not yet used by any extraction. Review pages: template_blogic_review.py writes companion_notes/semantic_templates/blogic_items/.
+Used by the B-logic extraction (bank=blogic, bank=blogic_control). Review pages: template_blogic_review.py writes companion_notes/semantic_templates/blogic_items/.
 
 Each frame has two clauses P and Q (they make the premise "If P, then Q." or "Either P or Q."), a signal S, and an unrelated clause
 U. The second sentence of every premise of the frame is S, so within a frame the premise is the same string whatever the context.

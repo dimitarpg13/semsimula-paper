@@ -1,6 +1,6 @@
 # Hybrid Template Matchers: the Embedding and the Layer States Together
 
-**What this note is.** A theory and proposal note. The template matchers so far read one kind of vector at a time: either the embedding, or a state or displacement of the trained layers, each through the same geometry matcher (terminology: [README.md](README.md)). Across four models the two kinds fail at different tasks. This note asks whether one matcher can use both, and how. It sets out what the measurements so far imply, the mathematics of combining two readings, eight ways of building a hybrid with their pros and cons, and a staged plan whose first step costs minutes on data already extracted. Written 2026-11-25. Nothing in it has been measured yet; the numbers quoted are from the earlier reports.
+**What this note is.** A theory and proposal note. The template matchers so far read one kind of vector at a time: either the embedding, or a state or displacement of the trained layers, each through the same geometry matcher (terminology: [README.md](README.md)). Across four models the two kinds fail at different tasks. This note asks whether one matcher can use both, and how. It sets out what the measurements so far imply, the mathematics of combining two readings, eight ways of building a hybrid with their pros and cons, and a staged plan whose first step costs minutes on data already extracted. Written 2026-11-25. Steps 0, 1a and 1b have been run (reports listed in §6); the numbers quoted in the theory are from the earlier reports.
 
 **Status (author, 2026-11-26).** The viable alternatives are to be tested on the CPU, after VF0 is scored and the next productization arm is launched on the GPU. Step 0 of §6 comes first.
 
@@ -35,11 +35,52 @@
 
 ---
 
+## The test at a glance
+
+**What is being built.** One template matcher that reads two kinds of vector for the same premise: the embedding $h^{(0)}$ (the word vector plus the position vector, before any layer has acted) and a state that the trained layers produced. Each is already read alone by the geometry matcher. The hybrid is a rule for which vector feeds which part of the decision. The staged checks (§6) ask whether such a rule can catch more than either reading alone.
+
+**What an item looks like.** The premises of the depth tests: 48 tokens of ordinary text from the corpus, a blank line, a first sentence that joins two clauses, a second sentence, and the word "Therefore", where the item stops. The checks use the 60 test clauses in eleven wordings ("unless" left out). The task with room to gain is telling a paraphrase from a near miss. These are premises built on the test clause "the waiter is slow", with "the politician is corrupt" as the second clause:
+
+```text
+If the waiter is slow, then the politician is corrupt. The waiter is slow. Therefore                MP, verbatim
+If the waiter is slow, then the politician is corrupt. The waiter is sluggish. Therefore            MP, a paraphrase: should fire MP
+If the waiter is slow, then the politician is corrupt. The waiter is Italian. Therefore             a near miss: should fire nothing
+If the waiter is slow, then the politician is corrupt. The politician is not crooked. Therefore     MT, a paraphrase
+If the waiter is slow, then the politician is corrupt. The politician is not eloquent. Therefore    its near miss
+Either the waiter is slow or the politician is corrupt. The waiter is not sluggish. Therefore       DS1, a paraphrase
+Either the waiter is slow or the politician is corrupt. The waiter is not Italian. Therefore        its near miss
+```
+
+The paraphrase and the near miss share the same three tokens with the clause, "the waiter is", and differ only in the predicate: "sluggish" means slow, "Italian" does not. The verbatim premise repeats the clause exactly. The clouds are fitted on the 60 development clauses, which have no paraphrases.
+
+**The two readings.**
+- **The embedding reading** is the geometry matcher fed $h^{(0)}$. It sees exact repetition perfectly: the same token gives a cosine near 1. It knows that "sluggish" is close to "slow" only as far as their word vectors are close.
+- **The layer reading** is the same matcher fed a state after one or more layers, or all of them side by side. A state is computed from the whole prefix, so it can bring "sluggish" closer to "slow" in this sentence. It can also blur exact repetition.
+- Everything else is the same machine: whitening by ordinary text, the cosines and lengths between the particles, the relational coordinates, one Gaussian cloud per kind of premise, and the 1% rule.
+
+**How the two would be combined.**
+1. Split the decision into its four parts (§3.1): the frame (conditional or disjunctive), which clause the second sentence restates, whether it negates it, and the gate, whether it states the same thing as that clause. In the example, "sluggish" and "Italian" agree on the first three parts; only the gate tells them apart.
+2. Give each part to the reading that shows it best. The connective and an explicit "not" are words, which the embedding reads well. The gate is where a layer state may help.
+3. Combine at one of three levels (§4): add the two readings' log odds (approach A); join or mix their coordinates (B to E); or give each part its own small reader and look the template up from the four answers (F). A cosine is never taken between an embedding vector and a state vector, because the two live in different spaces (§3.6).
+4. Set the threshold so that 1% of the near misses fire, and count the paraphrases that fire the right template. Unseen wordings must not get worse.
+
+**What the staged checks ask.**
+- **Step 0** ([Hybrid_Step0_Complementarity.md](Hybrid_Step0_Complementarity.md)): do the two readings catch different paraphrases, or miss the same ones?
+- **Step 1a** ([Hybrid_Step1a_Fitted_Gate.md](Hybrid_Step1a_Fitted_Gate.md)): does a linear gate, fitted on half the test clauses to put "sluggish" above "Italian", order paraphrases against near misses better than the matcher does?
+- **Step 1b** ([Hybrid_Step1b_Null_Check.md](Hybrid_Step1b_Null_Check.md)): is what the states add to the embedding's coordinates more than a block of pure noise of the same size would add?
+
+**What a result would show.**
+- **If the layer reading catches paraphrases that the embedding misses,** a hybrid of the two vectors can catch both sets.
+- **If both readings miss the same paraphrases,** no choice of vectors can help, and the fix must be a new coordinate or a fitted metric (§3.5).
+- **A hybrid that beats the embedding** answers which matcher works best on this model. It does not show that the layers carry the form beyond the words; that is measured by the residual separation (§3.3, §5).
+
+**How this connects to the other tests.** The paraphrases and near misses are those of the depth tests ([Template_Matchers_and_Depth.md](Template_Matchers_and_Depth.md)), where the words decide and the embedding is a strong reference. The analogy set ([Analogy_and_Context_Test_Set.md](Analogy_and_Context_Test_Set.md), §5) lists the factorised hybrid among the matchers it should be read with. On the tests built so that the words cannot decide, the form is read from the state at "Therefore" alone ([Summary_State_Test.md](Summary_State_Test.md), [BLogic_Test.md](BLogic_Test.md)); there templates rank premises and do not fire.
+
 ## 1. Terms
 
 - **Premise, particle, template.** As in [Template_Matcher_From_Geometry.md](Template_Matcher_From_Geometry.md), §1. A premise is a first sentence joining two clauses $P$ and $Q$, a second sentence, and "Therefore". Each token is a particle. Four templates: MP, MT, DS1, DS2.
 - **Embedding reading.** The matcher run on the embedding $h^{(0)}$, the learned word vector plus the position vector. No layer has acted on it. Walked through in [The_Embedding_Template_Matcher.md](The_Embedding_Template_Matcher.md).
-- **Layer reading.** The same matcher run on something the trained layers produced: the state $h^{(\ell)}$ after $\ell$ layers, the displacement $\Delta_{\ell}$ of one layer, the well-frame vector, or several of them joined (the path: all displacements; the states: all states after layers). The author calls this the geometry reading. Both readings are geometric, so this note says "embedding reading" and "layer reading".
+- **Layer reading.** The same matcher run on something the trained layers produced: the state $h^{(\ell)}$ after $\ell$ layers, the displacement $\Delta_{\ell}$ of one layer, the well-frame vector, or several of them joined (the path: all displacements; the states: all states after layers). Both are readings of the same geometry matcher, named by the vector fed to it, as in the glossary of [README.md](README.md); this note says "embedding reading" and "layer reading".
 - **Coordinate groups.** The matcher condenses the cosines and lengths of a premise's particles into $10m + 10$ relational coordinates plus the connective's position. They fall into three groups, which matter for the hybrids below:
   - **match coordinates:** the worst best-matches of the second sentence to each clause and back, the last-particle and mean cosines; they say which clause is restated and how exactly;
   - **odd-particle coordinates:** lengths and neighbours of the second sentence's worst-matched particles; they carry the "not";

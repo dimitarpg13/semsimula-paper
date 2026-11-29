@@ -27,6 +27,45 @@
 
 ---
 
+## The test at a glance
+
+**What an item looks like.** The items are the premises of the depth tests ([Template_Matchers_and_Depth.md](Template_Matchers_and_Depth.md)), unchanged: two clauses joined in one of the twelve wordings, a second sentence, then "Therefore". The 60 test clauses are the fresh set, and "unless" is left out of the primary score. The matcher is also unchanged. Only what it is told about each pair of particles changes: not the cosine of their vectors, but whether they are the same token.
+
+**What is read.** The particles are those of every template test: the tokens of the connective, of clause 1, of clause 2, of the second sentence, and "Therefore". Each pair of particles gets 1 if they are the same GPT-2 token and 0 otherwise; every length is set to 1. The connective's vector is a count of its tokens over the tokens that occur in the template connectives ("If" and " then" give one half each), so it records spelling only. No vector learned by any model enters, so the numbers are the same on every model.
+
+**What token identity sees.** Below, each premise is followed by its second sentence, one token at a time, with 1 where the token also occurs in clause 1 and 0 where it does not. " The" scores 0 because it is a different token from " the" (the lower-cased variant, lexn, makes it 1). Clauses from the test set: "the waiter is slow" and "the politician is corrupt"; "the candle burns" and "the mirror is broken".
+
+```text
+If the waiter is slow, then the politician is corrupt. The waiter is slow. Therefore           MP, verbatim
+    The 0   waiter 1   is 1   slow 1
+If the waiter is slow, then the politician is corrupt. The waiter is sluggish. Therefore       MP, paraphrase
+    The 0   waiter 1   is 1   sluggish 0
+If the waiter is slow, then the politician is corrupt. The waiter is Italian. Therefore        near miss
+    The 0   waiter 1   is 1   Italian 0
+Either the waiter is slow or the politician is corrupt. The waiter is not slow. Therefore      DS1
+    The 0   waiter 1   is 1   not 0   slow 1
+Either the candle burns or the mirror is broken. The candle does not burn. Therefore           DS1, inflected
+    The 0   candle 1   does 0   not 0   burn 0
+```
+
+Three things follow.
+1. **A verbatim premise is a string pattern.** The restated clause matches token for token, so token identity sees the restatement as clearly as any vector would.
+2. **A paraphrase and its near miss look the same.** "sluggish" and "Italian" both match nothing. For this pair the whole table of matches of the two premises is identical, and so it is for 33 of the 60 test clauses in the "If ... then" wording; where the two differ, it is in spelling only (a different number of tokens, or a shared word). The embedding gives "sluggish" a vector close to "slow" and "Italian" one that is not.
+3. **An inflected denial looks like a mismatch.** "burn" is a different token from "burns", so "The candle does not burn" matches clause 1 in one token only, against three in "The waiter is not slow". In the embedding, "burn" and "burns" have similar word vectors.
+
+**How it is read.** Exactly as in the embedding matcher ([The_Embedding_Template_Matcher.md](The_Embedding_Template_Matcher.md)), with the 0 and 1 entries where the cosines were:
+1. Compute the relational coordinates from the table of matches: the worst matches of the second sentence to each clause and back, and the matches among the parts of the premise.
+2. Add the connective's position: its count vector, along the axis from the disjunctive wordings to the conditional ones. A wording left out of fitting has a position only through tokens it shares with the fitted wordings, such as " or".
+3. Fit one Gaussian cloud per kind of development premise, rank the four templates by their share of the density, and let the top one fire under the 1% rule, with the number of particles and of directions searched on development clauses.
+4. Score R1 on unseen wordings, and the paraphrases caught when 1% of near misses fire. Each model's embedding matcher is recomputed on the same items, so the two are compared clause by clause.
+
+**What a result would show.**
+- **What the test can be passed with.** Whatever token identity scores needs no knowledge of any word. If it came close to the embedding, the test would be mostly string matching.
+- **What geometry adds on this test.** The embedding's lead over token identity, and where it is: on inflected clauses ("burn", "burns") and on paraphrases ("sluggish", "slow"), both similarity between word vectors.
+- **How the frame of a new wording is read.** If token identity keeps its score on wordings left out of fitting, the frame must be readable from spelling alone.
+
+**How this test connects to the other tests.** It is the floor under every matcher of the depth tests and of [Early_State_Matcher_Runner_Up.md](Early_State_Matcher_Runner_Up.md): a reading of the layer states that beats the embedding by a few points on R1 is to be weighed against what token identity already reaches. Its result set the design of [Analogy_and_Context_Test_Set.md](Analogy_and_Context_Test_Set.md), and the later tests (task A in [Summary_State_Test.md](Summary_State_Test.md), [BLogic_Test.md](BLogic_Test.md)) are built so that the words of the premise cannot decide.
+
 ## 1. Definitions
 
 - **The template matcher** is the one of [The_Embedding_Template_Matcher.md](The_Embedding_Template_Matcher.md): relational coordinates from the cosines and lengths of the premise's particles, the connective's position on the axis from the disjunctive to the conditional wordings, one Gaussian cloud per kind of premise, and the 1% false-fire rule, with the number of particles and the dimension searched on the development clauses.
@@ -65,7 +104,15 @@ Token identity minus the embedding on R1: −0.046 (−0.078 to −0.014) on SR2
 
 On known wordings token identity misses 15 clauses on each denied form (MT, DS1, DS2), and those are, for each form, exactly the 15 inflected clauses: for modus tollens and the second disjunctive syllogism the denied clause is clause 2, for the first syllogism clause 1, and in each case all 15 missed premises deny an inflected clause (`template_lexical_frame_probe_np_when.txt`). **Measured.**
 
-The mechanism follows from the coordinates. The decisive coordinate is the second-worst match of the second sentence's particles to the clause ([The_Embedding_Template_Matcher.md](The_Embedding_Template_Matcher.md), §8). In "The candle does not burn" against "the candle burns", the particles "does" and "burn" match nothing under token identity, so two particles are unmatched and the second-worst match is 0, as for a near miss. In the embedding, "burn" has a cosine with "burns" high enough to keep the denial on the right side. **Derived from the coordinates; consistent with the measured misses.**
+The mechanism follows from the coordinates, counted in both directions between the second sentence and the clause it denies. Under token identity (lex, where " The" and " the" are different tokens):
+
+| second sentence, against its clause | particles of the second sentence that match nothing in the clause | particles of the clause that match nothing in the second sentence |
+| --- | ---: | ---: |
+| regular denial: "The waiter is not slow", against "the waiter is slow" | 2 of 5 (" The", " not") | 1 of 4 (" the") |
+| inflected denial: "The candle does not burn", against "the candle burns" | 4 of 5 (" The", " does", " not", " burn") | 2 of 3 (" the", " burns") |
+| near miss: "The waiter is not Italian", against "the waiter is slow" | 3 of 5 | 2 of 4 |
+
+The second-worst match of the second sentence to the clause is 0 in all three rows, so it does not single out the inflected clauses. What does is further down the same coordinates: the third-worst match of the second sentence to the clause, and the second-worst match of the clause back to the second sentence, are 1 for a regular denial and 0 for an inflected one, as for a near miss. On these coordinates an inflected denial looks like a near miss, or worse. In the embedding, "burn" has a cosine with "burns" high enough to keep the denial with the valid forms. **Counted from the coordinates (`coords` of `template_geometry_analysis.py` fed token identity, with the 7 particles the lexical matcher chose); consistent with the measured misses.**
 
 ## 5. How token identity reads the frame of a new wording
 

@@ -21,6 +21,52 @@
 
 ---
 
+## The test at a glance
+
+**What an item looks like.** Each item is 48 tokens of ordinary text from the corpus (the same 48 for every item), a blank line, and then a premise that ends with the word "Therefore". A premise is a first sentence that joins two clauses with a connective, a second sentence (premise 2 in this note), and "Therefore". The premises are those of the geometry matcher. These are built from the development clauses "the road is closed" (clause 1) and "the mayor lies to voters" (clause 2), and from the test clauses "the waiter is slow" and "the politician is corrupt":
+
+```text
+If the road is closed, then the mayor lies to voters. The road is closed. Therefore          MP, valid
+If the road is closed, then the mayor lies to voters. The mayor lies to voters. Therefore    AC, its fallacy twin
+If the road is closed, then the mayor lies to voters. The road is long. Therefore            near miss: same subject, another predicate
+Either the road is closed or the mayor lies to voters. The road is not closed. Therefore     DS1, valid
+Either the road is closed or the mayor lies to voters. The road is closed. Therefore         affirmed P, its fallacy twin
+If the waiter is slow, then the politician is corrupt. The waiter is sluggish. Therefore     MP, predicate paraphrased (test clauses)
+If the waiter is slow, then the politician is corrupt. The waiter is Italian. Therefore      near miss (test clauses)
+```
+
+The particles are the tokens of the connective ("If" and "then"), of clause 1, of clause 2, of premise 2, and "Therefore". Commas and full stops are not particles, so the first line has 16. Only the test clauses come with a paraphrase ("sluggish" for "slow"), so the clouds are never fitted on a paraphrase.
+
+**What is read.** The model is SR2-2B, which has two layers. For every particle and each layer $\ell$ (0 and 1), three vectors are taken from the forward pass:
+- **The state that enters the layer,** $h_{\ell}$. The state that enters layer 0 is the embedding $h^{(0)}$: the word vector plus the position vector. The states are the positions of the trajectory, so they are already an output of the dynamics.
+- **The displacement** $\Delta_{\ell}$: the state the layer's step produces, before the LayerNorm at the end of the layer, minus the state that entered. It stops before the LayerNorm because the LayerNorm rescales every state to length 19.6, while the embedding has length about 3.7 (§2). A plain difference of consecutive states would mostly measure that rescaling.
+- **The well-frame vector,** 88 numbers. For each of the eight wells of the layer's bank, at the context the layer used for this token: the log share, the radius on entry, the change of the radius over the step, the four stiff coordinates on entry, and their change. §3.1 says what each of these is in mechanical terms.
+
+The displacement (how far and which way the layer moved the particle) and the well frame (where the particle sits among the wells, and how that changed) are the two dynamics readings.
+
+**How it is read.** Only the vector changes. Everything after it is the geometry matcher of [Template_Matcher_From_Geometry.md](Template_Matcher_From_Geometry.md):
+1. Each kind of vector is whitened by its spread over 12,288 tokens of ordinary text, so that every direction counts by how much it usually varies.
+2. The particles of one premise are compared with one another, through the cosines and lengths of their whitened vectors. How close does each token of premise 2 come to its best match in clause 1, and in clause 2? Which tokens of premise 2 match worst (a "not", a new predicate)? How do the connective, the two clauses and "Therefore" relate? These numbers are the relational coordinates. One more number places the connective on the axis from the disjunctive to the conditional wordings.
+3. One Gaussian cloud is fitted per kind of premise (MP, AC, DS1, near miss, ordinary text, and so on) on the development clauses, in a small subspace chosen to separate the clouds.
+4. Each template (MP, MT, DS1, DS2) ranks a test premise by how much probability its clouds take. The 1% rule is what makes a template fire: its share must pass the threshold at which the rival kinds (every kind on which no template should fire) fire, on average, on at most 1% of held-out development premises, and the premise must lie within reach of its nearest cloud.
+
+Matcher A puts the coordinates of both layers' displacements side by side, matcher B those of both well frames. The reference h0 is the same matcher on the embedding.
+
+**A concrete reading.** The cosine of the last word of premise 2 with the last word of clause 1, after whitening, median over the test clauses and the conditional wordings, on SR2-2B ([Template_Matchers_on_the_Dynamics_SR2_2B.md](Template_Matchers_on_the_Dynamics_SR2_2B.md), §5.6):
+- the word repeated (as "slow" after "slow"): 0.998 in the embedding, 0.89 in the layer-0 displacement;
+- a paraphrase (as "sluggish" after "slow"): 0.23 and 0.35;
+- a near miss (as "Italian" after "slow"): 0.06 and 0.26.
+
+The displacement draws the paraphrase closer, but it draws the near miss closer too. A single cosine therefore separates the two worse in the displacement than in the embedding (AUROC 0.64 against 0.77).
+
+**What a result would show.**
+- **The bar is the embedding.** A figure of the premise that already shows in the embedding is in the words; the wells did not make it. A dynamics reading counts only where it beats h0 on the same clauses.
+- **Unseen wordings (R1; calls TD1 and TD3).** Each wording is left out of fitting in turn and then read. A win would mean that the evolution carries a signature of the form that the words do not, and that it survives a connective the clouds never saw.
+- **Paraphrases (R2; calls TD2 and TD4).** A win would mean that the evolution lets "the waiter is sluggish" count as "the waiter is slow" for the MP template, while near misses such as "the waiter is Italian" stay silent.
+- **A limit known in advance.** A matcher that whitens cannot see any part of the displacement that is a linear function of the entry state (the SR2-2B report, §3.1). The displacement can add only what depends on the other tokens, the non-linear part of the step, and the velocity.
+
+**How this test connects to the others.** The same premises and the same matcher fed the layer states are the test of [Template_Matcher_From_Geometry.md](Template_Matcher_From_Geometry.md). The depth tests ([Template_Matchers_and_Depth.md](Template_Matchers_and_Depth.md)) read the same displacements and well frames on models with two and four layers, and join them over all layers ("path" and "wells"). Task A ([Summary_State_Test.md](Summary_State_Test.md)) reads one vector, the state at "Therefore"; §9.3 proposes feeding that reader the displacement and the well frame of "Therefore". The well frames stay in every extraction, but no test is built around them (parked; see §3).
+
 ## 1. The question
 
 The geometry matcher fires a template when the figure of the premise's particles falls in the template's cloud. Fed the trained layer states, it does this well on fresh clauses when the wording is known, but the same matcher fed the embedding $h^{(0)}$ does nearly as well once the connective's position is included, and better on unseen wordings. So it is not shown that the trained landscape adds anything. Later runs show that the layer states do add something, on one task. On paraphrases caught at 1% near misses the early state is above the embedding on SR2-2B ($+0.051$), G2 ($+0.064$) and L4 ($+0.158$), each interval above zero, and level on SR2-NP ([Early_State_Matcher_Runner_Up.md](Early_State_Matcher_Runner_Up.md)); part of L4's gain is its weak embedding (0.177 against G2's 0.255). On identifying the form on unseen wordings the states stay level with the embedding, and on the analogy test their lead on L4 is not resolved ([Analogy_Test_Results.md](Analogy_Test_Results.md)). The displacements and well frames proposed here have not been shown to add anything beyond the states: the well frames fall below them everywhere, and the path's lead on L4's analogy items (0.76 against the states' 0.71) is within the noise. On the tests that need context (task A and B-logic, 2026-11-27) the embedding falls far behind the layer states; what that does and does not say about the matchers of this note is in [§9](#9-later-evidence-the-tests-that-need-context-2026-11-27). The author's proposal is that the signature of a premise is in the evolution of its particles. This test asks whether the evolution identifies a logical form better than the words do. The discussion that led here, with the readings behind it, is in [What_the_Matchers_Read.md](What_the_Matchers_Read.md).

@@ -19,11 +19,50 @@
 
 ---
 
+## The test at a glance
+
+**What an item looks like.** The items are those of the dynamics test ([Template_Matchers_on_the_Dynamics.md](Template_Matchers_on_the_Dynamics.md)): 48 tokens of ordinary text, a blank line, and a premise that ends with "Therefore", built from 60 development and 60 test clauses. What matters most here is the wording. Each valid form comes in six conditional or six disjunctive wordings, and the hard score R1 reads each wording only after leaving it out of fitting. One development pair, "the road is closed" (clause 1) and "the mayor lies to voters" (clause 2), in seven of the twelve wordings:
+
+```text
+If the road is closed, then the mayor lies to voters. The road is closed. Therefore                        if-then, MP
+The mayor lies to voters if the road is closed. The road is closed. Therefore                              q-if-p, MP
+Provided that the road is closed, the mayor lies to voters. The road is closed. Therefore                  provided, MP
+Either the road is closed or the mayor lies to voters. The road is not closed. Therefore                   either-or, DS1
+The road is closed, or else the mayor lies to voters. The road is not closed. Therefore                    or-else, DS1
+At least one is true: the road is closed or the mayor lies to voters. The road is not closed. Therefore    at-least-one, DS1
+Unless the road is closed, the mayor lies to voters. The road is not closed. Therefore                     unless, DS1
+```
+
+The last line has the layout of the conditional wordings ("Provided that P, Q") but is filed with the disjunctions, since "unless P, Q" means "P or Q". The primary reading leaves it out of fitting and scoring (§3), so eleven wordings remain.
+
+**What is read.** The models of the clean comparison are G2, with two layers, and L4, with four: both trained on prose for 0.5B tokens, with the same settings except the depth and, with it, the step (§2). The eight-layer prose model, SR2-NP-L8, gets calls of its own, written before its results land (§2). For every particle of a premise, the extraction keeps:
+- **the states:** the state $h_{\ell}$ that enters each layer $\ell$, from the embedding $h^{(0)}$ on, and the state that leaves the last layer (after the reverse channel, where the model has one);
+- **the displacement of each layer:** the state the layer's step produces before the layer-end LayerNorm, minus the state that entered;
+- **the well-frame vector of each layer:** the particle's position among the layer's eight wells, as defined in [Template_Matchers_on_the_Dynamics.md](Template_Matchers_on_the_Dynamics.md), §3.
+
+Each single vector feeds the same geometry matcher. Three joint readings put all layers side by side: **path** (the displacements), **wells** (the well frames) and **states** (the states after every layer). Each is compared with the embedding of the same model.
+
+**The flow gap, step by step.** It asks how far a layer's one trained step lands from where the layer's own forces would carry the particle if the step were cut fine.
+1. During the forward pass, keep what each layer's step received: the entry state, the previous position (which carries the velocity), the mass, the damping and the time step $\Delta t$.
+2. Replay the step as $k$ substeps of length $\Delta t / k$, for $k$ = 1, 2, 4, 8 and 16. The context, the wells and the low-rank stiff part are held at their values at the first substep. The velocity is re-encoded for the shorter substep. The LayerNorm is applied once, at the end, and the displacement is read before it.
+3. With $k = 1$ the replay reproduces the trained step (checked to within $10^{-4}$). With $k = 16$ it gives the reference, the layer's own flow. The reference has converged: on both models 8 substeps land within 0.004 of 16.
+4. The gap $g_{\ell}$ of §1 is the distance from the trained step's end point to the 16-substep end point, divided by the length of the 16-substep displacement, median over tokens. It is read on 2,048 tokens of ordinary text and on the particles of one batch of 32 premise items.
+
+On ordinary text, G2's layers have gaps of 0.236 and 0.045 (mean 0.140). L4's have 0.789, 0.019, 0.083 and 0.133 (mean 0.256). In L4's layer 0 the trained step points almost exactly along the flow (cosine 0.998) but ends 79% of the flow's displacement away from the flow's end point ([Template_Matchers_and_Depth_L4.md](Template_Matchers_and_Depth_L4.md), §2; [Template_Matchers_and_Depth_G2.md](Template_Matchers_and_Depth_G2.md), §2).
+
+**What a result would show.** The conjecture is that a layer close to its flow moves each particle along the path its forces define, so that its displacement sums up that path, and that more layers give a matcher a longer path to read.
+- **The gap falls with depth (TL1).** The four-layer step is half the two-layer one, so its mean gap should be lower.
+- **The path closes in on the embedding on unseen wordings (TL2, TL3).** This is the reading in which the path fell short on SR2-2B.
+- **Paraphrases at a fixed rate of near misses (TL4, TL6).** The 1% rule's threshold sits at a different operating point for each matcher, so paraphrases are also compared at the threshold at which 1% of near misses fire. Two matchers are then compared on how they rank premises, not on where their rule happens to cut.
+- **Between models.** The clauses are the same at every depth, so the differences to the embedding are compared clause by clause.
+
+**How this test connects to the others.** It extends the two-layer run on SR2-2B ([Template_Matchers_on_the_Dynamics.md](Template_Matchers_on_the_Dynamics.md)) along depth, with the same premises and matcher. The scored arms are reported in [Template_Matchers_and_Depth_G2.md](Template_Matchers_and_Depth_G2.md) and [Template_Matchers_and_Depth_L4.md](Template_Matchers_and_Depth_L4.md). The same premises, extracted again with every particle's state vector kept, are the data of task A ([Summary_State_Test.md](Summary_State_Test.md)), whose reader at "Therefore" is then used in B-logic.
+
 ## 1. The question
 
 On SR2-2B, two layers, no reading of the evolution identified the logical forms better than the embedding. Layer 1, where the step is long and the particles leave the wells, read worst. Does the gap close with depth?
 
-A layer's displacement is a better summary of a flow when the step is short. Let $\Delta_{\ell}$ be the trained displacement and $\Delta_{\ell}^{(16)}$ the one obtained by cutting the same step into 16 substeps with the context frozen. The **flow gap** of a layer is
+A layer's displacement is a better summary of a flow when the step is short. Let $\Delta_{\ell}$ be the trained displacement and $\Delta_{\ell}^{(16)}$ the one obtained by cutting the same step into 16 substeps with the context frozen. The wells are built from the context alone, so they are frozen with it. The low-rank stiff part, which the integrator moves exactly, is also held at its value at the first substep. That only splits the force: each substep still applies the full force at the current state, the frozen part exactly and the rest through the kick, so the substeps converge to the layer's own flow (on the models measured, 8 substeps land within 0.004 of 16). The velocity that enters the step is re-encoded for the shorter substep. The **flow gap** of a layer is
 
 $$
 g_{\ell} = \mathrm{median} \ \frac{\lVert \Delta_{\ell} - \Delta_{\ell}^{(16)} \rVert}{\lVert \Delta_{\ell}^{(16)} \rVert} ,
@@ -40,7 +79,7 @@ zero when the layer moves its particles along its own flow. The conjecture says 
 | SO-CODE | 2 | code | code | weaker: English premises are outside the training text |
 | L4-CODE, L8-CODE | 4, 8 | code | code | weaker, as above |
 
-The prose pair has the live gradient path, the pair force and the reverse channel on. They are not SR2-2B's settings, so the depth question is read within the pair only. The eight-layer prose model does not exist.
+The prose pair has the live gradient path, the pair force and the reverse channel on. They are not SR2-2B's settings, so the depth question is read within the pair only. No eight-layer model was trained on this recipe; the eight-layer prose model is SR2-NP-L8, on the SR2 recipe without the pair force (below).
 
 **Decided on 2026-11-25 (author).** The depth series is completed on the SR2 recipe **without the pair force**, at 0.5B tokens: SR2-NP-L8 first, then SR2-NP-L4 (SR2-NP's Cell 0 with only the number of layers changed, so the step is 1 and 2 at the same total time). The two-layer reference is the existing SR2-NP, which the agent extracts before they land. A pair-force twin at eight layers was first left until the eight-layer path is read; **the author asked the same day to settle the pair force's part sooner.** Two steps: on the CPU now, SR2 (with it) against SR2-NP (without it) at two layers, both 0.5B, both existing; on the GPU, SR2-L8 with the pair force trained right after SR2-NP-L8, as its twin. No 2B-token runs: the readings so far show no difference between 0.5B and 2B tokens that would justify the time (the logic figures, and the geometry matcher, where SR2-2B is not clearly ahead of SR2). The dynamics matchers have not yet been compared across tokens; the agent will extract SR2 at 0.5B to check it directly. These runs get their own calls, written before they land. SR2-NP-L8 was launched on 2026-11-27 on an A100 with 80 GB, alongside twin PB, ahead of PMX-K16-NP. Cell 0 is SR2-NP's with `LADDER_L = 8`. The first session trained with layer checkpointing on; the second, from step 23,365, with it off, which changes the speed only. CPU build check: tag `…xilive_sr2_L8probe_ob_untied_…_baoab_cfc_lowrank_lr0p0012_noattn` (no `idt` token at dt = 1), 76,594,057 parameters, 32,500 steps; one forward and backward 3.79 times SR2-NP's on the CPU. Its calls are written before results land.
 

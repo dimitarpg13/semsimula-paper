@@ -27,6 +27,54 @@ The author proposed the experiment: pass modus ponens, modus tollens and disjunc
 
 ---
 
+## The test at a glance
+
+**What an item looks like.** Each item is 256 tokens of ordinary text from the OpenWebText validation set, a blank line, and then a whole argument: two premises and the conclusion. The text before the argument is the same for every item. These are the five arguments built from the first of the 40 contents, the clauses "the build fails" (P) and "the deployment aborts" (Q):
+
+```text
+If the build fails, then the deployment aborts. The build fails. Therefore, the deployment aborts.                  MP, valid
+If the build fails, then the deployment aborts. The deployment does not abort. Therefore, the build does not fail.  MT, valid
+Either the build fails or the deployment aborts. The build does not fail. Therefore, the deployment aborts.         DS, valid
+If the build fails, then the deployment aborts. The deployment aborts. Therefore, the build fails.                  AC, fallacy
+If the build fails, then the deployment aborts. The build does not fail. Therefore, the deployment does not abort.  DA, fallacy
+```
+
+Each fallacy is the twin of a valid form: DA restates the same clauses in the same places as MP and differs from it only by "not", and AC does the same for MT. The other 39 contents are written the same way, 200 arguments in all. Unlike the premises of task A, these arguments include the conclusion, and the model reads it.
+
+**The seven nodes, the points the figure is drawn on.** Each argument is cut into seven pieces, the same in every form; commas and full stops belong to none. For the MT argument above:
+
+```text
+c1   "If"                              the first connective
+a1   "the build fails"                 the first clause
+c2   "then"                            the second connective
+a2   "the deployment aborts"           the second clause
+p2   "The deployment does not abort"   premise 2
+th   "Therefore"
+cn   "the build does not fail"         the conclusion
+```
+
+A node's vector is the average of the vectors of its tokens (a1 here has three tokens, p2 five). So each node is a small group of particles averaged into one point, and the figure is drawn on these seven points.
+
+**What is read.** One vector per node, at one of three depths: the embedding $h^{(0)}$ that enters layer 0 (the word vector plus the position vector), the state $h^{(1)}$ that layer 0 produces, and the state $h^{(2)}$ that layer 1 produces. Four trained models are read: SR2-NP, FO-b-PMX-K16-NP, SR2 and SR2-2B.
+
+**How the figure is made and read.**
+1. Take the seven node vectors of one argument. Subtract their mean, so that where the argument sits in the state space does not count, and scale the seven together to unit total size, so that how spread out they are does not count.
+2. Measure the 21 distances between pairs of nodes: c1 to a1, c1 to c2, and so on up to th to cn. These 21 numbers are the figure. Turning the whole argument in the state space does not change them (§3).
+3. Hold out one content, in all five forms. For each form, average the 21 distances over the other 39 contents. That list of 21 averages is the form's frozen figure.
+4. Read each held-out argument as the form whose frozen figure is nearest to its own 21 distances. Do this for each of the 40 contents: 200 readings, with chance at one in five.
+5. To test transfer, freeze the figures on one model and read another model's arguments against them.
+
+**The baselines.** A frozen figure could succeed only because the connectives are the same words in every argument of a form. Two baselines check this: the MP frame filled with four unrelated clauses (NR), for example "If the build fails, then the doctor orders a test. The bill passes. Therefore, we miss the connection.", and ordinary text cut into the same token layout as the MP arguments (TXT).
+
+**What a result would show.**
+- **Reading the right form** on held-out contents means the 21 numbers hold something that all arguments of a form share, whatever their clauses say. Reading it on another model means the figure is not private to one model.
+- **Telling a form from its twin** is the hard part. MP and DA have the same frame and restate the same clauses in the same places; they differ only by "not". A figure that separates them could do it by negation alone. To tell negation from validity, the two twin pairs are compared: against MP the fallacy DA is the negated member, against MT the fallacy AC is the affirmed one. A direction that means validity points from fallacy to valid form the same way in both pairs; a direction that means negation points the opposite way in the second pair (§3).
+- **Comparing with the embedding** says what the layers add. If the embedding already identifies the form, the figure is in the words, and the layers can only keep it or lose it.
+
+The note also reads how many dimensions one argument and one form fill, and what the models predict after "Therefore," (the gain of each candidate conclusion, §1).
+
+**How this test connects to the other tests.** The frozen seven-node figure is not the geometry matcher; it came before it. The geometry matcher ([Template_Matcher_From_Geometry.md](Template_Matcher_From_Geometry.md)) keeps the single tokens as particles, compares the second sentence with each clause, and fits one Gaussian cloud per kind of premise; every later template test uses it. Task A ([Summary_State_Test.md](Summary_State_Test.md)) stops the premise at "Therefore" and reads that one state, so the words cannot decide the form. B-logic ([BLogic_Test.md](BLogic_Test.md)) keeps the premise identical and lets a context sentence set the form. The well settling map ([Well_Settling_Map_SR2_NP.md](Well_Settling_Map_SR2_NP.md)) is why the wells are set aside here: one well owns every token, arguments and ordinary text alike (§9).
+
 ## 1. Definitions
 
 **Form and content.** An argument is two premises and a conclusion. Its content is a pair of clauses $P$, $Q$; its form is the pattern they fill.
@@ -69,7 +117,7 @@ The mean row of $X$ is $(2, 1)$, and $C X$ is $X$ with $(2, 1)$ subtracted from 
 
 **Enclosing dimension.** The number of leading singular directions that hold 90% of the squared norm of a set of centred points.
 
-**Gain.** For a candidate conclusion, its loss per token after "Therefore," with no argument before it, minus its loss after the argument. The clause's own difficulty and length cancel.
+**Gain.** For a candidate conclusion, its loss per token after "Therefore," with no argument before it, minus its loss after the argument. The clause's own difficulty and length cancel. The baseline puts " Therefore," (with its leading space, the same token as in the arguments) right after the ordinary text. The first runs spelled it without the space, which after the blank line that ends the text is a different token; with the same token the gains change by at most 0.16 nats and the counts below by one to three, and no conclusion changes.
 
 ## 2. The problem
 
@@ -212,11 +260,11 @@ How often the valid conclusion gains most, of 40:
 
 | form | SR2-NP | FO-b-PMX-K16-NP | SR2 | SR2-2B |
 | --- | ---: | ---: | ---: | ---: |
-| MP (Q) | 20 | 17 | 17 | 17 |
+| MP (Q) | 21 | 17 | 17 | 16 |
 | MT (not P) | 0 | 0 | 0 | 0 |
-| DS (Q) | 13 | 19 | 13 | 19 |
+| DS (Q) | 14 | 19 | 15 | 16 |
 
-Candidates that repeat a clause already read gain most. After AC, whose premise 2 is Q, the invalid repetition of Q wins 31 to 36 times. In MP the choice between P and Q is even. A negated conclusion almost never wins. SR2-2B's gains exceed SR2's on every candidate, valid or not, and its valid counts are the same except in DS (19 against 13), a difference within what 40 contents can produce.
+Candidates that repeat a clause already read gain most. After AC, whose premise 2 is Q, the invalid repetition of Q wins 32 to 36 times. In MP, P (just read in premise 2) and Q (the valid conclusion) split the wins: Q gains most 16 to 21 times of 40, P 19 to 24. A negated conclusion rarely wins (4 to 13 of the 200 arguments per model). SR2-2B's gains exceed SR2's on every candidate, valid or not, and its valid counts are within one of SR2's.
 
 ## 6. Interpretation
 
@@ -265,4 +313,4 @@ python3 debug/logic_analysis.py results/logic_figures > results/logic_figures/lo
 python3 ../../../companion_notes/figures/_make_logic_figures_figs.py
 ```
 
-Stems: `sr2np`, `fobk16np`, `sr2`, `sr2_2b`; the run folders are the Drive folders with their `checkpoints/`. Outputs are in `results/logic_figures/`: node states and frozen figures (`.npz`), readings (`.json`), reports (`.txt`). Figures: [`figures/_make_logic_figures_figs.py`](../figures/_make_logic_figures_figs.py).
+Stems: `sr2np`, `fobk16np`, `sr2`, `sr2_2b`; the run folders are the Drive folders with their `checkpoints/`. Outputs are in `results/logic_figures/`: node states and frozen figures (`.npz`), readings (`.json`), reports (`.txt`). The first runs' gains, with the baseline spelled without the space (`logic_controls.py ... base=nospace`), are kept as `logic_controls_<stem>_nospace_base.json`. Figures: [`figures/_make_logic_figures_figs.py`](../figures/_make_logic_figures_figs.py).

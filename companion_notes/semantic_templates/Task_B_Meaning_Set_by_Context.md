@@ -18,13 +18,63 @@
 2. [The design](#2-the-design)
 3. [What is read and scored](#3-what-is-read-and-scored)
 4. [The gate](#4-the-gate)
-5. [Draft calls](#5-draft-calls)
+5. [Calls](#5-calls)
 6. [What the results would mean](#6-what-the-results-would-mean)
 7. [Hybrids with other test sets](#7-hybrids-with-other-test-sets)
-8. [How it would be run](#8-how-it-would-be-run)
+8. [How it was run](#8-how-it-was-run)
 9. [Caveats](#9-caveats)
 
 ---
+
+## The test at a glance
+
+**What an item looks like.** As in B-logic: a short stretch of ordinary text from the corpus, a blank line, one context sentence, a blank line, and a premise that ends with "Therefore". The premise's second sentence is ambiguous, and only the context says what it means. Within a frame, a wording and the polarity of the second sentence (affirmed or denied), the premise is the same string in every version. There are two sublevels.
+
+**Word sense.** In word-sense frame 1 the second sentence is "The bank is closed."; clause P says it of one sense of "the bank" in other words ("the lender is closed"), clause Q of the other ("the embankment is closed"). Each context below is followed by the same premise, `If the lender is closed, then the embankment is closed. The bank is closed. Therefore`:
+
+```text
+Here, "the bank" means the lender.                              explicit     MP, valid
+Here, "the bank" means the embankment.                          explicit     AC, the twin of MP
+We were talking about money and loans.                          natural      MP
+We were walking by the water.                                   natural      AC
+Here, "the bank" means the lender, not the embankment.          control a    MP
+Here, "the bank" means the embankment, not the lender.          control a    AC
+Here, "the bank" is not the embankment; it means the lender.    control b    MP
+```
+
+**Pronoun.** In pronoun frame 1 the second sentence is "He is tired."; P is "John is tired", Q "Bill is tired", and a third man, Tom, gives the foil. Each context below is followed by `If John is tired, then Bill is tired. He is tired. Therefore`:
+
+```text
+Here, "he" means John.                                          explicit     MP, valid
+Here, "he" means Bill.                                          explicit     AC, the twin of MP
+Here, "he" means Tom.                                           explicit     foil
+John was the only one in the room.                              natural      MP
+John came into the room while Bill stayed outside.              control a    MP
+Bill came into the room while John stayed outside.              control a    AC
+While Bill stayed outside, John came into the room.             control b    MP
+```
+
+MP (modus ponens: if P then Q, and P) is valid; AC (affirming the consequent: if P then Q, and Q) is its **twin**, the fallacy with the same connective and polarity. With the denied sentence ("The bank is not closed.", "He is not tired.") the same contexts make MT (the second sentence means not Q) and its twin DA (not P), and in the disjunctive frame ("Either P or Q.") DS1 (not P) and DS2 (not Q); the affirmed disjunctive premise is not used. The word-sense frames have no foil, since there is no third sense.
+
+**The four flavours.** *Explicit*: a definition that names only the chosen meaning. *Natural*: for word sense a topic that names no word of the clauses; for pronouns a sentence that names only the chosen person. *Control a* and *control b*: both meanings are named, the bound one first or last.
+
+**Why the words cannot decide (the gate).** The matcher's particles are the connective, the two clauses, the second sentence and "Therefore"; the context is not one of them. Token identity reads which tokens the particles are, and the embedding reads each token's word vector plus a position vector. Both are the same in every version of a frame, wording and polarity: the tokens are identical, and the ordinary text before the context is shortened by the context's length, so the premise is preceded by the same number of tokens (from 13 on level PX to 25 on level SCb). Every pair is then a tie, a tie counts half, and the reading is exactly 0.500 (gate TG1). Only the layer states, each computed from its token and all the tokens before it, can tell the versions apart.
+
+**How it is read.** With the two readers of B-logic ([BLogic_Test.md](BLogic_Test.md)): the geometry matcher on the premise's particles, and task A's reader on the state at "Therefore" ([Summary_State_Test.md](Summary_State_Test.md)). Both use templates fitted on premises that repeat their clauses word for word; none of task B's premises is used to fit anything. Each reader gives every template a log odds, and versions of the same frame and wording are compared in pairs on the valid template:
+1. **twin:** MP against AC on the MP template, MT against DA on the MT template;
+2. **other:** DS1 against DS2 on the DS1 template, and the reverse; both are valid, so this asks whether the right one of the two templates scores higher;
+3. **foil** (pronoun levels only): each valid form against the version about the third person.
+
+The score is the share of pairs won, ties counting half, averaged over the 20 frames; chance is 0.5. The templates rank these premises; they do not fire on them.
+
+**Binding and mention.** **Mention** is which meanings the context names; **binding** is which meaning it gives the second sentence. In the explicit contexts they coincide, so a state that only marks "John was named a sentence ago" separates MP from AC. In the controls both meanings are named (`John came into the room while Bill stayed outside.` against `Bill came into the room while John stayed outside.`), so only a state that carries the binding can separate them. The natural word-sense contexts name no clause word at all: "money and loans" must be linked to "the lender" through what the words mean.
+
+**What a result would show.**
+- **Foil readings above chance on explicit pronoun contexts:** the state carries who was named; a mention is enough, since the foil's context names a person who is not in the clauses.
+- **Twin readings above chance in both controls:** the state carries who "he" is, or which sense "the bank" has, not only what was named.
+- **Twin readings above chance on the natural word-sense level:** meaning chosen by context, with no definition and no mention.
+
+**How this test connects to the others.** B-logic is task B combined with the logical forms: its context defines the whole second sentence and so hands over a clause word for word. Here the context hands over only a sense or a referent, and the state has to put it into the second sentence and match the result with a clause. Task A supplies the reader at "Therefore"; Test 2's levels C1 (an alias defined by a context sentence) and C2 (a word whose sense the consequent fixes) asked related questions through the matcher's particle coordinates ([Analogy_Test_Results.md](Analogy_Test_Results.md)). The results are in [Task_B_Results.md](Task_B_Results.md).
 
 ## 1. Definitions
 
@@ -98,7 +148,7 @@ The premise lines are identical; the first context makes it modus ponens, the se
 
 **TG1.** On every model and level, token identity's and the embedding's twin, other and foil readings are exactly 0.500 (every pair tied), and the check premises match the stored premises to within 0.001. A failure stops the scoring of that level. The build already checks the construction without a model: within every frame, level, wording and polarity of the second sentence, the particle tokens and their positions are identical (1,440 groups, all identical; `template_bcontext_items.py`).
 
-## 5. Draft calls
+## 5. Calls
 
 Confirmed by the author on 2026-11-28, as drafted, before any model reading. A call hits when the point estimate is above 0.5 **and** the lower end of its interval is above 0.5.
 
@@ -143,9 +193,9 @@ The author suggested combining task B with other test sets. Each hybrid keeps ta
 | B with the firing test | task B's premises as the calibration set of a firing rule set on context-defined premises | when the firing test is drafted |
 | B with depth | the battery on SR2-NP-L8 (eight layers, the same recipe as SR2-NP) | when L8 lands |
 
-## 8. How it would be run
+## 8. How it was run
 
-Nothing below has been run. The extraction reuses the B-logic path with a new item bank (`bank=bcontext`):
+The extraction reuses the B-logic path with a new item bank (`bank=bcontext`):
 
 ```bash
 cd notebooks/conservative_arch/scaleup
@@ -156,7 +206,7 @@ python3 debug/template_analogy_analysis.py DEPTHDIR RUN results/template_matcher
 python3 debug/template_summary_state.py VECDIR results/template_matcher np,g2,l4 analogy=RUN items=template_bcontext_items tag=bcontext       # task A's reader
 ```
 
-These are the B-logic commands of [BLogic_Test.md](BLogic_Test.md), §4, with the new item bank; the extraction script's `bank=bcontext` option is registered. A dry run on a subset comes first, with no score printed. Expected extraction time: about 40 minutes per model on eight threads (3,600 premises against B-logic's 1,200 in 12 to 20 minutes).
+These are the B-logic commands of [BLogic_Test.md](BLogic_Test.md), §4, with the new item bank (`bank=bcontext` in the extraction script). A dry run of 160 premises came first, with no score printed; the calls are scored by `debug/template_bcontext_calls.py`. Run times, files and results: [Task_B_Results.md](Task_B_Results.md), §7.
 
 ## 9. Caveats
 
