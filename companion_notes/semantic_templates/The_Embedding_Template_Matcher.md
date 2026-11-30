@@ -212,6 +212,26 @@ The "when" wording gives the same decisions as "if-then" on all eight of its pre
 | denied antecedent | second sentence to clause 1, worst 2 | 0.987 and 0.089 | -49.4 | -1.2 |
 | unrelated | second sentence to clause 1, worst 2 | 0.987 and 0.089 | -49.4 | -2.8 |
 
+**A worked reading: the near miss.** "If the coffee is cold, then the carpet is filthy. The coffee is strong. Therefore" differs from the worked premise in one word, but in many coordinates: 21 of the 91 move by more than half a standard deviation $s$, six by more than two. The ten swaps that move the MP log odds most:
+
+| coordinate swapped alone | MP | near miss | change in log odds |
+| --- | ---: | ---: | ---: |
+| second sentence to clause 1, worst 2 | 0.987 | 0.162 | -40.4 |
+| clause 1 to second sentence, worst 2 | 0.987 | 0.162 | -2.6 |
+| odd particle 3: cosine to the mean of the second sentence | 0.647 | 0.299 | -1.0 |
+| mean states, clause 1 | 0.947 | 0.580 | -0.55 |
+| odd particle 4: cosine to its neighbour | 1.000 | 0.050 | -0.40 |
+| odd particle 3: cosine to the connective | 0.000 | -0.032 | -0.25 |
+| odd particle 6: cosine to its neighbour | 1.000 | 0.050 | -0.24 |
+| mean states, clause 2 | 0.082 | 0.007 | -0.20 |
+| odd particle 8: cosine to "Therefore" | 0.021 | -0.020 | -0.19 |
+| odd particle 6: log length | 3.248 | 3.110 | -0.14 |
+
+The first swap alone takes the log odds from 15.3 to -25.1: the MP rate falls from 1.000 to about $10^{-11}$ and the premise no longer fires. Each of the other nine leaves the MP rate above 0.999 (log odds at least 12.7), and their changes add to -5.6 (one swap at a time; coordinates are correlated, so the changes do not add exactly, §10). Two things explain the gap:
+
+- **The coordinate barely varies within a kind.** In standard deviations over all development premises the change is not extreme (0.825 against $s = 0.27$, about 3.1; "odd particle 2: cosine to its neighbour" moves by 2.8 and is not in the top ten). But the directions are whitened by the covariance within the kinds (§5), and within a kind this coordinate hardly moves: from the 10th to the 90th percentile of the test premises, 0.985 to 0.998 for MP and 0.089 to 0.163 for the near miss. Measured against that spread, 0.987 against 0.162 is a jump of many spreads, so the fit gives the coordinate a large weight.
+- **One piece of information, not one entry.** "Clause 1 to second sentence, worst 2" has the same two values and moves the odds by only -2.6. The two coordinates carry the same information, whether the second sentence restates clause 1 completely, and the fit put the weight on one of them. So the "one coordinate" is best read as that one piece of information.
+
 One number turns a fire into a rejection. In the denied antecedent the extra particle "not" is unmatched, so "The" moves from the worst place to the second, and the coordinate falls from 0.99 to 0.09.
 
 ![Coordinates](../figures/template_matcher/te_coords.png)
