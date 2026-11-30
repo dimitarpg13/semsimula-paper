@@ -34,7 +34,7 @@
 | conditional | "If P, then Q." · "When P, Q." · "Whenever P, Q." · "Q if P." · "Assuming that P, Q." · "Provided that P, Q." |
 | disjunctive | "Either P or Q." · "P or Q." · "At least one is true: P or Q." · "P, or else Q." · "One of these holds: P or Q." · ("Unless P, Q.") |
 
-"Unless" is left out of the primary reading: it was filed as disjunctive, but "unless P, Q" means "if not P, then Q" ([Connectives_With_a_Hidden_Negation.md](Connectives_With_a_Hidden_Negation.md)). Write $W_{\mathrm{cond}}$ for the six conditional wordings and $W_{\mathrm{disj}}$ for the five remaining disjunctive ones.
+"Unless" is left out of the primary reading: it was filed as disjunctive, but "unless P, Q" means "if not P, then Q" ([Connectives_With_a_Hidden_Negation.md](Connectives_With_a_Hidden_Negation.md)). Write $W_{\mathrm{cond}}$ for the six conditional wordings and $W_{\mathrm{disj}}$ for the five remaining disjunctive ones. These are **the eleven wordings** used everywhere below.
 
 **Kinds.** A premise is the first sentence, a second sentence, and "Therefore". The kind of the premise is fixed by the second sentence and the frame. R1 uses nine kinds:
 
@@ -63,6 +63,8 @@ and in "Either P or Q.":
 
 Some valid forms and fallacies are twins that differ only in the connective: MP and the affirmed first disjunct (P) have the same second sentence, and so do DS1 and DA. Every test content has exactly one premise of each kind in each wording of its frame. The matcher's clouds are fitted on every kind of development premise, which also include the near misses, the paraphrases, other subjects, unrelated clauses and ordinary text; R1 scores the nine above.
 
+**Wordings and kinds are two separate axes.** A wording is how the first sentence phrases the connective (the table of wordings above); a kind is the logical form, set by the second sentence (the table of kinds). Each kind is written in every wording of its frame, so one test content gives $5 \times 6 = 30$ conditional premises (five kinds in six wordings) and $4 \times 5 = 20$ disjunctive ones (four kinds in five wordings), 50 in all.
+
 ## 2. What the matcher outputs
 
 For a premise $x$ the matcher returns one of five answers,
@@ -81,9 +83,9 @@ where $\varnothing$ means that no template fires (silence). It fires template $T
 
 ## 3. Known and unseen wordings
 
-**Known wordings.** One matcher $f$ is fitted on the development premises of all eleven wordings and applied to the test premises. The test contents are new; the wordings are not.
+**Known wordings.** One matcher $f$ is fitted on the development premises of all eleven wordings of §1 (the six conditional and five disjunctive phrasings, "unless" left out) and applied to the test premises. The test contents are new; the wordings are not.
 
-**Unseen wordings.** For every wording $w$, a matcher $f_{-w}$ is fitted on the development premises of the other ten wordings: its clouds, its discriminant directions, its threshold and the connective's axis (only the number of particles $m$ and of directions $d$ stay as chosen once on all wordings). It is applied only to the test premises written in $w$. Every test premise is thus scored by a matcher that has never seen its wording, so a template fires on it only if the form is recognised in a new phrasing of the connective.
+**Unseen wordings.** For every wording $w$ of the eleven, a matcher $f_{-w}$ is fitted on the development premises of the other ten, of both frames; for $w$ = "Q if P.", the other five conditional wordings and the five disjunctive ones. It is refitted in full: its clouds, its discriminant directions, its threshold and the connective's axis (only the number of particles $m$ and of directions $d$ stay as chosen once on all wordings). It is applied only to the test premises written in $w$. Every test premise is thus scored by a matcher that has never seen its wording, so a template fires on it only if the form is recognised in a new phrasing of the connective.
 
 ## 4. R1
 

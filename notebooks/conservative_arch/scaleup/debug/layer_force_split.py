@@ -3,9 +3,12 @@ from pathlib import Path
 DBG=Path('/Users/dimitargueorguiev/git/ml/semsimula-paper/notebooks/conservative_arch/scaleup/debug'); sys.path.insert(0,str(DBG))
 kind,folder=sys.argv[1],sys.argv[2]; sys.argv=[sys.argv[0], sys.argv[3]]
 import verify_pm_switch as P
-torch.set_num_threads(8)
+torch.set_num_threads(int(__import__('os').environ.get('THREADS','8')))
 repl=P.CONFIGS['F3.1'][1]+P.PM_ON+(("LOWRANK_DAMPED_FLOW  = False","LOWRANK_DAMPED_FLOW  = True"),("POISSON_WELLS_EXACT  = False","POISSON_WELLS_EXACT  = True"),("POISSON_MODES        = 64","POISSON_MODES        = 16"))
 if kind=='fob': repl+=(("FIRST_ORDER_OVERDAMPED = False","FIRST_ORDER_OVERDAMPED = True"),)
+import re as _re
+NL=int(_re.search(r'_L(\d+)probe_',folder).group(1))   # 2026-11-30: the number of layers, from the folder's tag (L8-PMX-K16-NP)
+if NL!=2: repl+=(("LADDER_L         = 2            #",f"LADDER_L         = {NL}            #"),)
 if 'nophi' in folder.split('_'): repl=tuple(r for r in repl if 'VPHI_GRAD_PATH' not in r[0])+(("PAIR_POTENTIAL  = 'sparse_topk'","PAIR_POTENTIAL  = 'none'"),)
 m,g,_=P.build(folder,repl); m.eval(); m.cfg.use_layer_checkpoint=False
 PHI=getattr(m,'V_phi',None) is not None; off=[False]
@@ -43,5 +46,5 @@ rng=np.random.default_rng(20261009)
 for _ in range(4):
     x,y=g['get_batch'](g['val_ids'],4,512,rng)
     with torch.enable_grad(): m(torch.from_numpy(x))
-print(folder.split('norc_')[1].split('_L2probe')[0])
-for l in (0,1): print('  layer',l,' '.join(f'{k}={np.median(np.concatenate(v)):.4g}' for (ll,k),v in R.items() if ll==l))
+print(folder.split('norc_')[1].split(f'_L{NL}probe')[0], f' L={NL}')
+for l in range(NL): print('  layer',l,' '.join(f'{k}={np.median(np.concatenate(v)):.4g}' for (ll,k),v in R.items() if ll==l))
