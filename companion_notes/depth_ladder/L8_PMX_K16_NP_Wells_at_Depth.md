@@ -93,6 +93,8 @@ Estimated from measured GPU runs, scaling SR2-NP-L8 by the ratio the wells cost 
 | with layer checkpointing: seconds per step | 3.7 | about 4.7 |
 | without checkpointing (A100 80 GB, session 2): peak at the evaluations | 76.9 GB | about 99 GB, does not fit |
 
+**On a 96 GB card (G4) or an 80 GB A100, the faster setting.** `LAYER_CHECKPOINT = False` with `EVAL_LAYER_CHECKPOINT = True`: training without the recompute (SR2-NP-L8 peaked at 44.3 GB, so about 57 GB with the wells), and the evaluations with it, which removes the 99 GB evaluation peak. SR2-NP-L8 ran at 2.42 s per step without checkpointing against 3.58 with it, so about 3.1 to 3.6 s per step, 28 to 33 hours. Both switches keep the arithmetic (identical up to float rounding) and are not in the tag, so sessions on different cards may differ in them; a session on a 40 GB A100 needs `LAYER_CHECKPOINT = True`. `VPHI_FORCE_CHECKPOINT` does nothing here: it checkpoints only the pair force, which this arm does not have. Cell 5 must still choose batch 16 × 2.
+
 On the CPU the wells cost 1.49 times per forward and backward at eight layers (§3), more than the 1.28 measured on the GPU at two, since the CPU spends relatively longer in the small eigensolves. Expect 4.7 to 5.5 s per step: 42 to 50 hours for 32,500 steps, two or three Colab sessions with resumes. Any A100 serves.
 
 ## 5. Calls
