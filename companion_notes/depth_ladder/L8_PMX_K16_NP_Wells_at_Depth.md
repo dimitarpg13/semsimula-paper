@@ -1,6 +1,6 @@
 # L8-PMX-K16-NP: the Exact Wells at Eight Layers
 
-**Status (2026-11-29).** Set up; CPU build check passed (§3); not launched. **Calls LW1 to LW4 (§5) were proposed by the agent and confirmed by the author on 2026-11-29, as written; they are binding.** Proposed by the author on 2026-11-29, to run before the 2B trunks of the parity plan ([Conservative_Parity_at_2B_Plan.md](Conservative_Parity_at_2B_Plan.md)). The run needs the per-matrix solver fallback of §6 pushed to GitHub first.
+**Status (2026-11-29).** Running: launched on a G4 (RTX PRO 6000 Blackwell, 102 GB) without layer checkpointing; at step 2,000 the validation perplexity is 151.72 (§4 has speed and memory). CPU build check passed (§3). **Calls LW1 to LW4 (§5) were proposed by the agent and confirmed by the author on 2026-11-29, as written; they are binding.** Proposed by the author on 2026-11-29, to run before the 2B trunks of the parity plan ([Conservative_Parity_at_2B_Plan.md](Conservative_Parity_at_2B_Plan.md)). The run needs the per-matrix solver fallback of §6 pushed to GitHub first.
 
 **In brief.**
 - **The question.** Do the 16 exact Poisson-mode wells still pay at eight layers? L8-PMX-K16-NP is SR2-NP-L8 with the wells of PMX-K16-NP added, and nothing else changed.
@@ -96,6 +96,17 @@ Estimated from measured GPU runs, scaling SR2-NP-L8 by the ratio the wells cost 
 **On a 96 GB card (G4) or an 80 GB A100, the faster setting.** `LAYER_CHECKPOINT = False` with `EVAL_LAYER_CHECKPOINT = True`: training without the recompute (SR2-NP-L8 peaked at 44.3 GB, so about 57 GB with the wells), and the evaluations with it, which removes the 99 GB evaluation peak. SR2-NP-L8 ran at 2.42 s per step without checkpointing against 3.58 with it, so about 3.1 to 3.6 s per step, 28 to 33 hours. Both switches keep the arithmetic (identical up to float rounding) and are not in the tag, so sessions on different cards may differ in them; a session on a 40 GB A100 needs `LAYER_CHECKPOINT = True`. `VPHI_FORCE_CHECKPOINT` does nothing here: it checkpoints only the pair force, which this arm does not have. Cell 5 must still choose batch 16 × 2.
 
 On the CPU the wells cost 1.49 times per forward and backward at eight layers (§3), more than the 1.28 measured on the GPU at two, since the CPU spends relatively longer in the small eigensolves. Expect 4.7 to 5.5 s per step: 42 to 50 hours for 32,500 steps, two or three Colab sessions with resumes. Any A100 serves.
+
+**Measured on the G4, session 1** (`LAYER_CHECKPOINT = False`, `EVAL_LAYER_CHECKPOINT = True`, batch 16 × 2). Memory is as estimated: training peak 55.5 GB, evaluation peak 60.0 GB. Speed is not: 5.7 s per step from step 2,000 to 2,200 (6.3 at the start, with the cache warm-up), about 55 hours for the run, against 3.1 to 3.6 estimated for an 80 GB A100 with the same setting. SR2-NP-L8 ran 3.7 s per step over the same stretch (with checkpointing, 40 GB A100), so this run is 1.55 times slower per step, above the wells' 1.28 to 1.49. The likely cause is the card rather than the setting: the stiff-mode and well eigensolves run in float64, where this card is weak. Not measured on an A100 for this arm. The switches keep the arithmetic, so a later session may move to an A100 (80 GB with the same setting, 40 GB with `LAYER_CHECKPOINT = True`), best right after an evaluation, since a resume restarts from the last saved checkpoint.
+
+| step | SR2-NP-L8 | L8-PMX-K16-NP | change | PMX-K16-NP (two layers) |
+| ---: | ---: | ---: | ---: | ---: |
+| 500 | 501.33 | 494.87 | -1.3% | 457.12 |
+| 1,000 | 260.63 | 252.16 | -3.2% | 238.97 |
+| 1,500 | 193.10 | 182.47 | -5.5% | 177.74 |
+| 2,000 | 157.12 | 151.72 | -3.4% | 149.93 |
+
+Validation perplexity in warm-up and early stable phase; not predictive of the settled value the calls use. The step dynamics are calm: $\omega \Delta t$ at most 1.12 at step 2,000 with nothing over the wall (SR2-NP-L8 1.31; PMX-K16-NP at two layers 3.75, 14.6% over the wall), gradient norm 0.44 to 0.55 as in SR2-NP-L8.
 
 ## 5. Calls
 
