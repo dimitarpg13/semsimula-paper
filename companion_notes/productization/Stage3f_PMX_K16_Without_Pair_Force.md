@@ -2,7 +2,7 @@
 
 **What this note is.** The pre-registration of PMX-K16-NP: the second-order model with sixteen Poisson-mode wells, PMX-K16, trained without the pair force $V_\varphi$. It is the fourth corner of order × pair force on the line with sixteen wells, and the second-order companion of [FO-b-PMX-K16-NP](Stage3e_FO_b_PMX_K16_Without_Pair_Force.md). The author added it to the plan on 2026-11-22 ([Conservative_Core_Productization_Plan.md](Conservative_Core_Productization_Plan.md), §6). Written 2026-11-24.
 
-**Status.** Trained 2026-11-28 to 29 on an A100 80 GB, from scratch, 32,500 steps; **settled 54.21**, 0.06% below PMX-K16 (§7). **The calls in §4 were confirmed by the author on 2026-11-24 and are binding.** PN1, PN2 and PN4 hit, PN3 misses by 0.03, PN5 misses (§7.2). On the CPU: conservative, and causal; the causality check flagged one float step in test 1, traced to a batch-wide fallback of the wells' eigensolver, not to information from later tokens; with the fallback made per matrix it reads CLEAN (§7.4).
+**Status.** Trained 2026-11-28 to 29 on an A100 80 GB, from scratch, 32,500 steps; **settled 54.21**, 0.06% below PMX-K16 (§7). **The calls in §4 were confirmed by the author on 2026-11-24 and are binding.** PN1, PN2 and PN4 hit, PN3 misses by 0.03, PN5 misses (§7.2). On the CPU: conservative, and causal; the causality check flagged one float step in test 1, traced to a batch-wide fallback of the wells' eigensolver, not to information from later tokens; with the fallback made per matrix it reads CLEAN (§7.4). Published 2026-11-29 in the Gen 3 collection: [model card](https://huggingface.co/dimitarpg13/semsimula-ladder-live-owt-d384-l2-none-norc-nophi-pm16-pmx16-sr2).
 
 ---
 
