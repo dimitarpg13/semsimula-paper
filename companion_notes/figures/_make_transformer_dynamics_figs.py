@@ -15,6 +15,7 @@ figures/transformer/:
   tf_hopfield.png         the modern Hopfield energy in the plane with four stored patterns, and one attention update from a
                           grid of queries
 """
+import os
 from pathlib import Path
 import matplotlib.pyplot as plt
 import numpy as np
@@ -23,7 +24,11 @@ from scipy.linalg import expm
 plt.rcParams.update({"font.size": 11, "axes.titlesize": 12, "axes.titleweight": "bold", "figure.dpi": 150})
 INK, MUTED, GREY = "#1F2937", "#6B7280", "#9CA3AF"
 C = ["#3B82F6", "#DC2626", "#059669", "#F59E0B", "#7C3AED"]          # fixed categorical order
-OUT = Path(__file__).resolve().parent / "transformer"; OUT.mkdir(exist_ok=True)
+# TF_BOOK=1 writes the book versions (the book's symbols: nu for beta, W_Q, W_K, W_V, tau for time) into TF_OUT
+BOOK = os.environ.get("TF_BOOK") == "1"
+OUT = Path(os.environ["TF_OUT"]) if BOOK else Path(__file__).resolve().parent / "transformer"; OUT.mkdir(exist_ok=True)
+B_, TM, QKV, VI, EB = ((r"\nu", r"\tau", r"$W_Q = W_K = W_V = I$", r"$W_V = I$", r"$\mathcal{I}_\nu$") if BOOK
+                      else (r"\beta", "t", r"$Q = K = V = I$", r"$V = I$", r"$E_\beta$"))
 rng = np.random.default_rng(0)
 
 
@@ -91,17 +96,17 @@ for j, ts_ in enumerate(snaps):
     ax = fig.add_subplot(1, 4, j + 1, projection="3d"); X = traj[np.argmin(abs(tt - ts_))]
     ax.plot_wireframe(np.cos(u) * np.sin(v), np.sin(u) * np.sin(v), np.cos(v), color=GREY, lw=0.3, alpha=0.4)
     ax.scatter(X[:, 0], X[:, 1], X[:, 2], s=22, color=C[0], edgecolor="white", linewidth=0.5, depthshade=False)
-    ax.set_title(f"t = {ts_:g}: {clusters(X)} groups", loc="left", fontsize=11); ax.set_axis_off(); ax.set_box_aspect((1, 1, 1))
-fig.suptitle(r"self-attention dynamics on the sphere, $Q = K = V = I$, $\beta = 9$, 48 tokens", x=0.02, ha="left", fontsize=12, fontweight="bold")
+    ax.set_title(rf"${TM}$ = {ts_:g}: {clusters(X)} groups", loc="left", fontsize=11); ax.set_axis_off(); ax.set_box_aspect((1, 1, 1))
+fig.suptitle(rf"self-attention dynamics on the sphere, {QKV}, ${B_}$ = 9, 48 tokens", x=0.02, ha="left", fontsize=12, fontweight="bold")
 fig.tight_layout(); save(fig, "tf_sphere_clusters.png")
 
 fig, (a1, a2) = plt.subplots(1, 2, figsize=(12, 4.4))
 for c, beta in zip(C, (1.0, 4.0, 9.0, 16.0)):
     tr, t_ = sa_run(X0, beta, 400.0, dt=0.05, every=4)
-    a1.plot(t_[1:], [clusters(x) for x in tr[1:]], color=c, lw=1.6, label=rf"$\beta$ = {beta:g}")
-    e = np.array([energy(x, beta) for x in tr]); a2.plot(t_[1:], (e[1:] - e[0]) / (np.exp(beta) / (2 * beta) - e[0]), color=c, lw=1.6, label=rf"$\beta$ = {beta:g}")
+    a1.plot(t_[1:], [clusters(x) for x in tr[1:]], color=c, lw=1.6, label=rf"${B_}$ = {beta:g}")
+    e = np.array([energy(x, beta) for x in tr]); a2.plot(t_[1:], (e[1:] - e[0]) / (np.exp(beta) / (2 * beta) - e[0]), color=c, lw=1.6, label=rf"${B_}$ = {beta:g}")
 a1.set_xscale("log"); a1.set_yscale("log"); a1.set_xlabel("time (depth)"); a1.set_ylabel("number of clusters"); a1.set_title("fast clustering, then long plateaus", loc="left"); a1.legend(frameon=False); clean(a1)
-a2.set_xscale("log"); a2.set_xlabel("time (depth)"); a2.set_ylabel("share of the energy gap to one cluster"); a2.set_title(r"the interaction energy $E_\beta$ rises along the flow", loc="left"); clean(a2)
+a2.set_xscale("log"); a2.set_xlabel("time (depth)"); a2.set_ylabel("share of the energy gap to one cluster"); a2.set_title(rf"the interaction energy {EB} rises along the flow", loc="left"); clean(a2)
 fig.tight_layout(); save(fig, "tf_metastability.png")
 
 
@@ -114,11 +119,11 @@ path = np.array(path)
 from scipy.spatial import ConvexHull
 hull = ConvexHull(Z0); fig, ax = plt.subplots(figsize=(6.4, 5.6))
 for i in range(len(Z0)): ax.plot(path[:, i, 0], path[:, i, 1], color=C[0], lw=0.8, alpha=0.7)
-ax.scatter(Z0[:, 0], Z0[:, 1], s=18, color=GREY, zorder=3, label="tokens at t = 0")
-ax.scatter(path[-1, :, 0], path[-1, :, 1], s=40, color=C[1], zorder=4, label="tokens at t = 6 (rescaled)")
-hv = list(hull.vertices) + [hull.vertices[0]]; ax.plot(Z0[hv, 0], Z0[hv, 1], color=INK, lw=1, ls="--", label="convex hull at t = 0 (for reference)")
+ax.scatter(Z0[:, 0], Z0[:, 1], s=18, color=GREY, zorder=3, label=rf"tokens at ${TM}$ = 0")
+ax.scatter(path[-1, :, 0], path[-1, :, 1], s=40, color=C[1], zorder=4, label=rf"tokens at ${TM}$ = 6 (rescaled)")
+hv = list(hull.vertices) + [hull.vertices[0]]; ax.plot(Z0[hv, 0], Z0[hv, 1], color=INK, lw=1, ls="--", label=rf"convex hull at ${TM}$ = 0 (for reference)")
 ax.set_aspect("equal"); ax.legend(frameon=False, fontsize=9, loc="upper center", bbox_to_anchor=(0.5, -0.16), ncol=2); clean(ax)
-ax.set_title(r"$V = I$: the rescaled tokens settle on a few leaders", loc="left"); ax.set_xlabel("first coordinate"); ax.set_ylabel("second coordinate")
+ax.set_title(rf"{VI}: the rescaled tokens settle on a few leaders", loc="left"); ax.set_xlabel("first coordinate"); ax.set_ylabel("second coordinate")
 save(fig, "tf_polytope.png")
 
 

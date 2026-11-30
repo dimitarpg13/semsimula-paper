@@ -71,7 +71,7 @@ $$
 \tilde{x}_i = x_i + \tfrac{\gamma}{2} G(x_i, t), \qquad \hat{x}_i = \tilde{x}_i + \gamma F(\tilde{x}_i, [\tilde{x}], t), \qquad x_i(t+\gamma) = \hat{x}_i + \tfrac{\gamma}{2} G\big(\hat{x}_i, t + \tfrac{\gamma}{2}\big).
 $$
 
-It is second order. As a layer it reads feed-forward (half), attention, feed-forward (half), which the authors call the Macaron layer; in their experiments it outperformed the standard Transformer on both supervised and unsupervised tasks.
+Over one step its error is of order $\gamma^3$ against $\gamma^2$ for Lie–Trotter (their Theorem 1, for exactly integrated parts), so over a fixed time it is second order. As a layer it reads feed-forward (half), attention, feed-forward (half), which the authors call the Macaron layer; in their experiments it outperformed the standard Transformer on translation and, as a BERT-style model, on GLUE. The paper was rejected at the ICLR 2020 conference and presented at an ICLR 2020 workshop.
 
 ![Lie–Trotter against Strang splitting](../figures/transformer/tf_splitting.png)
 
@@ -198,7 +198,7 @@ $$
 \dot{x}_i(t) = \sum_{j=1}^{n} A_{ij}(t) V x_j(t),
 $$
 
-after rescaling the tokens by $e^{-tV}$ to remove the overall growth. Which shape the rescaled tokens approach depends on the spectrum of $V$. With $V = I$ they approach the vertices of a convex polytope (their Theorem 3.1). In one dimension with $V \gt 0$, the attention matrix approaches a low-rank matrix of zeros and ones: a few tokens, the **leaders**, receive all the attention, as Vaswani et al. had observed in trained models.
+after rescaling the tokens by $e^{-tV}$ to remove the overall growth. Which shape the rescaled tokens approach depends on the spectrum of $V$, with a condition on $Q^{\top} K$ in each theorem. With $V = I$ and $Q^{\top} K$ positive definite, each rescaled token converges to $0$ or to a point on the boundary of a convex polytope (their Theorem 3.1); that they reach its vertices is observed numerically, not proved. In one dimension with $V \gt 0$, the attention matrix approaches a low-rank matrix of zeros and ones: a few tokens, the **leaders**, receive all the attention, as Vaswani et al. had observed in trained models.
 
 ![Tokens settling on leaders](../figures/transformer/tf_polytope.png)
 
@@ -254,7 +254,7 @@ The comparison the depth-and-architecture battery runs is whether the conservati
 
 ## 10. References
 
-Checked against the papers or their abstracts on 2026-11-27: Geshkovski et al. 2023 (both), Geshkovski, Koubbi et al. 2024, Lu et al., Sander et al., Ramsauer et al. (the abstract; the energy formula is the standard one, not read from the paper), Dong et al. The statements of §3 and §4.1 to §4.2 were read from the text of arXiv:2312.10794. The others are cited from the agent's knowledge; their venues and years should be checked before the book cites them.
+Checked against the papers or their abstracts on 2026-11-27. On 2026-11-30 every paper below was read in full for book §2, *The Transformer as a Discrete-Time Dynamical System*, which states each result with its conditions and location; where this note and the book differ, the book is the checked version. Venues as confirmed then: *A mathematical perspective* is in Bull. Amer. Math. Soc. 62 (2025); Karagodin et al. at NeurIPS 2024; Lu et al. at an ICLR 2020 workshop (the conference submission was rejected); E (2017) could be checked from its abstract only.
 
 - B. Geshkovski, C. Letrouit, Y. Polyanskiy, P. Rigollet, *A mathematical perspective on Transformers*, 2023, revised 2025, [arXiv:2312.10794](https://arxiv.org/abs/2312.10794). Used: the model (2.3) and (SA), (USA), the energy (3.5), Proposition 3.4, Lemma 3.6 and (3.11), §3.4, Theorems 4.3, 6.1, 6.3.
 - B. Geshkovski, C. Letrouit, Y. Polyanskiy, P. Rigollet, *The emergence of clusters in self-attention dynamics*, NeurIPS 2023, [arXiv:2305.05465](https://arxiv.org/abs/2305.05465). Used: clustering toward the vertices of a convex polytope for $V = I$ (Theorem 3.1), the leaders in one dimension.
