@@ -1,6 +1,6 @@
 # FF14: the Parameter-Matched GPT-2 at Width 384
 
-**Status (2026-11-29).** Trained on 2026-11-29 (A100 80 GB, 0.43 s per step, 3.9 h, all 32,500 steps). **Settled 44.07**, 8.9% below W2; SR2-NP-L8 is 1.118 times it, so **CP16 misses** (§6). Before the learning-rate decay SR2-NP-L8 was 7 to 10% below FF14; the transformer's lead is made in the decay. CP16 was proposed and not confirmed before the run. It replaces W512 (width 512), which was dropped before it ran: the author ruled that the comparison keeps the semantic space at 384. Plan: [Conservative_Parity_at_2B_Plan.md](Conservative_Parity_at_2B_Plan.md), §4.1 and Appendix A.
+**Status (2026-11-29).** Trained on 2026-11-29 (A100 80 GB, 0.43 s per step, 3.9 h, all 32,500 steps). **Settled 44.07**, 8.9% below W2; SR2-NP-L8 is 1.118 times it, so **CP16 misses** (§6). Before the learning-rate decay SR2-NP-L8 was 7 to 10% below FF14; the transformer's lead is made in the decay. CP16 was proposed and not confirmed before the run. Published 2026-11-29 as a reference of the Gen 3 collection: [model card](https://huggingface.co/dimitarpg13/semsimula-ladder-owt-d384-gpt2-matched-ff14). It replaces W512 (width 512), which was dropped before it ran: the author ruled that the comparison keeps the semantic space at 384. Plan: [Conservative_Parity_at_2B_Plan.md](Conservative_Parity_at_2B_Plan.md), §4.1 and Appendix A.
 
 **In brief.**
 - **The question.** Is SR2-NP-L8 (49.27 at 0.53B tokens) as good as a GPT-2 with the same width, the same depth and the same number of parameters?
