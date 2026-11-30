@@ -26,6 +26,7 @@
 11. [Caveats](#11-caveats)
 12. [Reproduce and files](#12-reproduce-and-files)
 13. [Appendix: the diagnostics](#13-appendix-the-diagnostics)
+14. [Appendix: affine charts, and why the frame uses one](#14-appendix-affine-charts-and-why-the-frame-uses-one)
 
 ---
 
@@ -42,7 +43,7 @@ The semantic-template programme asks whether a logical form (modus ponens, modus
 - a weight $w_k(\xi_t)$, a softmax over the wells;
 - a stiff factor $B_k(\xi_t) \in \mathbb{R}^{384 \times 4}$, whose four columns span the well's stiff directions and set their stiffness (its norm is bounded; it is not an orthonormal basis).
 
-All four are functions of the context: a different context gives every token a different landscape.
+All four are functions of the context: a different context gives every token a different landscape. The centre and the stiff factor together act as a local coordinate system for the well, an affine chart, defined in §14.
 
 **The frame of a state.** For the state $h$ entering layer $\ell$, write $d_k = h - \mu_k$. The well's coordinates and quadratic are
 
@@ -286,7 +287,7 @@ $$
 
 ## 9. The theory, stated
 
-**The frame is a chart.** The pair $(\mu_k(\xi_t), B_k(\xi_t))$ is an affine chart attached to token $t$ by its context; the frame is the token's coordinates in its own chart, plus the shares and radii. Comparing two tokens' frames compares coordinates in two charts. In differential geometry, vectors at two points can be compared only after transporting one to the other; here nothing transports, and the matcher compares raw coordinates.
+**The frame is a chart.** The pair $(\mu_k(\xi_t), B_k(\xi_t))$ is an affine chart (§14) attached to token $t$ by its context; the frame is the token's coordinates in its own chart, plus the shares and radii. Comparing two tokens' frames compares coordinates in two charts. In differential geometry, vectors at two points can be compared only after transporting one to the other; here nothing transports, and the matcher compares raw coordinates.
 
 **Three conditions** follow for any reading a matcher of this kind can use, each measured above:
 
@@ -394,3 +395,93 @@ On the 12,288 ordinary-text tokens (the premises for the columns on kind and "Th
 | SR2 | 0.99 | 0.35 | 0.23 | 0.43 | 0.17 | 0.19 | 0.28 | 0.48 | 0.20 | 0.20 | 0.14 |
 | SR2-2B | 0.99 | 0.39 | 0.20 | 0.52 | 0.26 | 0.20 | 0.29 | 0.46 | 0.29 | 0.29 | 0.28 |
 | SR2-NP-L8 | 0.99 | 0.77 | 0.68 | 0.52 | 0.35 | 0.45 | 0.73 | 0.75 | 0.40 | 0.40 | 0.38 |
+
+## 14. Appendix: affine charts, and why the frame uses one
+
+The note says that each token's frame is written "in its own chart". This appendix defines the term, says what the chart of a well is, and gives the reasons for describing the wells in local coordinates at all. The chart is a choice of description made for convenience and accounting: the model computes the same potential, force and step in any coordinates.
+
+### 14.1 Points, vectors and charts
+
+The states live in $\mathbb{R}^{d}$, $d = 384$, read as an affine space: a state $h$ is a point, and the difference of two states, $h - h'$, is a vector. The coordinates of a point depend on a choice of origin and axes; the difference of two points does not depend on the origin.
+
+**Definition (affine chart).** An affine chart of $\mathbb{R}^{d}$ is a map
+
+$$
+\varphi(h) = A (h - c),
+$$
+
+given by an origin $c \in \mathbb{R}^{d}$ and an invertible matrix $A \in \mathbb{R}^{d \times d}$, whose rows are the chart's axes. It sends the origin to $0$ and can be inverted: $h = c + A^{-1} \varphi(h)$.
+
+**Change of chart.** For two charts $(c_1, A_1)$ and $(c_2, A_2)$, the coordinates of the same point are related by the transition map
+
+$$
+\varphi_2 \big( \varphi_1^{-1}(u) \big) = A_2 A_1^{-1} u + A_2 (c_1 - c_2),
+$$
+
+an affine map: a linear part from the two sets of axes and a shift from the two origins. Coordinates taken in two different charts can be compared only after one of them is carried into the other chart by this map.
+
+**The model's own chart** is the one with $c = 0$ and $A = I$: the coordinates the model computes in, the same for every token.
+
+**Background.** On a curved manifold, charts cover only part of the space, transitions between them are nonlinear, and comparing vectors at two points needs parallel transport along a path between them. Here the space is flat: every affine chart covers all of $\mathbb{R}^{d}$ and the transition between any two is the closed-form map above. When §9 says that "nothing transports", it means that the matcher does not apply the transition, not that none exists; reading every token in one chart is all that the comparison needs.
+
+### 14.2 The chart of a well
+
+At layer $\ell$ and token $t$, well $k$ has the centre $\mu_k$, the diagonal precision $a_k$, the weight $w_k$ and the stiff factor $B_k$ of §2, all read out of $\xi_t$. Its precision matrix and its Gaussian bump are
+
+$$
+P_k = \mathrm{diag}(a_k) + B_k B_k^{\top}, \qquad g_k(h) = w_k \exp \Big( -\tfrac{1}{2} (h - \mu_k)^{\top} P_k (h - \mu_k) \Big),
+$$
+
+and the potential is $V_{\theta}(h) = -\sum_k g_k(h)$ (`model_aniso_gaussian_vtheta.py`). $P_k$ is symmetric and positive definite, since every entry of $a_k$ is positive.
+
+**The well's natural chart** has the well's centre as origin and the square root of its precision as axes:
+
+$$
+z_k = P_k^{1/2} (h - \mu_k), \qquad (h - \mu_k)^{\top} P_k (h - \mu_k) = \lVert z_k \rVert^2 = q_k .
+$$
+
+In these coordinates the bump is a round Gaussian, $g_k = w_k \exp(-\lVert z_k \rVert^2 / 2)$: centre at $0$, spherical contours, and the radius $r_k = \lVert z_k \rVert$ is the distance from the centre in units of the well's own width (the Mahalanobis distance). This is the change of coordinates called whitening in statistics.
+
+**What the frame keeps of it.** The frame does not store $z_k$, which is 384 numbers per well. It stores the radius, the share, and four coordinates along the stiff factor:
+
+$$
+u_k = B_k^{\top} (h - \mu_k) \in \mathbb{R}^{4}, \qquad q_k = \sum_{i=1}^{d} a_{k,i} d_{k,i}^{2} + \lVert u_k \rVert^{2}, \qquad d_k = h - \mu_k .
+$$
+
+$u_k$ is the displacement from the well's centre measured along the four columns of $B_k$. It is not a full chart: it maps $\mathbb{R}^{384}$ to $\mathbb{R}^{4}$, so many states share the same $u_k$. Since the columns of $B_k$ are not orthonormal, the coordinates carry the stiffness: $\lVert u_k \rVert^{2}$ is exactly the low-rank part of $q_k$. The share of §2 is $s_k = g_k(h) / \sum_j g_j(h)$, the fraction of the potential's depth at $h$ that well $k$ supplies. The pair $(\mu_k(\xi_t), B_k(\xi_t))$, the origin and the stiff axes, is what the note calls the chart of token $t$.
+
+Two tokens $t$ and $t'$ carry two charts, $(\mu_k(\xi_t), B_k(\xi_t))$ and $(\mu_k(\xi_{t'}), B_k(\xi_{t'}))$. The twin algebra of §7 is the transition between them written out: the term with $B_i - B_j$ is the change of axes, the term with $\mu_i - \mu_j$ the change of origin.
+
+### 14.3 Why describe a well in its own chart
+
+The chart changes nothing the model computes. $q_k$ is a number, the same in every chart once the coordinates are transformed, and $V_{\theta}$, its force and the layer step are the same functions of $h$ whatever coordinates they are written in. The local chart is introduced to describe and account for what each well does:
+
+1. **The potential is simplest there.** In model coordinates the force of the bank is
+
+$$
+-\nabla_h V_{\theta} = -\sum_k g_k(h) P_k (h - \mu_k),
+$$
+
+each well pulling toward its centre with stiffness $P_k$, weighted by how much of it the state feels. In the well's chart a bump is a round unit Gaussian, and the gradient of $\tfrac{1}{2} \lVert z_k \rVert^{2}$ is $z_k$ itself: the coordinates are the displacement the force acts on.
+
+2. **The dynamics separates there.** Near the centre of a well that holds the token alone ($g_j \approx 0$ for $j \ne k$, and $g_k \approx w_k$), the force is linear, $-w_k P_k (h - \mu_k)$. The damped second-order step then follows
+
+$$
+m \ddot{h} + m \gamma \dot{h} = -w_k P_k (h - \mu_k).
+$$
+
+Write $P_k = Q \Lambda Q^{\top}$ with $Q$ orthogonal and $\Lambda$ the eigenvalues $\lambda_i$, and $y = Q^{\top} (h - \mu_k)$. The equation splits into $d$ independent damped oscillators,
+
+$$
+\ddot{y}_i + \gamma \dot{y}_i + \omega_i^{2} y_i = 0, \qquad \omega_i^{2} = w_k \lambda_i / m ,
+$$
+
+each relaxing toward the centre. This per-mode picture is what the layer step uses: SR2 integrates the stiffest modes of $V_{\theta}$'s curvature exactly as damped oscillators, and the stability accounting reads $\omega \Delta t$ mode by mode. In the chart the coordinates are the displacement from the attractor, and the step's work is to shrink them.
+
+3. **Accounting per well, in the well's own units.** The frame's blocks answer bookkeeping questions: which well holds the token (the share $s_k$), how deep (the radius $r_k$, in units of that well's width), where in the stiff window ($u_k$), and how the step moved it ($\Delta r_k$, $\Delta u_k$). The same well's numbers can be followed through the layers for one token, and wells of different widths and stiffness are compared on one scale.
+
+4. **The stiff directions are where a well acts.** Along directions with large eigenvalues of $P_k$ the well pulls hard; along the soft ones the state is nearly free. Keeping only the coordinates along $B_k$ compresses each well to the four directions where it constrains the state: 32 numbers for eight wells, instead of $8 \times 384$.
+
+### 14.4 What the chart is not
+
+The chart's origin and axes are set by the token's context, not by the token itself. Coordinates in it describe a token relative to where its context put the wells. That is the right object for questions about the dynamics (§9), and the wrong one for comparing two tokens: their charts differ, and the matcher does not apply the transition between them (§14.1). Reading every token in one chart removes the problem, either the model's own ($c = 0$, $A = I$) or the chart of one reference token, as in construction A of §10.
