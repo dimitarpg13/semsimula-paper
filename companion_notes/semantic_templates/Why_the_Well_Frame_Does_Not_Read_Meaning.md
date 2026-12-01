@@ -46,6 +46,8 @@ The semantic-template programme asks whether a logical form (modus ponens, modus
 
 All four are functions of the context: a different context gives every token a different landscape. The centre and the stiff factor together act as a local coordinate system for the well, an affine chart, defined in §14.
 
+**The wells' window.** At layer $\ell$ and token $t$ the eight stiff factors have 32 columns together, the stiff directions of every well in that token's landscape. Their span, a subspace of at most 32 of the 384 dimensions, is the *wells' window*: the directions in which some well's quadratic has more than its diagonal part, and the subspace in which the low-rank part of every well's force lies. It is built per token by stacking the columns into $M = [B_{1} \cdots B_{8}] \in \mathbb{R}^{384 \times 32}$ and orthonormalising them by a QR decomposition, $M = QR$ with $Q$ the 32 orthonormal columns. The state's part inside the window is the orthogonal projection $S = Q Q^{\top} h$, and the part outside it is $C = h - S$ (`debug/well_frame_diagnostics.py`). The window follows the context, so it moves from token to token and, through the depth code, from layer to layer.
+
 **The frame of a state.** For the state $h$ entering layer $\ell$, write $d_k = h - \mu_k$. The well's coordinates and quadratic are
 
 $$
