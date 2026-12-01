@@ -27,6 +27,7 @@
 12. [Reproduce and files](#12-reproduce-and-files)
 13. [Appendix: the diagnostics](#13-appendix-the-diagnostics)
 14. [Appendix: affine charts, and why the frame uses one](#14-appendix-affine-charts-and-why-the-frame-uses-one)
+15. [Appendix: charts in an attention-based transformer](#15-appendix-charts-in-an-attention-based-transformer)
 
 ---
 
@@ -484,4 +485,14 @@ each relaxing toward the centre. This per-mode picture is what the layer step us
 
 ### 14.4 What the chart is not
 
-The chart's origin and axes are set by the token's context, not by the token itself. Coordinates in it describe a token relative to where its context put the wells. That is the right object for questions about the dynamics (§9), and the wrong one for comparing two tokens: their charts differ, and the matcher does not apply the transition between them (§14.1). Reading every token in one chart removes the problem, either the model's own ($c = 0$, $A = I$) or the chart of one reference token, as in construction A of §10.
+The chart's origin and axes are set by the token's context, not by the token itself. Coordinates in it describe a token relative to where its context put the wells. That is the right object for questions about the dynamics (§9), and the wrong one for comparing two tokens: their charts differ, and the matcher does not apply the transition between them (§14.1). Reading every token in one chart removes the problem, either the model's own ($c = 0$, $A = I$) or the chart of one reference token, as in construction A of §10. §15 asks whether such charts exist in an attention-based transformer.
+
+## 15. Appendix: charts in an attention-based transformer
+
+The chart of §14.2 needs a potential with wells: its origin is a well's centre and its axes come from the well's precision. An attention-based transformer has neither, so it has no counterpart of this chart and no well frame. What carries over is the general point of §14.1, that coordinates are a choice and readings in two charts cannot be compared directly. It appears in three known ways.
+
+1. **The residual stream's coordinates are a choice.** The residual stream has no privileged basis: an invertible change of its coordinates can be absorbed into the weights that write to it and read from it, giving the same model (Elhage et al., 2021, "A Mathematical Framework for Transformer Circuits"). The residual stream is the transformer's common chart, and every block adds its update in it.
+2. **Pre-LN normalises each token by itself, which is not a chart.** Each sub-block reads $g \odot (h - m(h) \mathbf{1}) / s(h) + b$, where $m(h)$ and $s(h)$ are the mean and the spread of the token's own entries. They are set by the token, not by its context, and the map discards the mean and the length, so it cannot be inverted. The centring is the same projection for every token and the rescaling one number per token, so two normalised tokens differ only by a scale, which the query–key product tolerates. The well frame changes both the origin and the axes with the context.
+3. **The charts differ by layer.** The tuned lens learns one affine map per layer that carries that layer's residual state into the coordinates of the final layer, where the output head reads it (Belrose et al., 2023, "Eliciting Latent Predictions from Transformers with the Tuned Lens"): a transition map between charts in the sense of §14.1, one per layer rather than one per token.
+
+The GPT-2 template readings use the residual states, the common chart, so the failure of §7 cannot arise there. In Semantic Simulation models the states are in the model's common chart too, which is why the state readings work (0.94 to 0.97 in §8); only the well frame moves each token into a chart of its own.
