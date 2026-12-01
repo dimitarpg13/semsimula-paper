@@ -119,7 +119,7 @@ second-order autonomous ODE dynamics.
 
 ### E-init: mass validation (E15)
 
-<a name="einit"></a>**E-init** — Book: §13.7 (`subsec:e-init-protocol`)
+<a name="einit"></a>**E-init** — Book: §14.7 (`subsec:e-init-protocol`)
 
 Forward integration of the Euler–Lagrange equation from GPT-2
 first-block initial conditions. Fits per-layer Gaussian-well potentials
@@ -150,7 +150,7 @@ targets, not experiment runs.
 
 ### Five negative scalar-potential fits (E1–E5)
 
-<a name="e1e3"></a>**E1–E3** · <a name="e4"></a>**E4** · <a name="e5"></a>**E5** — Book: §16.6 (`subsec:five-negatives`)
+<a name="e1e3"></a>**E1–E3** · <a name="e4"></a>**E4** · <a name="e5"></a>**E5** — Book: §17.6 (`subsec:five-negatives`)
 
 | Code | Description |
 |------|-------------|
@@ -274,7 +274,7 @@ Tests six hybrid SPLM+attention schedules at S=1.
 
 ### Q9c / Q9d architecture definitions
 
-<a name="q9c"></a>**Q9c** · <a name="q9d"></a>**Q9d** — Book: §19.9 (`ssec:parf-experiments`); §18.3 (`ssec:hybrid-experiments`)
+<a name="q9c"></a>**Q9c** · <a name="q9d"></a>**Q9d** — Book: §20.9 (`ssec:parf-experiments`); §19.3 (`ssec:hybrid-experiments`)
 
 | Code | Description |
 |------|-------------|
@@ -285,7 +285,7 @@ Tests six hybrid SPLM+attention schedules at S=1.
 
 ### Scale-up pilot (Arms 1–5b)
 
-<a name="pilot"></a>**Pilot** — Book: §18.3 (`ssec:hybrid-experiments`)
+<a name="pilot"></a>**Pilot** — Book: §19.3 (`ssec:hybrid-experiments`)
 
 Five-arm SPLM-family comparison at the E9 scale-up configuration.
 
@@ -303,7 +303,7 @@ Five-arm SPLM-family comparison at the E9 scale-up configuration.
 
 ### Scale-up N5 confirmation
 
-<a name="n5"></a>**N5** — Book: §18.3 (`ssec:hybrid-experiments`)
+<a name="n5"></a>**N5** — Book: §19.3 (`ssec:hybrid-experiments`)
 
 Five-seed paired confirmation of pilot results with 95% CIs.
 
@@ -316,7 +316,7 @@ Five-seed paired confirmation of pilot results with 95% CIs.
 
 ### P0: smoke verification
 
-<a name="p0"></a>**P0** — Book: §19.9 (`ssec:parf-experiments`)
+<a name="p0"></a>**P0** — Book: §20.9 (`ssec:parf-experiments`)
 
 - **Key finding:** PARF passes the causal-violation probe; no signal leakage from future tokens.
 
@@ -328,7 +328,7 @@ Five-seed paired confirmation of pilot results with 95% CIs.
 
 ### OQ-1: structural vs MLP ablation
 
-<a name="oq1"></a>**OQ-1**<!-- aka: OQ1 --> — Book: §19.9 (`ssec:parf-experiments`)
+<a name="oq1"></a>**OQ-1**<!-- aka: OQ1 --> — Book: §20.9 (`ssec:parf-experiments`)
 
 Pre-registered ablation testing whether the structural prior on V_phi
 matters.
@@ -347,7 +347,7 @@ matters.
 
 ### P1.6: capacity disambiguation
 
-<a name="p1p6"></a>**P1.6** — Book: §19.9 (`ssec:parf-experiments`)
+<a name="p1p6"></a>**P1.6** — Book: §20.9 (`ssec:parf-experiments`)
 
 Wider structural V_phi to disentangle capacity from structural prior.
 
@@ -355,7 +355,7 @@ Wider structural V_phi to disentangle capacity from structural prior.
 
 ### P5: Gumbel sparsity at top-k=4
 
-<a name="p5"></a>**P5** — Book: §19.9 (`ssec:parf-experiments`)
+<a name="p5"></a>**P5** — Book: §20.9 (`ssec:parf-experiments`)
 
 Stage 1.5 Gumbel-softmax sparsity.
 
@@ -400,7 +400,7 @@ structural improvements.
 
 ### Stage-1.5a / Stage-1.5b: V_phi memory variants
 
-<a name="stage15a"></a>**Stage-1.5a** · <a name="stage15b"></a>**Stage-1.5b** — Book: §19.9 (`ssec:parf-experiments`); §19.10 (`ssec:parf-multixi-results`)
+<a name="stage15a"></a>**Stage-1.5a** · <a name="stage15b"></a>**Stage-1.5b** — Book: §20.9 (`ssec:parf-experiments`); §20.10 (`ssec:parf-multixi-results`)
 
 | Code | Description |
 |------|-------------|
@@ -546,7 +546,7 @@ mechanism.
 
 ### Conservativity diagnostic (CONS1–5)
 
-<a name="cons"></a>**CONS1–5** — Book: §20.8 (`ssec:fock-conservativity-diagnostic`)
+<a name="cons"></a>**CONS1–5** — Book: §21.8 (`ssec:fock-conservativity-diagnostic`)
 
 Five-arm empirical verification of FockPARFLM v2.1 controlled
 conservativity, run on the trained 9.30 PPL checkpoint
@@ -705,7 +705,7 @@ Systematic comparison at TinyStories scale. Fixed SparsePARFLM backbone
 
 ### Multi-Xi SPLM structured V_theta (A1–A5)
 
-<a name="splmsvt"></a>**SPLM-SVT A1–A5** — Book: §22.4.2 (`sssec:ssp-results-multixi-splm`)
+<a name="splmsvt"></a>**SPLM-SVT A1–A5** — Book: §23.4.2 (`sssec:ssp-results-multixi-splm`)
 
 Five-arm SQ3 hyperparameter sweep on the Multi-Xi SPLM, replacing the MLP V_theta
 with `StructuredVThetaMultiXiAdapter(MixtureQuadraticVTheta(...))`. Arms vary K_mix
@@ -729,7 +729,7 @@ standard scaleup config (d=256, L=8, 16k steps, TinyStories 5M tokens).
 
 ### Multi-Xi PARFLM structured V_theta (A2)
 
-<a name="parfsvt"></a>**PARF-SVT A2** — Book: §22.4.3 (`sssec:ssp-results-multixi-parf`)
+<a name="parfsvt"></a>**PARF-SVT A2** — Book: §23.4.3 (`sssec:ssp-results-multixi-parf`)
 
 Single-arm structured V_theta experiment on the Multi-Xi PARFLM using the SPLM
 winner configuration (A2: SQ3, K_mix=8, tau=1.0, K_xi=4, lambda_V=0.01). Reveals
@@ -750,7 +750,7 @@ drastically shrinking the structured-vs-MLP PPL gap.
 
 ### Fock-PARFLM structured V_theta (A2)
 
-<a name="focksvt"></a>**Fock-SVT A2** — Book: §22.4.4 (`sssec:ssp-results-multixi-fock`)
+<a name="focksvt"></a>**Fock-SVT A2** — Book: §23.4.4 (`sssec:ssp-results-multixi-fock`)
 
 Structured V_theta experiment on Fock-PARFLM v2.1 (`FockMultiXiPARFLM`, d=256, L=8,
 M=16 registers, LIFO, reverse channel, per-register learnable temperature, per-register
@@ -965,7 +965,7 @@ Pre-registered three-phase inference benchmark.
 
 ### F1–F6 falsifier programme
 
-<a name="f1"></a>**F1** · <a name="f2"></a>**F2** · <a name="f3"></a>**F3** · <a name="f4"></a>**F4** · <a name="f5"></a>**F5** · <a name="f6"></a>**F6** — Book: §10.8 (`subsec:falsifiers`)
+<a name="f1"></a>**F1** · <a name="f2"></a>**F2** · <a name="f3"></a>**F3** · <a name="f4"></a>**F4** · <a name="f5"></a>**F5** · <a name="f6"></a>**F6** — Book: §11.8 (`subsec:falsifiers`)
 
 Six experiments testing the v0 lower-bound staircase and MCS bounds.
 
@@ -1007,13 +1007,13 @@ the run's artefacts are on its Hugging Face card, not in the repository.
 
 | Code | What it is | Status | Notebook, cell or script | Results | Checkpoint | Written up in |
 |---|---|---|---|---|---|---|
-| <a name="fockgaussaniso"></a>**Fock-Gauss-Aniso** | Bounded anisotropic-Gaussian V_θ (diagonal plus rank-4 precision) with the Fock-coupling regulariser on Fock-PARFLM v2.1; TinyStories, d = 256, L = 8, γ = 0.30, 20,000 steps, leak-free; PPL 9.04 (`Fock_Mechanism_Engagement…` §8.2 reports 9.14 for its Experiment D) — Book: §20.7 (`ssec:fock-multixi-results`) | completed (2026-08-06) | [`colab_fock_aniso_gaussian_fockreg_tinystories.ipynb`](notebooks/conservative_arch/scaleup/colab_fock_aniso_gaussian_fockreg_tinystories.ipynb); γ sweep [`colab_fock_gamma_sweep_geodesic_aniso_gaussian_fockreg_tinystories.ipynb`](notebooks/conservative_arch/scaleup/colab_fock_gamma_sweep_geodesic_aniso_gaussian_fockreg_tinystories.ipynb) | on the card (the notebook writes to Drive) | [card](https://huggingface.co/dimitarpg13/semsimula-fock-parflm-anisogaussian-vtheta) | [γ note §11](companion_notes/Determining_optimal_gamma_for_Fock-PARFLM.md#n-fockgaussaniso) |
-| <a name="fockg1"></a>**Fock-G1** | First-order (gradient-flow) ablation of Fock-Gauss-Aniso: same architecture, data and γ; PPL 8.95 against 9.04, one seed — Book: §20.7 (`ssec:fock-multixi-results`) | completed (2026-08-16) | [`colab_fock_g1_aniso_gaussian_fockreg_tinystories.ipynb`](notebooks/conservative_arch/first_order_ablation/colab_fock_g1_aniso_gaussian_fockreg_tinystories.ipynb) | on the card (`fock_g1_vs_second_order_report.json`, `training_log.jsonl`) | [card](https://huggingface.co/dimitarpg13/semsimula-fock-parflm-anisogaussian-vtheta-fock-g1) | [first- vs second-order note §6](companion_notes/Implicit_vs_Explicit_Damping_and_the_First_vs_Second_Order_Dynamics_Hypothesis.md#n-fockg1) |
-| <a name="fockgaussiso"></a>**Fock-Gauss-Iso** | Isotropic, depth-conditioned multi-context Gaussian V_θ on Fock-PARFLM v2.1; TinyStories, d = 256, leak-free; PPL 16.33, the reference for the anisotropy premium — Book: §22.7.9 (`sssec:ssp-gw-status`) | completed | [`colab_fock_gaussian_vtheta_tinystories.ipynb`](notebooks/conservative_arch/scaleup/colab_fock_gaussian_vtheta_tinystories.ipynb) | on the card | [card](https://huggingface.co/dimitarpg13/semsimula-fock-parflm-depthcond-vtheta) | [Fock-engagement note §4.2](companion_notes/Fock_Mechanism_Engagement_MLP_vs_Gaussian_VTheta.md#n-fockgaussiso) |
-| <a name="rd"></a>**RD1–5** | Riemannian diagnostic battery on Multi-ξ SPLM, Fock v2.1 and Fock-Attention checkpoints: metric validity, geodesic compliance (damped and undamped), curvature proxy, energy dissipation, conservativity separator — Book: §27.12 (`subsec:diagnostic-battery`) | completed (June 2026) | [`colab_riemannian_diagnostic.ipynb`](notebooks/conservative_arch/scaleup/colab_riemannian_diagnostic.ipynb) | [damped](notebooks/conservative_arch/scaleup/results/semsimula_riemannian_diagnostic/), [undamped](notebooks/conservative_arch/scaleup/results/semsimula_riemannian_diagnostic_undamped/) | evaluation only | [Riemannian note §3.5](companion_notes/Exploiting_the_Riemannian_geometry_of_conservative_language_models.md#n-rd) |
-| <a name="rdgamma"></a>**RD-γ** | Learned-γ diagnostic: Arm 2 re-run with the effective γ on six checkpoints; resolves the negative-R² artefact — Book: §27.12 (`par:learned-gamma-diagnostic`) | completed | [`colab_gamma_diagnostic.ipynb`](notebooks/conservative_arch/scaleup/colab_gamma_diagnostic.ipynb) | [`semsimula_gamma_diagnostic`](notebooks/conservative_arch/scaleup/results/semsimula_gamma_diagnostic/) | evaluation only | [Riemannian note, learned-γ diagnostic](companion_notes/Exploiting_the_Riemannian_geometry_of_conservative_language_models.md#n-rdgamma) |
-| <a name="su-iso"></a>**SU-iso** | OpenWebText scale-up pilot, isotropic depth-conditioned Gaussian V_θ, d = 384, L = 16 (tag `e5c_plgate`): 27.23 PPL, apparent (L3 leak); reverse-channel-off ablation `e5a` 125.94 — Book: §23.7 (`subsec:su-payoff`) | retired (L3 leak) | [`colab_fock_depthcond_vtheta_openwebtext.ipynb`](notebooks/conservative_arch/scaleup/colab_fock_depthcond_vtheta_openwebtext.ipynb), [`colab_fock_depthcond_vtheta_openwebtext_ext.ipynb`](notebooks/conservative_arch/scaleup/colab_fock_depthcond_vtheta_openwebtext_ext.ipynb) | [training logs](companion_notes/data/d384_e5c_plgate/) | [card](https://huggingface.co/dimitarpg13/semsimula-fock-parflm-depthcond-vtheta-openwebtext) (leak banner) | [d384 results note §1](companion_notes/Fock-PARFLM_d384_Training_Results_OpenWebText.md#n-su-iso) |
-| <a name="su-aniso"></a>**SU-aniso** | OpenWebText anisotropic-Gaussian V_θ with the Fock regulariser: damping sweeps (8 values of γ, 3,000 steps), leak-free; γ* = 0.10 at d = 384 (184.11), 0.05 at d = 768 (326.97) and d = 1024 (244.23). The d = 384 full run reached its best checkpoint, 184.11, at step 10,000 and stalled at step 17,100 of 100,000 (card) — Book: §23.9 (`subsec:su-damping`) | completed | [d384](notebooks/conservative_arch/scaleup/colab_fock_gamma_sweep_geodesic_aniso_gaussian_fockreg_d384.ipynb), [d768](notebooks/conservative_arch/scaleup/colab_fock_gamma_sweep_geodesic_aniso_gaussian_fockreg_d768.ipynb), [d1024](notebooks/conservative_arch/scaleup/colab_fock_gamma_sweep_geodesic_aniso_gaussian_fockreg_d1024.ipynb) sweeps; full run [`colab_fock_aniso_gaussian_fockreg_openwebtext.ipynb`](notebooks/conservative_arch/scaleup/colab_fock_aniso_gaussian_fockreg_openwebtext.ipynb) | on the cards | [d384](https://huggingface.co/dimitarpg13/semsimula-fock-parflm-anisogaussian-vtheta-owt-d384-gammasweep), [d768](https://huggingface.co/dimitarpg13/semsimula-fock-parflm-anisogaussian-vtheta-owt-d768-gammasweep), [d1024](https://huggingface.co/dimitarpg13/semsimula-fock-parflm-anisogaussian-vtheta-owt-d1024-gammasweep), [d384 full run](https://huggingface.co/dimitarpg13/semsimula-fock-parflm-anisogaussian-vtheta-owt-d384-verlet-instability) | [γ note §12–14](companion_notes/Determining_optimal_gamma_for_Fock-PARFLM.md#n-su-aniso) |
+| <a name="fockgaussaniso"></a>**Fock-Gauss-Aniso** | Bounded anisotropic-Gaussian V_θ (diagonal plus rank-4 precision) with the Fock-coupling regulariser on Fock-PARFLM v2.1; TinyStories, d = 256, L = 8, γ = 0.30, 20,000 steps, leak-free; PPL 9.04 (`Fock_Mechanism_Engagement…` §8.2 reports 9.14 for its Experiment D) — Book: §21.7 (`ssec:fock-multixi-results`) | completed (2026-08-06) | [`colab_fock_aniso_gaussian_fockreg_tinystories.ipynb`](notebooks/conservative_arch/scaleup/colab_fock_aniso_gaussian_fockreg_tinystories.ipynb); γ sweep [`colab_fock_gamma_sweep_geodesic_aniso_gaussian_fockreg_tinystories.ipynb`](notebooks/conservative_arch/scaleup/colab_fock_gamma_sweep_geodesic_aniso_gaussian_fockreg_tinystories.ipynb) | on the card (the notebook writes to Drive) | [card](https://huggingface.co/dimitarpg13/semsimula-fock-parflm-anisogaussian-vtheta) | [γ note §11](companion_notes/Determining_optimal_gamma_for_Fock-PARFLM.md#n-fockgaussaniso) |
+| <a name="fockg1"></a>**Fock-G1** | First-order (gradient-flow) ablation of Fock-Gauss-Aniso: same architecture, data and γ; PPL 8.95 against 9.04, one seed — Book: §21.7 (`ssec:fock-multixi-results`) | completed (2026-08-16) | [`colab_fock_g1_aniso_gaussian_fockreg_tinystories.ipynb`](notebooks/conservative_arch/first_order_ablation/colab_fock_g1_aniso_gaussian_fockreg_tinystories.ipynb) | on the card (`fock_g1_vs_second_order_report.json`, `training_log.jsonl`) | [card](https://huggingface.co/dimitarpg13/semsimula-fock-parflm-anisogaussian-vtheta-fock-g1) | [first- vs second-order note §6](companion_notes/Implicit_vs_Explicit_Damping_and_the_First_vs_Second_Order_Dynamics_Hypothesis.md#n-fockg1) |
+| <a name="fockgaussiso"></a>**Fock-Gauss-Iso** | Isotropic, depth-conditioned multi-context Gaussian V_θ on Fock-PARFLM v2.1; TinyStories, d = 256, leak-free; PPL 16.33, the reference for the anisotropy premium — Book: §23.7.9 (`sssec:ssp-gw-status`) | completed | [`colab_fock_gaussian_vtheta_tinystories.ipynb`](notebooks/conservative_arch/scaleup/colab_fock_gaussian_vtheta_tinystories.ipynb) | on the card | [card](https://huggingface.co/dimitarpg13/semsimula-fock-parflm-depthcond-vtheta) | [Fock-engagement note §4.2](companion_notes/Fock_Mechanism_Engagement_MLP_vs_Gaussian_VTheta.md#n-fockgaussiso) |
+| <a name="rd"></a>**RD1–5** | Riemannian diagnostic battery on Multi-ξ SPLM, Fock v2.1 and Fock-Attention checkpoints: metric validity, geodesic compliance (damped and undamped), curvature proxy, energy dissipation, conservativity separator — Book: §28.12 (`subsec:diagnostic-battery`) | completed (June 2026) | [`colab_riemannian_diagnostic.ipynb`](notebooks/conservative_arch/scaleup/colab_riemannian_diagnostic.ipynb) | [damped](notebooks/conservative_arch/scaleup/results/semsimula_riemannian_diagnostic/), [undamped](notebooks/conservative_arch/scaleup/results/semsimula_riemannian_diagnostic_undamped/) | evaluation only | [Riemannian note §3.5](companion_notes/Exploiting_the_Riemannian_geometry_of_conservative_language_models.md#n-rd) |
+| <a name="rdgamma"></a>**RD-γ** | Learned-γ diagnostic: Arm 2 re-run with the effective γ on six checkpoints; resolves the negative-R² artefact — Book: §28.12 (`par:learned-gamma-diagnostic`) | completed | [`colab_gamma_diagnostic.ipynb`](notebooks/conservative_arch/scaleup/colab_gamma_diagnostic.ipynb) | [`semsimula_gamma_diagnostic`](notebooks/conservative_arch/scaleup/results/semsimula_gamma_diagnostic/) | evaluation only | [Riemannian note, learned-γ diagnostic](companion_notes/Exploiting_the_Riemannian_geometry_of_conservative_language_models.md#n-rdgamma) |
+| <a name="su-iso"></a>**SU-iso** | OpenWebText scale-up pilot, isotropic depth-conditioned Gaussian V_θ, d = 384, L = 16 (tag `e5c_plgate`): 27.23 PPL, apparent (L3 leak); reverse-channel-off ablation `e5a` 125.94 — Book: §24.7 (`subsec:su-payoff`) | retired (L3 leak) | [`colab_fock_depthcond_vtheta_openwebtext.ipynb`](notebooks/conservative_arch/scaleup/colab_fock_depthcond_vtheta_openwebtext.ipynb), [`colab_fock_depthcond_vtheta_openwebtext_ext.ipynb`](notebooks/conservative_arch/scaleup/colab_fock_depthcond_vtheta_openwebtext_ext.ipynb) | [training logs](companion_notes/data/d384_e5c_plgate/) | [card](https://huggingface.co/dimitarpg13/semsimula-fock-parflm-depthcond-vtheta-openwebtext) (leak banner) | [d384 results note §1](companion_notes/Fock-PARFLM_d384_Training_Results_OpenWebText.md#n-su-iso) |
+| <a name="su-aniso"></a>**SU-aniso** | OpenWebText anisotropic-Gaussian V_θ with the Fock regulariser: damping sweeps (8 values of γ, 3,000 steps), leak-free; γ* = 0.10 at d = 384 (184.11), 0.05 at d = 768 (326.97) and d = 1024 (244.23). The d = 384 full run reached its best checkpoint, 184.11, at step 10,000 and stalled at step 17,100 of 100,000 (card) — Book: §24.9 (`subsec:su-damping`) | completed | [d384](notebooks/conservative_arch/scaleup/colab_fock_gamma_sweep_geodesic_aniso_gaussian_fockreg_d384.ipynb), [d768](notebooks/conservative_arch/scaleup/colab_fock_gamma_sweep_geodesic_aniso_gaussian_fockreg_d768.ipynb), [d1024](notebooks/conservative_arch/scaleup/colab_fock_gamma_sweep_geodesic_aniso_gaussian_fockreg_d1024.ipynb) sweeps; full run [`colab_fock_aniso_gaussian_fockreg_openwebtext.ipynb`](notebooks/conservative_arch/scaleup/colab_fock_aniso_gaussian_fockreg_openwebtext.ipynb) | on the cards | [d384](https://huggingface.co/dimitarpg13/semsimula-fock-parflm-anisogaussian-vtheta-owt-d384-gammasweep), [d768](https://huggingface.co/dimitarpg13/semsimula-fock-parflm-anisogaussian-vtheta-owt-d768-gammasweep), [d1024](https://huggingface.co/dimitarpg13/semsimula-fock-parflm-anisogaussian-vtheta-owt-d1024-gammasweep), [d384 full run](https://huggingface.co/dimitarpg13/semsimula-fock-parflm-anisogaussian-vtheta-owt-d384-verlet-instability) | [γ note §12–14](companion_notes/Determining_optimal_gamma_for_Fock-PARFLM.md#n-su-aniso) |
 | <a name="scaf-stiff"></a>**SCAF-stiff** | SCAF `StiffnessProbe` envelope audit: the off-diagonal σ_max(B_k)² is unbounded and pushes ω·Δt past the Verlet ceiling of 2; motivates CfC/BAOAB — Book: Table 42 (`tab:su-envelope`) | completed (L = 8 bracket; L = 16 not started) | [`scaf_checkpoint_analysis_stiffness_probe.ipynb`](notebooks/conservative_arch/scaleup/debug/scaf_checkpoint_analysis_stiffness_probe.ipynb) (Phase 7), [`scaf_checkpoint_analysis.ipynb`](notebooks/conservative_arch/scaleup/debug/scaf_checkpoint_analysis.ipynb) (7b/7c); probe code in the separate `semsimula-scaf` repository | [L = 8 bracket](notebooks/conservative_arch/scaleup/results/cfc_baoab_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_L8probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc/) | evaluation only | [CfC/BAOAB note §28, §31](companion_notes/training_instabilities/CfC_BAOAB_Propagator_and_the_Cascade.md#n-scaf-stiff) |
 
 ---
@@ -1088,9 +1088,9 @@ each arm's results folder (see [the ladder](#ladder)). SR2 and SR3 ran as
 | <a name="cg3"></a>**CG3** | Is the trajectory more forecastable than the matched GPT-2's? Three metrics (note label E3) — Book: Proposition 115 (`prop:cg-sphere`) | done (null at L = 2; scored on L = 4 live, 2026-10-03) | [`colab_fock_cfc_baoab_lowrank_depth_ladder_openwebtext_d384.ipynb`](notebooks/conservative_arch/scaleup/colab_fock_cfc_baoab_lowrank_depth_ladder_openwebtext_d384.ipynb), Cell 6b-10 | [F3.1](notebooks/conservative_arch/scaleup/results/cfc_baoab_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_vplive_xilive_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn/Cell-6b-10_forecastable_trajectory_output.txt), [L = 4 live](notebooks/conservative_arch/scaleup/results/cfc_baoab_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_vplive_xilive_L4probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt2_lr0p0012_noattn/Cell-6b-10_forecastable_trajectory_output.txt) | evaluation only | [geodesic note §6](companion_notes/Geodesic_Experiments_with_CfC_BAOAB.md#n-cg3); [protocol](companion_notes/depth_ladder/Ladder_Early_Arms_Results.md) |
 | <a name="cg4"></a>**CG4** | LayerNorm acts as a position-only constraint, not a perturbation (note label E4), read from CG1's LayerNorm-off arm — Book: Proposition 113 (`prop:cg-ln-velocity`) | analysis | [`colab_fock_cfc_baoab_lowrank_depth_ladder_openwebtext_d384.ipynb`](notebooks/conservative_arch/scaleup/colab_fock_cfc_baoab_lowrank_depth_ladder_openwebtext_d384.ipynb), Cell 6b-9 (LayerNorm-off arm) | in the Cell 6b-9 outputs | evaluation only | [geodesic note §7](companion_notes/Geodesic_Experiments_with_CfC_BAOAB.md#n-cg4) |
 | <a name="cg5"></a>**CG5** | Reverse-channel slider: scale the reverse channel by λ from 1 to 0 and trade perplexity for geodesicity (note label E5) — Book: Figure 71 (`fig:e5-slider`) | done (2026-09-25, re-run 09-27: 69.5 → 271.8 PPL, no knee) | [`colab_fock_cfc_baoab_lowrank_depth_ladder_openwebtext_d384.ipynb`](notebooks/conservative_arch/scaleup/colab_fock_cfc_baoab_lowrank_depth_ladder_openwebtext_d384.ipynb), Cell 6b-11 | no Cell 6b-11 log in the repository; figure [slider](companion_notes/figures/geodesic_cfc/gcfc_e5_slider_measured.png) | evaluation only | [geodesic note §11](companion_notes/Geodesic_Experiments_with_CfC_BAOAB.md#n-cg5) |
-| <a name="cg6"></a>**CG6** | Per-token forcing: is the non-conservative deflection sparse? Uniform on every arm (note label F1) — Book: §27.14 (`par:forcing-is-uniform`) | done (2026-09-26/27) | [`colab_fock_cfc_baoab_lowrank_depth_ladder_openwebtext_d384.ipynb`](notebooks/conservative_arch/scaleup/colab_fock_cfc_baoab_lowrank_depth_ladder_openwebtext_d384.ipynb), Cell 6b-12 | [Gen 2 conservative-only](notebooks/conservative_arch/scaleup/results/cfc_baoab_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn/F1_6b12_per_token_deflection.txt); `Cell-6b-12_sparse_forcing_output.txt` in later arms' folders | evaluation only | [forced-Lagrangian note §3.1](companion_notes/Forced_Lagrangian_Reformulation.md#n-cg6) |
+| <a name="cg6"></a>**CG6** | Per-token forcing: is the non-conservative deflection sparse? Uniform on every arm (note label F1) — Book: §28.14 (`par:forcing-is-uniform`) | done (2026-09-26/27) | [`colab_fock_cfc_baoab_lowrank_depth_ladder_openwebtext_d384.ipynb`](notebooks/conservative_arch/scaleup/colab_fock_cfc_baoab_lowrank_depth_ladder_openwebtext_d384.ipynb), Cell 6b-12 | [Gen 2 conservative-only](notebooks/conservative_arch/scaleup/results/cfc_baoab_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn/F1_6b12_per_token_deflection.txt); `Cell-6b-12_sparse_forcing_output.txt` in later arms' folders | evaluation only | [forced-Lagrangian note §3.1](companion_notes/Forced_Lagrangian_Reformulation.md#n-cg6) |
 | <a name="cg7"></a>**CG7** | ω·Δt at the end of training on fixed tokens, compared across arms (note label D2) — Book: Proposition 119 (`prop:cfp-no-wall`) | done (scored 2026-09-29; run on later arms) | [`colab_fock_cfc_baoab_lowrank_depth_ladder_openwebtext_d384.ipynb`](notebooks/conservative_arch/scaleup/colab_fock_cfc_baoab_lowrank_depth_ladder_openwebtext_d384.ipynb), Cell 6b-13 | [Gen 2 L = 2](notebooks/conservative_arch/scaleup/results/cfc_baoab_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn/D2_6b13_omega_dt_endpoint.txt); `Cell-6b-13_*_output.txt` in later arms' folders | evaluation only | [diagnostic note §18.3](companion_notes/training_instabilities/Diagnostic_Programme_in_CfC_BAOAB_Integrator.md#n-cg7); [protocol](companion_notes/depth_ladder/Ladder_Early_Arms_Results.md) |
-| <a name="cg8"></a>**CG8** | Does the geometry predict the model's own next-token errors beyond its confidence? — Book: §38.6 (`subsec:geom-requirements`) | planned (Cell 6b-14 not yet written) | ladder notebook, Cell 6b-14 (planned) | — | — | [protocol §5.12](companion_notes/depth_ladder/Side_Probes_CG8_DP_F0_RF_MT_BF.md) |
+| <a name="cg8"></a>**CG8** | Does the geometry predict the model's own next-token errors beyond its confidence? — Book: §39.6 (`subsec:geom-requirements`) | planned (Cell 6b-14 not yet written) | ladder notebook, Cell 6b-14 (planned) | — | — | [protocol §5.12](companion_notes/depth_ladder/Side_Probes_CG8_DP_F0_RF_MT_BF.md) |
 | <a name="sr1"></a>**SR1** | Palindromic step order, the friction split around the kick (A·O½·B·O½·A); F3.1 base — Book: Table 105 (`tab:expidx-sr`) | planned | ladder notebook (to be added) | — | — | [protocol §5.9](companion_notes/depth_ladder/SR_Series_Settling_and_Refinement.md) |
 | <a name="sr4"></a>**SR4** | Variable-step training: (a) N ~ U{2, 3, 4} at fixed T (refinement axis), (b) N ~ U{2, 3} at Δt = 4 (extension axis) — Book: Table 105 (`tab:expidx-sr`) | planned | ladder notebook (to be added) | — | — | [protocol §5.9](companion_notes/depth_ladder/SR_Series_Settling_and_Refinement.md) |
 | <a name="sr5"></a>**SR5** | Thermal training: an O-step thermostat in training only, `LANGEVIN_T` ∈ {0.00025, 0.0022}; annealed variant only if SR4(b) passes — Book: Table 105 (`tab:expidx-sr`) | planned (temperatures calibrated 2026-10-03) | [`colab_fock_cfc_baoab_lowrank_depth_ladder_openwebtext_d384.ipynb`](notebooks/conservative_arch/scaleup/colab_fock_cfc_baoab_lowrank_depth_ladder_openwebtext_d384.ipynb), Cell 0 `LANGEVIN_T`; [`calibrate_langevin_T.py`](notebooks/conservative_arch/scaleup/debug/calibrate_langevin_T.py) | [calibration](notebooks/conservative_arch/scaleup/debug/calibrate_langevin_T_output.txt) | — | [protocol §5.9](companion_notes/depth_ladder/SR_Series_Settling_and_Refinement.md) |
@@ -1102,6 +1102,7 @@ each arm's results folder (see [the ladder](#ladder)). SR2 and SR3 ran as
 | <a name="dp3"></a>**DP3** | Does salience act as intensity? Spearman correlation of salience with the register's own leave-one-out force — Book: Table 107 (`tab:expidx-dp`) | done: −0.41 to 0.0, retention not intensity | [`dp_register_statistics.py`](notebooks/conservative_arch/scaleup/debug/dp_register_statistics.py) | [output](notebooks/conservative_arch/scaleup/debug/dp_register_statistics_output.txt) | evaluation only | [protocol §5.14](companion_notes/depth_ladder/Side_Probes_CG8_DP_F0_RF_MT_BF.md) |
 | <a name="vtp"></a>**VTP** | What SR2's V_θ precision takes from the context, and whether the wells can share one core: fixed, shared and truncated replacements for the wells' rank-4 factors B_k and diagonal precisions a_k, a shared-subspace oracle, and a fitted shared-subspace head, all on SR2's best checkpoint without retraining; not in the book | done (2026-11-13/14): B_k carries the context and the wells' orientations differ per token at layer 0 (one shared B +1,021%, fitted head at s = 8 +731%); a_k is nearly context-free (+1.2%); no shared-core twin; twins PA and PB proposed, not run | [`vtheta_precision_ablation.py`](notebooks/conservative_arch/scaleup/debug/vtheta_precision_ablation.py), [`vtheta_projection_svd.py`](notebooks/conservative_arch/scaleup/debug/vtheta_projection_svd.py), [`vtheta_shared_subspace_fit.py`](notebooks/conservative_arch/scaleup/debug/vtheta_shared_subspace_fit.py) (CPU) | [precision_ablation/](notebooks/conservative_arch/scaleup/results/precision_ablation/) (five outputs) | evaluation only (SR2) | [protocol, setup](companion_notes/depth_ladder/Well_Screen_and_Precision.md); [protocol, result](companion_notes/depth_ladder/Well_Screen_and_Precision.md); [well-count note §8](companion_notes/Minimum_Well_Count_for_Conservative_Models.md#n-shared-core) |
 | <a name="dgn"></a>**DGN** | Does the decay gain follow the gradient noise the optimizer carries at the peak rate? AdamW's second moment summed over every coordinate, eta/4 times the sum of sqrt(v), against the measured decay gain, and by parameter block between SR2-L1 and SR2; eleven checkpoints, no training; not yet in the book | done (2026-11-15): at the peak rate just before the decay, measured over predicted is 0.72 (SR2-L1), 0.73 (SR2-2B) and 0.74 (GPT-2 2B) for gains from 0.142 to 0.368; L = 2 adds noise only in the parameters both layers share (bank ×1.5 to ×2.2, ξ routing ×3.5, embeddings ×1.00) | [`adam_noise_decay_gain.py`](notebooks/conservative_arch/scaleup/debug/adam_noise_decay_gain.py) (CPU) | [decay_noise/](notebooks/conservative_arch/scaleup/results/decay_noise/) | evaluation only (SR2-L1, SR2, SR2-2B, GPT-2 2B) | [protocol](companion_notes/depth_ladder/SR2_L1_and_Decay_Noise.md) |
+| <a name="dsm"></a>**DSM1–DSM6** | Does the depth trajectory follow a smooth flow? SR2-NP-L8 against the parameter-matched GPT-2 FF14, measured the same way: the cosine of successive displacements, each trained step's distance from its own flow, the change of the layer map from one layer to the next, and whole-stack refinement (both GPT-2 walks; SR2-NP-L8 as trained and per-layer flow); GPT-2 small as a reference without calls — Book: §2.2 (`subsec:td-depth-time`), §9.9 (`ssec:settling-refinement`) | done (2026-12-01): DSM1–DSM4 and DSM6 hit, DSM5 missed (SR2-NP-L8's per-layer flow settles at 0.200 nats, called at most 0.15) | [`depth_smoothness.py`](notebooks/conservative_arch/scaleup/debug/depth_smoothness.py) (CPU, FF14 and GPT-2 small), [`template_depth_test.py`](notebooks/conservative_arch/scaleup/debug/template_depth_test.py) `flowonly=1 mapchange=1`, [`refinement_flow_confirmation.py`](notebooks/conservative_arch/scaleup/debug/refinement_flow_confirmation.py) kind `owt` (SR2-NP-L8) | [results](notebooks/conservative_arch/scaleup/results/depth_smoothness/) | best checkpoints of [SR2-NP-L8](#sr2-np-l8) and [FF14](#ff14) | [note](companion_notes/transformer/Depth_Smoothness_GPT2_vs_Conservative.md) |
 
 ---
 
@@ -1114,7 +1115,7 @@ each pair is also compared step by step. Pre-registered in the protocol,
 [§5.13 FO series](companion_notes/depth_ladder/First_vs_Second_Order_Series.md) and the memory-substitution block that
 follows it.
 
-- **Book:** §26.9 (`subsec:fos-memory-substitution`); Table 47
+- **Book:** §27.9 (`subsec:fos-memory-substitution`); Table 47
   (`tab:ms-twobytwo`), Table 53 (`tab:ms-tinystories`), Tables 49–50
   (`tab:ms-code`, `tab:ms-code-split`). The numbers are those of the
   build of 2026-10-27; the labels in brackets are what to search for in
