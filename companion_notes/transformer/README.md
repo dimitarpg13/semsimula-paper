@@ -1,10 +1,11 @@
 # Transformer: Index
 
-**What this folder is.** Notes on the attention-based transformer read as a dynamical system: depth as time, each layer as a step of a discrete-time flow, the tokens as interacting particles. They hold the literature and what it implies for the comparison with the conservative models of the Semantic Simulation framework. Started 2026-11-27, at the author's request, during the comparison of SR2-NP-L8 with the matched GPT-2. Figures: `figures/transformer/`, made by [`_make_transformer_dynamics_figs.py`](../figures/_make_transformer_dynamics_figs.py).
+**What this folder is.** Notes on the attention-based transformer read as a dynamical system: depth as time, each layer as a step of a discrete-time flow, the tokens as interacting particles. They hold the literature and what it implies for the comparison with the conservative models of the Semantic Simulation framework. Started 2026-11-27, during the comparison of SR2-NP-L8 with the matched GPT-2. Figures: `figures/transformer/`, made by [`_make_transformer_dynamics_figs.py`](../figures/_make_transformer_dynamics_figs.py) and [`_make_depth_smoothness_figs.py`](../figures/_make_depth_smoothness_figs.py).
 
 | note | what it holds |
 | --- | --- |
 | [Transformers_as_Dynamical_Systems.md](Transformers_as_Dynamical_Systems.md) | a reading guide: the residual step as an Euler step, a layer as a split integrator step (Lu et al.), tokens clustering on the sphere (Geshkovski, Letrouit, Polyanskiy, Rigollet), when attention is a gradient flow (Sinkformers, Hopfield), rank collapse, what the theorems assume, and the comparison with the conservative step |
+| [Depth_Smoothness_GPT2_vs_Conservative.md](Depth_Smoothness_GPT2_vs_Conservative.md) | whether the depth trajectory samples a smooth flow, measured the same way on SR2-NP-L8 and the parameter-matched GPT-2 (FF14): the turn of successive steps, each trained step's distance from its own flow, the change of the layer maps along depth, and whole-stack refinement; calls DSM1 to DSM6 (five hits; SR2-NP-L8's per-layer flows define a language model 0.20 nats above the trained one, FF14's block flows do not) |
 
 **Related notes elsewhere.**
 
