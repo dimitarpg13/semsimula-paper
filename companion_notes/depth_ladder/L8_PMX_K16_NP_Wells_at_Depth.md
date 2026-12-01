@@ -98,7 +98,7 @@ Estimated from measured GPU runs, scaling SR2-NP-L8 by the ratio the wells cost 
 
 On the CPU the wells cost 1.49 times per forward and backward at eight layers (§3), more than the 1.28 measured on the GPU at two, since the CPU spends relatively longer in the small eigensolves. Expect 4.7 to 5.5 s per step: 42 to 50 hours for 32,500 steps, two or three Colab sessions with resumes. Any A100 serves.
 
-**Measured on the G4, session 1** (`LAYER_CHECKPOINT = False`, `EVAL_LAYER_CHECKPOINT = True`, batch 16 × 2). Memory is as estimated: training peak 55.5 GB, evaluation peak 60.0 GB. Speed is not: 5.7 s per step from step 2,000 to 2,200 (6.3 at the start, with the cache warm-up), about 55 hours for the run, against 3.1 to 3.6 estimated for an 80 GB A100 with the same setting. SR2-NP-L8 ran 3.7 s per step over the same stretch (with checkpointing, 40 GB A100), so this run is 1.55 times slower per step, above the wells' 1.28 to 1.49. The likely cause is the card rather than the setting: the stiff-mode and well eigensolves run in float64, where this card is weak. Not measured on an A100 for this arm. The switches keep the arithmetic, so a later session may move to an A100 (80 GB with the same setting, 40 GB with `LAYER_CHECKPOINT = True`), best right after an evaluation, since a resume restarts from the last saved checkpoint.
+**Measured on the G4, session 1** (`LAYER_CHECKPOINT = False`, `EVAL_LAYER_CHECKPOINT = True`, batch 16 × 2). Memory is as estimated: training peak 55.5 GB, evaluation peak 60.0 GB. Speed is not: 5.7 s per step from step 2,000 to 2,200 (6.3 at the start, with the cache warm-up), about 55 hours for the run, against 3.1 to 3.6 estimated for an 80 GB A100 with the same setting. SR2-NP-L8 ran 3.7 s per step over the same stretch (with checkpointing, 40 GB A100), so this run is 1.55 times slower per step, above the wells' 1.28 to 1.49. The likely cause is the card rather than the setting: the stiff-mode and well eigensolves run in float64, where this card is weak. Not measured on an A100 for this arm. At steps 11,500 to 12,000 the run still takes 5.9 s per step (training peak 55.5 GB, so without recompute); the well's mode solve (`cfc_baoab.py`, the restriction of $B$ to its range and its eigendecomposition) runs in float64 for every token at every layer. The switches keep the arithmetic, so a later session may move to an A100 (80 GB with the same setting, 40 GB with `LAYER_CHECKPOINT = True`), best right after an evaluation, since a resume restarts from the last saved checkpoint.
 
 | step | SR2-NP-L8 | L8-PMX-K16-NP | change | PMX-K16-NP (two layers) |
 | ---: | ---: | ---: | ---: | ---: |
@@ -120,6 +120,32 @@ On the CPU the wells cost 1.49 times per forward and backward at eight layers (�
 Validation perplexity in warm-up and early stable phase; not predictive of the settled value the calls use. The step dynamics are calm: $\omega \Delta t$ at most 1.12 at step 2,000 with nothing over the wall (SR2-NP-L8 1.31; PMX-K16-NP at two layers 3.75, 14.6% over the wall), gradient norm 0.44 to 0.55 as in SR2-NP-L8.
 
 **The stable phase to step 11,000.** The wells' early lead (5.5% at step 1,500) is gone by step 3,500. From step 4,500 to 8,000 the arm runs 0.2 to 0.9% above SR2-NP-L8, and from 8,500 to 11,000 between 1.0% below and 0.1% above, a mean of 0.4% below. At two layers the same wells put PMX-K16-NP 10 to 13% below SR2-NP from step 6,000 to 20,000, and the gap closed to 7.3% at the settled value (SR2-NP's log ends at step 27,500, where the gap is 8.5%). If the gap at eight layers behaves the same way, it settles at about 0%, so near 49 against SR2-NP-L8's 49.19. The pair force does not explain the difference: neither eight-layer arm has it, and at two layers the wells gave the same gain with it (SR2 58.32 to PMX-K16 54.24, −7.0%) as without it (SR2-NP 58.51 to PMX-K16-NP 54.21, −7.35%). Two things change together between the columns of §1, the depth and the step; §8 sets out the two explanations and the CPU readings that test them. Leak probe at step 10,000: CLEAN (future perturbation 0, leak tax $+9.9 \times 10^{-5}$ nats). The whole run so far averages 6.2 s per step, evaluations included, so about 37 hours remain on the same card.
+
+**The next session (the author's order, 2026-11-30).** Let session 1 finish, then resume on an A100 80 GB with session 1's Cell 0 unchanged (`LAYER_CHECKPOINT = False`, `EVAL_LAYER_CHECKPOINT = True`); if none is available, a G4 again with the same Cell 0; failing that, an A100 40 GB with `LAYER_CHECKPOINT = True`. Before Cell 6, run the GPU timing of PR1 below in a scratch cell (about two minutes; it restores the model and the random state, and needs `debug/solve_precision.py` on GitHub):
+
+```python
+import sys; sys.path.insert(0, str(CA_DIR / 'scaleup' / 'debug')); import solve_precision as SP
+SP.gpu_timing(model)       # forward + backward, batch 16 x 512, f64 against wells32 and all32
+```
+
+**PR1: the float64 mode solves in float32** (`debug/solve_precision.py`). Three things run in float64 inside the step and return float32: $V_{\theta}$'s stiff-mode solve (the Gram matrix $G^{\top} G$ and its decomposition, in `lowrank_modes`), the wells' mode solve (`indefinite_lowrank_modes_chol` and its Cholesky-QR basis), and the damped-oscillator coefficients. Float64 was added on 2026-09-17, when float32 failed on real $G$ at the first training step: forming $G^{\top} G$ squares the condition number. The script rebinds the solves to float32 copies (the same source with float32, the tie-breaking ramp raised from $10^{-12}$ to $10^{-6}$ of the shift, the $10^{-300}$ clamps raised to $10^{-30}$), leaves `cfc_baoab.py` unchanged, and compares three variants on the 16 validation windows: `f64` as trained, `wells32` (only the wells' solve in float32) and `all32` (all three). On PMX-K16-NP at two layers (base perplexity 55.24, peak memory 7.6 GB):
+
+| variant | perplexity change | largest relative logit difference | wells' stiffnesses, largest relative difference | solver failures |
+| --- | ---: | ---: | ---: | ---: |
+| wells32 | +0.00001% | 3.2e-6 | 5.6e-6 | 0 |
+| all32 | +0.017% | 2.0e-2 | 1.0 | 0 |
+
+The wells' solve in float32 is the same model to float32 rounding. $V_{\theta}$'s is not: its $G$ has a median condition number of 70 but reaches the cutoff of the reading ($10^{6}$) at the 99th percentile, so its square is beyond float32, and the errors in its modes reach the wells' solve, which starts from them. If anything moves to float32, it is the wells' solve alone, behind a flag, on a new arm, never on this run. Whether it is worth it depends on how much of the G4's time the wells' solve takes, which the GPU timing measures.
+
+**The GPU timing, G4, session 2** (`SP.gpu_timing(model)` before Cell 6, so on freshly built weights, which do not change the cost of the solves; `LAYER_CHECKPOINT = False`; one forward and backward of a batch of 16 windows of 512 tokens, median of three):
+
+| variant | seconds | against f64 |
+| --- | ---: | ---: |
+| f64 | 2.787 | 1.000 |
+| wells32 | 1.877 | 0.674 |
+| all32 | 0.825 | 0.296 |
+
+A training step is two such batches plus the optimizer, so the f64 row accounts for the measured 5.9 s per step. On this card the float64 solves take 70% of the forward and backward: the wells' solve 0.91 s (33%), $V_{\theta}$'s solve and the oscillator coefficients 1.05 s (38%). The wells' solve in float32 would bring the step to about 4.1 s, and the remaining 19,340 steps from about 32 to about 22 hours; all three in float32 to about 2.0 s, but that variant is a different model (the table above). This is the cause of the gap between the G4 and the estimate of 3.1 to 3.6 s per step: the estimate scaled from SR2-NP-L8, which has no wells' solve, on A100s. The run keeps float64 throughout, as decided above. For later arms, [Mode_Solves_Without_Float64.md](../productization/Mode_Solves_Without_Float64.md) separates the three solves and gives a replacement for $V_{\theta}$'s that does no iterative solve on $G^{\top} G$ in float32 (logits within $1.3 \times 10^{-4}$ at two layers); its speed on the G4 is measured at the start of the next session.
 
 ## 5. Calls
 
@@ -279,3 +305,14 @@ Neither is worth running unless WD1 to WD3 point to the step. If they point to d
 | the wells cost little to remove, a small share of the force, position near 0.61 | the step: at a step of 1 the wells barely act | the GPU run of §8.6, wells in the first layer only, held for four time units; the block version if that one does not recover the gain |
 | the wells cost much to remove, a share of the force as at two layers, position near 0.79 | depth: the wells act, and eight layers gain nothing from them | no fix; the wells' use case is the shallow models (§8.5), and the book wording follows |
 | mixed | both in part | the GPU run of §8.6 decides how much of the gain the step can recover |
+
+### 8.8 The CPU queue when the best checkpoint arrives
+
+Download the run folder of L8-PMX-K16-NP into `~/Downloads` (its `checkpoints/` with the best checkpoint), then, one at a time, at most 6 threads (from `notebooks/conservative_arch/scaleup/debug`, `F` the folder name):
+
+1. WD1: `python3 mechanism_ablations.py OUT tag threads=6 folder=$F variants=wells_off,wells_swap,xi_ctx_swap,xi_ctx_posmean`
+2. WD2: `THREADS=6 python3 layer_force_split.py so $F OUT`
+3. WD3: `THREADS=6 python3 wd3_position_probe.py OUT $F`
+4. PR1: `THREADS=6 python3 solve_precision.py OUT $F variants=wells32,vt32,osc32,vtchol,vtcholr,fast`
+
+Each has run on at least one finished arm (§8.4, §4); the peak memory at eight layers is about 13 GB.
