@@ -76,6 +76,7 @@
 - [Addendum_Non_Autonomous_Fields_For_Appendix_A](Addendum_Non_Autonomous_Fields_For_Appendix_A.md): reader's guide to the book's Appendix A on non-autonomous conservative fields
 - [P-rot-6_transformer_dynamics](P-rot-6_transformer_dynamics.md): a damped equation with a velocity-coupled skew force, tied to the key–value asymmetry of attention
 - [transformer/Transformers_as_Dynamical_Systems](transformer/Transformers_as_Dynamical_Systems.md): reading guide to the papers that read a transformer as a dynamical system: Euler and splitting steps, clustering on the sphere, when attention is a gradient flow, rank collapse (2026-11-27)
+- [transformer/Depth_Smoothness_GPT2_vs_Conservative](transformer/Depth_Smoothness_GPT2_vs_Conservative.md): does the depth trajectory sample a smooth flow? SR2-NP-L8 against the parameter-matched GPT-2, measured the same way; calls DSM1 to DSM6 (2026-12-01)
 - [Conservative_by_Construction_Language_Models](Conservative_by_Construction_Language_Models.md): the design rationale for language models that are conservative by construction (SPLM)
 - [The_Overdamped_Limit_and_The_Position_of_The_2nd_Order_Lagrangian_Framework](The_Overdamped_Limit_and_The_Position_of_The_2nd_Order_Lagrangian_Framework.md): where the second-order framework stands given that transformers and SPLM look overdamped
 
@@ -311,6 +312,7 @@
 - [P-rot-6_transformer_dynamics](P-rot-6_transformer_dynamics.md): a damped equation with a velocity-coupled skew force, tied to the key–value asymmetry of attention
 - [Two_Clustering_Mechanisms_Saturation_and_Synchronization](Two_Clustering_Mechanisms_Saturation_and_Synchronization.md): how tokens cluster in attention dynamics and in the framework: saturation and synchronization
 - [transformer/Transformers_as_Dynamical_Systems](transformer/Transformers_as_Dynamical_Systems.md): reading guide to the papers that read a transformer as a dynamical system (2026-11-27)
+- [transformer/Depth_Smoothness_GPT2_vs_Conservative](transformer/Depth_Smoothness_GPT2_vs_Conservative.md): SR2-NP-L8's layers sample a smooth flow, the matched GPT-2's blocks do not (2026-12-01)
 - [The_Impact_of_Brownian_Motion_on_Perplexity_in_Attention-Based_Transformers_and_SPLM](The_Impact_of_Brownian_Motion_on_Perplexity_in_Attention-Based_Transformers_and_SPLM.md): the training ODE and inference SDE behind STP, and what Brownian motion does to perplexity in transformers and SPLM
 
 

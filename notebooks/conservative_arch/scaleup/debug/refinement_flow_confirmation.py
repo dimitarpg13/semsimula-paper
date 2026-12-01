@@ -28,6 +28,9 @@ Usage: python3 refinement_flow_confirmation.py OUT_DIR FOLDER {f31|sr2|pm1|pmx|s
   pmx16 tag freezes the wells' quadratic as the pmx kind does (split_stack pmq_freeze), a fob tag runs the
   first-order step as the fob kinds do; both are checked against the model's substeps_per_layer path.
   name=<stem>: the output's stem suffix (default: the kind).
+  owt (2026-12-01): as code, for an OpenWebText ladder model of any depth (SR2-NP-L8 for the depth-smoothness calls
+  DSM5 and DSM6, companion_notes/transformer/Depth_Smoothness_GPT2_vs_Conservative.md): built from the folder's tag,
+  evaluated on the harness's OpenWebText validation tokens.
   sr2-ts (2026-10-19): SR2's architecture trained on TinyStories (the FO series' SO-TS), built
   through the current notebook with CORPUS = 'tinystories' and the run's own validation tokens
   and frequency table (first_order_ablation/fo_series/stage0_models.build_cfc_ts).
@@ -45,6 +48,7 @@ Usage: python3 refinement_flow_confirmation.py OUT_DIR FOLDER {f31|sr2|pm1|pmx|s
   model's own substeps_per_layer path, the per-layer flow freezes the quadratic at the layer's first substep
   and recomputes zeta(h) from each substep's input; checked against that path.
   ckpt=<file>: a checkpoint file in FOLDER/checkpoints other than <prefix>_best.pt.
+  threads=<n> (2026-12-01, code and owt kinds): torch threads, passed to copy_split (default 8).
   micro=<k> (2026-11-02): Gate 3 runs each 4-sequence batch as forwards of k sequences and averages their
   losses (equal-length sequences, so the same mean up to float rounding); peak memory scales with k. For
   L = 8 (L4-CODE peaked at 52 GB at the default, 4). The checks and the kick share are unchanged.
@@ -72,8 +76,9 @@ if __name__ == '__main__':
     CKPT = next((a[5:] for a in sys.argv[4:] if a.startswith('ckpt=')), None)
     NAME = next((a[5:] for a in sys.argv[4:] if a.startswith('name=')), KIND)
     MICRO = next((int(a[6:]) for a in sys.argv[4:] if a.startswith('micro=')), BATCH)
+    THREADS = next((int(a[8:]) for a in sys.argv[4:] if a.startswith('threads=')), 8)
     assert BATCH % MICRO == 0, MICRO
-    assert KIND in ('f31', 'sr2', 'pm1', 'pmx', 'sr2-ts', 'fo-ts', 'fob', 'sr3', 'gzh', 'fob-pmx', 'code'), KIND
+    assert KIND in ('f31', 'sr2', 'pm1', 'pmx', 'sr2-ts', 'fo-ts', 'fob', 'sr3', 'gzh', 'fob-pmx', 'code', 'owt'), KIND
     sys.argv = [sys.argv[0], str(OUT / 'harness')]
     sys.path.insert(0, str(Path(__file__).parent))
     import verify_pm_switch as P
@@ -89,11 +94,12 @@ if __name__ == '__main__':
             repl = repl + (("POISSON_MODES        = 64", f"POISSON_MODES        = {_k}"),)
     if KIND in ('pmx', 'fob-pmx'):
         repl = repl + (("POISSON_WELLS_EXACT  = False", "POISSON_WELLS_EXACT  = True"),)
-    if KIND == 'code':
+    if KIND in ('code', 'owt'):
         # copy_split's definitions without its command dispatch, as vtheta_well_probe.py loads them
         import types
         _src = (Path(__file__).parent / 'copy_split.py').read_text()
-        _argv = list(sys.argv); sys.argv = ['copy_split.py', str(OUT / 'harness'), 'none']
+        _argv = list(sys.argv); sys.argv = ['copy_split.py', str(OUT / 'harness'), 'none',
+                                             f'threads={THREADS}']
         CS = types.SimpleNamespace(**(lambda g: (exec(compile(_src[:_src.index("\nif MODE == 'nll':")], 'copy_split.py', 'exec'), g), g)[1])(
             {'__name__': 'copy_split', '__file__': str(Path(__file__).parent / 'copy_split.py')}))
         sys.argv = _argv
@@ -106,8 +112,9 @@ if __name__ == '__main__':
             CKPT = _ck[0]
         model, g, _ = P.build(FOLDER, repl, ckpt=CKPT)
         assert g.get('_variant_tag', _tag) == _tag, (g.get('_variant_tag'), _tag)
-        g['val_ids'] = np.load(CS.VAL)               # the code validation tokens, not the harness's OpenWebText
-        print(f'checkpoint: {CKPT}  (code validation tokens {CS.VAL})')
+        if KIND == 'code':
+            g['val_ids'] = np.load(CS.VAL)           # the code validation tokens, not the harness's OpenWebText
+        print(f'checkpoint: {CKPT}  ({"code validation tokens " + str(CS.VAL) if KIND == "code" else "OpenWebText validation tokens"})')
         # 2026-11-10: the C5 pair. Wells integrated exactly (pmx16) freeze as the pmx kind; fob as the fob kinds
         KIND_ARCH = 'pmx' if 'pmx16' in _tag.split('_') else 'sr2'
         assert bool(getattr(model.cfg, 'first_order_overdamped', False)) == ('fob' in _tag.split('_'))
@@ -202,7 +209,7 @@ if __name__ == '__main__':
     fresh = (st['fresh'], st['xfresh']) + ((st['pfresh'],) if PM else ()) + ((nq[0],) if PMX else ())
     ok &= all(f == L for f in fresh)
     say(f'CHECK  N={4 * L} per-layer flow: fresh quadratic / xi{" / phi" if PM else ""}{" / wells quadratic" if PMX else ""} = {fresh} (one per trained layer: {L})')
-    if PMX or KIND in ('fo-ts', 'fob', 'sr3', 'gzh', 'code'):
+    if PMX or KIND in ('fo-ts', 'fob', 'sr3', 'gzh', 'code', 'owt'):
         # an independent implementation of the same flow: the model's inference mode, 4 substeps per layer
         flow8 = logits(stack(4 * L, FLOW))
         model.cfg.substeps_per_layer = 4

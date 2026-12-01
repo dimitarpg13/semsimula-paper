@@ -1,0 +1,29 @@
+DEPTH SMOOTHNESS, transformer side: FF14 gpt2_baseline_best.pt (step 32500, val 43.825, config {'d': 384, 'n_layers': 8, 'n_heads': 6, 'd_ff': 5376, 'max_len': 512, 'vocab_size': 50257, 'dropout': 0.0, 'tie_embeddings': False, 'lr': 0.0012, 'total_steps': 32500, 'batch_size': 32})
+   L = 8; threads 6
+CHECK  hand-run blocks = the model's per-block states: True;  walk at N = L = the model's logits: piecewise True, interpolated True
+
+1. PATH on 16 x 128 ordinary-text tokens (22s)
+   cos(D_l, D_l+1), l = 0..L-2: +0.188 +0.193 +0.118 +0.174 +0.164 +0.302 +0.349
+   |D_l| / |h_l|,   l = 0..L-1: 29.417 0.957 0.242 0.244 0.319 0.478 0.881 0.779
+
+2. FLOW GAP g_k = |h_k - h_16| / |h_16 - h_l|, median over tokens
+   block 0: g_1 0.813  g_2 0.376  g_4 0.149  g_8 0.045
+   block 1: g_1 0.787  g_2 0.524  g_4 0.244  g_8 0.082
+   block 2: g_1 0.513  g_2 0.164  g_4 0.063  g_8 0.020
+   block 3: g_1 0.339  g_2 0.145  g_4 0.061  g_8 0.020
+   block 4: g_1 0.335  g_2 0.154  g_4 0.066  g_8 0.022
+   block 5: g_1 0.485  g_2 0.249  g_4 0.117  g_8 0.038
+   block 6: g_1 0.360  g_2 0.161  g_4 0.069  g_8 0.023
+   block 7: g_1 0.373  g_2 0.148  g_4 0.062  g_8 0.021
+
+3. MAP CHANGE r_l = |Phi_l+1(h_l) - Phi_l(h_l)| / |Phi_l(h_l) - h_l|, l = 0..L-2: 1.160 1.273 1.230 1.297 1.602 1.253 1.197
+   weight ratio |W_l+1 - W_l|_F / |W_l|_F  attn.qkv    1.198 1.578 1.462 1.401 1.383 1.441 1.384
+   weight ratio |W_l+1 - W_l|_F / |W_l|_F  attn.proj   2.332 1.565 1.433 1.433 1.471 1.703 1.297
+   weight ratio |W_l+1 - W_l|_F / |W_l|_F  mlp.fc1     1.191 1.282 1.537 1.392 1.382 1.368 1.402
+   weight ratio |W_l+1 - W_l|_F / |W_l|_F  mlp.fc2     1.248 1.554 1.641 1.408 1.419 1.448 1.430
+
+4. REFINEMENT: 12 x 4 x 512 tokens (Cell 6b-7's batches, seed 20260920); N = 8, 12, 16, 24, 32, 48, 64
+   piecewise     PPL N=8:42.37  N=12:354.52  N=16:648.51  N=24:3346.32  N=32:4749.64  N=48:5909.74  N=64:6487.00
+                 pen N=12:+2.124  N=16:+2.728  N=24:+4.369  N=32:+4.719  N=48:+4.938  N=64:+5.031
+   interpolated  PPL N=8:42.37  N=12:262.01  N=16:1945.35  N=24:9127.20  N=32:21220.28  N=48:58852.39  N=64:108191.95
+                 pen N=12:+1.822  N=16:+3.827  N=24:+5.373  N=32:+6.216  N=48:+7.236  N=64:+7.845

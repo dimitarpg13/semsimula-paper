@@ -1,0 +1,65 @@
+CHECK  hand-run blocks = the model's per-block states: True;  walk at N = L = the model's logits: piecewise True, interpolated True
+
+1. PATH on 16 x 128 ordinary-text tokens (80s)
+   cos(D_l, D_l+1), l = 0..L-2: +0.383 +0.259 +0.250 +0.180 +0.140 +0.198 +0.314 +0.337 +0.424 +0.550 +0.483
+   |D_l| / |h_l|,   l = 0..L-1: 10.941 0.282 0.268 0.263 0.257 0.271 0.311 0.344 0.360 0.438 0.644 1.339
+
+2. FLOW GAP g_k = |h_k - h_16| / |h_16 - h_l|, median over tokens
+   block 0: g_1 0.916  g_2 0.712  g_4 0.448  g_8 0.213
+   block 1: g_1 0.381  g_2 0.150  g_4 0.062  g_8 0.021
+   block 2: g_1 0.673  g_2 0.256  g_4 0.110  g_8 0.038
+   block 3: g_1 0.378  g_2 0.150  g_4 0.062  g_8 0.020
+   block 4: g_1 0.372  g_2 0.148  g_4 0.061  g_8 0.020
+   block 5: g_1 0.365  g_2 0.154  g_4 0.065  g_8 0.022
+   block 6: g_1 0.331  g_2 0.139  g_4 0.059  g_8 0.020
+   block 7: g_1 0.294  g_2 0.133  g_4 0.058  g_8 0.020
+   block 8: g_1 0.268  g_2 0.114  g_4 0.048  g_8 0.016
+   block 9: g_1 0.239  g_2 0.100  g_4 0.042  g_8 0.014
+   block 10: g_1 0.245  g_2 0.094  g_4 0.038  g_8 0.012
+   block 11: g_1 0.354  g_2 0.255  g_4 0.053  g_8 0.017
+
+3. MAP CHANGE r_l = |Phi_l+1(h_l) - Phi_l(h_l)| / |Phi_l(h_l) - h_l|, l = 0..L-2: 1.666 1.161 1.126 1.103 1.184 1.210 1.179 1.165 1.332 1.745 2.703
+   weight ratio |W_l+1 - W_l|_F / |W_l|_F  attn.c_attn 1.222 1.479 1.365 1.438 1.327 1.408 1.428 1.403 1.409 1.416 1.423
+   weight ratio |W_l+1 - W_l|_F / |W_l|_F  attn.c_proj 1.214 1.278 1.439 1.490 1.421 1.569 1.417 1.470 1.499 1.466 1.590
+   weight ratio |W_l+1 - W_l|_F / |W_l|_F  mlp.c_fc    1.355 1.418 1.380 1.402 1.384 1.398 1.401 1.404 1.400 1.399 1.414
+   weight ratio |W_l+1 - W_l|_F / |W_l|_F  mlp.c_proj  1.407 1.461 1.403 1.407 1.463 1.488 1.491 1.516 1.525 1.518 1.495
+
+4. REFINEMENT: 12 x 4 x 512 tokens (Cell 6b-7's batches, seed 20260920); N = 12, 18, 24, 36, 48, 72, 96
+      piecewise N=12: PPL 22.797  (166s)
+      piecewise N=18: PPL 1310.200  (222s)
+      piecewise N=24: PPL 1275.650  (293s)
+      piecewise N=36: PPL 1822.148  (393s)
+      piecewise N=48: PPL 2013.696  (527s)
+      piecewise N=72: PPL 2147.190  (723s)
+      piecewise N=96: PPL 2172.108  (980s)
+   piecewise     PPL N=12:22.80  N=18:1310.20  N=24:1275.65  N=36:1822.15  N=48:2013.70  N=72:2147.19  N=96:2172.11
+                 pen N=18:+4.051  N=24:+4.025  N=36:+4.381  N=48:+4.481  N=72:+4.545  N=96:+4.557
+      interpolated N=12: PPL 22.797  (1020s)
+      interpolated N=18: PPL 242.936  (1105s)
+      interpolated N=24: PPL 565.015  (1202s)
+      interpolated N=36: PPL 1320.253  (1359s)
+      interpolated N=48: PPL 1749.595  (1575s)
+      interpolated N=72: PPL 1993.202  (1915s)
+      interpolated N=96: PPL 2112.873  (2368s)
+   interpolated  PPL N=12:22.80  N=18:242.94  N=24:565.01  N=36:1320.25  N=48:1749.60  N=72:1993.20  N=96:2112.87
+                 pen N=18:+2.366  N=24:+3.210  N=36:+4.059  N=48:+4.341  N=72:+4.471  N=96:+4.529
+
+wrote /Users/dimitargueorguiev/git/ml/semsimula-paper/notebooks/conservative_arch/scaleup/results/depth_smoothness/depth_smoothness_gpt2small_output.txt  (2368s)
+     2377.53 real     13550.01 user       540.44 sys
+          3264888832  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              959987  page reclaims
+              157637  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                1597  voluntary context switches
+             7329858  involuntary context switches
+      50472861804927  instructions retired
+      27663673450044  cycles elapsed
+          1310646272  peak memory footprint

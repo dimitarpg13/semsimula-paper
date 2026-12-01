@@ -4,7 +4,11 @@
 Runs template_depth_test.py on its premises (no flow replay, no displacement kinds) and adds, for each layer in layers= (all by
 default), vector kinds that take the well frame W<l> apart, so that template_depth_analysis.py scores each of them as a matcher:
   S<l>    the state that enters the layer projected onto the span of all wells' stiff directions (the columns of B_k, 8 x 4 = 32),
-          in the model's own coordinates: what the frame's window sees, without the frame's rotating coordinates
+          in the model's own coordinates: what the frame's window sees, without the frame's rotating coordinates. The span is
+          taken from an SVD of the 384 x 32 column matrix, keeping the singular directions above 384 float32 epsilons of the
+          largest (its numerical rank; 2026-12-01, replacing a QR that assumed 32 independent columns). Per layer, diag_<stem>.json
+          'window' gives the smallest rank, the tokens below full rank, and the ratio of the smallest to the largest singular value;
+          a rank below 32 prints a warning. With full rank the projection is the QR one up to rounding.
   C<l>    the rest of that state (h minus S): what the window does not see
   U<l>    the stiff coordinates on entry, u_k = B_k^T (h - mu_k), all wells (the frame's u_in block alone)
   Uh<l>   B_k^T h, the state's part of u_k without the context offset B_k^T mu_k
@@ -31,13 +35,16 @@ src = (DBG / 'template_depth_test.py').read_text()
 R = [("    if i == 0: keep['args'] = {}\n", ""), ("    if i == 0: flow['text'] = flow_rows(pos); keep['args'] = None\n", ""),            # no flow replay
      ("    if b == 0 and len(order) >= 32: keep['args'] = {}\n", ""),
      ("KINDS = [f'h{l}' for l in range(L_ + 1)] + [f'D{l}' for l in range(L_)] + [f'W{l}' for l in range(L_)]",
+      "WIN_TOL = 384 * float(torch.finfo(torch.float32).eps); "      # the wells' window: numerical-rank tolerance (2026-12-01)
       "LAY = [int(x) for x in OPTS['layers'].split(',')] if 'layers' in OPTS else list(range(L_)); "
       "KINDS = [f'h{l}' for l in range(L_ + 1)] + [f'W{l}' for l in range(L_)] + [f'{p}{l}' for l in LAY for p in ('S', 'C', 'U', 'Uh', 'Wu', 'Wr')]"),
      ("            o[f'W{l}'] = torch.cat([lp.clamp_min(-20), ri, ro - ri, ui, uo - ui], 1).numpy()\n",
       "            o[f'W{l}'] = torch.cat([lp.clamp_min(-20), ri, ro - ri, ui, uo - ui], 1).numpy()\n"
       "            o[f'_lp{l}'], o[f'_ri{l}'] = lp.numpy(), ri.numpy(); uh = torch.einsum('nd,nkdr->nkr', h, B).flatten(1); o[f'_um{l}'] = (uh - ui).numpy()\n"
       "            if l in LAY:\n"
-      "                Qb = torch.linalg.qr(B.permute(0, 2, 1, 3).flatten(2)).Q; hs = torch.einsum('ndj,nj->nd', Qb, torch.einsum('ndj,nd->nj', Qb, h))\n"
+      "                M_ = B.permute(0, 2, 1, 3).flatten(2).double(); Uw, sv, _ = torch.linalg.svd(M_, full_matrices=False); ok_ = sv > WIN_TOL * sv[:, :1]\n"
+      "                Qb = (Uw * ok_.unsqueeze(1)).float(); hs = torch.einsum('ndj,nj->nd', Qb, torch.einsum('ndj,nd->nj', Qb, h))\n"
+      "                o[f'_rk{l}'], o[f'_cn{l}'] = ok_.sum(1).numpy(), (sv[:, -1] / sv[:, 0]).numpy()\n"
       "                o[f'S{l}'], o[f'C{l}'], o[f'U{l}'], o[f'Uh{l}'] = hs.numpy(), (h - hs).numpy(), ui.numpy(), uh.numpy()\n"
       "                o[f'Wu{l}'] = torch.cat([ui, uo - ui], 1).numpy(); o[f'Wr{l}'] = torch.cat([lp.clamp_min(-20), ri, ro - ri], 1).numpy()\n"),
      ("    for k in KINDS: TV[k].append(v[k])\n", "    for k in v: TV.setdefault(k, []).append(v[k])\n    TV.setdefault('_ids', []).append(ws[i:i + 16, 32:160].reshape(-1).numpy())\n"),
@@ -91,7 +98,18 @@ def _diag(TV, W, KINDS, L_, path):
         z = (np.concatenate(TV[k])[keep] - W[k][0]) @ W[k][1]; z = z - z.mean(0); sst = float((z ** 2).sum()); M = np.zeros((g.max() + 1, z.shape[1])); np.add.at(M, g, z)
         c_ = np.bincount(g); ssb = float(((M[c_ > 0] ** 2).sum(1) / c_[c_ > 0]).sum()); msw = (sst - ssb) / (len(g) - G)
         out['identity'][k] = dict(r2=ssb / sst, adjusted=(ssb - (G - 1) * msw) / (sst + msw))
-    out['identity_meta'] = dict(tokens=int(keep.sum()), ids=int(G)); path.write_text(json.dumps(out, indent=1)); print('diagnostics on text written', path, flush=True)
+    out['identity_meta'] = dict(tokens=int(keep.sum()), ids=int(G))
+    out['window'] = {}                                   # the wells' window per layer: its numerical rank and conditioning
+    for l in range(L_):
+        if f'_rk{l}' not in TV:
+            continue
+        rk, cn = np.concatenate(TV[f'_rk{l}']), np.concatenate(TV[f'_cn{l}']); full = int(TV[f'U{l}'][0].shape[1])
+        out['window'][l] = dict(columns=full, min_rank=int(rk.min()), tokens_below_full_rank=int((rk < full).sum()), tokens=int(len(rk)),
+                                median_sv_ratio=float(np.median(cn)), min_sv_ratio=float(cn.min()))
+        if (rk < full).any():
+            print(f'WARNING layer {l}: the wells\' window has rank below {full} on {int((rk < full).sum())} of {len(rk)} tokens '
+                  f'(min rank {int(rk.min())}); S and C use the numerical range only', flush=True)
+    path.write_text(json.dumps(out, indent=1)); print('diagnostics on text written', path, flush=True)
 
 
 def _diag_premises(meta, res, L_, path):

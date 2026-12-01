@@ -8,6 +8,9 @@ cosines and norms between the whitened particles and the connective's mean vecto
   W<l>      the well-frame vector of the layer's bank (shares, radii in and their change, stiff coordinates in and their change)
 Whitening by 12,288 ordinary-text tokens per kind. Scored by template_depth_analysis.py.
 
+mapchange=1 (2026-12-01, call DSM3 of companion_notes/transformer/Depth_Smoothness_GPT2_vs_Conservative.md): also replay layer
+l + 1's step (its depth code and layer index) from layer l's captured inputs; mapchange = |pre_next - pre_1| / |pre_1 - h_in|,
+median over tokens, in each flow row but the last.
 flow_<stem>.json: each layer step replayed from its captured inputs (ordinary text and premises) with k = 1, 2, 4, 8, 16 substeps
 of dt/k (context, low-rank quadratic and wells frozen at the first substep, one LayerNorm at the end: the per-layer flow of
 protocol SS5.19). gap_k = |pre_k - pre_16| / |pre_16 - h_in|, median over tokens: k = 1 is the trained step. Also the cosine of the
@@ -123,15 +126,15 @@ else:
             (qi, ui), (qo, uo) = out; lg = torch.log(w.clamp_min(1e-12)) - .5 * qi; lp = lg - torch.logsumexp(lg, 1, keepdim=True); ri, ro = qi.sqrt(), qo.sqrt()
             o[f'W{l}'] = torch.cat([lp.clamp_min(-20), ri, ro - ri, ui, uo - ui], 1).numpy()
         return o
-    def replay(l, k):
-        h, hp, mb, ga, dt_ = keep['args'][l]
-        if hasattr(m.V_theta, 'set_active_layer'): m.V_theta.set_active_layer(l)
+    def replay(l, k, act=None):
+        h, hp, mb, ga, dt_ = keep['args'][l]; act = l if act is None else act      # act: whose layer step runs (mapchange)
+        if hasattr(m.V_theta, 'set_active_layer'): m.V_theta.set_active_layer(act)
         m._flow_ctx = {} if k > 1 else None
         if k > 1: hp = h - (h - hp) / k          # the velocity enters encoded at dt; re-encode it at dt/k (v = (h - h_prev)/dt). Fixed 2026-11-25
         try:
             for j in range(k):
                 if k > 1: m._flow_ctx['project'] = j == k - 1
-                with torch.enable_grad(): keep['replay'] = None if j < k - 1 else True; o = os_(h, hp, mb, ga, dt_ / k, l)
+                with torch.enable_grad(): keep['replay'] = None if j < k - 1 else True; o = os_(h, hp, mb, ga, dt_ / k, act)
                 h, hp = o[0].detach(), o[1].detach()
         finally: m._flow_ctx = None
         r, keep['replay'] = keep['replay'], None; return r
@@ -140,6 +143,8 @@ else:
         for l in range(L_):
             h = keep['args'][l][0].float(); pre = {k: replay(l, k) for k in (1, 2, 4, 8, 16)}; ref = pre[16]; dmax = float((pre[1] - rec['pre', l]).abs().max()); assert dmax < 1e-4, (l, dmax); D16 = (ref - h)[mask_pos]; D1 = (pre[1] - h)[mask_pos]; nD = D16.norm(dim=1)
             rows.append(dict(layer=l, gap={k: float(((pre[k][mask_pos] - ref[mask_pos]).norm(dim=1) / nD).median()) for k in (1, 2, 4, 8)}, cos=float((D1 * D16).sum(1).div(D1.norm(dim=1) * nD).median()), disp=float(D1.norm(dim=1).median()), state=float(h[mask_pos].norm(dim=1).median())))
+            if OPTS.get('mapchange') and l < L_ - 1:         # 2026-12-01 (DSM3): the next layer's step from this layer's input
+                nxt = replay(l, 1, act=l + 1)[mask_pos]; rows[-1]['mapchange'] = float(((nxt - pre[1][mask_pos]).norm(dim=1) / D1.norm(dim=1)).median())
         return rows
 ws = torch.tensor(np.stack([val[300_000 + 700 * i:300_000 + 700 * i + 160] for i in range(96)])); TV = {k: [] for k in KINDS}; flow = {}; jump = []
 for i in range(0, 96, 16):
