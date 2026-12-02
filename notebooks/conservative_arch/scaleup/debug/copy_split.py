@@ -91,6 +91,8 @@ def tag_repl(folder):
         repl += (('LOWRANK_DAMPED_FLOW  = False', 'LOWRANK_DAMPED_FLOW  = True'),)
     if 'fob' in parts:
         repl += (('FIRST_ORDER_OVERDAMPED = False', 'FIRST_ORDER_OVERDAMPED = True'),)
+    if 'fo' in parts:                            # FO-a (2026-12-01, for the well-gap tests): no velocity crosses a layer
+        repl += (('FIRST_ORDER_MEMORYLESS = False', 'FIRST_ORDER_MEMORYLESS = True'),)
     if 'sr3' in parts:                           # SR3-crit (2026-11-16, for the stiff-mode damping probe)
         repl += (('STIFF_MODE_DAMPING_RATIO = None', 'STIFF_MODE_DAMPING_RATIO = 1.0'),)
     if parts[0] != 'xi5long':                    # XI6-CODE: the tag starts with the xi preset

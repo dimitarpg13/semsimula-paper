@@ -57,7 +57,7 @@ ARMS_XI = {'as trained': (False, False, False), 'xi frozen': (False, False, True
 
 @contextlib.contextmanager
 def split_stack(model, N, dt, policy_index, ln_once, freeze, xi_freeze=False, phi_freeze=False, pmq_freeze=False,
-                topk_freeze=False, router_off=False, topk_churn=False):
+                topk_freeze=False, router_off=False, topk_churn=False, sched=None):
     """6b-7's _fom_stack (policy 'hold'), plus the switches. phi_freeze (PM1,
     added 2026-10-09 for FLOW-C): the occupation phi is taken at the share's
     first force evaluation; the token's own overlap E stays live.
@@ -75,9 +75,16 @@ def split_stack(model, N, dt, policy_index, ln_once, freeze, xi_freeze=False, ph
     router term (autograd and analytic paths alike) and keeps its value.
     topk_churn: measure only -- per later substep of a share, the fraction of
     each query's k sources (queries with at least k causal sources) that
-    were also selected at the share's first substep, in st['churn']."""
+    were also selected at the share's first substep, in st['churn'].
+    sched (2026-12-02, flow retention by layer, companion_notes/depth_ladder/Flow_Retention_Along_Training.md):
+    a list of (layer index, dt) pairs, one per step, replacing the N equal steps of the 'hold' policy, so that
+    some layers run several substeps and the others one trained step; N and dt are then ignored. The velocity
+    is carried as h_prev = h - dt v (parf/cfc_baoab.py, encode_velocity), so where the step length changes
+    between consecutive steps h_prev is re-encoded for the new length, keeping the velocity unchanged."""
     L = model.cfg.L
-    lis = [policy_index(j, N, L, 'hold') for j in range(N)]
+    if sched is not None:
+        N = len(sched)
+    lis = [policy_index(j, N, L, 'hold') for j in range(N)] if sched is None else [li for li, _ in sched]
     st = {'proj': True, 'start': True, 'calls': 0, 'cache': {}, 'fresh': 0,
           'inloop': False, 'xcalls': 0, 'xcache': {}, 'xfresh': 0,
           'pcalls': 0, 'pcache': {}, 'pfresh': 0,
@@ -146,6 +153,7 @@ def split_stack(model, N, dt, policy_index, ln_once, freeze, xi_freeze=False, ph
         gamma = model.gamma
         h = h_prev = h0
         r, sal = model._init_registers(h0.shape[0], h0.device)
+        dt_prev = None
         for j, li in enumerate(lis):
             st['start'] = j == 0 or lis[j - 1] != li
             st['proj'] = (not ln_once) or j == N - 1 or lis[j + 1] != li
@@ -161,14 +169,19 @@ def split_stack(model, N, dt, policy_index, ln_once, freeze, xi_freeze=False, ph
                 # layer are one flow, so the reset falls where the layer begins, as the model's own
                 # substeps_per_layer path does.
                 h_prev = h
-            h, h_prev, r, sal = model._fock_layer_step(h, h_prev, r, sal, m_b, gamma, dt, layer_idx=li)
+            dtj = dt if sched is None else sched[j][1]
+            if dt_prev is not None and dtj != dt_prev:
+                h_prev = h - (h - h_prev) * (dtj / dt_prev)
+            dt_prev = dtj
+            model.cfg.dt = dtj
+            h, h_prev, r, sal = model._fock_layer_step(h, h_prev, r, sal, m_b, gamma, dtj, layer_idx=li)
             st['inloop'] = False
         st['proj'] = True
         model._flow_ctx = None
         return h, None
 
     orig_sf, orig_dt = model._stack_forward, model.cfg.dt
-    model._stack_forward, model.cfg.dt = stack, dt
+    model._stack_forward, model.cfg.dt = stack, (dt if sched is None else sched[0][1])
     wrapped = ((model, '_project'), (vt, 'harmonic_terms_lowrank'), (model, 'poisson_mode_occupation'),
                (model, '_sparse_topk_indices'))
     saved = {(o, k): o.__dict__[k] for o, k in wrapped if k in o.__dict__}

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Clock or fixed landscape? What the position-only wells contribute, by position (2026-10-23).
 
-    python3 pm_static_landscape.py OUT_DIR {pmx|fob-pmx} [batches=4] [threads=16] [ckpt=<file>] [folder=<run folder>]
+    python3 pm_static_landscape.py OUT_DIR {pmx|fob-pmx|tag} [batches=4] [threads=16] [ckpt=<file>] [folder=<run folder>]
 
 After pm_mode_usage.py and pm_content_swap.py (the occupations are a function of position, and the models do not use
 their content). An occupation phi_v(t) ~ E_v (1 - lambda_v^t) / (1 - lambda_v) rises over a few half-lives (trained
@@ -26,7 +26,8 @@ NB_ = int(next((a[8:] for a in sys.argv[3:] if a.startswith('batches=')), 4))
 THREADS = int(next((a[8:] for a in sys.argv[3:] if a.startswith('threads=')), 16))
 CKPT = next((a[5:] for a in sys.argv[3:] if a.startswith('ckpt=')), None)
 FOLDER_ARG = next((a[7:] for a in sys.argv[3:] if a.startswith('folder=')), None)
-assert KIND in ('pmx', 'fob-pmx')
+assert KIND in ('pmx', 'fob-pmx', 'tag')         # 2026-12-01: 'tag' = any wells run rebuilt from its folder's tag (L8-PMX-K16-NP); needs folder=
+assert KIND != 'tag' or FOLDER_ARG, "KIND 'tag' needs folder="
 sys.argv = [sys.argv[0], str(OUT / 'harness')]
 sys.path.insert(0, str(Path(__file__).parent))
 import verify_pm_switch as P
@@ -45,13 +46,14 @@ if KIND == 'fob-pmx':
 if 'nophi' in FOLDER.split('_'):            # FO-b-PMX-K16-NP (2026-11-24): no pair force, as copy_split.tag_repl
     repl = tuple(r for r in repl if 'VPHI_GRAD_PATH' not in r[0]) + \
         (("PAIR_POTENTIAL  = 'sparse_topk'", "PAIR_POTENTIAL  = 'none'"),)
-if '_code_' in FOLDER:                     # 2026-11-10: a code arm, rebuilt from its tag (code_arm.py)
+if '_code_' in FOLDER or KIND == 'tag':    # 2026-11-10: a code arm, rebuilt from its tag (code_arm.py); 2026-12-01: or KIND 'tag'
     import code_arm
-    model, g, CKPT = code_arm.build(FOLDER, OUT, CKPT)
+    model, g, CKPT = code_arm.build(FOLDER, OUT, CKPT, code_val='_code_' in FOLDER)
+    _k = model.pm_depth.shape[1]
 else:
     model, g, _ = P.build(FOLDER, repl, ckpt=CKPT)
 model.to('cpu'); model.eval(); model.cfg.use_layer_checkpoint = False
-assert bool(model.cfg.first_order_overdamped) == (KIND == 'fob-pmx') and model.pm_depth.shape[1] == _k
+assert KIND == 'tag' or (bool(model.cfg.first_order_overdamped) == (KIND == 'fob-pmx') and model.pm_depth.shape[1] == _k)
 
 rng = np.random.default_rng(20261009)
 batches = [g['get_batch'](g['val_ids'], 4, 512, rng) for _ in range(NB_)]

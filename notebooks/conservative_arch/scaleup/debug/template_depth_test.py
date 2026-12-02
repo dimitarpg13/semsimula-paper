@@ -90,7 +90,9 @@ else:
     def build(*a, **k):
         r = _b(*a, **k); got['m'] = r[0]; return r
     P_.build = build; ck = OPTS.get('ckpt', 'best'); D = Path.home() / 'Downloads' / FOLDER / 'checkpoints'
-    cf = [p.name for p in D.glob('fock_cfc_*_best.pt') if ('_step' not in p.name if ck == 'best' else f'_{ck}_best' in p.name)]; assert len(cf) == 1, cf
+    cf = [p.name for p in D.glob('fock_cfc_*_best.pt') if ('_step' not in p.name if ck == 'best' else f'_{ck}_best' in p.name)]
+    if ck.endswith('.pt'): cf = [ck]                                       # 2026-12-02: an exact file, e.g. a periodic _step22500.pt
+    assert len(cf) == 1, cf
     CS['ladder_model'](FOLDER, cf[0]); m = got['m']; m.eval(); rec = {}; os_ = m._layer_step_langevin; bank = m.V_theta.bank.bank if hasattr(m.V_theta.bank, 'bank') else m.V_theta.bank
     cur = {}; olr = bank.harmonic_terms_lowrank; L_ = m.cfg.L
     def lr(xi, h, *, comps=None):

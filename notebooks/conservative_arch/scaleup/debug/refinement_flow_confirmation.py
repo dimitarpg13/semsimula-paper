@@ -77,6 +77,15 @@ if __name__ == '__main__':
     NAME = next((a[5:] for a in sys.argv[4:] if a.startswith('name=')), KIND)
     MICRO = next((int(a[6:]) for a in sys.argv[4:] if a.startswith('micro=')), BATCH)
     THREADS = next((int(a[8:]) for a in sys.argv[4:] if a.startswith('threads=')), 8)
+    # 2026-12-02 (flow retention along training, companion_notes/depth_ladder/Conservative_Parity_at_2B_Plan.md §4.3):
+    # factors=<f,...> restricts N = f * L; walks=flow runs only the per-layer flow (the defaults are unchanged)
+    NS_FACTORS = next((tuple(float(f) for f in a[8:].split(',')) for a in sys.argv[4:] if a.startswith('factors=')), NS_FACTORS)
+    WALKS = next((a[6:].split(',') for a in sys.argv[4:] if a.startswith('walks=')), ['trained', 'flow'])
+    # 2026-12-02 (flow retention by layer, companion_notes/depth_ladder/Flow_Retention_Along_Training.md §8):
+    # flowlayers=<group>/<group>/... runs the per-layer flow at sub=<k> substeps (default 8) on the layers of each
+    # group only, the other layers one trained step each; a group is 'a', 'a-b' or 'a,b,...'. walks=none skips Gate 3
+    FLOWLAYERS = next((a[11:].split('/') for a in sys.argv[4:] if a.startswith('flowlayers=')), None)
+    SUB = next((int(a[4:]) for a in sys.argv[4:] if a.startswith('sub=')), 8)
     assert BATCH % MICRO == 0, MICRO
     assert KIND in ('f31', 'sr2', 'pm1', 'pmx', 'sr2-ts', 'fo-ts', 'fob', 'sr3', 'gzh', 'fob-pmx', 'code', 'owt'), KIND
     sys.argv = [sys.argv[0], str(OUT / 'harness')]
@@ -154,6 +163,32 @@ if __name__ == '__main__':
     assert bool(getattr(model.cfg, 'poisson_wells_exact', False)) == (KIND_ARCH == 'pmx')
     assert model.cfg.integrator == 'baoab_cfc_lowrank' and model.reverse_ch is None and model.cfg.ln_after_step
     assert model.cfg.force_clamp_max is None
+
+    # 2026-12-02: cfc_baoab._gram_eigh solves the low-rank modes by one batched SVD with no fallback, because it must
+    # stay branch-free for the gradient-checkpoint recompute in training. With layer 0 on its flow at step 32,500 one
+    # 32 x 32 Gram matrix failed to converge in the CPU LAPACK SVD. Here, where nothing is recomputed, a failing batch
+    # is solved again through cfc_baoab._psd_eig_desc on the same hardened matrix (_gram_eigh's symmetrisation, float64
+    # and ramp, repeated below): the SVD bit for bit for every matrix on which it converges, eigh for each failing
+    # matrix alone. Where the SVD converges everywhere, nothing changes. SVD_FALLBACK counts the batches that failed.
+    SVD_FALLBACK = [0]
+    for _cb in [m for n, m in list(sys.modules.items()) if n.split('.')[-1] == 'cfc_baoab' and hasattr(m, '_gram_eigh')]:
+        def _gram_eigh_fb(Gd, _orig=_cb._gram_eigh, _psd=_cb._psd_eig_desc):
+            try:
+                return _orig(Gd)
+            except torch.linalg.LinAlgError:
+                SVD_FALLBACK[0] += 1
+            dt_in, Pn = Gd.dtype, Gd.shape[-1]
+            M = Gd.transpose(-1, -2) @ Gd
+            M = (0.5 * (M + M.transpose(-1, -2))).double()
+            scale = M.diagonal(dim1=-2, dim2=-1).amax(-1).clamp(min=1e-300)
+            M = M + torch.diag_embed(scale.unsqueeze(-1) * (torch.arange(Pn, dtype=M.dtype) * (1e-12 / max(Pn, 1))))
+            V, lam = _psd(M)
+            lam = lam.clamp(min=0.0)
+            inv_sqrt = torch.where(lam > 0, lam.clamp(min=1e-300).rsqrt(), torch.zeros_like(lam))
+            return ((Gd.double() @ V) * inv_sqrt.unsqueeze(-2)).to(dt_in), lam.sqrt().to(dt_in)
+        _cb._gram_eigh = _gram_eigh_fb
+    assert any(getattr(m, '_gram_eigh', None) is not None and m._gram_eigh.__name__ == '_gram_eigh_fb'
+               for m in list(sys.modules.values()) if m is not None and getattr(m, '__name__', '').split('.')[-1] == 'cfc_baoab')
 
     nb = json.load(open(P.G.NB))
     src = [''.join(c['source']) for c in nb['cells'] if ''.join(c['source']).startswith('# == Cell 6b-7:')][0]
@@ -259,6 +294,35 @@ if __name__ == '__main__':
             v_share_median=float(((v_nok - v_out).norm(dim=-1) / v_out.norm(dim=-1).clamp_min(1e-12)).median()),
             replay_max_abs_diff=d)
         say(f'CHECK  layer {li}: replay with the normal clamp vs captured output, max |d| {d:.1e}')
+    if FLOWLAYERS:
+        def sched_for(layers, k=SUB):
+            return [(li, DT / (k if li in layers else 1)) for li in range(L) for _ in range(k if li in layers else 1)]
+        def logits_sched(sc):
+            with split_stack(model, 0, None, policy_index, sched=sc, **FLOW), torch.enable_grad():
+                return model(x)[0].detach()
+        d = float((logits_sched(sched_for(set())) - logits(stack(L, TRAINED))).abs().max()); ok &= d == 0.0
+        say(f'CHECK  flowlayers: no layer flowed vs the trained model, max |d logit| {d:.1e}')
+        d = float((logits_sched(sched_for(set(range(L)))) - logits(stack(SUB * L, FLOW))).abs().max()); ok &= d == 0.0
+        say(f'CHECK  flowlayers: every layer at {SUB} substeps vs the per-layer flow at N={SUB * L}, max |d logit| {d:.1e}')
+        # the velocity across a change of step length: decoded after the flowed layer's last substep with its own
+        # length, and at the next layer's input with the next length, it must be the same (h_prev re-encoded)
+        mid = L // 2
+        seen = []
+        orig = model._fock_layer_step
+        def rec(h, h_prev, r, sal, m_b, gamma, dt, layer_idx=0):
+            out = orig(h, h_prev, r, sal, m_b, gamma, dt, layer_idx=layer_idx)
+            seen.append((layer_idx, dt, h.detach(), h_prev.detach(), out[0].detach(), out[1].detach()))
+            return out
+        model._fock_layer_step = rec
+        try:
+            logits_sched(sched_for({mid}))
+        finally:
+            model._fock_layer_step = orig
+        for a_, b_ in ((mid - 1, mid), (mid, mid + 1)):
+            last = [e for e in seen if e[0] == a_][-1]; first = [e for e in seen if e[0] == b_][0]
+            v_out = (last[4] - last[5]) / last[1]; v_in = (first[2] - first[3]) / first[1]
+            d = float((v_out - v_in).norm() / v_in.norm().clamp_min(1e-12)); ok &= d < 1e-5
+            say(f'CHECK  flowlayers: velocity from layer {a_} (dt {last[1]:g}) into layer {b_} (dt {first[1]:g}), rel |d v| {d:.1e}')
     say(f'-> checks {"PASS" if ok else "FAIL"}')
     if not ok:
         raise SystemExit(1)
@@ -284,8 +348,14 @@ if __name__ == '__main__':
         return tot / len(batches)
 
     out = {'kick_share': kick, 'gate3': {}}
+    stem = (f'refinement_flow_confirmation_{NAME}' + ('' if SEED is None else f'_seed{SEED}')
+            + ('' if not CKPT else '_' + CKPT.split('_')[-2] if CKPT.endswith('_snap.pt') else ''))
+    def save():
+        OUT.mkdir(parents=True, exist_ok=True)
+        (OUT / f'{stem}_output.txt').write_text('\n'.join(lines) + '\n')
+        (OUT / f'{stem}.json').write_text(json.dumps(out, indent=1))
     say(f'\nGATE 3: PPL at N steps of dt = T/N, then the penalty ln(PPL_N / PPL_{L}) in nats')
-    for name, arm in (('as trained', TRAINED), ('per-layer flow', FLOW)):
+    for name, arm in [w for w, k in ((('as trained', TRAINED), 'trained'), (('per-layer flow', FLOW), 'flow')) if k in WALKS]:
         loss = {}
         for n in (NS if (SEED is None or name == 'per-layer flow') else (L, 4 * L)):
             loss[n] = ev(arm, n)
@@ -294,10 +364,32 @@ if __name__ == '__main__':
         say(f'   {name:<15} PPL ' + '  '.join(f'N={n}:{np.exp(loss[n]):.2f}' for n in loss))
         say(f'   {"":<15} pen ' + '  '.join(f'N={n}:{loss[n] - loss[L]:.3f}' for n in loss if n != L))
 
-    txt = '\n'.join(lines)
-    OUT.mkdir(parents=True, exist_ok=True)
-    stem = (f'refinement_flow_confirmation_{NAME}' + ('' if SEED is None else f'_seed{SEED}')
-            + ('' if not CKPT else '_' + CKPT.split('_')[-2] if CKPT.endswith('_snap.pt') else ''))
-    (OUT / f'{stem}_output.txt').write_text(txt + '\n')
-    (OUT / f'{stem}.json').write_text(json.dumps(out, indent=1))
+    if FLOWLAYERS:
+        def ev_sched(sc):
+            tot = 0.0
+            with split_stack(model, 0, None, policy_index, sched=sc, **FLOW):
+                for xb_, yb_ in batches:
+                    part = []
+                    for i in range(0, BATCH, MICRO):
+                        with torch.enable_grad():
+                            _, loss = model(torch.from_numpy(xb_[i:i + MICRO]), torch.from_numpy(yb_[i:i + MICRO]))
+                        part.append(float(loss))
+                    tot += sum(part) / len(part)
+            return tot / len(batches)
+        def parse(gr):
+            return sorted({li for part in gr.split(',') for li in
+                           (range(int(part.split('-')[0]), int(part.split('-')[1]) + 1) if '-' in part else [int(part)])})
+        base = ev_sched(sched_for(set()))
+        out['flowlayers'] = {'sub': SUB, 'base': base, 'groups': {}}
+        say(f'\nFLOW BY LAYER: the per-layer flow at {SUB} substeps on the layers of a group, the others as trained; '
+            f'penalty ln(PPL / PPL_trained) in nats; trained PPL {np.exp(base):.2f}')
+        for gr in FLOWLAYERS:
+            ls = parse(gr)
+            fb0 = SVD_FALLBACK[0]
+            loss = ev_sched(sched_for(set(ls)))
+            out['flowlayers']['groups'][gr] = {'layers': ls, 'loss': loss, 'svd_fallback_batches': SVD_FALLBACK[0] - fb0}
+            say(f'   layers {gr:<8} PPL {np.exp(loss):8.2f}   penalty {loss - base:+.4f}'
+                + (f'   (SVD fallback in {SVD_FALLBACK[0] - fb0} batched solves)' if SVD_FALLBACK[0] > fb0 else ''))
+            save()
+    save()
     print(f'\nwrote {OUT}/{stem}_output.txt')

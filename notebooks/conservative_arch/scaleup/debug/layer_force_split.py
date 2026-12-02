@@ -10,7 +10,10 @@ import re as _re
 NL=int(_re.search(r'_L(\d+)probe_',folder).group(1))   # 2026-11-30: the number of layers, from the folder's tag (L8-PMX-K16-NP)
 if NL!=2: repl+=(("LADDER_L         = 2            #",f"LADDER_L         = {NL}            #"),)
 if 'nophi' in folder.split('_'): repl=tuple(r for r in repl if 'VPHI_GRAD_PATH' not in r[0])+(("PAIR_POTENTIAL  = 'sparse_topk'","PAIR_POTENTIAL  = 'none'"),)
-m,g,_=P.build(folder,repl); m.eval(); m.cfg.use_layer_checkpoint=False
+CK=__import__('os').environ.get('CKPT')   # 2026-12-01: a checkpoint file, the model rebuilt from the folder's tag (L8-PMX-K16-NP's step checkpoints)
+if CK: import code_arm; m,g,_=code_arm.build(folder,Path(sys.argv[1]),CK,code_val=False)
+else: m,g,_=P.build(folder,repl)
+m.eval(); m.cfg.use_layer_checkpoint=False
 PHI=getattr(m,'V_phi',None) is not None; off=[False]
 if PHI:
     pf,pp=m._pair_force_analytic,m._pair_potential
