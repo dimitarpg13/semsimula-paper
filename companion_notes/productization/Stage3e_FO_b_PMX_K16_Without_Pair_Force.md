@@ -156,13 +156,14 @@ On the best checkpoint, against FO-b-PMX-K16 on the same windows where both were
 | wells' depth positive, layer 0 / layer 1 (Cell 6b-15) | 50% / 88% | 31% / 75% |
 | freezing the wells' clock, first 16 positions | +61.8% | +28.8% |
 | layer 1: share of the step made by the explicit kick | 0.585 | 0.417 |
-| per-layer flow, refinement penalty at 16 substeps (nats) | 1.430 | 1.414 |
+| per-layer flow, refinement penalty at 16 substeps, wells live (nats) | 0.961 | 1.249 |
+| the same, wells frozen per layer, the definition before 2026-12-02 (nats) | 1.430 | 1.414 |
 | far recall: earlier occurrence removed from the layer-1 context channels (nats) | +0.456 (0.052) | +0.463 (0.055) |
 
 - **The wells and the layer-1 landscape took the pair force's work.** Removing the wells costs more, their force share and depth at layer 1 are larger, the context potential is stiffer at layer 1, and the explicit kick makes more of layer 1's step. The context channels change little.
 - **The wells are still positional:** swapping their occupations between sequences changes nothing, and position explains their force with R² 0.996 at layer 0 and 0.9999 at layer 1 (`pm_mode_usage.py`).
 - **Recall runs through the same pathway,** the layer-1 context channels; the paired difference on far recall is −0.004 nats (standard error 0.002).
-- **The per-layer flow still does not settle,** as in every first-order model; as trained, eight steps cost 2.21 nats against FO-b-PMX-K16's 2.18.
+- **The per-layer flow still does not settle,** as in every first-order model; as trained, eight steps cost 2.21 nats against FO-b-PMX-K16's 2.18. With the wells live it reads 0.961 nats at 16 substeps against FO-b-PMX-K16's 1.249; with them frozen the two were level. Neither flow has settled, so these are readings at 16 substeps, not limits ([The_Per_Layer_Flow_Test_on_Fresh_Batches.md](../depth_ladder/The_Per_Layer_Flow_Test_on_Fresh_Batches.md), §6.1).
 - **Causality, on the best weights:** future perturbation at five cut points exactly 0, batch independence exactly 0, prefix-only scoring leak tax +7.0e-7 nats. Clean.
 - **Conservativity, on the trained weights:** every term conservative at both layers (Jacobian asymmetry at most 3.3e-7, closed-loop work at most 1.3e-7; rerun 2026-11-25). The first run read layer 0 with layer 1's depth code and gave $V_\theta$ a force of order $10^{-6}$ there; an earlier version of this note concluded that the force of $V_\theta$ is negligible at layer 0. That is withdrawn: with the right code its force is 0.10, two thirds of the total ([Depth_Code_Correction.md](../depth_ladder/Depth_Code_Correction.md)).
 
