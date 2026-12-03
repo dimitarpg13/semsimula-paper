@@ -57,7 +57,7 @@ ARMS_XI = {'as trained': (False, False, False), 'xi frozen': (False, False, True
 
 @contextlib.contextmanager
 def split_stack(model, N, dt, policy_index, ln_once, freeze, xi_freeze=False, phi_freeze=False, pmq_freeze=False,
-                topk_freeze=False, router_off=False, topk_churn=False, sched=None):
+                topk_freeze=False, router_off=False, topk_churn=False, sched=None, detach=False):
     """6b-7's _fom_stack (policy 'hold'), plus the switches. phi_freeze (PM1,
     added 2026-10-09 for FLOW-C): the occupation phi is taken at the share's
     first force evaluation; the token's own overlap E stays live.
@@ -80,7 +80,12 @@ def split_stack(model, N, dt, policy_index, ln_once, freeze, xi_freeze=False, ph
     a list of (layer index, dt) pairs, one per step, replacing the N equal steps of the 'hold' policy, so that
     some layers run several substeps and the others one trained step; N and dt are then ignored. The velocity
     is carried as h_prev = h - dt v (parf/cfc_baoab.py, encode_velocity), so where the step length changes
-    between consecutive steps h_prev is re-encoded for the new length, keeping the velocity unchanged."""
+    between consecutive steps h_prev is re-encoded for the new length, keeping the velocity unchanged.
+    detach (2026-12-02, companion_notes/depth_ladder/L8_PMX_K16_NP_Standard_Cells.md §3.1): each step's outputs
+    are detached from the graph of the steps before it. The values are unchanged (the forces are gradients with
+    respect to each step's own midpoint, and nothing is back-propagated through the stack); without it the
+    forward keeps every step's graph, 0.5 to 0.9 GB per step at L = 8 for one 512-token sequence (FLOW-R on
+    L8-PMX-K16-NP), so peak memory grows with N."""
     L = model.cfg.L
     if sched is not None:
         N = len(sched)
@@ -175,6 +180,8 @@ def split_stack(model, N, dt, policy_index, ln_once, freeze, xi_freeze=False, ph
             dt_prev = dtj
             model.cfg.dt = dtj
             h, h_prev, r, sal = model._fock_layer_step(h, h_prev, r, sal, m_b, gamma, dtj, layer_idx=li)
+            if detach:
+                h, h_prev, r, sal = (t.detach() if torch.is_tensor(t) else t for t in (h, h_prev, r, sal))
             st['inloop'] = False
         st['proj'] = True
         model._flow_ctx = None

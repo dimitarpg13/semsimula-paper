@@ -56,6 +56,17 @@ Usage: python3 refinement_flow_confirmation.py OUT_DIR FOLDER {f31|sr2|pm1|pmx|s
   exactly; the per-layer flow also freezes the wells' quadratic and its
   linearisation point at the share's first substep (split_stack pmq_freeze),
   and is checked against the model's own substeps_per_layer path.
+  wells=live (2026-12-02, companion_notes/depth_ladder/L8_PMX_K16_NP_Standard_Cells.md §3.1; the default for
+  every model with the wells integrated exactly since 2026-12-02, companion_notes/depth_ladder/
+  The_Per_Layer_Flow_Test.md §3.7): the per-layer flow re-takes the wells' quadratic and the occupation phi at
+  every substep, as the trained step does once per layer; the context xi and V_theta's quadratic stay frozen at
+  the share's first substep. Checked against the model's own substeps_per_layer path with a flow context that
+  keeps neither (WellsLiveCtx). wells=frozen: the definition before, the wells' quadratic frozen at the share's
+  first substep and phi at its first force evaluation, the first substep's midpoint, a point that moves with the
+  substep length. At N = L both are the trained model. pm1 (2026-12-02): wells=live leaves the occupation live too
+  (phi_freeze off, nothing cached); PM1's default stays frozen, the definition its call C5 was registered under.
+  detach (2026-12-02): split_stack detaches each step's outputs from the steps before (values unchanged, checked
+  bit for bit); peak memory no longer grows with N.
   checks: run the checks only (exit before the kick share and Gate 3).
   seed=<int> (FLOW-R, 2026-10-09): draw the 12 batches with this seed instead
   of Cell 6b-7's 20260920, and run 'as trained' at N = 2 and 8 only.
@@ -68,6 +79,18 @@ import torch
 
 NS_FACTORS = (1, 1.5, 2, 3, 4, 6, 8)        # N = f * L; at L = 2: 2, 3, 4, 6, 8, 12, 16
 N_BATCH, BATCH, BLOCK = 12, 4, 512
+
+
+class WellsLiveCtx(dict):
+    """wells=live's flow context for the model's own substeps_per_layer path: it keeps the context xi ('xis') and
+    V_theta's quadratic ('lr') for the layer's substeps, but never the wells' quadratic ('pmq') or phi, so the
+    model re-takes both at every substep."""
+    def __setitem__(self, k, v):
+        if k != 'pmq':
+            super().__setitem__(k, v)
+
+    def setdefault(self, k, default=None):
+        return default if k == 'phi' else super().setdefault(k, default)
 
 if __name__ == '__main__':
     OUT = Path(sys.argv[1]); FOLDER = sys.argv[2]; KIND = sys.argv[3]
@@ -86,6 +109,9 @@ if __name__ == '__main__':
     # group only, the other layers one trained step each; a group is 'a', 'a-b' or 'a,b,...'. walks=none skips Gate 3
     FLOWLAYERS = next((a[11:].split('/') for a in sys.argv[4:] if a.startswith('flowlayers=')), None)
     SUB = next((int(a[4:]) for a in sys.argv[4:] if a.startswith('sub=')), 8)
+    WELLS = next((a[6:] for a in sys.argv[4:] if a.startswith('wells=')), None)
+    DETACH = 'detach' in sys.argv[4:]
+    assert WELLS in (None, 'frozen', 'live'), WELLS
     assert BATCH % MICRO == 0, MICRO
     assert KIND in ('f31', 'sr2', 'pm1', 'pmx', 'sr2-ts', 'fo-ts', 'fob', 'sr3', 'gzh', 'fob-pmx', 'code', 'owt'), KIND
     sys.argv = [sys.argv[0], str(OUT / 'harness')]
@@ -205,12 +231,23 @@ if __name__ == '__main__':
     PM = KIND == 'pm1'
     PMX = KIND_ARCH == 'pmx'
     # PMX: phi is frozen by the flow context (with the wells' quadratic), not by split_stack's call-index cache
-    FLOW = dict(ln_once=True, freeze=True, xi_freeze=True, phi_freeze=PM, pmq_freeze=PMX)
-    TRAINED = dict(ln_once=False, freeze=False, xi_freeze=False, phi_freeze=False)
+    # wells=live: with no flow context the model re-takes the wells' quadratic and phi at every substep, while
+    # split_stack's own caches (freeze, xi_freeze) keep V_theta's quadratic and xi frozen; live is the default for
+    # the exact wells (2026-12-02)
+    assert WELLS is None or PMX or PM, 'wells= applies to a model with wells (pmx, or pm1)'
+    WELLS = WELLS or ('live' if PMX else 'frozen')
+    FLOW = dict(ln_once=True, freeze=True, xi_freeze=True, phi_freeze=PM and WELLS == 'frozen',
+                pmq_freeze=PMX and WELLS == 'frozen',
+                detach=DETACH)
+    TRAINED = dict(ln_once=False, freeze=False, xi_freeze=False, phi_freeze=False, detach=DETACH)
 
     lines = [f'{"FLOW-C" if SEED is None else "FLOW-R"}, the per-layer flow: {KIND}  ...{FOLDER[-70:]}  (L = {L}, dt = {DT:g})',
              f'   {N_BATCH} x {BATCH} x {BLOCK} tokens (' + ("Cell 6b-7's batches" if SEED is None else f'batch seed {SEED}')
-             + f'); policy hold; T = {T:g}' + ('' if MICRO == BATCH else f'; Gate 3 in forwards of {MICRO}')]
+             + f'); policy hold; T = {T:g}' + ('' if MICRO == BATCH else f'; Gate 3 in forwards of {MICRO}')
+             + ('; wells live: their quadratic and phi re-taken at every substep' if PMX and WELLS == 'live'
+                else '; wells frozen: their quadratic at the share\'s first substep, phi at its first force evaluation'
+                if PMX else '; occupation live: phi re-taken at every force evaluation' if PM and WELLS == 'live' else '')
+             + ('; steps detached' if DETACH else '')]
     say = lambda s='': (print(s, flush=True), lines.append(s))
 
     def stack(n, arm):
@@ -228,6 +265,11 @@ if __name__ == '__main__':
         say(f'CHECK  N={n}: as trained vs Cell 6b-7 _fom_stack, max |d logit| {d:.1e}')
     d = float((logits(stack(L, FLOW)) - logits(stack(L, TRAINED))).abs().max()); ok &= d == 0.0
     say(f'CHECK  N={L}: per-layer flow vs the trained model, max |d logit| {d:.1e}')
+    if DETACH:
+        d = float((logits(stack(2 * L, FLOW))
+                   - logits(split_stack(model, 2 * L, T / (2 * L), policy_index, **dict(FLOW, detach=False)))).abs().max())
+        ok &= d == 0.0
+        say(f'CHECK  N={2 * L}: per-layer flow, steps detached vs not, max |d logit| {d:.1e}')
     nq = [0]
     if PMX:
         orig_pmq = model.poisson_mode_quadratic
@@ -242,17 +284,29 @@ if __name__ == '__main__':
         if PMX:
             del model.__dict__['poisson_mode_quadratic']
     fresh = (st['fresh'], st['xfresh']) + ((st['pfresh'],) if PM else ()) + ((nq[0],) if PMX else ())
-    ok &= all(f == L for f in fresh)
-    say(f'CHECK  N={4 * L} per-layer flow: fresh quadratic / xi{" / phi" if PM else ""}{" / wells quadratic" if PMX else ""} = {fresh} (one per trained layer: {L})')
+    want = (L, L) + ((L if WELLS == 'frozen' else 0,) if PM else ()) + ((L if WELLS == 'frozen' else 4 * L,) if PMX else ())
+    ok &= fresh == want
+    say(f'CHECK  N={4 * L} per-layer flow: fresh quadratic / xi{" / phi" if PM else ""}{" / wells quadratic" if PMX else ""} = {fresh} (one per trained layer: {L}'
+        + ('' if WELLS == 'frozen' else f'; the wells one per substep: {4 * L}' if PMX else '; phi never cached: 0') + ')')
     if PMX or KIND in ('fo-ts', 'fob', 'sr3', 'gzh', 'code', 'owt'):
         # an independent implementation of the same flow: the model's inference mode, 4 substeps per layer
         flow8 = logits(stack(4 * L, FLOW))
         model.cfg.substeps_per_layer = 4
+        cls = type(model)
+        if WELLS == 'live':
+            # the model's loop assigns a plain dict to _flow_ctx; this property hands the step a WellsLiveCtx instead
+            assert '_flow_ctx' not in cls.__dict__
+            cls._flow_ctx = property(lambda s: s.__dict__.get('_flow_ctx_live'),
+                                     lambda s, v: s.__dict__.__setitem__('_flow_ctx_live',
+                                                                         None if v is None else WellsLiveCtx(v)))
         try:
             with torch.enable_grad():
                 sub4 = model(x)[0].detach()
         finally:
             model.cfg.substeps_per_layer = 1
+            if WELLS == 'live':
+                del cls._flow_ctx
+                model.__dict__.pop('_flow_ctx_live', None)
         d = float((flow8 - sub4).abs().max() / sub4.abs().max()); ok &= d < 1e-5
         say(f'CHECK  N={4 * L} per-layer flow vs the model\'s substeps_per_layer = 4: max rel |d logit| {d:.1e}')
 
@@ -348,6 +402,8 @@ if __name__ == '__main__':
         return tot / len(batches)
 
     out = {'kick_share': kick, 'gate3': {}}
+    if PMX or PM or DETACH:
+        out['options'] = {**({'wells': WELLS} if PMX or PM else {}), 'detach': DETACH}
     stem = (f'refinement_flow_confirmation_{NAME}' + ('' if SEED is None else f'_seed{SEED}')
             + ('' if not CKPT else '_' + CKPT.split('_')[-2] if CKPT.endswith('_snap.pt') else ''))
     def save():
