@@ -1,6 +1,6 @@
 # The Mode Solves Without Float64
 
-**What this note is.** The integrator of the conservative models (`baoab_cfc_lowrank`, with SR2's exact damped flow and PMX's exactly integrated Poisson-mode wells) solves two small eigenproblems per token at every layer step, in float64. On the G4 card (NVIDIA RTX PRO 6000 Blackwell) these solves take 70% of a training step of L8-PMX-K16-NP. This note defines the solves, says why they were put in float64, measures what each loses in float32, and gives a replacement for the one solve that cannot simply be cast down. Status 2026-11-30: accuracy measured on the CPU at two layers; speed of the replacement not yet measured on a GPU; nothing changed in the training code.
+**What this note is.** The integrator of the conservative models (`baoab_cfc_lowrank`, with SR2's exact damped flow and PMX's exactly integrated Poisson-mode wells) solves two small eigenproblems per token at every layer step, in float64. On the G4 card (NVIDIA RTX PRO 6000 Blackwell) these solves take 70% of a training step of L8-PMX-K16-NP. This note defines the solves, says why they were put in float64, measures what each loses in float32, and gives a replacement for the one solve that cannot simply be cast down. Status 2026-12-02: accuracy measured on the CPU at two and at eight layers; speed measured on an A100 80 GB (the replacement saves 23.5% of a forward and backward there); nothing changed in the training code.
 
 ## 1. The problem
 
@@ -94,6 +94,32 @@ The float32 Gram solve gets the stiffnesses right but not the directions of the 
 
 The wells' stiffnesses for `vt32`, `vtchol`, `vtcholr` and `fast` come from two of the four batches (8,192 token-layer pairs), rerun with the sorted comparison; the other columns are from all four. With `vt32`, 513 of the 8,192 have a wells' stiffness off by more than $10^{-3}$; with every other variant, none. Compared position by position instead of sorted, the wells' stiffnesses of the last four variants differ by up to 0.5 to 1.0 of the largest: a $V_{\theta}$ mode near the inert floor ($\kappa \le 10^{-10}$) is kept in one precision and dropped in the other, which shifts every later index by one. The sorted comparison removes that artefact.
 
+**At eight layers.** L8-PMX-K16-NP at step 25,500 (the running best of its session 2; perplexity 56.54 on the same windows). Its $G$ is far worse conditioned than at two layers: median condition number $6.0 \times 10^{4}$, the reading's cutoff $10^{6}$ at the 99th percentile. All four batches, 65,536 token-layer pairs, the stiffnesses compared sorted for every variant:
+
+| variant | perplexity change | logits, largest relative difference | V_theta stiffnesses | wells' stiffnesses | solver failures |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| wells32 | +0.00000% | 7.7e-6 | 4.8e-6 | 4.7e-6 | 0 |
+| osc32 | +0.00002% | 3.6e-5 | 7.7e-5 | 7.7e-5 | 0 |
+| vt32 | −0.0011% | 2.9e-2 | 8.4e-2 | 8.4e-2 | 0 |
+| vtchol | +0.00000% | 6.0e-5 | 8.5e-5 | 8.5e-5 | 0 |
+| vtcholr | +0.00001% | 1.2e-5 | 8.5e-6 | 8.5e-6 | 0 |
+| fast | +0.00001% | 1.3e-5 | 1.1e-5 | 9.3e-6 | 0 |
+
+With `vt32`, 1,775 of the 65,536 have a wells' stiffness off by more than $10^{-3}$; with every other variant, none. Depth does not compound the error of the Cholesky route: `fast` keeps the logits within $1.3 \times 10^{-5}$, ten times closer than at two layers. Peak memory 18.3 GB, 11.5 minutes on 6 threads (output: `scaleup/results/wells_at_depth/solve_precision_l8pmx_step25500_output.txt`).
+
+**Speed on an A100 80 GB** (L8-PMX-K16-NP, session 3, before Cell 6, `LAYER_CHECKPOINT = False`; one forward and backward of 16 × 512 tokens, median of three):
+
+| solves in float32 | seconds | against all in float64 |
+| --- | ---: | ---: |
+| none (as trained) | 1.474 | 1.000 |
+| the wells' solve (`wells32`) | 1.204 | 0.817 |
+| all three (`all32`) | 1.053 | 0.714 |
+| `vtchol` | 1.358 | 0.921 |
+| `vtcholr` | 1.386 | 0.940 |
+| `fast` | 1.128 | 0.765 |
+
+The A100 runs the float64 solves 1.9 times faster than the G4, and they take 29% of the forward and backward instead of 70%. `fast` recovers 82% of what `all32` would save (0.346 of 0.421 s), at the accuracy of the table above. On the G4 `fast` was not timed; `wells32` alone saved 33% there.
+
 ## 5. Reading
 
 - **The wells' solve can go to float32 as it is.** The model is unchanged to float32 rounding: logits within $3.2 \times 10^{-6}$, no token's stiffnesses off by more than $10^{-5}$.
@@ -103,14 +129,14 @@ The wells' stiffnesses for `vt32`, `vtchol`, `vtcholr` and `fast` come from two 
 
 ## 6. Plan
 
-1. **Measure the speed on the G4.** At the start of the next session of L8-PMX-K16-NP, before Cell 6, as in session 2 (the updated `debug/solve_precision.py` must be on GitHub, fetched with `git checkout origin/main -- notebooks/conservative_arch/scaleup/debug/solve_precision.py`):
+1. **Measure the speed on the G4.** Done on an A100 80 GB instead (session 3 ran there), §4: `fast` 0.765 of float64; the G4 number for `fast` is still open. At the start of the next session of L8-PMX-K16-NP, before Cell 6, as in session 2 (the updated `debug/solve_precision.py` must be on GitHub, fetched with `git checkout origin/main -- notebooks/conservative_arch/scaleup/debug/solve_precision.py`):
 
    ```python
    SP.gpu_timing(model, variants=('f64', 'wells32', 'fast', 'all32'))
    ```
 
    `fast` should land between `all32` (0.296) and `wells32` (0.674); where it lands decides whether the Cholesky route is worth its code. On an A100 the gain would be smaller; one timing there, when an A100 session comes, gives the second number.
-2. **Measure the accuracy at eight layers.** PR1 on the finished L8-PMX-K16-NP checkpoint with `variants=wells32,vt32,osc32,vtchol,vtcholr,fast` (the arm note's CPU queue, §8.8). Deeper models compound the per-layer differences, so the two-layer reading does not settle it.
+2. **Measure the accuracy at eight layers.** Done at step 25,500, §4: `fast` within $1.3 \times 10^{-5}$ in the logits, no solver failures. PR1 on the finished L8-PMX-K16-NP checkpoint with `variants=wells32,vt32,osc32,vtchol,vtcholr,fast` (the arm note's CPU queue, §8.8). Deeper models compound the per-layer differences, so the two-layer reading does not settle it.
 3. **Then, if both hold, put it in the training code behind switches that default to the current solves**, so that every trained run and checkpoint is unchanged:
    - `lowrank_driver = 'gram_chol'`, a third value beside `'svd'` and `'gram'` in `lowrank_modes`, which already takes the driver from the model config (Cell 0's `LADDER_LOWRANK_DRIVER`, checked in Cell 5). It applies to every arm with SR2's exact flow, with or without wells.
    - A precision switch for the wells' solve (`indefinite_lowrank_modes_chol` and `_cholqr_basis`), used only with PMX.
