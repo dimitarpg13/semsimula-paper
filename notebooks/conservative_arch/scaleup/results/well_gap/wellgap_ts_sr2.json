@@ -1,0 +1,30 @@
+{
+ "folder": "semsimula_fock_cfc_baoab_ts_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_vplive_xilive_sr2_st16250_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn",
+ "name": "ts_sr2",
+ "corpus": "ts",
+ "L": 2,
+ "tokens": 12288,
+ "checks": {
+  "layer 0: replay with the actual h_prev vs pre, max |d|": 0.0,
+  "layer 0: power iteration vs eigvalsh, max and median rel err (20 tokens, all wells)": [
+   2.483125686472192e-07,
+   6.846481171512109e-08
+  ],
+  "layer 0: xi dim, wells K, rank r": [
+   1920,
+   8,
+   4
+  ],
+  "layer 1: replay with the actual h_prev vs pre, max |d|": 0.0,
+  "layer 1: power iteration vs eigvalsh, max and median rel err (20 tokens, all wells)": [
+   1.333606835635165e-05,
+   6.82941898890633e-08
+  ],
+  "layer 1: xi dim, wells K, rank r": [
+   1920,
+   8,
+   4
+  ]
+ },
+ "seconds": 199
+}

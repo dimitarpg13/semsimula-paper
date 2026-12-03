@@ -1,0 +1,31 @@
+{
+ "folder": "semsimula_fock_cfc_baoab_code_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_vplive_xilive_pm2_pmx16_sr2_fob_st16250_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn",
+ "name": "code_pm2_fob",
+ "corpus": "code",
+ "L": 2,
+ "tokens": 12288,
+ "checks": {
+  "layer 0: replay with the actual h_prev vs pre, max |d|": 0.0,
+  "layer 0: power iteration vs eigvalsh, max and median rel err (20 tokens, all wells)": [
+   2.58831330655211e-07,
+   6.008197561624521e-08
+  ],
+  "layer 0: xi dim, wells K, rank r": [
+   1920,
+   8,
+   4
+  ],
+  "layer 1: replay with the actual h_prev vs pre, max |d|": 0.0,
+  "layer 1: power iteration vs eigvalsh, max and median rel err (20 tokens, all wells)": [
+   1.015401383372605e-06,
+   5.810824433244113e-08
+  ],
+  "layer 1: xi dim, wells K, rank r": [
+   1920,
+   8,
+   4
+  ],
+  "layer 1: first order, max |pre - pre(no inherited velocity)|": 0.0
+ },
+ "seconds": 231
+}

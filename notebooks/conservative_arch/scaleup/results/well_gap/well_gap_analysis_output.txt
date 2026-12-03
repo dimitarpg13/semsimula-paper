@@ -1,0 +1,40 @@
+Free-flight retention of a carried displacement under the dial alone (no force, BAOAB): (1 + exp(-gamma dt)) / 2 = 0.835
+
+PER MODEL (layer 0 | layer 1)
+code_fob     step 5.13 | 34.4  A_med 3.29 | 29.6  A>1 1 | 1  ctx kappa 1.63e+07 | 6.23e+05  vshare 0.000 vret 0.000
+code_pm2     step 8.04 | 18.1  A_med 5.87 | 17  A>1 1 | 1  ctx kappa 1.9e+07 | 3.17e+05  vshare 0.822 vret 1.327
+code_pm2_fob step 6.46 | 18.1  A_med 4.11 | 17.3  A>1 1 | 1  ctx kappa 2.17e+07 | 2.04e+05  vshare 0.000 vret 0.000
+code_sr2     step 5.85 | 19.9  A_med 3.73 | 13.9  A>1 1 | 1  ctx kappa 1.97e+07 | 6.2e+05  vshare 0.240 vret 0.760
+fob          step 10.5 | 18.8  A_med 6.43 | 15.8  A>1 1 | 1  ctx kappa 3.43e+06 | 1.93e+05  vshare 0.000 vret 0.000
+pm2          step 12.3 | 18.9  A_med 8.88 | 17  A>1 1 | 1  ctx kappa 8.18e+06 | 3.69e+05  vshare 1.302 vret 1.321
+pm2_fob      step 18 | 18.6  A_med 14.3 | 17  A>1 1 | 1  ctx kappa 7.01e+06 | 4.1e+05  vshare 0.000 vret 0.000
+pmx          step 11 | 18.8  A_med 7.1 | 17  A>1 1 | 1  ctx kappa 1.1e+07 | 2.61e+05  vshare 0.575 vret 0.654
+pmx16        step 9.42 | 18.5  A_med 6.63 | 16.8  A>1 1 | 1  ctx kappa 8.98e+06 | 3.89e+05  vshare 0.901 vret 1.351
+pmx16_fob    step 14.1 | 18.7  A_med 8.94 | 18  A>1 1 | 1  ctx kappa 8.04e+06 | 3.16e+05  vshare 0.000 vret 0.000
+pmx16np      step 9.75 | 18.5  A_med 6.85 | 16.8  A>1 1 | 1  ctx kappa 9.17e+06 | 2.81e+05  vshare 1.056 vret 1.464
+pmx16np_fob  step 11.5 | 18.8  A_med 7.81 | 18.2  A>1 1 | 1  ctx kappa 7.84e+06 | 3.63e+05  vshare 0.000 vret 0.000
+pmx_fob      step 6.18 | 18.8  A_med 3.9 | 16.3  A>1 1 | 1  ctx kappa 7.43e+06 | 2.32e+05  vshare 0.000 vret 0.000
+sr2          step 6.28 | 17.6  A_med 3.91 | 15  A>1 1 | 1  ctx kappa 7.85e+06 | 4.75e+05  vshare 0.322 vret 0.821
+sr2np        step 6.23 | 16.2  A_med 3.87 | 11.7  A>1 1 | 1  ctx kappa 7.21e+06 | 5.31e+05  vshare 0.358 vret 0.857
+ts_fo        step 10.4 | 17.8  A_med 6.24 | 13.1  A>1 1 | 1  ctx kappa 2.4e+07 | 2.02e+05  vshare 0.000 vret 0.000
+ts_fob       step 8.68 | 24.4  A_med 4.99 | 21.9  A>1 1 | 1  ctx kappa 7.83e+06 | 3.16e+05  vshare 0.000 vret 0.000
+ts_pm2       step 8.3 | 17.7  A_med 5.13 | 16  A>1 1 | 1  ctx kappa 2.77e+07 | 2.71e+05  vshare 0.770 vret 1.117
+ts_pm2_fob   step 10.8 | 17.8  A_med 6.64 | 16  A>1 1 | 1  ctx kappa 3.07e+07 | 1.93e+05  vshare 0.000 vret 0.000
+ts_sr2       step 5.18 | 18  A_med 3.02 | 14  A>1 0.999 | 1  ctx kappa 2.63e+07 | 6.54e+05  vshare 0.273 vret 0.847
+
+TWIN PAIRS (second order -> first order): head gap and Procrustes residual (layer 0 | layer 1)
+owt bare                                                   gap 1.741 | 5.926   resid 0.344 | 0.468
+owt 64 wells                                               gap 1.668 | 20.484   resid 0.363 | 0.540
+owt 16 wells                                               gap 1.549 | 5.349   resid 0.340 | 0.478
+owt 2 wells                                                gap 1.649 | 698.000   resid 0.345 | 0.504
+owt 16 wells, no pair force                                gap 1.549 | 11.648   resid 0.337 | 0.528
+ts bare                                                    gap 1.341 | 4.883   resid 0.172 | 0.433
+ts 2 wells                                                 gap 1.294 | 3.717   resid 0.156 | 0.426
+code bare                                                  gap 1.268 | 5.947   resid 0.281 | 0.539
+code 2 wells                                               gap 1.419 | 7.801   resid 0.223 | 0.479
+
+SAME-ORDER REFERENCES: head gap and Procrustes residual (layer 0 | layer 1)
+owt second order: pair force off (SR2 / SR2-NP)            gap 1.458 | 5.410   resid 0.338 | 0.419
+owt second order: pair force off (PMX-K16 / PMX-K16-NP)    gap 1.526 | 5.032   resid 0.334 | 0.469
+owt first order: pair force off (FO-b-PMX-K16 / NP)        gap 1.842 | 9.137   resid 0.344 | 0.508
+ts first order: two variants (FO / FO-b)                   gap 1.345 | 6.275   resid 0.173 | 0.612

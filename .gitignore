@@ -44,6 +44,11 @@ notebooks/conservative_arch/scaleup/sync/sy_cache/
 notebooks/conservative_arch/scaleup/sync/**/*.npz
 # XR comparison per-sequence statistics (regeneratable by xr/xr_compare.py)
 notebooks/conservative_arch/scaleup/xr/**/*.npz
+# Well-gap per-model extractions (13.6 GB in all; regeneratable by debug/well_gap_extract.py). The
+# analysis, corpus and score .json and _output.txt files beside them are kept.
+notebooks/conservative_arch/scaleup/results/well_gap/*.npz
+# Per-token losses cached by debug/nll_by_position.py
+notebooks/conservative_arch/scaleup/results/wells_at_depth/*.npy
 
 # Office lock files (created while a document is open)
 ~$*

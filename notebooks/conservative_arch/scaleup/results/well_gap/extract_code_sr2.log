@@ -1,0 +1,13 @@
+16/96 47s
+32/96 84s
+48/96 123s
+64/96 161s
+80/96 200s
+96/96 239s
+CHECK layer 0: replay with the actual h_prev vs pre, max |d| 0.0
+CHECK layer 0: power iteration vs eigvalsh, max and median rel err (20 tokens, all wells) [2.914426358397268e-07, 6.756386237338673e-08]
+CHECK layer 0: xi dim, wells K, rank r [1920, 8, 4]
+CHECK layer 1: replay with the actual h_prev vs pre, max |d| 0.0
+CHECK layer 1: power iteration vs eigvalsh, max and median rel err (20 tokens, all wells) [3.424280241812714e-07, 5.939726993253279e-08]
+CHECK layer 1: xi dim, wells K, rank r [1920, 8, 4]
+wrote results/well_gap/wellgap_code_sr2.npz 265s

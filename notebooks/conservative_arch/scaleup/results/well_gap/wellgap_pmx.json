@@ -1,0 +1,30 @@
+{
+ "folder": "semsimula_fock_cfc_baoab_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_vplive_xilive_pm64_pmx16_sr2_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn",
+ "name": "pmx",
+ "corpus": "owt",
+ "L": 2,
+ "tokens": 12288,
+ "checks": {
+  "layer 0: replay with the actual h_prev vs pre, max |d|": 0.0,
+  "layer 0: power iteration vs eigvalsh, max and median rel err (20 tokens, all wells)": [
+   4.1309035765616506e-07,
+   7.554732034187228e-08
+  ],
+  "layer 0: xi dim, wells K, rank r": [
+   1920,
+   8,
+   4
+  ],
+  "layer 1: replay with the actual h_prev vs pre, max |d|": 0.0,
+  "layer 1: power iteration vs eigvalsh, max and median rel err (20 tokens, all wells)": [
+   4.2483512354448567e-07,
+   7.465967400816449e-08
+  ],
+  "layer 1: xi dim, wells K, rank r": [
+   1920,
+   8,
+   4
+  ]
+ },
+ "seconds": 231
+}

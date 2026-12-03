@@ -1,0 +1,14 @@
+16/96 45s
+32/96 85s
+48/96 125s
+64/96 168s
+80/96 213s
+96/96 256s
+CHECK layer 0: replay with the actual h_prev vs pre, max |d| 0.0
+CHECK layer 0: power iteration vs eigvalsh, max and median rel err (20 tokens, all wells) [3.4793288069500534e-07, 7.564461872659879e-08]
+CHECK layer 0: xi dim, wells K, rank r [1920, 8, 4]
+CHECK layer 1: replay with the actual h_prev vs pre, max |d| 0.0
+CHECK layer 1: power iteration vs eigvalsh, max and median rel err (20 tokens, all wells) [2.75993434168427e-07, 8.104770449236365e-08]
+CHECK layer 1: xi dim, wells K, rank r [1920, 8, 4]
+CHECK layer 1: first order, max |pre - pre(no inherited velocity)| 0.0
+wrote results/well_gap/wellgap_pmx16_fob.npz 282s
