@@ -7,7 +7,9 @@ Data (copied from the run outputs named beside each block, so the script needs n
 - Cell 6b-7 Gates 2 and 3 of SO-CODE: results/cfc_baoab_code_<SO-CODE tag>/
   Cell-6b-7_flow_or_maps_noattn_SR2_on_Code_19250steps_output.txt
 - FLOW-R penalties: results/<arm>/refinement_flow_confirmation_<kind>_seed20261009_output.txt
-  (12 x 4 x 512 tokens at batch seed 20261009; the whole-stack value is FLOW-R's own standard refinement).
+  (12 x 4 x 512 tokens at batch seed 20261009; the whole-stack value is FLOW-R's own standard refinement). PMX's
+  per-layer flow is read with the wells live, <kind> = pmx-wellslive (FLOW-C note, section 3.7); its whole-stack
+  value is from the frozen run, which that walk does not depend on.
 """
 from pathlib import Path
 
@@ -146,7 +148,7 @@ FLOWR = {  # per-layer flow penalty ln(PPL_kL / PPL_L) at k = 1.5 ... 8, then wh
     "SO-TS (SR2, TinyStories)":  ([0.255, 0.151, 0.086, 0.100, 0.098, 0.097], 1.988, GREEN, "-"),
     "SO-CODE (SR2, code)":       ([0.970, 0.526, 0.300, 0.384, 0.376, 0.369], 2.858, RED, "-"),
     "L4-CODE (SO-CODE at L = 4)": ([0.429, 0.520, 0.282, 0.320, 0.309, 0.306], 2.960, ORANGE, "-"),
-    "PMX (wells, OpenWebText)":  ([1.711, 0.841, 0.292, 0.415, 0.386, 0.387], 2.464, PURPLE, "-"),
+    "PMX (wells live, OpenWebText)": ([1.603, 0.883, 0.324, 0.448, 0.417, 0.417], 2.464, PURPLE, "-"),  # pmx-wellslive
     "FO-b-OWT (first order)":    ([0.548, 1.049, 1.014, 0.877, 0.856, 0.904], 1.404, GREY, "--"),
 }
 

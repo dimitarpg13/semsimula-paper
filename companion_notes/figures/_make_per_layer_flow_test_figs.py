@@ -198,7 +198,7 @@ for name, c in zip(pick, pc):
     x = [1 / k ** 2 for k in ks]; y = [r["pen"][k] for k in ks]
     ax.plot(x, y, color=c, lw=1.8, marker="o", ms=7, mec="white", mew=1.5, label=f"{name} (L = {r['L']})", zorder=3)
 ax.set_xlabel(r"$1/k^{2}$  (k = 8, 6, 4, 3, 2 from the left)"); ax.set_ylabel("penalty of the per-layer flow, nats")
-ax.set_title(r"Penalty against $1/k^{2}$: flat from k = 4, a dip at k = 3"); style(ax); ax.legend(frameon=False, fontsize=8.5, loc="upper right")
+ax.set_title(r"Penalty against $1/k^{2}$: a dip at k = 3, flat from k = 4 where it converges"); style(ax); ax.legend(frameon=False, fontsize=8.5, loc="upper right")
 ax.set_xlim(0, 0.27)
 ax = axs[1]
 pts = [(abs(r["pen"][6] - r["pen"][4]), abs(r["pen"][8] - r["pen"][6]), r) for r in ROWS
