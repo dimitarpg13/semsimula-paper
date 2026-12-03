@@ -67,7 +67,7 @@ def load():
         stem = re.sub(r"-wellslive$", "", stem)
         d = json.load(open(f))
         # the exactly integrated wells (a pmx16 tag): the outputs before 2026-12-02 froze them and record no options
-        wells = d.get("options", {}).get("wells", "frozen") if "_pmx16_" in folder else None
+        wells = d.get("options", {}).get("wells", "frozen") if "_pmx16_" in folder or stem == "pm1" else None
         g3 = d.get("gate3", {})
         flow, trained = g3.get("per-layer flow", {}), g3.get("as trained", {})
         if not flow:
@@ -83,7 +83,8 @@ def load():
         if folder.startswith("cfc_baoab_code"):
             corpus = "code"
         kick = [v["h_share_median"] for _, v in sorted(d.get("kick_share", {}).items(), key=lambda x: int(x[0]))]
-        rows.append(dict(label=label(stem, folder), test="FLOW-R" if seed else "FLOW-C", L=L, corpus=corpus, pen=pen,
+        # PM1's registered reading (C5) stays; its reading with the occupation live is a row of its own beside it
+        rows.append(dict(label=label(stem, folder) + (", occupation live" if stem == "pm1" and wells == "live" else ""), test="FLOW-R" if seed else "FLOW-C", L=L, corpus=corpus, pen=pen,
                          tpen=tpen, ppl=float(np.exp(base)), kick=kick, wells=wells, file=str(f.relative_to(NB.parent))))
     # for the exact wells the per-layer flow takes them live (FLOW-C note, section 3.7): a live reading replaces the
     # frozen one of the same model and batch set; the as-trained walk does not depend on it and is kept from the
