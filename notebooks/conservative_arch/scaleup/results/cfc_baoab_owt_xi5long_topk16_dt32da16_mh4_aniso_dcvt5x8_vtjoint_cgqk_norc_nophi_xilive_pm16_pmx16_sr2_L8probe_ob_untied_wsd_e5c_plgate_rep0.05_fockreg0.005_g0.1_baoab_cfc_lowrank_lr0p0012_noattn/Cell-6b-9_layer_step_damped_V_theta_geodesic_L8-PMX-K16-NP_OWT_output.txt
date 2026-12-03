@@ -1,0 +1,52 @@
+probing fock_cfc_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_nophi_xilive_pm16_pmx16_sr2_L8probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_lr0p0012_noattn_best.pt
+   step 31000  ppl 46.75  missing 0  unexpected 0
+   L=8  dt=1  reverse-channel effective gate 0
+
+   CONSERVATIVE-ONLY MODEL (no reverse channel).  Read the arms this way:
+     - every force in this model is the gradient of a scalar potential,
+       so V = V_theta + V_phi + the PM1 wells admits a Jacobi metric and the step IS its
+       damped geodesic step, up to the LayerNorm projection.
+     - 'full' and 'cons+LN' are therefore the SAME computation, and
+       R(cons+LN) = 0 is GATE 0 restated, not a result.  Do not quote it.
+     - the numbers that ARE results: R(geo) = how far the step is from
+       the V_theta-only geodesic (i.e. what V_phi + LN contribute),
+       R(cons) = what LN alone contributes, and the V_phi attribution (and, separately, the PM1 wells).
+
+   captured 24 layer steps from 3 batches
+
+GATE 0  replayed full step vs captured output, every layer step:
+   max |d| = 0.000e+00   PASS
+
+E1  deflection from the damped V_theta geodesic, R = |arm - full| / |step|
+    arm                     layer 0               layer 1               layer 2               layer 3               layer 4               layer 5               layer 6               layer 7
+                     R_h        R_v        R_h        R_v        R_h        R_v        R_h        R_v        R_h        R_v        R_h        R_v        R_h        R_v        R_h        R_v
+    geo           0.7753     0.3364     2.8177     0.9183     7.9769     1.2010    10.3869     0.7343    11.5081     0.4312     9.5871     0.1579     4.2623     0.8688     0.7364     1.0002
+    geo+LN        0.1808     0.3364     0.2986     0.9183     0.0863     1.2010     0.0598     0.7343     0.0873     0.4312     0.1065     0.1579     0.1921     0.8688     0.7270     1.0002
+    geo+PM        0.7486     0.0000     4.7734     0.0000     9.3189     0.0000    11.0673     0.0000    11.0245     0.0000     9.6271     0.0000     2.0516     0.0000     0.6153     0.0000
+    cons-PM       0.7753     0.3364     2.8177     0.9183     7.9769     1.2010    10.3869     0.7343    11.5081     0.4312     9.5871     0.1579     4.2623     0.8688     0.7364     1.0002
+    cons          0.7486     0.0000     4.7734     0.0000     9.3189     0.0000    11.0673     0.0000    11.0245     0.0000     9.6271     0.0000     2.0516     0.0000     0.6153     0.0000
+    cons+LN       0.0000     0.0000     0.0000     0.0000     0.0000     0.0000     0.0000     0.0000     0.0000     0.0000     0.0000     0.0000     0.0000     0.0000     0.0000     0.0000
+    full          0.0000     0.0000     0.0000     0.0000     0.0000     0.0000     0.0000     0.0000     0.0000     0.0000     0.0000     0.0000     0.0000     0.0000     0.0000     0.0000
+
+    step size for scale, |h_full - h_in| / |h_in| per layer: 5.529  0.106  0.084  0.077  0.075  0.080  0.153  1.103
+
+ATTRIBUTION  (R_h, deflection of position, averaged over layers)
+   R(geo)     = 6.0063   <- how far the real step is from the V_theta geodesic
+   LN alone   moves R by -5.7890   (geo -> geo+LN)
+   V_phi+PM1  moves R by +0.1470   (geo -> cons)   <- V_phi and the PM1 wells, both conservative; split below
+     of which V_phi      +0.0000   (geo -> cons-PM)
+     then PM1 wells      +0.1470   (cons-PM -> cons: wells added last)
+     PM1 wells alone     +0.1470   (geo -> geo+PM: wells added first)
+   RC         moves R by +0.0000   (cons+LN -> full; full is 0 by construction)
+   cons+LN    = 0.0000   <- everything except the reverse channel
+
+   R(geo) well under 1  -> geodesics exist at the trained step; the
+   flow is PIECEWISE: exact-ish between the per-step maps. Gate 3
+   failing only means the pieces cannot be subdivided.
+   R(geo) near 1        -> the V_theta geodesic is a minority of the
+   step; the Riemannian reading fails at the trained dt as well.
+   Small R does NOT mean the deflecting term is unimportant for PPL
+   -- the reverse channel is small in norm yet worth +31.3% in trained
+      PPL (66.98 -> 87.93). The +275% ablation overstates it ~2.9x.
+
+   live training state restored

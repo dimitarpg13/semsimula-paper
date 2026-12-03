@@ -1,0 +1,75 @@
+probing fock_cfc_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_nophi_xilive_pm16_pmx16_sr2_L8probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_lr0p0012_noattn_best.pt
+   step 31000  ppl 46.75  missing 0  unexpected 0
+   L=8  dt=1  reverse-channel effective gate 0  (TF32 off for this cell)   (conservative-only arm: no reverse channel)
+   captured 64 layer steps from 8 batches, 16,384 tokens per layer
+
+GATE 0  replayed full step vs captured output: max |d| = 0.000e+00   PASS
+
+F1  per-token deflection R_tok = |h_full - h_arm| / |step|,  16,384 tokens per layer
+    step size |step|/|h_in| median per layer: l0: 5.53  l1: 0.10  l2: 0.08  l3: 0.07  l4: 0.07  l5: 0.08  l6: 0.15  l7: 1.11
+
+   arm: conservative + LN
+   layer    RMS(E1)    mean     q05     q25     q50     q75     q95   <0.25  0.25-.75   >0.75   bimod
+   0          0.000   0.000   0.000   0.000   0.000   0.000   0.000  100.0%      0.0%    0.0%     nan
+   1          0.000   0.000   0.000   0.000   0.000   0.000   0.000  100.0%      0.0%    0.0%     nan
+   2          0.000   0.000   0.000   0.000   0.000   0.000   0.000  100.0%      0.0%    0.0%     nan
+   3          0.000   0.000   0.000   0.000   0.000   0.000   0.000  100.0%      0.0%    0.0%     nan
+   4          0.000   0.000   0.000   0.000   0.000   0.000   0.000  100.0%      0.0%    0.0%     nan
+   5          0.000   0.000   0.000   0.000   0.000   0.000   0.000  100.0%      0.0%    0.0%     nan
+   6          0.000   0.000   0.000   0.000   0.000   0.000   0.000  100.0%      0.0%    0.0%     nan
+   7          0.000   0.000   0.000   0.000   0.000   0.000   0.000  100.0%      0.0%    0.0%     nan
+
+   arm: conservative w/o PM1 + LN   [PRIMARY]
+   layer    RMS(E1)    mean     q05     q25     q50     q75     q95   <0.25  0.25-.75   >0.75   bimod
+   0          0.179   0.176   0.116   0.164   0.178   0.192   0.225   98.5%      1.5%    0.0%   0.321
+   1          0.311   0.302   0.197   0.262   0.299   0.342   0.417   18.3%     81.7%    0.0%   0.152
+   2          0.090   0.088   0.065   0.076   0.085   0.098   0.123  100.0%      0.0%    0.0%   0.285
+   3          0.063   0.062   0.045   0.054   0.061   0.068   0.081  100.0%      0.0%    0.0%   0.191
+   4          0.091   0.090   0.067   0.080   0.089   0.099   0.117  100.0%      0.0%    0.0%   0.176
+   5          0.111   0.109   0.079   0.097   0.108   0.121   0.145  100.0%      0.0%    0.0%   0.181
+   6          0.200   0.198   0.166   0.183   0.195   0.209   0.246   95.7%      4.3%    0.0%   0.099
+   7          0.719   0.713   0.621   0.694   0.722   0.752   0.812    1.2%     72.6%   26.2%   0.633
+
+   arm: Vtheta geodesic + LN
+   layer    RMS(E1)    mean     q05     q25     q50     q75     q95   <0.25  0.25-.75   >0.75   bimod
+   0          0.179   0.176   0.116   0.164   0.178   0.192   0.225   98.5%      1.5%    0.0%   0.321
+   1          0.311   0.302   0.197   0.262   0.299   0.342   0.417   18.3%     81.7%    0.0%   0.152
+   2          0.090   0.088   0.065   0.076   0.085   0.098   0.123  100.0%      0.0%    0.0%   0.285
+   3          0.063   0.062   0.045   0.054   0.061   0.068   0.081  100.0%      0.0%    0.0%   0.191
+   4          0.091   0.090   0.067   0.080   0.089   0.099   0.117  100.0%      0.0%    0.0%   0.176
+   5          0.111   0.109   0.079   0.097   0.108   0.121   0.145  100.0%      0.0%    0.0%   0.181
+   6          0.200   0.198   0.166   0.183   0.195   0.209   0.246   95.7%      4.3%    0.0%   0.099
+   7          0.719   0.713   0.621   0.694   0.722   0.752   0.812    1.2%     72.6%   26.2%   0.633
+
+   arm: bare Vtheta geodesic
+   layer    RMS(E1)    mean     q05     q25     q50     q75     q95   <0.25  0.25-.75   >0.75   bimod
+   0          0.773   0.772   0.705   0.748   0.770   0.797   0.845    0.0%     27.4%   72.6%   0.253
+   1          2.979   2.865   1.821   2.309   2.696   3.217   4.708    0.0%      0.0%  100.0%   0.545
+   2          8.566   8.386   5.704   7.560   8.389   9.235  11.378    0.0%      0.0%  100.0%   0.196
+   3         11.089  10.870   6.691   9.831  11.071  12.223  14.021    0.0%      0.0%  100.0%   0.348
+   4         12.061  11.900   8.690  10.808  11.984  13.141  14.887    0.0%      0.0%  100.0%   0.274
+   5         10.221  10.052   6.979   8.955  10.129  11.273  12.900    0.0%      0.0%  100.0%   0.292
+   6          4.828   4.645   2.720   3.915   4.576   5.290   7.002    0.2%      0.8%   99.0%   0.212
+   7          0.731   0.727   0.638   0.720   0.736   0.755   0.799    0.6%     69.0%   30.4%   0.702
+
+   correlates of R_tok, primary arm, layer 7  (Spearman rank correlation; binned means by quintile of the key)
+   key                     raw rho  partial rho   quintile means of R_tok
+   position in block        +0.232       +0.198   0.641  0.730  0.731  0.731  0.733
+   semantic mass m_b        +0.160       +0.253   0.693  0.711  0.714  0.721  0.725
+   next-token loss          -0.146       -0.207   0.734  0.713  0.712  0.702  0.704
+   step size |s|/|h|        +0.249    (control)   0.657  0.721  0.721  0.726  0.740
+   R_tok layer 7 vs layer 6 (same token)   rho = +0.593
+
+READING  (primary arm = 'conservative w/o PM1 + LN', layer 7)
+   tokens with R < 0.25 (near-geodesic): 1.2%    R > 0.75 (strongly forced): 26.2%    IQR [0.69, 0.75]    bimodality 0.633
+   -> NEITHER pre-registered pattern cleanly; read the histogram
+   NOTE: no reverse channel, so 'conservative + LN' equals the full step by
+         construction (R = 0, gate 0 restated). The primary arm is therefore
+         'conservative w/o PM1 + LN': the row above is the PM1 wells' per-token
+         contribution. 'Vtheta geodesic + LN' is V_phi and the wells together.
+         The SPARSE/UNIFORM criteria were written for the reverse channel;
+         for the wells they are descriptive, not pre-registered.
+
+   figure -> /content/drive/MyDrive/semsimula_fock_cfc_baoab_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_nophi_xilive_pm16_pmx16_sr2_L8probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_lr0p0012_noattn/checkpoints/f1_forcing_per_token.png
+
+   live training state restored
