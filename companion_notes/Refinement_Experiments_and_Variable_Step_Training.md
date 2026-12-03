@@ -99,7 +99,7 @@ So "Gate 3 fails" has two candidate explanations, and they mean very different t
 
 The **per-layer flow** (Panel C above) refines *only* the integration. Inside each trained layer it:
 
-- freezes, at the layer's entry, the context ξ, the wells' quadratic and V_φ's choice of sources;
+- freezes, at the layer's entry, the context ξ, V_θ's low-rank quadratic and V_φ's choice of sources (the exactly integrated wells' quadratic and occupation are re-taken at every substep, as the trained step takes them once per layer; [The_Per_Layer_Flow_Test.md](depth_ladder/The_Per_Layer_Flow_Test.md), §3.7);
 - takes k substeps of Δt / k (exact flow plus kick);
 - applies LayerNorm once, at the layer's end, as in training.
 
@@ -111,14 +111,14 @@ The **pre-registered criterion** (§5.19) calls the flow convergent when the pen
 
 **What the two tests show together:**
 
-- **Every second-order model's per-layer flow settles. Its whole-stack refinement costs 1.9–3 nats.** So explanation (b) holds: the trained layers sample a continuous flow, and the per-step operations are what break the stack.
+- **Every second-order model's per-layer flow settles or nearly so. Its whole-stack refinement costs 1.9–3 nats.** So explanation (b) holds: the trained layers sample a continuous flow, and the per-step operations are what break the stack.
 - **The limits are not all close to the trained step.**
   - SR2 on OpenWebText and SO-TS on TinyStories settle 0.10 nats from it.
-  - SO-CODE, the same architecture with the same budget and schedule as SO-TS, settles 0.37 nats away, as far as the well-register models on OpenWebText (PMX 0.39). The corpus moves the limit.
+  - SO-CODE, the same architecture with the same budget and schedule as SO-TS, settles 0.37 nats away, as far as the well-register models on OpenWebText (PMX 0.42). The corpus moves the limit.
 - **Depth barely moves it.** L4-CODE halves the step and its stiffest modes turn less than a third as far per step, yet its limit is only 0.06 nats nearer (0.31).
 - **FO-b, the first-order model, never settles.** Its step is first-order accurate, so the trained map is far from its gradient flow (book Table 56, `tab:fos-convergence-order`).
 
-By the full criterion the per-layer flow converges for SR2, SO-TS, PMX-K16, SO-CODE and L4-CODE. It misses for PMX, PM2-PMX16, SR3-crit and the learned γ(h), by 0.002 to 0.036 nats beyond the limits. At L = 4 the criterion is read in substeps per layer (N = 16, 24, 32), because the registered N = 8, 12, 16 are k = 2, 3, 4 there.
+By the full criterion the per-layer flow converges for SR2, SO-TS, SO-CODE and L4-CODE. It misses for SR3-crit and the learned γ(h), by 0.008 and 0.002 nats beyond the limits, and for the four second-order two-layer models with exact wells (PMX, PMX-K16, PM2-PMX16, PM2-CODE). Three of those miss only on the move from k = 4 to 6, by 0.001 to 0.012 nats, and move by at most 0.0033 from 6 to 8. PM2-PMX16 is still moving at k = 8 ([The_Per_Layer_Flow_Test_on_Fresh_Batches.md](depth_ladder/The_Per_Layer_Flow_Test_on_Fresh_Batches.md), §6.1). At L = 4 the criterion is read in substeps per layer (N = 16, 24, 32), because the registered N = 8, 12, 16 are k = 2, 3, 4 there.
 
 ---
 

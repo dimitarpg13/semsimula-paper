@@ -395,11 +395,11 @@ PM1 and PMX integrate the same equation of motion with the same forces. They dif
 
 ## 7. The per-layer flow
 
-Refinement asks what happens when a layer's share of the integration time is cut into $k$ substeps. The per-layer flow (protocol §5.19) holds fixed, at the share's first substep: the context $\xi$, V_θ's low-rank quadratic, **the wells' quadratic together with its linearisation point** $h_0$, and the occupations $\phi$; and it applies LayerNorm once, at the end of the share.
+Refinement asks what happens when a layer's share of the integration time is cut into $k$ substeps. The model's inference mode `substeps_per_layer = k` holds fixed, at the share's first substep: the context $\xi$, V_θ's low-rank quadratic, **the wells' quadratic together with its linearisation point** $h_0$, and the occupations $\phi$; and it applies LayerNorm once, at the end of the share.
 
 The linearisation point has to be stored with the quadratic. The flow's force is $f_{\mathrm{flow}}(x) = F_w(h_0) - H_w(h_0)(x - h_0)$. Caching $F_w(h_0)$ and $H_w(h_0)$ but measuring the displacement from the current substep's start $x_{\mathrm{cur}}$ would give $F_w(h_0) - H_w(h_0)(x - x_{\mathrm{cur}})$, which is a different, wrong linear model. The model stores the quadruple and $h_0$ together in its flow context (`_flow_ctx["pmq"]`), and the refinement harness opens a fresh context at each share's first substep (`split_stack(..., pmq_freeze=True)`).
 
-The same mechanism is the model's inference mode, `substeps_per_layer = k`. The harness's per-layer flow at $N = 4L$ reproduces it bit for bit (§9).
+Until 2026-12-02 this was also the per-layer flow of the refinement tests (protocol §5.19), and the harness's per-layer flow at $N = 4L$ reproduces it bit for bit (§9). Since then the tests take the wells live. The flow keeps $\xi$ and $V_{\theta}$'s quadratic for the whole share but re-takes the wells' quadratic and the occupations at every substep, as the trained step takes them once per layer ([The_Per_Layer_Flow_Test.md](depth_ladder/The_Per_Layer_Flow_Test.md), §3.7). The reason is where the occupations were taken: at the share's first force evaluation, half a substep in, a point that moves with $k$, so the frozen flow's equation changed with $k$. The harness gets the live flow from the model's own `substeps_per_layer` path, run under a flow context that never stores the wells' quadratic or $\phi$ (`WellsLiveCtx` in `refinement_flow_confirmation.py`). The inference mode itself still freezes them. With the wells live the eight-layer model's flow converges; the two-layer models' flows do not within eight substeps per layer ([The_Per_Layer_Flow_Test_on_Fresh_Batches.md](depth_ladder/The_Per_Layer_Flow_Test_on_Fresh_Batches.md), §6.1).
 
 ---
 
