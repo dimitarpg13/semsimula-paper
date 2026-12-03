@@ -136,9 +136,10 @@ Against the other $L = 2$ arms, PMX settles 6.3% below SR2, 5.4% below F3.1 and 
 | steps N | 3 | 4 | 6 | 8 | 12 | 16 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | PMX, per-layer flow | 1.711 | 0.841 | 0.292 | 0.415 | 0.386 | 0.387 |
+| PMX, per-layer flow, wells live | 1.603 | 0.883 | 0.324 | 0.448 | 0.417 | 0.417 |
 | SR2, per-layer flow | 0.286 | 0.206 | 0.084 | 0.103 | 0.104 | 0.104 |
 
-The flow does reach a limit between 12 and 16 steps, more slowly than SR2's, which had settled by 8. Gate 1 fell from +30,600% at the probe to +91%: the momentum lock was a mid-training state. Causality is CLEAN.
+The flow does reach a limit between 12 and 16 steps, more slowly than SR2's, which had settled by 8. CX3 was scored with the wells' quadratic and occupation frozen per layer. Since 2026-12-02 the per-layer flow re-takes them at every substep ([The_Per_Layer_Flow_Test.md](The_Per_Layer_Flow_Test.md), §3.7). Read that way PMX's flow reads 0.417 nats at 12 and 16 steps and misses the same part of the criterion, by 0.031 between 8 and 12 ([The_Per_Layer_Flow_Test_on_Fresh_Batches.md](The_Per_Layer_Flow_Test_on_Fresh_Batches.md), §6.1). The verdict of CX3 and the branch of the decision rule below do not change. Gate 1 fell from +30,600% at the probe to +91%: the momentum lock was a mid-training state. Causality is CLEAN.
 
 **Decision rule** (pre-registered, unchanged). CX1 hits and CX3 misses, so "the gain survives but the flow does not converge". The first branch (an HF card and the arm named in the book) is not met. SR2 remains the refinement-ready arm; PMX is the best conservative model by perplexity. **Scope:** PMX is trained on 532.5M tokens, a third of compute-optimal, so this is a statement about PMX at this budget, not about exactly integrated wells.
 

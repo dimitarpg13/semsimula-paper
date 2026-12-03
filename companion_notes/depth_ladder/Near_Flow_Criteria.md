@@ -234,6 +234,7 @@ The last check is needed because the integrator carries the velocity as the prev
 - **From layer 1 on, the near-flow claim holds at 0.53B in nats too.** The stack from layer 1 on is 0.061 nats from the trained model, and layers 1 to 4 contribute 0.0097 of it.
 - **Layer 0 is where the departure grows.** It is the entry step: it starts from the embedding, a vector of norm 1.6 to 3, and moves it more than its own length before the LayerNorm puts it on the sphere. C1 already leaves it out. C2 on the same set (§3.5) leaves it out as well, and $\pi_{0}$ is then a separate number to report, not a part of the flow claim hidden in a total.
 - **A whole-stack C2 at 2B would mostly test layer 0:** on the trend, layer 0 is about 0.4 of the 0.55 to 0.6 nats.
+- **With exact wells the parts do not add.** On L8-PMX-K16-NP, with the wells live, layer 0, layers 1 to 4 and layers 5 to 7 sum to 0.71 of the penalty with every layer on its flow, and layers 1 to 7 cost 1.31 times their two groups ([L8_PMX_K16_NP_Flow_With_the_Wells_Live.md](L8_PMX_K16_NP_Flow_With_the_Wells_Live.md)). For such a model a criterion on a set of layers has to be read on that set directly.
 
 ### 4.6 What variable-step training changes
 

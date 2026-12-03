@@ -164,7 +164,7 @@ RT3 was registered as the real test.
 | RT3 | 2026-11-15 | Gate 3 at N = 3: 0.772 nats (0.405 at 0.5B); per-layer flow converges by the letter (successive differences 0.006 and 0.005) but to 0.920 nats (0.104 at 0.5B) | MISS |
 
 For RT1 the protocol adds that stiffness rose over the same stretch, and that the reading concerns the standard refinement, not the per-layer flow.
-On PMX at 0.5B the per-layer flow converged slowly, to a limit of 0.387 nats at $N = 16$, and its pre-registered convergence criterion missed on the letter (CX3).
+On PMX at 0.5B the per-layer flow converged slowly, to a limit of 0.387 nats at $N = 16$, and its pre-registered convergence criterion missed on the letter (CX3). With the wells live, the per-layer flow's definition since 2026-12-02, it reads 0.417 nats and misses the same part of the criterion ([The_Per_Layer_Flow_Test_on_Fresh_Batches.md](The_Per_Layer_Flow_Test_on_Fresh_Batches.md), §6.1).
 
 **The trend inside the 2B run.** SR2-2B saved weight snapshots along training.
 FLOW-R's per-layer flow penalty at $N = 16$ on each:

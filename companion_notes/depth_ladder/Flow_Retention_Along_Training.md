@@ -172,6 +172,8 @@ The criteria themselves, and the analysis of why the median gap and the whole-st
 
 The three groups add to 0.97 to 1.02 of the penalty with every layer on its flow. Layer 0 accounts for three quarters of the growth from step 5,000 to the end, layers 5 to 7 for 17 per cent, layers 1 to 4 for 5 per cent. Of the three readings in §5, layer 0 is most of the answer. The top layers are a smaller share: layers 5 and 6 cost 0.03 to 0.04 nats each at the end, layer 7 only 0.005 despite its long step. The sensitivity of layers 1 to 7 fell over the stretch (0.25 to 0.15 nats per unit of absolute defect), so a sharper model did not make their departures cost more. With layer 0 as trained, the stack from layer 1 on is 0.050 nats from the trained model at step 22,500 and 0.061 at the end; on the same straight line as §5 it reaches about 0.15 nats at the end of the 2B run.
 
+The same readings on L8-PMX-K16-NP, the same model with 16 exact wells, are in [L8_PMX_K16_NP_Flow_With_the_Wells_Live.md](L8_PMX_K16_NP_Flow_With_the_Wells_Live.md). Up to step 5,000 it is 4 to 8 times nearer its flow than SR2-NP-L8. At the end it is twice as far. In both models the penalty follows the mean kick share along nearly the same curve.
+
 Each checkpoint took about 95 minutes on the CPU at a peak of 32 GB, for eleven sets of layers.
 
 ## 9. Files and how to rerun

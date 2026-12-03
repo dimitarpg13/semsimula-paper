@@ -1,12 +1,12 @@
 # The Per-Layer Flow Test on Fresh Batches (FLOW-R)
 
-**Status 2026-12-02: method note for FLOW-R, the per-layer flow test repeated on evaluation batches drawn with a second seed.** FLOW-R was pre-registered on 2026-10-09, after FLOW-C's convergence call missed and before any fresh batch was read, and scored the same day on SR2: all five calls hit ([Refinement_Invariance_Tests.md](Refinement_Invariance_Tests.md); the registration text is §5.19 of the ladder protocol at commit `0e3e3f2`). It has since been run on 24 models and on nine checkpoints of SR2-2B, and it is the per-layer flow reading in every arm's list of readings after its run. The measurement itself, the switches, the kinds, the checks and the options are those of FLOW-C, defined in [The_Per_Layer_Flow_Test.md](The_Per_Layer_Flow_Test.md); this note adds what FLOW-R changes and why. Since 2026-12-02 the per-layer flow takes the exactly integrated wells live, re-taking their quadratic and occupation at every substep (FLOW-C note, §3.7); the ten models with exact wells in §6 were read before, with the wells frozen, and are being read again.
+**Status 2026-12-03: method note for FLOW-R, the per-layer flow test repeated on evaluation batches drawn with a second seed.** FLOW-R was pre-registered on 2026-10-09, after FLOW-C's convergence call missed and before any fresh batch was read, and scored the same day on SR2: all five calls hit ([Refinement_Invariance_Tests.md](Refinement_Invariance_Tests.md); the registration text is §5.19 of the ladder protocol at commit `0e3e3f2`). It has since been run on 24 models and on nine checkpoints of SR2-2B, and it is the per-layer flow reading in every arm's list of readings after its run. The measurement itself, the switches, the kinds, the checks and the options are those of FLOW-C, defined in [The_Per_Layer_Flow_Test.md](The_Per_Layer_Flow_Test.md); this note adds what FLOW-R changes and why. Since 2026-12-02 the per-layer flow takes the exactly integrated wells live, re-taking their quadratic and occupation at every substep (FLOW-C note, §3.7). The ten models with exact wells in §6 were first read with the wells frozen; all ten have been read again with them live, and the live readings replace the frozen ones (§6.1).
 
 **In brief.**
 - **The problem.** FLOW-C showed SR2's per-layer flow settling at a gap from the trained model, but its convergence call had been written for a gap falling to zero and missed. A criterion written after seeing those numbers needs data that were not seen. FLOW-R draws twelve new batches and fixes the criterion in advance (§1).
 - **The criterion.** The penalty must change by at most 0.01 nats from six to eight steps per layer and by at most 0.02 from four to six. For a second-order splitting in its asymptotic range this bounds the remaining distance from the limit at eight steps per layer to under 0.01 nats, and it accepts an approach from above or below (§3.2).
 - **What fresh batches change.** The gap's level depends on the batch set: SR2's moved from 0.129 to 0.104 nats. Differences between step counts on the same batches are paired and far tighter, so the convergence criterion is robust to the draw and the level is not (§3.1).
-- **What it found.** On SR2 all five calls hit, and the claim that SR2's layer step is a coarse sample of a convergent per-layer flow, 0.104 nats from the trained model on fresh data, was licensed. Across 24 models, 10 pass the criterion, at gaps from 0.034 to 0.92 nats: SR2 and the models that keep its fixed step and damping, at every depth and corpus, and PMX-K16. The first-order arms, the two damping variants, the variable-step two-layer code model, three of the four two-layer models with wells and the eight-layer model with wells do not (§6). The eight-layer model's failure comes mostly from how the flow freezes the wells: with their quadratic and occupation re-taken at every substep it converges, on Cell 6b-7's batches (§7). That is now the definition for every model with exact wells, and their rows are being read again.
+- **What it found.** On SR2 all five calls hit, and the claim that SR2's layer step is a coarse sample of a convergent per-layer flow, 0.104 nats from the trained model on fresh data, was licensed. Across 24 models, 10 pass the criterion, at gaps from 0.034 to 0.92 nats: SR2 and the models that keep its fixed step and damping, at every depth and corpus, and the eight-layer model with wells. The first-order arms, the two damping variants, the variable-step two-layer code model and all nine two-layer models with wells do not (§6). Since 2026-12-02 the flow re-takes the wells' quadratic and occupation at every substep. That changed the eight-layer model's verdict: it failed with the wells frozen and converges with them live, on both batch sets, 0.400 nats from the trained model on these (§7). At two layers it changed one verdict: PMX-K16, which passed with the wells frozen, misses with them live. Three of the four second-order models with wells miss only on the change from four to six steps per layer, the coarsest one the criterion reads, where a substep is a whole unit of depth time (§6.1).
 
 ## Contents
 
@@ -77,7 +77,7 @@ Read in steps per trained layer, the criterion asks the same of every depth: the
 
 ### 3.4 The dip at three steps per layer
 
-In 22 of the 38 readings on either batch set the penalty at three steps per layer is lower than at two and at four, by more than 0.005 nats (SR2 on the fresh batches: 0.206, 0.084, 0.103, 0.104, 0.104 at 2, 3, 4, 6, 8). The dip appears in most second-order models at two and four layers (SR2 on both batch sets, SO-TS, SO-CODE, L4-CODE, D2, F3.1, PMX, PMX-K16, PM2-PMX16, PM2-CODE, and SR2-2B at every checkpoint from step 16,500 on), but not in SR3-crit, SR4a-CODE or PM1. It is absent from every first-order arm. Of the eight-layer models only L8-PMX-K16-NP shows it, on both batch sets (Cell 6b-7's: 0.857, 0.706, 0.771); SR2-NP-L8 and K2-L8-R6-CODE dip by less than 0.005, the other eight-layer models not at all. One candidate, not tested: with an odd number of substeps one kick falls at the layer's midpoint, where the trained step's single kick falls, so the odd refinements share the trained step's most heavily weighted force evaluation. Where the trained step is far from its flow (two layers, $\Delta t = 4$), that shared evaluation would pull the refined stack toward the trained one; where it is close (eight layers), there is little to pull. L8-PMX-K16-NP, the eight-layer model furthest from its flow, fits this reading. A test would compare three substeps with a variant whose kicks avoid the midpoint. The criterion uses only four steps per layer and more, so the dip does not affect it.
+In 22 of the 38 readings on either batch set the penalty at three steps per layer is lower than at two and at four, by more than 0.005 nats (SR2 on the fresh batches: 0.206, 0.084, 0.103, 0.104, 0.104 at 2, 3, 4, 6, 8). The dip appears in most second-order models at two and four layers (SR2 on both batch sets, SO-TS, SO-CODE, L4-CODE, D2, F3.1, PMX, PMX-K16, PM2-PMX16, PM2-CODE, and SR2-2B at every checkpoint from step 16,500 on), but not in SR3-crit, SR4a-CODE or PM1. It is absent from every first-order arm. Of the eight-layer models only L8-PMX-K16-NP shows it, on both batch sets and with the wells frozen or live (Cell 6b-7's, live: 0.616, 0.401, 0.420); SR2-NP-L8 and K2-L8-R6-CODE dip by less than 0.005, the other eight-layer models not at all. With the wells live the dip of the two-layer models with wells is deeper than with them frozen: PMX-K16 reads 1.176, 0.259 and 0.385 at 2, 3 and 4 steps per layer (frozen: 0.722, 0.298, 0.358), its value at three steps 0.09 nats below its value at eight. One candidate, not tested: with an odd number of substeps one kick falls at the layer's midpoint, where the trained step's single kick falls, so the odd refinements share the trained step's most heavily weighted force evaluation. Where the trained step is far from its flow (two layers, $\Delta t = 4$), that shared evaluation would pull the refined stack toward the trained one; where it is close (eight layers), there is little to pull. L8-PMX-K16-NP, the eight-layer model furthest from its flow, fits this reading. A test would compare three substeps with a variant whose kicks avoid the midpoint. The criterion uses only four steps per layer and more, so the dip does not affect it.
 
 ### 3.5 What fresh batches do not test
 
@@ -120,7 +120,7 @@ Registered on 2026-10-09 before the fresh batches were read, scored the same day
 
 ## 6. Readings across arms
 
-The rows of the ten models with exact wells (PMX, PMX-K16, PM2-PMX16, FO-b-PMX, FO-b-PMX-K16, FO-b-PMX-K16-NP, FO-b-PM2-PMX16, L8-PMX-K16-NP, PM2-CODE, FO-b-PM2-CODE) were read with the wells frozen, before 2026-12-02; they are being read again with the wells live, and will replace these rows.
+The ten models with exact wells are read with the wells live (L8-PMX-K16-NP, PMX, PMX-K16, PM2-PMX16, FO-b-PMX, FO-b-PMX-K16, FO-b-PMX-K16-NP, FO-b-PM2-PMX16, PM2-CODE, FO-b-PM2-CODE, all on 2026-12-03). Their as-trained column is unchanged: that walk does not depend on how the flow treats the wells, and it is taken from the frozen runs. §6.1 sets the two definitions side by side for the two-layer models.
 
 Every FLOW-R reading on disk, generated from the outputs (penalties in nats; the as-trained column is the walk at four steps per layer; the kick share is the range of the per-layer medians):
 
@@ -129,21 +129,21 @@ Every FLOW-R reading on disk, generated from the outputs (penalties in nats; the
 | SR2 | OpenWebText | 2 | 55.04 | 0.104 | +0.0001 | +0.0012 | yes | 2.004 | 0.37 to 0.51 |
 | SR3-crit | OpenWebText | 2 | 60.07 | 0.300 | +0.0101 | +0.0279 | no | 1.898 | 0.58 to 0.96 |
 | D2 | OpenWebText | 2 | 56.17 | 0.312 | +0.0119 | +0.0158 | no | 2.086 | 0.54 to 0.63 |
-| PMX-K16 | OpenWebText | 2 | 51.24 | 0.333 | −0.0058 | −0.0196 | yes | 2.403 | 0.33 to 0.39 |
-| PMX | OpenWebText | 2 | 52.26 | 0.387 | +0.0006 | −0.0289 | no | 2.464 | 0.29 to 0.32 |
-| PM2-PMX16 | OpenWebText | 2 | 51.72 | 0.404 | −0.0024 | −0.0560 | no | 2.401 | 0.34 |
-| FO-b-PMX | OpenWebText | 2 | 50.89 | 0.584 | −0.0253 | +0.1260 | no | 1.996 | 0.30 to 0.40 |
+| PMX-K16 | OpenWebText | 2 | 51.24 | 0.352 | −0.0033 | −0.0299 | no | 2.403 | 0.33 to 0.39 |
+| PMX | OpenWebText | 2 | 52.26 | 0.417 | +0.0003 | −0.0315 | no | 2.464 | 0.29 to 0.32 |
+| FO-b-PMX | OpenWebText | 2 | 50.89 | 0.427 | −0.0204 | +0.1352 | no | 1.996 | 0.30 to 0.40 |
+| PM2-PMX16 | OpenWebText | 2 | 51.72 | 0.754 | −0.0264 | −0.0474 | no | 2.401 | 0.34 |
 | FO-b-OWT | OpenWebText | 2 | 57.19 | 0.904 | +0.0478 | −0.0214 | no | 1.404 | 0.97 to 0.99 |
 | SR2-2B | OpenWebText | 2 | 47.29 | 0.920 | +0.0057 | −0.0050 | yes | 2.787 | 0.42 to 0.86 |
-| FO-b-PMX-K16 | OpenWebText | 2 | 50.85 | 1.414 | +0.0298 | +0.1321 | no | 2.184 | 0.42 to 0.50 |
-| FO-b-PMX-K16-NP | OpenWebText | 2 | 50.41 | 1.430 | −0.0129 | +0.0708 | no | 2.207 | 0.50 to 0.59 |
-| FO-b-PM2-PMX16 | OpenWebText | 2 | 50.58 | 2.076 | +0.0308 | +0.1175 | no | 2.351 | 0.47 to 0.48 |
-| L8-PMX-K16-NP | OpenWebText | 8 | 46.11 | 0.792 | +0.0159 | +0.0329 | no | 2.865 | 0.21 to 0.43 |
+| FO-b-PMX-K16-NP | OpenWebText | 2 | 50.41 | 0.961 | −0.0653 | +0.1115 | no | 2.207 | 0.50 to 0.59 |
+| FO-b-PMX-K16 | OpenWebText | 2 | 50.85 | 1.249 | +0.0411 | +0.1386 | no | 2.184 | 0.42 to 0.50 |
+| FO-b-PM2-PMX16 | OpenWebText | 2 | 50.58 | 1.991 | −0.0085 | −0.0464 | no | 2.351 | 0.47 to 0.48 |
+| L8-PMX-K16-NP | OpenWebText | 8 | 46.11 | 0.400 | +0.0013 | +0.0025 | yes | 2.865 | 0.21 to 0.43 |
 | SO-TS | TinyStories | 2 | 5.48 | 0.097 | −0.0010 | −0.0013 | yes | 1.988 | 0.39 to 0.65 |
 | FO-TS | TinyStories | 2 | 5.47 | 0.279 | −0.0102 | +0.0130 | no | 2.390 | 0.67 to 0.85 |
-| PM2-CODE | code | 2 | 5.53 | 0.331 | −0.0102 | −0.0314 | no | 2.730 | 0.29 to 0.40 |
+| PM2-CODE | code | 2 | 5.53 | 0.203 | −0.0016 | −0.0214 | no | 2.730 | 0.29 to 0.40 |
 | SO-CODE | code | 2 | 5.79 | 0.369 | −0.0071 | −0.0084 | yes | 2.858 | 0.41 to 0.78 |
-| FO-b-PM2-CODE | code | 2 | 5.45 | 0.692 | +0.0204 | +0.0504 | no | 1.716 | 0.47 to 0.60 |
+| FO-b-PM2-CODE | code | 2 | 5.45 | 0.421 | +0.0129 | +0.0413 | no | 1.716 | 0.47 to 0.60 |
 | SR4a-CODE | code | 2 | 5.92 | 0.840 | +0.0131 | +0.0132 | no | 1.451 | 0.44 to 0.87 |
 | L4-CODE | code | 4 | 5.29 | 0.306 | −0.0024 | −0.0109 | yes | 2.960 | 0.21 to 0.41 |
 | K2-L8-R6-VS-CODE | code | 8 | 5.44 | 0.034 | +0.0001 | +0.0002 | yes | 0.085 | 0.10 to 0.32 |
@@ -153,8 +153,8 @@ Every FLOW-R reading on disk, generated from the outputs (penalties in nats; the
 
 ![FLOW-R on every arm: the gap at eight steps per layer, filled where the convergence criterion holds, grouped by corpus](../figures/per_layer_flow_test/plf_flowr_gaps.png)
 
-- **Ten of 24 models converge.** They are SR2 and the models that keep its fixed step and damping, at every depth and corpus (SR2, SR2-2B, SO-TS, SO-CODE, L4-CODE, the four eight-layer code models), and PMX-K16, the only model with wells that passes. Every first-order arm fails (FO-b-OWT, FO-TS, the FO-b models with wells), as do the two damping variants (SR3-crit by 0.008 nats on the change from four to six steps per layer, D2 by 0.002 on the change from six to eight), SR4a-CODE (trained at two to four steps), the other three two-layer models with wells (PMX, PM2-PMX16, PM2-CODE) and L8-PMX-K16-NP, the one eight-layer model with wells, which misses both parts of the criterion and approaches its limit at first order, mostly because of how the flow freezes the wells (§7).
-- **Depth closes the gap.** At eight layers the code models sit 0.034 to 0.098 nats from their flows, against 0.37 for SO-CODE at two layers and 0.31 for L4-CODE at four, on the same corpus. The eight-layer model with wells, on OpenWebText, does not: 0.792, and 0.424 on Cell 6b-7's batches with the wells live (§7).
+- **Ten of 24 models converge.** They are SR2 and the models that keep its fixed step and damping, at every depth and corpus (SR2, SR2-2B, SO-TS, SO-CODE, L4-CODE, the four eight-layer code models), and one model with wells, L8-PMX-K16-NP (with the wells frozen it missed both parts of the criterion and approached its limit at first order, §7). Every first-order arm fails (FO-b-OWT, FO-TS, the FO-b models with wells), as do the two damping variants (SR3-crit by 0.008 nats on the change from four to six steps per layer, D2 by 0.002 on the change from six to eight), SR4a-CODE (trained at two to four steps) and the four second-order two-layer models with wells (PMX, PMX-K16, PM2-PMX16, PM2-CODE; §6.1).
+- **Depth closes the gap.** At eight layers the code models sit 0.034 to 0.098 nats from their flows, against 0.37 for SO-CODE at two layers and 0.31 for L4-CODE at four, on the same corpus. The eight-layer model with wells, on OpenWebText, sits 0.400 nats from its flow, twice SR2-NP-L8's distance on Cell 6b-7's batches; why is read in [L8_PMX_K16_NP_Flow_With_the_Wells_Live.md](L8_PMX_K16_NP_Flow_With_the_Wells_Live.md). With wells, depth is also where the criterion is met: at eight layers the live flow converges, at two none of the nine models does.
 - **Training opens it at two layers.** SR2-2B passes at eight of its nine checkpoints while its gap grows from 0.008 at step 6,500 to 0.92 at the end (table below; [Flow_Retention_Along_Training.md](Flow_Retention_Along_Training.md) sets this against SR2-NP-L8).
 - **Variable-step training moves the as-trained walk, not only the flow.** K2-L8-R6-VS-CODE, trained at 8, 12 and 16 steps, is the only model whose as-trained walk at four steps per layer costs less than a tenth of a nat (0.085, against 1.772 for its fixed-step parent).
 
@@ -175,14 +175,52 @@ SR2-2B along its training (2.13B tokens):
 
 The miss at step 65,000 is by 0.0004 nats, on the change from four to six steps per layer.
 
+### 6.1 The two-layer models with exact wells, live and frozen
+
+The nine two-layer models with exact wells were read again on 2026-12-03 with `walks=flow detach wells=live`, on the same batches and forwards as their frozen runs. Before any number was read, every check passed, including one wells' quadratic per substep (eight at $N = 8$) and the agreement with the model's own `substeps_per_layer` path to 0.0 in the logits. The trained model's loss equals the frozen run's at every model, exactly for six and within $4 \times 10^{-8}$ nats, float32 rounding, for three. Each run took 30 to 40 minutes, at a peak of 9.5 to 11.5 GB of resident memory.
+
+| model | order | gap, wells live | gap, wells frozen | change from 6 to 8, live | change from 4 to 6, live | converges, live | converges, frozen |
+| --- | --- | ---: | ---: | ---: | ---: | --- | --- |
+| PMX-K16 | second | 0.352 | 0.333 | −0.0033 | −0.0299 | no | yes |
+| PMX | second | 0.417 | 0.387 | +0.0003 | −0.0315 | no | no |
+| PM2-CODE | second | 0.203 | 0.331 | −0.0016 | −0.0214 | no | no |
+| PM2-PMX16 | second | 0.754 | 0.404 | −0.0264 | −0.0474 | no | no |
+| FO-b-PMX | first | 0.427 | 0.584 | −0.0204 | +0.1352 | no | no |
+| FO-b-PMX-K16 | first | 1.249 | 1.414 | +0.0411 | +0.1386 | no | no |
+| FO-b-PMX-K16-NP | first | 0.961 | 1.430 | −0.0653 | +0.1115 | no | no |
+| FO-b-PM2-PMX16 | first | 1.991 | 2.076 | −0.0085 | −0.0464 | no | no |
+| FO-b-PM2-CODE | first | 0.421 | 0.692 | +0.0129 | +0.0413 | no | no |
+
+The four second-order models at every step count, in nats:
+
+| model, wells | 2 per layer | 3 | 4 | 6 | 8 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| PMX-K16, live | 1.176 | 0.259 | 0.385 | 0.356 | 0.352 |
+| PMX-K16, frozen | 0.722 | 0.298 | 0.358 | 0.339 | 0.333 |
+| PMX, live | 0.883 | 0.324 | 0.448 | 0.417 | 0.417 |
+| PMX, frozen | 0.841 | 0.292 | 0.415 | 0.386 | 0.387 |
+| PM2-CODE, live | 0.444 | 0.193 | 0.226 | 0.205 | 0.203 |
+| PM2-CODE, frozen | 0.524 | 0.337 | 0.372 | 0.341 | 0.331 |
+| PM2-PMX16, live | 1.681 | 0.510 | 0.828 | 0.781 | 0.754 |
+| PM2-PMX16, frozen | 0.877 | 0.276 | 0.462 | 0.406 | 0.404 |
+
+- **With the wells live no two-layer model with wells converges.** PMX-K16 passed with the wells frozen by 0.0004 nats on the change from four to six steps per layer, under a definition whose equation changed with the number of substeps (FLOW-C note, §3.7). With them live it misses that part by 0.010. The count of converging models falls from 11 to 10 of 24.
+- **PMX, PMX-K16 and PM2-CODE miss only between four and six steps per layer.** From six to eight they change by 0.0003 to 0.0033 nats, inside the bound; from four to six by 0.021 to 0.031, outside it (PM2-CODE by 0.0014). In the asymptotic range of a second-order flow the later change is 0.35 of the earlier (§3.2); here it is, in size, 0.01 to 0.11 of it. So the reading at four steps per layer is not yet in that range. A layer at $L = 2$ covers $\Delta t = 4$, so each of four substeps is a whole unit of depth time, as long as an eight-layer model's trained step. At eight layers the live flow is also far from its limit at one to two steps per layer (L8-PMX-K16-NP: 0.598 at two, 0.397 at four, on these batches). The length alone does not explain the miss. SR2, SO-TS and SO-CODE take substeps of the same length and have settled by four steps per layer: they change by at most 0.0013 nats on OpenWebText and TinyStories and by 0.008 on code. So the length matters through the wells: the likely reading is that their force, re-taken at each substep, changes along the motion faster than substeps this long resolve. Whether these three flows have settled by eight steps per layer, as their last change suggests, needs finer steps; it is not read. Their levels: PMX-K16 and PMX sit 0.02 and 0.03 nats above their frozen readings, PM2-CODE 0.13 below.
+- **PM2-PMX16 is still moving at eight steps per layer.** Its change from six to eight, 0.026 nats, is 0.56 of its change from four to six, the ratio of a first-order approach (0.50) rather than a second-order one, and its gap, 0.754, is nearly twice its frozen 0.404.
+- **The first-order models fail as before,** as every first-order arm does with or without wells. Their changes are not monotone in $k$ (FO-b-PMX: 0.313, 0.448, 0.427 at 4, 6 and 8 steps per layer) or above 0.04 nats. With the wells live their gaps are 0.09 to 0.47 nats lower.
+- **At two steps per layer the live flow departs further.** PMX-K16 reads 1.176 nats against 0.722 frozen, PM2-PMX16 1.681 against 0.877. At two steps a substep spans half the layer, and the wells' quadratic taken at its start is used for two units of depth time.
+
+So the live definition, which made the eight-layer model's flow converge, does not show the two-layer models with wells converging within the step counts the criterion reads. For three of the four second-order ones the miss sits at the coarsest of those step counts. Their convergence order with the wells frozen, about 1 between 4 and 32 substeps per layer ([First_vs_Second_Order_Series.md](First_vs_Second_Order_Series.md), §11), was read with the occupation frozen at a point that moves with $k$. That is the $1/k$ term which made the eight-layer flow approach its limit at first order. It has not been read with the wells live.
+
 ## 7. The same model on both batch sets
 
 | model | trained perplexity, Cell 6b-7's batches | trained perplexity, fresh batches | gap, Cell 6b-7's batches | gap, fresh batches |
 | --- | ---: | ---: | ---: | ---: |
 | SR2 | 57.59 | 55.04 | 0.129 | 0.104 |
-| L8-PMX-K16-NP | 46.90 | 46.11 | 0.819 | 0.792 |
+| L8-PMX-K16-NP, wells live | 46.90 | 46.11 | 0.424 | 0.400 |
+| L8-PMX-K16-NP, wells frozen | 46.90 | 46.11 | 0.819 | 0.792 |
 
-Two models are read on both sets. Their levels moved by similar amounts, 0.025 and 0.027 nats, while L8-PMX-K16-NP's differences between step counts barely moved: its changes from four to six and from six to eight steps per layer are 0.032 and 0.016 nats on Cell 6b-7's batches and 0.033 and 0.016 on fresh ones, each about half the one before on both sets. Its first-order approach is a property of the model and its flow, not of the draw. Most of it comes from the flow's definition: for models with exact wells the flow freezes the wells' occupation at the first substep's midpoint, a point that moves with the number of substeps. With the wells' quadratic and occupation re-taken at every substep (option `wells=live`), on Cell 6b-7's batches, the changes fall to 0.0029 and 0.0013 nats and the gap at eight steps per layer to 0.424, twice SR2-NP-L8's ([L8_PMX_K16_NP_Standard_Cells.md](L8_PMX_K16_NP_Standard_Cells.md), §3.1). The live definition has been the per-layer flow for every model with exact wells since 2026-12-02; the tables in this note still hold their frozen readings until the repeats are in. SR2-NP-L8, the model the book's smooth-flow claim rests on, has a FLOW-C reading (0.200) and no FLOW-R reading yet.
+Two models are read on both sets. Their levels moved by similar amounts: 0.025 nats for SR2, and 0.024 and 0.027 for L8-PMX-K16-NP with the wells live and frozen. L8-PMX-K16-NP's differences between step counts barely moved with the draw. With the wells frozen its changes from four to six and from six to eight steps per layer are 0.032 and 0.016 nats on Cell 6b-7's batches and 0.033 and 0.016 on fresh ones, each about half the one before on both sets, a first-order approach. That approach came mostly from the flow's definition, which froze the wells' occupation at the first substep's midpoint, a point that moves with the number of substeps. With the wells' quadratic and occupation re-taken at every substep (option `wells=live`), the changes are 0.0029 and 0.0013 nats on Cell 6b-7's batches and 0.0025 and 0.0013 on fresh ones, and the criterion holds on both. The gap at eight steps per layer, 0.424 and 0.400, is about twice SR2-NP-L8's. That excess goes with the trained model ([L8_PMX_K16_NP_Flow_With_the_Wells_Live.md](L8_PMX_K16_NP_Flow_With_the_Wells_Live.md)). The live definition has been the per-layer flow for every model with exact wells since 2026-12-02, and every such row of §6 is read with it; at two layers it does not bring convergence (§6.1). SR2-NP-L8, the model the book's smooth-flow claim rests on, has a FLOW-C reading (0.200) and no FLOW-R reading yet.
 
 ## 8. Limits
 
@@ -194,5 +232,6 @@ Two models are read on both sets. Their levels moved by similar amounts, 0.025 a
 ## 9. Files
 
 - Code and options: as FLOW-C ([The_Per_Layer_Flow_Test.md](The_Per_Layer_Flow_Test.md), §8); FLOW-R is `seed=20261009`.
-- Outputs: each model's results folder under `notebooks/conservative_arch/scaleup/results/`, as `refinement_flow_confirmation_<name>_seed20261009.json` and `_output.txt`.
+- Outputs: each model's results folder under `notebooks/conservative_arch/scaleup/results/`, as `refinement_flow_confirmation_<name>_seed20261009.json` and `_output.txt`. A model with exact wells has both readings: the frozen one under that name and the live one as `<name>-wellslive_seed20261009`.
+- Figures: `companion_notes/figures/_make_per_layer_flow_test_figs.py`, which uses a model's live reading wherever it has one.
 - Figures: `companion_notes/figures/_make_per_layer_flow_test_figs.py` into `figures/per_layer_flow_test/` (`plf_flowr_gaps.png`, `plf_cauchy.png`); the tables of §6 are printed from the same outputs by its loader.
