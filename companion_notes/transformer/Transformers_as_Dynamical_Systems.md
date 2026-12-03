@@ -254,7 +254,7 @@ A geodesic of a smooth metric is a smooth curve, and a curve with a corner is no
   - successive blocks compute maps as different as unrelated ones;
   - the stack of the block flows is not a language model: 5.0 nats at eight steps per layer, still rising.
 
-**The use case (decided 2026-12-01).** One use of the Lagrangian framework is as a research platform for questions that need a smooth depth evolution, such as depth as an inference-time choice, interpolation between layers, and geodesic and stability readings. The measurements of [Depth_Smoothness_GPT2_vs_Conservative.md](Depth_Smoothness_GPT2_vs_Conservative.md) support it at eight layers, layer by layer: SR2-NP-L8's layers sample a smooth flow and the matched GPT-2's blocks do not. As a whole stack, as trained, both are maps; variable-step training is what makes the whole stack refine.
+**The use case (decided 2026-12-01).** One use of the Lagrangian framework is as a research platform for questions that need a smooth depth evolution, such as depth as an inference-time choice, interpolation between layers, and geodesic and stability readings. The measurements of [Depth_Smoothness_GPT2_vs_Conservative.md](Depth_Smoothness_GPT2_vs_Conservative.md) support it at eight layers, layer by layer: SR2-NP-L8's layers sample a smooth flow and the matched GPT-2's blocks do not. Refined as trained, with every per-step operation applied at every step, neither passes, though SR2-NP-L8 pays about half what FF14 pays; variable-step training is what makes the whole stack pass that test.
 
 ## 9. A reading order
 
