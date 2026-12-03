@@ -1,0 +1,4 @@
+flow only, done
+      761.78 real      3921.14 user       238.48 sys
+         15225171968  maximum resident set size
+          7144173568  peak memory footprint
