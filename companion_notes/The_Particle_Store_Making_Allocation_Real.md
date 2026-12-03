@@ -141,7 +141,7 @@ The store itself is a dictionary on the model, birth layer $\to$ (existences, pa
 
 Results:
 
-| | held-out PPL | selectivity L0 / L1 | existences by position $R^2$ | mean $e$ L0 / L1 | live at $t$ = 32 / 128 / 255 | depths \|a\| | removal cost |
+| | held-out PPL | selectivity L0 / L1 | existences by position $R^2$ | mean $e$ L0 / L1 | live at $t$ = 32 / 128 / 255 | depths \|a\| | [removal cost](depth_ladder/Coupling_Removal_Costs_CD.md#n-removal-cost) |
 |---|---:|---|---|---|---|---:|---:|
 | off | **760.8** | — | — | — | — | — | — |
 | decay 1–16 | 778.5 | 0.79 / 0.47 | −0.12 / −0.13 | 0.118 / 0.359 | 12 / 14 / 12 (L1) | 0.113 | **+5.41% ± 1.5** |
@@ -161,7 +161,7 @@ Results:
 
 **Reliance is not value.** The decay arm leans on the store (+5.41%) while being 2.3% *worse* than no store at all. That is the pattern the Fock v2.1 note records for the register path — 1.49 nats of reliance against 0.084 nats of value — and it is worth naming now rather than discovering at 2B tokens.
 
-**Force share is a poor proxy for influence here.** The decay arm reads $31.8\times$ and the no-decay arm $29.1\times$ the conservative force at layer 1, yet their removal costs differ by a factor of 34. A large but near-uniform force is removed by the post-step LayerNorm projection. Removal cost is the measure; a share much greater than one says little on its own, which is consistent with the exchange field's own `share_max` peaking at 15.68 early in a healthy run and falling to 3.93.
+**Force share is a poor proxy for influence here.** The decay arm reads $31.8\times$ and the no-decay arm $29.1\times$ the conservative force at layer 1, yet their [removal costs](depth_ladder/Coupling_Removal_Costs_CD.md#n-removal-cost) differ by a factor of 34. A large but near-uniform force is removed by the post-step LayerNorm projection. Removal cost is the measure; a share much greater than one says little on its own, which is consistent with the exchange field's own `share_max` peaking at 15.68 early in a healthy run and falling to 3.93.
 
 **Caveats.** 300 CPU steps at perplexity ~770 is deeply undertrained; one seed; $n = 8$ sequences for the removal cost. These readings say how the mechanism behaves structurally and whether it gets used — not whether it helps.
 

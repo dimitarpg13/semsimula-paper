@@ -103,7 +103,7 @@ mode-discrimination claim (§38.2) and the reload-driver hypothesis (§38.3).
 discriminates the two modes. Before spending wall-clock time waiting for a
 third localized event, it's worth exploiting a fact already true today:
 every `_spikebatch.pt` bundle pins the exact pre-step weights, the exact
-offending microbatch tokens, and the RNG state, and Cell 6d's replay is
+offending microbatch tokens, and the RNG state, and [Cell 6d](../depth_ladder/Ladder_Notebook_Diagnostic_Cells.md#n-cell-6d)'s replay is
 already proven bit-exact (<0.0013% fidelity gap on all 7). That means
 steps 39,983 and 41,837 can be re-interrogated with *more* instrumentation
 right now, with zero new training time -- so Cell 6d gained three

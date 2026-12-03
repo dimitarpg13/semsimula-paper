@@ -1,6 +1,6 @@
 # Chain-of-Thought and the Lagrangian Models: a Working Memory Without the Operator
 
-**The question.** Can chain-of-thought be built inside one of our models, with the mechanisms we have: the Fock registers, the Poisson-mode registers, the pair potential, the per-layer flow and per-token conservativity?
+**The question.** Can chain-of-thought be built inside one of our models, with the mechanisms we have: the Fock registers, the Poisson-mode registers, the pair potential, the [per-layer flow](depth_ladder/The_Per_Layer_Flow_Test.md#n-per-layer-flow) and per-token conservativity?
 
 **The short answer.** Not today. Chain-of-thought, in the classical sense of Wei et al. (2022) and Feng et al. (2023), is a chain of emitted steps, each computed from a bounded number of earlier ones, that raises a model's effective depth with the problem. The trained mechanisms supply the memory such a chain would be written to, the Poisson-mode registers, a **conservative working memory** that transformers lack; they do not supply the chain itself. The registers' trace is order-blind (sums commute), so it holds the steps without composing them: in the book's terms, the v2 half of native chain-of-thought (§10.9.5) without the v3 half. Extension past the trained depth is catastrophic in every arm and refinement adds no depth, so the compute has to come from emission, which is what chain-of-thought is. What is missing is a training signal that produces steps, an operator that composes them, and depth: Feng et al.'s constructions need four or five layers, and the ladder's models have two.
 
@@ -53,7 +53,7 @@ A transformer gets all four by emitting tokens: the emitted token is the step, t
 
 **Figure 1.** The four requirements and two properties, against the four mechanisms. Green: supplied; amber: in part; red: not supplied. The numbers are the ladder's (protocol §5.10, §5.15, §5.19).
 
-| | Fock registers | Poisson-mode registers | pair potential V_φ | per-layer flow (SR2, PMX) |
+| | Fock registers | Poisson-mode registers | pair potential V_φ | [per-layer flow](depth_ladder/The_Per_Layer_Flow_Test.md#n-per-layer-flow) (SR2, PMX) |
 | --- | --- | --- | --- | --- |
 | memory across the computation | slot contents, read by a two-hop attention | occupations n̄_v over the strict past | none: pairwise, no persistent state | none |
 | extra compute on a hard token | no, fixed step | no, fixed step | no | **yes**: `substeps_per_layer = k` converges |
@@ -78,9 +78,9 @@ There are two ways to spend more compute on a trained model without retraining i
 
 ![Extension against refinement](figures/cot_substrate/cot_extra_compute.png)
 
-**Figure 2.** Left: Gate 2, one extra layer step at the trained step size, for every arm (Cell 6b-7). Right: the per-layer flow, the same integration time cut into $k$ substeps, for SR2 and PMX (FLOW-R), with PMX's standard refinement for contrast.
+**Figure 2.** Left: [Gate 2](Refinement_Experiments_and_Variable_Step_Training.md#n-gates), one extra layer step at the trained step size, for every arm ([Cell 6b-7](depth_ladder/Ladder_Notebook_Diagnostic_Cells.md#n-cell-6b-7)). Right: the [per-layer flow](depth_ladder/The_Per_Layer_Flow_Test.md#n-per-layer-flow), the same integration time cut into $k$ substeps, for SR2 and PMX ([FLOW-R](depth_ladder/The_Per_Layer_Flow_Test_on_Fresh_Batches.md)), with PMX's standard refinement for contrast.
 
-**Extension fails everywhere.** Running one more layer step past the trained depth raises perplexity by $+35\%$ in SR2, the gentlest, and by $+956\%$ in PMX. The arms with the deepest memory fail worst: the Poisson-mode wells, carrying the model (removal cost 1.06 nats), are also what makes an extra step catastrophic. This is property (S), settling, which no arm has (book §37.6). "Think longer by integrating longer" is closed.
+**Extension fails everywhere.** Running one more layer step past the trained depth raises perplexity by $+35\%$ in SR2, the gentlest, and by $+956\%$ in PMX. The arms with the deepest memory fail worst: the Poisson-mode wells, carrying the model ([removal cost](depth_ladder/Coupling_Removal_Costs_CD.md#n-removal-cost) 1.06 nats), are also what makes an extra step catastrophic. This is property (S), settling, which no arm has (book §37.6). "Think longer by integrating longer" is closed.
 
 **Refinement converges, and is not reasoning.** Cutting each layer into $k$ substeps with the context and the quadratics frozen at the layer's entry converges: SR2 to within 0.10 nats of its trained step, PMX to within 0.39. But this is more accuracy of the *same* step, the trained map sampled more finely. It changes no decision the model makes; it cannot, since it converges to a limit that the trained step already approximates. It is a knob, not a scratchpad.
 
@@ -199,4 +199,4 @@ Before anything is trained, one question can be answered on the published PMX we
 | [`Spontaneous_Synchronization_and_Semantic_Binding_Test_Programme.md`](Spontaneous_Synchronization_and_Semantic_Binding_Test_Programme.md) | whether the wells' assignments follow linguistic structure, which a reasoning trace would need (SY2) |
 | [`Realizing_Execution_Gauge_vs_Causal_Ordering.md`](Realizing_Execution_Gauge_vs_Causal_Ordering.md) | the commutativity obstruction (§1) and the two routes through it: the gauge channel (§2) and causal ordering (§3); F4 against F5 (§4) |
 | [`Semantic_Templates_as_Doi_Peliti_Reactions.md`](Semantic_Templates_as_Doi_Peliti_Reactions.md) | templates as reactions; firing as a creation term (§4); control flow as hopping and the commutativity obstruction from the reaction side (§7) |
-| [`Poisson_Mode_Wells_PM1_PMX.md`](depth_ladder/Poisson_Mode_Wells_PM1_PMX.md), [`Refinement_Invariance_Tests.md`](depth_ladder/Refinement_Invariance_Tests.md), [`Side_Probes_CG8_DP_F0_RF_MT_BF.md`](depth_ladder/Side_Probes_CG8_DP_F0_RF_MT_BF.md) | §5.15 PMX; §5.19 the per-layer flow and Gate 2; §5.23 the RF pre-registration and scoring |
+| [`Poisson_Mode_Wells_PM1_PMX.md`](depth_ladder/Poisson_Mode_Wells_PM1_PMX.md), [`Refinement_Invariance_Tests.md`](depth_ladder/Refinement_Invariance_Tests.md), [`Side_Probes_CG8_DP_F0_RF_MT_BF.md`](depth_ladder/Side_Probes_CG8_DP_F0_RF_MT_BF.md) | §5.15 PMX; §5.19 the [per-layer flow](depth_ladder/The_Per_Layer_Flow_Test.md#n-per-layer-flow) and [Gate 2](Refinement_Experiments_and_Variable_Step_Training.md#n-gates); §5.23 the RF pre-registration and scoring |

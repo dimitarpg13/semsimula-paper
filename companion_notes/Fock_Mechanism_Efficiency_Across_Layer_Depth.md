@@ -411,7 +411,7 @@ the mechanism ladder.**
 
 A second finding from the same arm bears on this document's subject
 directly: with the register path removed, the *velocity* loses almost all
-of its value — Gate 1 falls from +50.5% to +5.2%
+of its value — [Gate 1](Refinement_Experiments_and_Variable_Step_Training.md#n-gates) falls from +50.5% to +5.2%
 ([`Composing_Single_Layer_Inferences_Flow_or_Maps.md`](Composing_Single_Layer_Inferences_Flow_or_Maps.md)
 §8.2). The second-order state is largely a conduit for the register
 readout. That is the Fock mechanism's efficiency story stated in a
@@ -442,7 +442,7 @@ Each was reached from a real measurement and was wrong anyway.
    same day by its own first result.
 
 The common cause of 1–3: measuring a mechanism without first establishing
-whether the path carrying it was open. **Cell 6b-8 prints the effective gate
+whether the path carrying it was open. **[Cell 6b-8](depth_ladder/Ladder_Notebook_Diagnostic_Cells.md#n-cell-6b-8) prints the effective gate
 before anything else** for this reason, and refuses to be read as a null when
 the gate is shut.
 

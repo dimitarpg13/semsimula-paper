@@ -55,7 +55,7 @@ The audit checked the five local experiment folders that hold the $L = 2$ ladder
 
 - Five logs now sit in the `none` arm's `results/` (6b-7, 6b-9, 6b-10, 6b-11, 6b-12), and the two figures in its `checkpoints/`.
 - Every probe header reads `step 31500  ppl 66.56  missing 0  unexpected 0`.
-- 6b-7 and 6b-9 reproduce their recorded numbers exactly: Gate 1 +50.5%, Gate 3 435.61 at $N = 8$, $R(\mathrm{geo}) = 1.0855$.
+- 6b-7 and 6b-9 reproduce their recorded numbers exactly: [Gate 1](../Refinement_Experiments_and_Variable_Step_Training.md#n-gates) +50.5%, Gate 3 435.61 at $N = 8$, $R(\mathrm{geo}) = 1.0855$.
 - 6b-10 and 6b-11 gave the better readings §7.2a predicted. One recorded verdict changed as a result: E3's coherence metric moves from "invalid at $L = 2$" to **refuted** (§6.8 of [Geodesic_Experiments_with_CfC_BAOAB.md](../Geodesic_Experiments_with_CfC_BAOAB.md)).
 - 6b-12 was a first run on this arm, and it **met its pre-registered band on all three criteria**.
 

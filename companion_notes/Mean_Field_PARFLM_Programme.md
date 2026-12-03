@@ -146,7 +146,7 @@ As specified in the mean-field note §8, with two amendments from its review (20
 
 | id | call | proposed at |
 | --- | --- | ---: |
-| A0 | on F3.1 the M = 1 field recovers less than a quarter of the removal cost (ρ_1 < 0.25): content gating is needed, ξ alone is not the field | 70% |
+| A0 | on F3.1 the M = 1 field recovers less than a quarter of the [removal cost](depth_ladder/Coupling_Removal_Costs_CD.md#n-removal-cost) (ρ_1 < 0.25): content gating is needed, ξ alone is not the field | 70% |
 | A1 | on F3.1 at M = 8 the field recovers at least three quarters (ρ_8 ≥ 0.75) | 50% |
 | A2 | on L8-CODE's layers 1 and 7 the median force cosine at M = 8 is at least 0.9 | 60% |
 | A3 | on every model layer 0's median cosine is below the deeper layers' at every M (the hot layer) | 75% |
@@ -242,7 +242,7 @@ F3.1's Cell 0 with the router and the gathered pair force replaced by the conten
 | --- | --- | ---: |
 | FA1 | the field earns back at least half of the value: v_field ≥ 0.5 v_0 | 50% |
 | FA2 | the training step is at least 20% faster than F3.1's at the same batch (bounded above by the `PAIR_POTENTIAL = 'none'` timing) | 60% |
-| FA3 | the field arm's per-layer flow (FLOW-R, same protocol) converges at least as well as F3.1's | 55% |
+| FA3 | the field arm's [per-layer flow](depth_ladder/The_Per_Layer_Flow_Test.md#n-per-layer-flow) ([FLOW-R](depth_ladder/The_Per_Layer_Flow_Test_on_Fresh_Batches.md), same protocol) converges at least as well as F3.1's | 55% |
 
 **Then, if FA1 hits:** FA-CODE on the SR2 code base is not informative about the field (A5) but is the cheapest test of whether the field composes with the exact flow and depth; it follows, not precedes, FA-OWT.
 

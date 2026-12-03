@@ -145,7 +145,7 @@ After the run, on the best checkpoint:
 - **On the GPU,** the diagnostic cells of the base: 6b-7, 6b-9, 6b-12, 6b-13, 7 and 8.
 - **On the CPU,** one job at a time:
   - the frequency quintiles against the base (`debug/frequency_quintile_loss.py`, for PB3);
-  - the causality check;
+  - the [causality check](../depth_ladder/Causality_and_Conservativity_Checks.md#n-causality-check);
   - the layer-1 well screen (does the bottleneck move the bank's one working well?);
   - the CPU benchmark of the trained twin against the base, interleaved, replacing the proxy figures of §3.
 

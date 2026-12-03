@@ -344,7 +344,7 @@ $$
 \partial_t\rho = \frac{1}{m\gamma}\nabla\cdot(\rho\nabla U) + \frac{T}{m\gamma}\nabla^2\rho. \qquad (5.3)
 $$
 
-This is the transport of standard reaction–diffusion Doi–Peliti. The trained ladder runs at γ = 0.1, a damping ratio near 0.05, far from that limit. Resetting the velocity entering each layer costs 33–55% in perplexity (Gate 1 of the flow-or-maps probe), so position-only Doi–Peliti would discard the part of the dynamics the models rely on most. Figure 3 shows the difference in the Gaussian well. Whether OpenWebText needs the inertial term at all is the pre-registered FO series (protocol §5.13).
+This is the transport of standard reaction–diffusion Doi–Peliti. The trained ladder runs at γ = 0.1, a damping ratio near 0.05, far from that limit. Resetting the velocity entering each layer costs 33–55% in perplexity ([Gate 1](Refinement_Experiments_and_Variable_Step_Training.md#n-gates) of the flow-or-maps probe), so position-only Doi–Peliti would discard the part of the dynamics the models rely on most. Figure 3 shows the difference in the Gaussian well. Whether OpenWebText needs the inertial term at all is the pre-registered FO series (protocol §5.13).
 
 ![An ensemble relaxing in the Gaussian well, underdamped at the ladder's damping ratio and overdamped](figures/doi_peliti/dp_kramers_vs_smoluchowski.png)
 
@@ -532,7 +532,7 @@ This puts H-RR of protocol §5.18 on an axis. The hypothesis that a Fock model i
 
 ### 10.3 What is already known about the token side
 
-- Every token in the Fock arms is strongly forced by the register path (Cell 6b-12: 100% of last-layer tokens above the threshold on G2), so the coupling acts everywhere.
+- Every token in the Fock arms is strongly forced by the register path ([Cell 6b-12](depth_ladder/Ladder_Notebook_Diagnostic_Cells.md#n-cell-6b-12): 100% of last-layer tokens above the threshold on G2), so the coupling acts everywhere.
 - The D-sync measurement of the token geometry (pairwise cosines with depth, the pull toward the first token) has been run on F3.1, SR2 and PM1 only. On those arms the coherence is a transient of layer 0 and there are no clusters after layer 1. Nothing equivalent exists for G2 or G3′.
 
 ### 10.4 The measurement

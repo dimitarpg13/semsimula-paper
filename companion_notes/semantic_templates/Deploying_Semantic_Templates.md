@@ -83,7 +83,7 @@ $$
 - **D5. Stability across checkpoints.** A template fitted to one checkpoint's coordinates must survive retraining, fine-tuning or a new release, or be refitted with a known procedure.
 - **D6. Interference within a bank.** Many templates share one model; firing one must not break the others or the language model itself.
 - **D7. Order.** "If P then Q; P" and "if Q then P; P" contain the same parts. A deployment that reasons must make the outcome depend on the order in which things were matched. Additive updates cannot do this, because they commute (Doi–Peliti note §7.3; implementation path, §4.1).
-- **D8. Verification.** A way to show that a firing caused what followed, by removing the template and measuring the cost (the removal cost used for the particle store), and gates that rule out shortcuts (the token-identity and exact-tie gates of the template tests).
+- **D8. Verification.** A way to show that a firing caused what followed, by removing the template and measuring the cost (the [removal cost](../depth_ladder/Coupling_Removal_Costs_CD.md#n-removal-cost) used for the particle store), and gates that rule out shortcuts (the token-identity and exact-tie gates of the template tests).
 
 ### 0.3 What the measurements give a deployment to start from
 
@@ -200,7 +200,7 @@ $$
 - **A head-to-head with steering.** II.2 does the same job in a transformer. The two differ in kind: a well has a basin and a restoring force, a steering vector does not (II.2). That makes a clean comparison of the two families.
 
 **Cons.**
-- **The model was never trained to respond to the new well.** A force is not influence: in the store's short run, both arms pushed about 30 times harder than the conservative force at layer 1, yet their removal costs differed 34-fold (0.16% against 5.41%), because the LayerNorm after each step removes a near-uniform push ([The_Particle_Store_Making_Allocation_Real.md](../The_Particle_Store_Making_Allocation_Real.md)). The well's force may simply be ignored downstream.
+- **The model was never trained to respond to the new well.** A force is not influence: in the store's short run, both arms pushed about 30 times harder than the conservative force at layer 1, yet their [removal costs](../depth_ladder/Coupling_Removal_Costs_CD.md#n-removal-cost) differed 34-fold (0.16% against 5.41%), because the LayerNorm after each step removes a near-uniform push ([The_Particle_Store_Making_Allocation_Real.md](../The_Particle_Store_Making_Allocation_Real.md)). The well's force may simply be ignored downstream.
 - **The same push-only and order-blind limits as I.3.**
 
 **Challenges.**
@@ -256,7 +256,7 @@ A particle born at position $b$ is visible to positions $t \ge b$, so at generat
 
 **Pros.**
 - **It is the real target.** A model that recognises a new regularity in context and turns it into a template answers "different corpora without retraining".
-- **Every induced template is an object.** It has a cloud, a firing record and a removal cost, so induction stays auditable, unlike in-context learning in a transformer (II.9).
+- **Every induced template is an object.** It has a cloud, a firing record and a [removal cost](../depth_ladder/Coupling_Removal_Costs_CD.md#n-removal-cost), so induction stays auditable, unlike in-context learning in a transformer (II.9).
 - **It dissolves the hardcoding objection at the top.** A fixed top-level bank generates templates rather than fixing the dynamics (implementation path, §5).
 
 **Cons.**
@@ -472,7 +472,7 @@ so with the templates' centres as the columns of $X$ it matches a state against 
 
 **Cons.**
 - **No object.** Nothing inspectable is created; the "template" is a pattern of activations for one passage.
-- **No bound and no guarantee.** It works when it works; there is no class statement and no removal cost.
+- **No bound and no guarantee.** It works when it works; there is no class statement and no [removal cost](../depth_ladder/Coupling_Removal_Costs_CD.md#n-removal-cost).
 
 **Challenges.**
 - **Measuring it as a template.** The battery could test it: give example premises in the prompt and read the summary state, but nothing ties the result to a template rather than to surface imitation.

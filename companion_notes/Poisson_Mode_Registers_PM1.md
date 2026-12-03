@@ -332,7 +332,7 @@ This is attention as the gradient of an energy. That is the structure of the boo
 | **conservative step (C)** | no: curl ≠ 0, (4.8) | yes: (4.1)–(4.3) |
 | **what reaches the token** | content vectors, through a learned value map | only the landscape: where the wells are and how deep |
 | **parameters** | creation gate, destruction gates, register embeddings, reverse channel | 24,832 at K = 64 |
-| **refinement (Gate 3, N = 3 / N = 4)** | G2 +1,274% / +611% | +149% / +16,700% (F3.1: +143% / +374%) |
+| **refinement ([Gate 3](Refinement_Experiments_and_Variable_Step_Training.md#n-gates), N = 3 / N = 4)** | G2 +1,274% / +611% | +149% / +16,700% (F3.1: +143% / +374%) |
 | **at step 8,000** | 82.92 | **79.78** (clip 0.3) |
 | **settled, step 32,500** | **53.12** | 55.17 |
 
@@ -373,7 +373,7 @@ The pm_ group was clipped at 0.3, a value copied from the other gates. Its pre-c
 
 **Why the tight clip helped.** Under AdamW a constant rescaling of a group's gradient cancels in the update, so the 0.3 clip was not a learning-rate cut. What it did was renormalise every step's pm_ gradient to the same norm. On identical batches the 0.3 arm took larger, steadier Adam steps on every pm_ tensor (pm_depth +18%; `debug/pm_clip_log_analysis.py`). pm_depth carries 99% of the group's gradient norm, so the group clip is in effect a clip on the 128 depths.
 
-Cell 6b-15 (step size, weight decay, occupation scale, placement) flagged no knob on either probe.
+[Cell 6b-15](depth_ladder/Ladder_Notebook_Diagnostic_Cells.md#n-cell-6b-15) (step size, weight decay, occupation scale, placement) flagged no knob on either probe.
 
 ### 6.3 The full run
 
@@ -382,7 +382,7 @@ Cell 6b-15 (step size, weight decay, occupation scale, placement) flagged no kno
 **Figure 6.**
 - **Left:** validation perplexity of the three runs over the full WSD schedule. The shading marks the decay phase.
 - **Centre:** PM1 and G2 against F3.1 at the same step.
-- **Right:** PM1's trained weights with the wells scaled by α or capped after training (§6.6). The x-axis is perplexity at the trained two steps, the y-axis the Gate 3 penalty at four. F3.1 is shown for reference.
+- **Right:** PM1's trained weights with the wells scaled by α or capped after training (§6.6). The x-axis is perplexity at the trained two steps, the y-axis the [Gate 3](Refinement_Experiments_and_Variable_Step_Training.md#n-gates) penalty at four. F3.1 is shown for reference.
 
 | | **PM1** | F3.1 | G2 |
 | --- | ---: | ---: | ---: |
@@ -434,16 +434,16 @@ Scored with `debug/pm1_post_run_measurements.py`, whose scoring rules were fixed
 - **The modes track regions of semantic space, not tokens.** The context's recent visits deepen the wells; a repeated token does not raise its own count. This weakens the "repetition counts" reading of §2 for the trained model.
 - **The occupation is an intensity.** This is the opposite of the slot registers, whose salience was a retention probability (DP3, −0.41).
 - **PM1 has switched itself off at layer 0** and acts at layer 1, as attractive wells with about 4.7 times the conservative force.
-- **The wells act on every token, not sparsely.** Switching them off redirects each token's layer-1 step by a median 87% (Cell 6b-12), and 97.8% of tokens are above 75%.
-- ~~**The wells have taken over V_φ's role.**~~ Cell 6b-9 shows they carry the non-V_θ part of the step; V_φ's share fell from 0.29 in F3.1 to 0.017. **Withdrawn 2026-10-11:** removed at inference, V_φ costs PM1 0.324 nats (+38% PPL), more than in F3.1 (0.282); the wells cost 0.775, and the two overlap by only 13%. The wells carry the displacement, but PM1 relies on both couplings (protocol §5.20, CD4).
+- **The wells act on every token, not sparsely.** Switching them off redirects each token's layer-1 step by a median 87% ([Cell 6b-12](depth_ladder/Ladder_Notebook_Diagnostic_Cells.md#n-cell-6b-12)), and 97.8% of tokens are above 75%.
+- ~~**The wells have taken over V_φ's role.**~~ [Cell 6b-9](depth_ladder/Ladder_Notebook_Diagnostic_Cells.md#n-cell-6b-9) shows they carry the non-V_θ part of the step; V_φ's share fell from 0.29 in F3.1 to 0.017. **Withdrawn 2026-10-11:** removed at inference, V_φ costs PM1 0.324 nats (+38% PPL), more than in F3.1 (0.282); the wells cost 0.775, and the two overlap by only 13%. The wells carry the displacement, but PM1 relies on both couplings (protocol §5.20, CD4).
 
 ### 6.6 Refinement: the wells are the problem
 
-Cells 6b-7 and 6b-13 on the best checkpoint:
+[Cells 6b-7](depth_ladder/Ladder_Notebook_Diagnostic_Cells.md#n-cell-6b-7) and 6b-13 on the best checkpoint:
 
 | | F3.1 | G2 | **PM1** |
 | --- | ---: | ---: | ---: |
-| Gate 1, velocity entering each layer reset | +34% | +33% | **+10,600%** |
+| [Gate 1](Refinement_Experiments_and_Variable_Step_Training.md#n-gates), velocity entering each layer reset | +34% | +33% | **+10,600%** |
 | Gate 2, one extra step at the trained Δt | +92% | +51% | +951% |
 | Gate 3, N = 3 at fixed T | +143% | +1,274% | +149% |
 | Gate 3, N = 4 | +374% | +611% | +16,700% |
@@ -486,7 +486,7 @@ The arm is F3.1's Cell 0 plus `POISSON_MODES = 64`, `POISSON_MODE_CLIP = 0.3`, `
 
 **Predictions:**
 - settled at least 1% better than F3.1 (60%);
-- Gate 3 at N = 3 no worse than F3.1 (60%);
+- [Gate 3](Refinement_Experiments_and_Variable_Step_Training.md#n-gates) at N = 3 no worse than F3.1 (60%);
 - Gate 3 at N = 4 no worse than F3.1 (55%);
 - Gate 1 at or below +100% (55%).
 
@@ -500,7 +500,7 @@ The arm is F3.1's Cell 0 plus `POISSON_MODES = 64`, `POISSON_MODE_CLIP = 0.3`, `
 2. **Sampled occupations.** Drawing $n \sim \mathrm{Poisson}(\phi)$ in training, with a straight-through or score-function gradient, would make the bosonic fluctuations consequential and is the only test of the statistics themselves (§3.4).
 3. **What the modes learn.** Do the 64 modes align with recognisable topics, and do the half-lives separate into short and long memory? The trained $\mu_v$ and $\lambda_v$ answer this offline.
 4. **PM1 on the SR2 base.** SR2 replaces the split step on the stiff subspace with the exact damped flow (protocol §5.19, Test 2). If it fixes F3.1's refinement, PM1-cap on that base is the candidate conservative, refinement-ready model with memory. SR2 alone does not fix PM1: PM1's failure is in the wells (§6.6), not in V_θ's stiff modes.
-4b. **Variable-step training** (SR4a: N drawn from {2, 3, 4} at fixed T) on PM1. This targets refinement readiness directly, and is the fallback if PM1-cap's Gate 3 at N = 4 misses.
+4b. **Variable-step training** (SR4a: N drawn from {2, 3, 4} at fixed T) on PM1. This targets refinement readiness directly, and is the fallback if PM1-cap's [Gate 3](Refinement_Experiments_and_Variable_Step_Training.md#n-gates) at N = 4 misses.
 4c. **The registers as a clustering mechanism.** A per-token assignment of tokens to modes by force share, the token order parameter against the well scale α on the trained weights, and the same on PMX. If the α sweep shows a threshold, the cap of PM1-cap was sub-critical and future caps should sit above it; if it shows a slope, the Kuramoto reading of the cap result is wrong. Clustering note §5.2 and §7.
 5. **Depth.** PM1 at L = 4 against the L = 4 Fock model (50.10) is the next rung if the full run holds.
 6. **The book.** The decision rule of protocol §5.15 is met: the full run beats F3.1 by 4.5%. The book can state that the bosonic Doi–Peliti v2 is trainable, honours the three claims literally and keeps the step conservative, at a cost of 3.9% against the slot registers. The edits to Remark 61, §10.5.2 and the abstract wait for PM1-cap, which would replace PM1 as the arm named if it keeps the gain and refines.
@@ -509,6 +509,6 @@ The arm is F3.1's Cell 0 plus `POISSON_MODES = 64`, `POISSON_MODE_CLIP = 0.3`, `
 
 PMX keeps this note's mechanism (the modes, the occupations, the wells and their force law) and changes one thing: the wells leave the explicit kick and join the exact damped flow that SR2 introduced for V_θ's stiff modes. Per token and step, the wells' quadratic is frozen at the step's start. Every well's force and isotropic curvature α, together with the rank part of the 16 strongest wells, go into the spring K = αI + U₀ diag(κ₀) U₀ᵀ − R diag(dW) Rᵀ, which acts on all of ℝᵈ. That indefinite spring is diagonalised in a 32-wide eigensolve and integrated exactly, friction included, on every direction. The kick carries only the remainder.
 
-The derivations, the numerical route and the verification are in [`Exact_Integration_of_Poisson_Mode_Wells_PMX.md`](Exact_Integration_of_Poisson_Mode_Wells_PMX.md). It covers the wells' Hessian and its indefinite spectrum, the frozen linear model and the 32-wide hybrid, the diagonalisation (Cholesky QR, restriction, Gershgorin shift), the closed-form damped flow for curvature of either sign with its series branch, the splitting and its energy identity, the per-layer flow, and what the trained model integrates. Results: protocol §5.15, the PMX blocks.
+The derivations, the numerical route and the verification are in [`Exact_Integration_of_Poisson_Mode_Wells_PMX.md`](Exact_Integration_of_Poisson_Mode_Wells_PMX.md). It covers the wells' Hessian and its indefinite spectrum, the frozen linear model and the 32-wide hybrid, the diagonalisation (Cholesky QR, restriction, Gershgorin shift), the closed-form damped flow for curvature of either sign with its series branch, the splitting and its energy identity, the [per-layer flow](depth_ladder/The_Per_Layer_Flow_Test.md#n-per-layer-flow), and what the trained model integrates. Results: protocol §5.15, the PMX blocks.
 
 **References.** M. Doi, Second quantization representation for classical many-particle system, J. Phys. A 9 (1976). L. Peliti, Path integral approach to birth-death processes on a lattice, J. Physique 46 (1985). U. C. Täuber, M. Howard and B. P. Vollmayr-Lee, Applications of field-theoretic renormalization group methods to reaction-diffusion problems, J. Phys. A 38 (2005). For thinning and superposition of Poisson laws, any text on point processes, e.g. J. F. C. Kingman, *Poisson Processes* (Oxford, 1993).

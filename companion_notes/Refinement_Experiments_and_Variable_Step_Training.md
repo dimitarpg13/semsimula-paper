@@ -6,7 +6,7 @@
 - why each one exists, and what its result means;
 - the variable-step training arm SR4a-CODE, with its five calls (VS1–VS5) and its code.
 
-The pre-registrations, scores and raw numbers live in the [`SR_Series_Settling_and_Refinement.md`](depth_ladder/SR_Series_Settling_and_Refinement.md), [`Refinement_Invariance_Tests.md`](depth_ladder/Refinement_Invariance_Tests.md): §5.9 (SR1–SR5), §5.19 (FLOW-R), [`p-flowr-code`](depth_ladder/Code_Refinement_and_Router_Probes.md) and [`p-sr4a-code`](depth_ladder/SR_Series_Settling_and_Refinement.md). The original derivation of the gates is in [Composing_Single_Layer_Inferences_Flow_or_Maps.md](Composing_Single_Layer_Inferences_Flow_or_Maps.md). The book's treatment is Remark 67 (`rem:refinement-invariance`) and §8.9 (`ssec:settling-refinement`).
+The pre-registrations, scores and raw numbers live in the [`SR_Series_Settling_and_Refinement.md`](depth_ladder/SR_Series_Settling_and_Refinement.md), [`Refinement_Invariance_Tests.md`](depth_ladder/Refinement_Invariance_Tests.md): §5.9 (SR1–SR5), §5.19 ([FLOW-R](depth_ladder/The_Per_Layer_Flow_Test_on_Fresh_Batches.md)), [`p-flowr-code`](depth_ladder/Code_Refinement_and_Router_Probes.md) and [`p-sr4a-code`](depth_ladder/SR_Series_Settling_and_Refinement.md). The original derivation of the gates is in [Composing_Single_Layer_Inferences_Flow_or_Maps.md](Composing_Single_Layer_Inferences_Flow_or_Maps.md). The book's treatment is Remark 67 (`rem:refinement-invariance`) and §8.9 (`ssec:settling-refinement`).
 
 **Status, 2026-11-01:**
 
@@ -48,6 +48,8 @@ Training never distinguishes the two, because the loss only ever sees one step c
 
 ## 2. The four gates (Cell 6b-7)
 
+<a name="n-gates"></a>
+
 ![The four gates of Cell 6b-7 on an L = 2 model. Each row is one walk; each box is one layer step, coloured by the trained layer it uses.](figures/refinement/gates.png)
 
 | gate | what changes | what is held | what a flow would show | what it tells us |
@@ -64,7 +66,7 @@ Training never distinguishes the two, because the loss only ever sees one step c
 
 The "nearly": when N is not a multiple of L, the shares are unequal. At N = 3 layer 0 takes two of the three steps, so it covers 2/3 of T instead of 1/2. SR4a-CODE trains with this same order, so it is consistent with how Gate 3 measures.
 
-**SO-CODE's readings (Cell 6b-7):**
+**SO-CODE's readings ([Cell 6b-7](depth_ladder/Ladder_Notebook_Diagnostic_Cells.md#n-cell-6b-7)):**
 
 - Gate 1: +3.95%.
 - Gate 2 at N = 3: +42% (T = 12).
@@ -88,7 +90,7 @@ A trained layer step does five things (Panel A, schematic):
 
 Only step 3 (green) is a function of time. The other four (red) are **per-step operations**: done once per step, whatever the step size. Refining the whole stack (Panel B) doubles how often they run and evaluates them at states the trained walk never visited. That alone can change the computed function, even with perfect integration.
 
-So "Gate 3 fails" has two candidate explanations, and they mean very different things:
+So "[Gate 3](#n-gates) fails" has two candidate explanations, and they mean very different things:
 
 - **(a) The integration is far from any continuous flow.** The model would be a set of maps all the way down.
 - **(b) The integration is a decent sample of a flow, but the per-step operations, applied at new states and new rates, break it.** The model would be a flow inside each layer, held together by step-shaped glue.
@@ -97,7 +99,7 @@ So "Gate 3 fails" has two candidate explanations, and they mean very different t
 
 ## 4. Separating the two: the per-layer flow (FLOW-R)
 
-The **per-layer flow** (Panel C above) refines *only* the integration. Inside each trained layer it:
+The **[per-layer flow](depth_ladder/The_Per_Layer_Flow_Test.md#n-per-layer-flow)** (Panel C above) refines *only* the integration. Inside each trained layer it:
 
 - freezes, at the layer's entry, the context ξ, V_θ's low-rank quadratic and V_φ's choice of sources (the exactly integrated wells' quadratic and occupation are re-taken at every substep, as the trained step takes them once per layer; [The_Per_Layer_Flow_Test.md](depth_ladder/The_Per_Layer_Flow_Test.md), §3.7);
 - takes k substeps of Δt / k (exact flow plus kick);
@@ -147,9 +149,9 @@ Behind every refinement failure sits one **common cause**: training sees one dis
 - carry information in the phase and momentum of one specific discrete trajectory;
 - tune its per-step operations to the states that one walk visits.
 
-**Variable-step training** removes that freedom on the refinement axis. Each training step uses a randomly chosen N at fixed T, so the readout must work for every N it is trained on. It is SR4a of the 2026-10-03 pre-registration (§5.9), moved to the code base because FLOW-R on code (§4) showed:
+**Variable-step training** removes that freedom on the refinement axis. Each training step uses a randomly chosen N at fixed T, so the readout must work for every N it is trained on. It is SR4a of the 2026-10-03 pre-registration (§5.9), moved to the code base because [FLOW-R](depth_ladder/The_Per_Layer_Flow_Test_on_Fresh_Batches.md) on code (§4) showed:
 
-- the per-layer flow settles;
+- the [per-layer flow](depth_ladder/The_Per_Layer_Flow_Test.md#n-per-layer-flow) settles;
 - the whole stack fails by about 3 nats;
 - the trained step sits 0.37 nats from its own flow, with room to move.
 
@@ -159,14 +161,14 @@ Behind every refinement failure sits one **common cause**: training sees one dis
 
 | choice | value | why |
 | --- | --- | --- |
-| base | SO-CODE (L = 2, Δt = 4, T = 8, code, 19,250 steps) | the best-characterised code arm; its gates, FLOW-R and well readings are all in hand |
+| base | SO-CODE (L = 2, Δt = 4, T = 8, code, 19,250 steps) | the best-characterised code arm; its gates, [FLOW-R](depth_ladder/The_Per_Layer_Flow_Test_on_Fresh_Batches.md) and well readings are all in hand |
 | step counts | N drawn uniformly from {2, 3, 4} per optimizer step | as registered; contains the trained N = 2, so the model must stay good there; 3 and 4 are the first refinements, where SO-CODE already loses 0.64 and 1.42 nats |
 | T | fixed at 8 | refinement, not extension: the head always reads the state at the same time |
-| layer order | `hold`, as Gate 3 | training and measurement use the same map from time to weights |
+| layer order | `hold`, as [Gate 3](#n-gates) | training and measurement use the same map from time to weights |
 | one N per optimizer step | all microbatches of a step share N | each step's training loss belongs to one N, so the log can report the loss per N |
 | own generator for N | seed SEED + 4,000,000, saved in checkpoints | the batch generator is untouched, so the batches and every evaluation are paired, step for step, with SO-CODE's |
 | evaluation | at N = L = 2, every 500 steps | the settled perplexity compares directly with SO-CODE's 5.99 |
-| in-training probe | penalty at N = 2, 3, 4, 6, 8 every 2,000 steps, on Cell 6b-7's fixed batches | the refinement curve as training goes, without waiting for the end; 6 and 8 lie outside the trained range |
+| in-training probe | penalty at N = 2, 3, 4, 6, 8 every 2,000 steps, on [Cell 6b-7](depth_ladder/Ladder_Notebook_Diagnostic_Cells.md#n-cell-6b-7)'s fixed batches | the refinement curve as training goes, without waiting for the end; 6 and 8 lie outside the trained range |
 | parameters | none added | any difference from SO-CODE is the objective, not capacity |
 
 **Cost:** about 1.6 s per step (the mean of SO-CODE's 1.1 at N = 2 and L4-CODE's 2.0 at N = 4), about 8.5 h. An N = 4 step holds four layer steps' activations, about L4-CODE's 60.5 GB without layer checkpointing, on an 80 GB card.
@@ -177,11 +179,11 @@ Behind every refinement failure sits one **common cause**: training sees one dis
 
 ![The baseline the calls are scored against (A), and three outcomes the run could show (B; an illustration, not data).](figures/refinement/calls.png)
 
-All calls are scored after the run, on the best checkpoint unless stated. "Cell 6b-7" means its fixed batches (seed 20260920, 12 × 4 × 512 tokens). SO-CODE's values are the baseline.
+All calls are scored after the run, on the best checkpoint unless stated. "[Cell 6b-7](depth_ladder/Ladder_Notebook_Diagnostic_Cells.md#n-cell-6b-7)" means its fixed batches (seed 20260920, 12 × 4 × 512 tokens). SO-CODE's values are the baseline.
 
 ### VS1: refinement inside the trained range (SR4a's registered threshold)
 
-- **Prediction:** the Gate 3 penalty at N = 3 *and* at N = 4 is each at most ln 1.10 = 0.095 nats (perplexity within +10% of N = 2).
+- **Prediction:** the [Gate 3](#n-gates) penalty at N = 3 *and* at N = 4 is each at most ln 1.10 = 0.095 nats (perplexity within +10% of N = 2).
 - **Baseline:** SO-CODE 0.639 and 1.418 nats.
 - **Why this threshold:** it is SR4a's pre-registered bar (§5.9), kept unchanged so the code arm is scored as the original arm would have been.
 - **Hit:** the model works at every step count it was trained on. That is necessary for depth as a knob, but not sufficient (see VS4).
@@ -199,15 +201,15 @@ All calls are scored after the run, on the best checkpoint unless stated. "Cell 
 
 ### VS3: inertia is kept
 
-- **Prediction:** Gate 1 (velocity reset) costs at least +3.2%, i.e. at least 80% of SO-CODE's +3.95%.
-- **Why:** across the four L = 2 arms measured first, reliance on momentum (Gate 1) and refinement failure (Gate 3) were perfectly rank-ordered, so the two looked like one cause. SR4a is the arm predicted to **break** that order, staying refinable without giving up momentum. Damping the momentum away (SR3) was predicted to keep the order, losing both together.
+- **Prediction:** [Gate 1](#n-gates) (velocity reset) costs at least +3.2%, i.e. at least 80% of SO-CODE's +3.95%.
+- **Why:** across the four L = 2 arms measured first, reliance on momentum ([Gate 1](#n-gates)) and refinement failure (Gate 3) were perfectly rank-ordered, so the two looked like one cause. SR4a is the arm predicted to **break** that order, staying refinable without giving up momentum. Damping the momentum away (SR3) was predicted to keep the order, losing both together.
 - **Hit:** refinement does not require giving up the second-order dynamics.
 - **Miss:** the model became refinable by leaning less on its velocity. That is the trade the damping route makes, reached by a different path.
 - **Called at 70%.**
 
 ### VS4: refinement beyond the trained range, "is it a flow?"
 
-- **Prediction:** the Gate 3 penalty at N = 8 is at most 0.50 nats.
+- **Prediction:** the [Gate 3](#n-gates) penalty at N = 8 is at most 0.50 nats.
 - **Baseline:** SO-CODE 2.73 nats.
 - **Why this matters most:** VS1 can be met by learning **three maps with shared weights**, good at N = 2, 3 and 4 and nothing else (orange curve, Panel B). A flow gives the same answer at every N, including those never trained on (green curve). N = 8 is twice the largest trained N.
 - **Hit with VS1:** the model has learned something that interpolates and extrapolates in step size, the property Remark 67 asks for.
@@ -216,7 +218,7 @@ All calls are scored after the run, on the best checkpoint unless stated. "Cell 
 
 ### VS5: the trained step moves onto its own flow
 
-- **Prediction:** FLOW-R's per-layer flow limit, at k = 8, is at most 0.20 nats.
+- **Prediction:** [FLOW-R](depth_ladder/The_Per_Layer_Flow_Test_on_Fresh_Batches.md)'s [per-layer flow](depth_ladder/The_Per_Layer_Flow_Test.md#n-per-layer-flow) limit, at k = 8, is at most 0.20 nats.
 - **Baseline:** SO-CODE 0.369.
 - **Why:** VS1 and VS4 test the whole stack. VS5 asks whether training at several step sizes also makes *each layer's* step a finer sample of its continuous law, as it is on prose (0.10). It separates "the per-step operations learned to cope with several N" from "the integration itself became more faithful".
 - **Called at 45%.**
@@ -290,7 +292,7 @@ The tag gains `vs<counts>` right after `sr2` (conditional, so every existing tag
 | after the microbatch loop | `model.stack_steps = None`, so clipping, logging, monitors and evaluation see the trained walk |
 | `evaluate()` | `model.stack_steps = None` at entry (a guard) |
 | step log, every 50 steps | `vs_ntp_by_n`, `vs_steps_by_n` in `training_log.jsonl`; `vs=[N2:… N3:… N4:…]` on the printed line |
-| every 2,000 steps | `vs_refinement_probe(step)`: N = 2, 3, 4, 6, 8 on Cell 6b-7's batches, layer checkpointing on; prints `>>> SR4a probe …`, logs `event: vs_probe` with `loss_by_n` and `pen_by_n` |
+| every 2,000 steps | `vs_refinement_probe(step)`: N = 2, 3, 4, 6, 8 on [Cell 6b-7](depth_ladder/Ladder_Notebook_Diagnostic_Cells.md#n-cell-6b-7)'s batches, layer checkpointing on; prints `>>> SR4a probe …`, logs `event: vs_probe` with `loss_by_n` and `pen_by_n` |
 | `save_checkpoint` / resume | `vs_rng_state` saved (only when on) and restored: `[resume] SR4a step-count draw restored` |
 | spike capture, interrupt handler | `vs_n` recorded in the spike bundle; `stack_steps` reset on interrupt |
 
@@ -307,7 +309,7 @@ The checks:
 
 - **Tag and model:** the tag gains exactly `vs234`; the banner prints; there are no new parameters or keys.
 - **N = L:** explicit or `None`, it is bit-identical to the OFF-built model.
-- **Eval:** at N = 1, 3, 4, 6 and 8 the walk equals Cell 6b-7's `_fom_stack` exactly (max |Δ logit| 0.0).
+- **Eval:** at N = 1, 3, 4, 6 and 8 the walk equals [Cell 6b-7](depth_ladder/Ladder_Notebook_Diagnostic_Cells.md#n-cell-6b-7)'s `_fom_stack` exactly (max |Δ logit| 0.0).
 - **Training, N = 3:**
   - loss and all 73 gradients equal `_fom_stack`'s, with layer checkpointing off and on;
   - checkpointing on against off agree exactly;
@@ -344,14 +346,14 @@ OFF bit-identity is checked separately by `verify_well_reach.py`: a dump in a HE
 
 **After the run:**
 
-- Cells 8, 7, 6b-7 (Gate 3 to N = 8, the scores of VS1, VS3 and VS4) and 6b-13 (ω·Δt);
-- on CPU, FLOW-R with the `code` kind (VS5), and the paired evals against SO-CODE (VS2).
+- Cells 8, 7, 6b-7 ([Gate 3](#n-gates) to N = 8, the scores of VS1, VS3 and VS4) and 6b-13 (ω·Δt);
+- on CPU, [FLOW-R](depth_ladder/The_Per_Layer_Flow_Test_on_Fresh_Batches.md) with the `code` kind (VS5), and the paired evals against SO-CODE (VS2).
 
 ---
 
 ## 10. Caveats
 
 - **One seed per arm**, as for every ladder arm. The step-by-step pairing with SO-CODE shares batches, not initial weights.
-- **The `hold` asymmetry at N = 3:** layer 0 covers 2/3 of T. Training and Gate 3 share it, so the scoring is consistent. A model that refines under `hold` might still not refine under a time-proportional order, which the architecture cannot express (the depth codes are discrete).
+- **The `hold` asymmetry at N = 3:** layer 0 covers 2/3 of T. Training and [Gate 3](#n-gates) share it, so the scoring is consistent. A model that refines under `hold` might still not refine under a time-proportional order, which the architecture cannot express (the depth codes are discrete).
 - **The probe's batches are small** (12 × 4 × 512 tokens). It tracks the trend; the calls are scored on the full readings.
 - **The budget is SO-CODE's** (315M tokens). How strongly a trained map leans on its per-step operations may change with training length (book Remark 45, `rem:sr-training-budget`).

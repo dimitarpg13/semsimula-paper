@@ -118,7 +118,7 @@ is the wrong lever for it." This section records that the L=8 bracket pair
 
 ### 33.1 The measurement: healthy vs. both spike-regime snapshots are elevated by +1% to +24%, non-monotonically
 
-All three checkpoints from §31.6 were run through the Cell 6b-2
+All three checkpoints from §31.6 were run through the [Cell 6b-2](../depth_ladder/Ladder_Notebook_Diagnostic_Cells.md#n-cell-6b-2)
 `sigma_lr_report` diagnostic (the dependency-free notebook mirror of SCAF's
 `sigma_lr_*` percentiles, §31.3), each on the same fixed seed-0 probe batch,
 pooling 1,310,720 samples over layers, wells, and xi-channels:

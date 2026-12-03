@@ -210,7 +210,7 @@ Two post-hoc readings qualify it: one wording ("unless") accounts for the fallac
 - Clause boundaries are given to the matcher. English premises, drafted by the agent.
 - The displacement and the well frame depend on the words through the forces; only the comparison with h0 separates the two.
 - At layer 0 the displacement is a function of the embedding and its context alone, so A and h0 share most of their content by construction.
-- A layer's bank carries a depth code that a wrapper outside the layer step selects. A script that evaluates a layer's force or step outside the forward pass must select it. The extraction here reads the bank inside the forward pass, so it is not affected; the audit of 2026-11-25 found one published test that was (the conservativity test, rerun since).
+- A layer's bank carries a depth code that a wrapper outside the layer step selects. A script that evaluates a layer's force or step outside the forward pass must select it. The extraction here reads the bank inside the forward pass, so it is not affected; the audit of 2026-11-25 found one published test that was (the [conservativity test](../depth_ladder/Causality_and_Conservativity_Checks.md#n-conservativity-test), rerun since).
 - The R1 and R2 thresholds of 0.03 and 0.10 are the agent's, from the resolution of the earlier tables.
 
 ## 8. Reproduce

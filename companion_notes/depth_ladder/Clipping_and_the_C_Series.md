@@ -4,7 +4,7 @@
 
 **Status.** C0, C1 and C2 are run, and their readings say the clip is cosmetic for the trained endpoint; C3 to C7 have no result recorded, and C4 and C5 are not licensed.
 
-**A naming warning.** The labels C1 to C5 are reused elsewhere in the protocol for unrelated things: the corpus statistics of §5.13, the FLOW-C calls of §5.19, and the matched GPT-2 runs on TinyStories (C1), code (C3) and the code pair PM2-CODE (C5). None of those is part of this series.
+**A naming warning.** The labels C1 to C5 are reused elsewhere in the protocol for unrelated things: the corpus statistics of §5.13, the [FLOW-C](The_Per_Layer_Flow_Test.md) calls of §5.19, and the matched GPT-2 runs on TinyStories (C1), code (C3) and the code pair PM2-CODE (C5). None of those is part of this series.
 
 **Contents**
 
@@ -125,7 +125,7 @@ No probe in the series carries a stated probability.
 
 The gate falls over training. The starting hypothesis, "the clip suppressed a gate that wanted to grow", is **refuted in its stated direction**. The mirror image survives: the unclipped model would have a gate that falls further and faster.
 
-**C1, the gate above $\lambda = 1$.** The E5 slider (`R11_LAMBDAS` in Cell 6b-11) stopped at 1.0. C1 extends it upward. A PPL fall above 1 would be the signature of a binding clip. Scored with `debug/c1_c2_g2.py`, scaling the gate through its parameter, on the tokens of 6b-11 ($4 \times 4 \times 512$):
+**C1, the gate above $\lambda = 1$.** The E5 slider (`R11_LAMBDAS` in [Cell 6b-11](Ladder_Notebook_Diagnostic_Cells.md#n-cell-6b-11)) stopped at 1.0. C1 extends it upward. A PPL fall above 1 would be the signature of a binding clip. Scored with `debug/c1_c2_g2.py`, scaling the gate through its parameter, on the tokens of 6b-11 ($4 \times 4 \times 512$):
 
 | λ | PPL | against λ = 1 |
 | --- | ---: | ---: |
@@ -161,7 +161,7 @@ PPL rises on both sides of 1: the trained gate sits at a sharp inference optimum
 ## 6. Side findings from the same block
 
 - **`dc_ratio` is not predictive on its own.** Of 7 captured spike events, every smooth cascade had `dc_ratio` below 1.8 and both localized blowups above 2.2. $L = 4$ sat at 2.1 to 3.0 through completely healthy training (no spikes, no watchdog, grad norm about 0.5).
-- **The resonance monitor is blind under `baoab_cfc_lowrank`** (diagnosed 2026-09-28, a library bug in `semsimula-diag`). The monitor opens a record on `harmonic_terms`, which this integrator never calls; it calls `harmonic_terms_lowrank`. The 2026-09-26 fix added only the closing half. So the stiffness reading had been dark for every run of the entire ladder, and the fix had to be written. This block does not record the fix landing; Cell 6b-13, written the same day, asserts the clone is at 409175b or later before measuring.
+- **The resonance monitor is blind under `baoab_cfc_lowrank`** (diagnosed 2026-09-28, a library bug in `semsimula-diag`). The monitor opens a record on `harmonic_terms`, which this integrator never calls; it calls `harmonic_terms_lowrank`. The 2026-09-26 fix added only the closing half. So the stiffness reading had been dark for every run of the entire ladder, and the fix had to be written. This block does not record the fix landing; [Cell 6b-13](Ladder_Notebook_Diagnostic_Cells.md#n-cell-6b-13), written the same day, asserts the clone is at 409175b or later before measuring.
 
 <a name="c-open"></a>
 ## 7. What stands and what is open

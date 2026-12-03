@@ -30,7 +30,7 @@ F3.1 is where the pair force carries the most. It is the model's only token-to-t
 **Why now.** Three threads meet here.
 - **The pair force as a mechanism that stands in for others.** Where the exact stiff-mode flow, the registers or the velocity are absent, the pair force takes up work ([Velocity_and_Pair_Force_as_Competing_Mechanisms.md](Velocity_and_Pair_Force_as_Competing_Mechanisms.md)). VF0 measures how much of that work is irreplaceable when training can route around it. It is the value the book's pair-force batch needs.
 - **The F3.1-against-SR2 design choice.** F3.1 trains about a third faster than SR2 at the same perplexity (57.76 against 58.32), but pays for the pair force at inference. If VF0 loses little, F3.1 without the pair force is a fast model in its own right.
-- **Probe A.** In F3.1 the pair force acts almost entirely as a fixed landscape in the token's own state: a context-free stand-in with one centre recovers 94% of its removal cost ([Probe_A_Field_Pair_Force.md](../mean_field/Probe_A_Field_Pair_Force.md)). A landscape is the kind of term the context potential $V_\theta$ can learn, so training without the pair force may move much of it into $V_\theta$. Probe A's call A2 missed, which stops the mean-field programme's GPU stages, VF0 among them. The author chose to run VF0 under this protocol entry instead, because its question does not depend on any field.
+- **Probe A.** In F3.1 the pair force acts almost entirely as a fixed landscape in the token's own state: a context-free stand-in with one centre recovers 94% of its [removal cost](Coupling_Removal_Costs_CD.md#n-removal-cost) ([Probe_A_Field_Pair_Force.md](../mean_field/Probe_A_Field_Pair_Force.md)). A landscape is the kind of term the context potential $V_\theta$ can learn, so training without the pair force may move much of it into $V_\theta$. Probe A's call A2 missed, which stops the mean-field programme's GPU stages, VF0 among them. The author chose to run VF0 under this protocol entry instead, because its question does not depend on any field.
 
 ## 2. The configuration
 
@@ -116,7 +116,7 @@ Leave every other switch at its default (in particular `LOWRANK_DAMPED_FLOW`, `P
   - `mechanism_ablations.py` (the velocity reset and the context swap, against F3.1's readings; its velocity reset costs +34%);
   - `vtheta_omega_dt.py` (did the landscape stiffen to take the pair force's work?);
   - `recall_pathway_probe.py` (recall through the context channels);
-  - the causality check;
+  - the [causality check](Causality_and_Conservativity_Checks.md#n-causality-check);
   - the CPU inference benchmark against F3.1 and SR2-NP, the measure of the fast-model claim.
 
 ## 7. Results
@@ -174,7 +174,7 @@ Best checkpoint (step 31,000), against F3.1 and SR2-NP read by the same cells:
 
 - **The landscape at layer 0 took the pair force's place.** Its stiffest modes are four times stiffer than F3.1's ($\omega \Delta t$ median 17.0 against 4.3) and stiffer than SR2-NP's (7.3). This fits Probe A, where F3.1's pair force acted almost entirely as a fixed landscape in the token's own state: trained without it, $V_\theta$ grows that landscape itself. Layer 1 is unchanged. The cell's automatic verdict ("band [3.3, 4.2], MISS") is the ladder's band for models with the pair force and is not a call of this note. The split step integrates these modes exactly, so the stiffness is not an instability.
 - **The model leans on the velocity far less.** Resetting the velocity between the layers costs 5.7%, against 34% in F3.1 and the same 5.6% as SR2-NP. This is reliance, not value: in F3.1 the carried velocity was used together with the pair force, and without it the model does not route as much through inertia.
-- **It is still a map, not a flow.** Refining the step at a fixed total time makes it worse, as for F3.1 and SR2-NP (Gate 3 of 6b-7).
+- **It is still a map, not a flow.** Refining the step at a fixed total time makes it worse, as for F3.1 and SR2-NP ([Gate 3](../Refinement_Experiments_and_Variable_Step_Training.md#n-gates) of 6b-7).
 - **The geodesic reading has nothing left but the LayerNorm.** Without the pair force every force is the landscape's, so the step's distance from the landscape's geodesic (0.767) is the layer-end LayerNorm's alone; in F3.1 the 0.665 includes the pair force.
 - Cell 7: no register or reverse-channel term is active, as configured. Cell 8 and 6b-12 were not run.
 
@@ -193,7 +193,7 @@ By §5, **VF-a and VN1 hit**: the pair force has real value in F3.1, and trainin
 
 All four corners of the two-by-two were read by the same scripts on the same tokens, one job at a time on the laptop CPU. `mechanism_ablations.py` and `vtheta_omega_dt.py` gained a kind `tag`, which rebuilds any OpenWebText run from its folder's tag (`code_arm.build` with the OpenWebText validation tokens kept).
 
-**Stiffness.** `vtheta_omega_dt.py` reproduces Cell 6b-13 to the third decimal: VF0 16.98 and 4.85 at layers 0 and 1, F3.1 4.34 and 4.28.
+**Stiffness.** `vtheta_omega_dt.py` reproduces [Cell 6b-13](Ladder_Notebook_Diagnostic_Cells.md#n-cell-6b-13) to the third decimal: VF0 16.98 and 4.85 at layers 0 and 1, F3.1 4.34 and 4.28.
 
 **Where the content is kept.** Inference ablations, 16 sequences of 512 tokens, change in perplexity:
 
@@ -216,7 +216,7 @@ All four corners of the two-by-two were read by the same scripts on the same tok
 | velocity into layer 1 set to zero, control tokens | +0.089 (0.008) | +0.337 (0.025) | +0.111 (0.006) | +0.064 (0.006) |
 
 - **Recall runs through the layer-1 context channels in all four,** and F3.1's pair force carries none of it. Switching F3.1's pair force off everywhere costs about the same at recall and at control positions (+0.35 and +0.33 nats), which fits a landscape, not a retrieval channel (Probe A).
-- **F3.1 leans on the velocity three to four times more than VF0,** at recall and control positions alike, as Gate 1 of 6b-7 says (+34% against +5.7%). Without the pair force the model's reliance on inertia falls to the level of the exact-flow models.
+- **F3.1 leans on the velocity three to four times more than VF0,** at recall and control positions alike, as [Gate 1](../Refinement_Experiments_and_Variable_Step_Training.md#n-gates) of 6b-7 says (+34% against +5.7%). Without the pair force the model's reliance on inertia falls to the level of the exact-flow models.
 
 **Speed.** Prefill, one sequence, float32, 8 threads; GPT-2 (fused attention) timed first and last; the three models run in mirrored order (VF0, F3.1, SR2-NP, then the reverse), so a steady drift cancels in each model's mean. The laptop throttled during the session: GPT-2 ran 1.3 to 1.45 times slower at the end than at the start. Tokens per second, geometric mean of each model's two runs, at 512, 2,048 and 8,192 tokens:
 

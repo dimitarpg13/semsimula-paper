@@ -81,7 +81,7 @@ The in-flight $\omega \Delta t$ monitor had recorded nothing on any CfC+BAOAB ar
 
 - **The trap.** A Colab runtime restart keeps `/content`, and the notebook clones `semsimula-diag` only if it is absent. The stale clone had to be removed by hand.
 - **Operational note.** The console is the only home of the per-step telemetry and the resonance lines; `training_log.jsonl` does not carry them. Save the tab before every restart.
-- **What in-flight readings cannot do.** The $L = 2$ arm trained under the same broken hook, so it has no in-flight counterpart. The discriminator is an offline endpoint comparison (Cell 6b-13) on both checkpoints.
+- **What in-flight readings cannot do.** The $L = 2$ arm trained under the same broken hook, so it has no in-flight counterpart. The discriminator is an offline endpoint comparison ([Cell 6b-13](Ladder_Notebook_Diagnostic_Cells.md#n-cell-6b-13)) on both checkpoints.
 
 ### 3e. The first $\omega \Delta t$ reading (step 20,500) and the pre-registration
 
@@ -211,7 +211,7 @@ The prior from run 4 was that the null or negative branch was likely. The clip-t
 <a name="l4d-gaps"></a>
 ## 7. What to run in the gaps
 
-1. **The $\omega \Delta t$ offline comparison (Cell 6b-13), as soon as run 4 finishes and before D1.** Run order 0, 1, 1b, 2, 3, 4, 5, 6b-13; do not run Cell 6, which resumes training. Cell 6b is not this measurement: it reads the diagonal curvature proxy. One session per arm, since $L$ is baked into the model. This ran and scored (§3h).
+1. **The $\omega \Delta t$ offline comparison ([Cell 6b-13](Ladder_Notebook_Diagnostic_Cells.md#n-cell-6b-13)), as soon as run 4 finishes and before D1.** Run order 0, 1, 1b, 2, 3, 4, 5, 6b-13; do not run Cell 6, which resumes training. [Cell 6b](Ladder_Notebook_Diagnostic_Cells.md#n-cell-6b) is not this measurement: it reads the diagonal curvature proxy. One session per arm, since $L$ is baked into the model. This ran and scored (§3h).
 2. **C1**, extending the E5 slider above $\lambda = 1$: minutes.
 3. **C2 and C7**: no GPU; they read optimizer state and existing logs.
 

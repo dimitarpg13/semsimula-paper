@@ -47,7 +47,7 @@
 
 **The gap.** $\Delta$ (for FO-a) or $\Delta^{b}$ (for FO-b) is the first-order arm's settled perplexity minus the second-order arm's, divided by the second-order arm's. A positive gap means second order is better. "Settled" is the mean of the last three evaluations.
 
-**Gates.** From Cell 6b-7. Gate 1: the cost of resetting the velocity at inference. Gate 2: the cost of extra layers at the trained step. Gate 3: the cost of refining the stack into more, smaller steps. FLOW-R refines each layer into substeps separately (the per-layer flow).
+**Gates.** From [Cell 6b-7](Ladder_Notebook_Diagnostic_Cells.md#n-cell-6b-7). [Gate 1](../Refinement_Experiments_and_Variable_Step_Training.md#n-gates): the cost of resetting the velocity at inference. Gate 2: the cost of extra layers at the trained step. Gate 3: the cost of refining the stack into more, smaller steps. [FLOW-R](The_Per_Layer_Flow_Test_on_Fresh_Batches.md) refines each layer into substeps separately (the [per-layer flow](The_Per_Layer_Flow_Test.md#n-per-layer-flow)).
 
 ## 3. All pairs at a glance
 
@@ -73,7 +73,7 @@ Anchors: [p-so-ts](https://github.com/dimitarpg13/semsimula-paper/blob/0e3e3f221
 
 **The Stage-0 rule fails its first test.** SO-TS learned strongly anharmonic wells (Stage-0 anharmonic fraction 2.50 at the output step). By the rule fixed on 2026-10-04 this predicted a gap for FO-TS (called 50%): **MISS**. FO-TS's wells are even more anharmonic, and it matches. The protocol's reading: the anharmonic fraction describes a trained model; it does not say whether the task needs second order.
 
-**Refinement.** SO-TS's per-layer flow converges to about 0.10 nats from the trained step, the same limit as SR2 on OpenWebText. FO-TS's flow converges on the letter of the criterion but to a limit 0.28 nats above the trained step.
+**Refinement.** SO-TS's [per-layer flow](The_Per_Layer_Flow_Test.md#n-per-layer-flow) converges to about 0.10 nats from the trained step, the same limit as SR2 on OpenWebText. FO-TS's flow converges on the letter of the criterion but to a limit 0.28 nats above the trained step.
 
 ## 5. OpenWebText without wells: FO-b-OWT
 
@@ -86,7 +86,7 @@ Anchor: [p-fo-b-owt](https://github.com/dimitarpg13/semsimula-paper/blob/0e3e3f2
 | FB1 | TinyStories does not need second order: gap within ±3% | 55% | no verdict recorded; FO-b-TS later settled at +2.3% (section 12) |
 | FB2 | OpenWebText does: gap of +3% or more | 60% | **HIT**: +4.9% |
 | FB3 | inertia inside the step matters more than the velocity between layers | 50% | no verdict recorded; FO-OWT (FO-a on OpenWebText) was triggered but no result is filed |
-| FB4 | a trained gradient flow refines: Gate 3 at N = 3 at most +10% on both corpora | 50% | **MISS** on OpenWebText (+19.5%); FLOW-R does not converge either |
+| FB4 | a trained gradient flow refines: [Gate 3](../Refinement_Experiments_and_Variable_Step_Training.md#n-gates) at N = 3 at most +10% on both corpora | 50% | **MISS** on OpenWebText (+19.5%); [FLOW-R](The_Per_Layer_Flow_Test_on_Fresh_Batches.md) does not converge either |
 
 **Result (2026-10-20).** FO-b-OWT settled at 61.16 against SR2's 58.32: a gap of +4.9%. On OpenWebText the conservative core trained as a true gradient flow is clearly worse than its second-order twin.
 
@@ -104,7 +104,7 @@ Anchor: [p-sr3-crit](https://github.com/dimitarpg13/semsimula-paper/blob/0e3e3f2
 
 Anchor: [p-fo-b-pmx](https://github.com/dimitarpg13/semsimula-paper/blob/0e3e3f22199a5595d86c15c39a27319746b55ae2/companion_notes/Depth_Ladder_and_Matched_Baseline_Protocol.md#p-fo-b-pmx).
 
-**Why.** PMX leans on its velocity far more than SR2 (Gate 1 +91%, against SR2's +3.9%). If second order earns its keep anywhere at this budget, the protocol reasoned, it is there. FO-b-PMX (pre-registered 2026-10-19) replaced the earlier FO-a twin FO-PMX.
+**Why.** PMX leans on its velocity far more than SR2 ([Gate 1](../Refinement_Experiments_and_Variable_Step_Training.md#n-gates) +91%, against SR2's +3.9%). If second order earns its keep anywhere at this budget, the protocol reasoned, it is there. FO-b-PMX (pre-registered 2026-10-19) replaced the earlier FO-a twin FO-PMX.
 
 | id | prediction | called | result |
 | --- | --- | ---: | --- |
@@ -115,7 +115,7 @@ Anchor: [p-fo-b-pmx](https://github.com/dimitarpg13/semsimula-paper/blob/0e3e3f2
 
 **Result (2026-10-22).** FO-b-PMX settled at 54.02 against PMX's 54.63: a tie, with a slight first-order edge. The wells help both orders, the first-order model about twice as much: PMX is 6.3% better than SR2, FO-b-PMX 11.7% better than FO-b-OWT. The protocol's reading, fixed before the run: PMX's Gate 1 (+91%) measures how PMX was trained, not what the task needs. FO-PMX was conditional on a gap and does not run.
 
-**How the first-order model differs.** Its wells are attractive by a majority (64% and 61% at layers 0 and 1), where PMX's are balanced (50% and 48%). Their half-lives are about the same (medians 8.4 and 9.1 tokens). One extra layer costs it +0.3%, against PMX's +956%. Its per-layer flow does not converge (0.43 nats from the trained step at 16 steps with the wells live, 0.58 with them frozen; PMX's reads 0.42 and 0.39 and misses the criterion by less).
+**How the first-order model differs.** Its wells are attractive by a majority (64% and 61% at layers 0 and 1), where PMX's are balanced (50% and 48%). Their half-lives are about the same (medians 8.4 and 9.1 tokens). One extra layer costs it +0.3%, against PMX's +956%. Its [per-layer flow](The_Per_Layer_Flow_Test.md#n-per-layer-flow) does not converge (0.43 nats from the trained step at 16 steps with the wells live, 0.58 with them frozen; PMX's reads 0.42 and 0.39 and misses the criterion by less).
 
 **Caveats.** One seed per arm. The two runs do not share evaluation batches (PMX was resumed once), which the protocol later put at roughly $\pm 1.2\%$ of evaluation-sampling uncertainty on this gap, before any seed spread. The model is published as `semsimula-ladder-live-owt-d384-l2-none-norc-pm64-pmx16-sr2-fob`, in the first-vs-second-order collection.
 
@@ -129,7 +129,7 @@ Pre-registered 2026-10-22, after FO-b-PMX and before any further run. The block 
 | --- | --- | --- | ---: | --- |
 | MS1 | seed spread: SR2 rerun at seed 1 | seeds differ by under 2% | 65% | not yet scored; no seed-1 run filed |
 | MS2 | dose: pairs at K = 16 and K = 256 | the gap falls monotonically with K and is within the seed spread from K = 64 | 60% | scored once K = 256 is in; K = 256 not run; sub-calls at K = 16 and K = 2 scored (sections 9, 10) |
-| MS2′ | the mechanism along the dose (Cell 6b-15) | attractive wells rise with K in first order only | 55% | no verdict recorded |
+| MS2′ | the mechanism along the dose ([Cell 6b-15](Ladder_Notebook_Diagnostic_Cells.md#n-cell-6b-15)) | attractive wells rise with K in first order only | 55% | no verdict recorded |
 | MS3 | SR3-crit on PMX | within 2% of PMX | 55% | no result filed |
 | MS4 | the 2B pair with wells | first order stays within the seed spread of PMX at 2B | 50% | open; SR2-2B ran first instead (section 13) |
 | MS5 | a code corpus, four runs | a gap without wells on code, none with them | 45% | see `Code_Set_First_vs_Second_Order.md` |
@@ -142,7 +142,7 @@ Pre-registered 2026-10-22, after FO-b-PMX and before any further run. The block 
 
 Anchors: [p-pmx-k16](https://github.com/dimitarpg13/semsimula-paper/blob/0e3e3f22199a5595d86c15c39a27319746b55ae2/companion_notes/Depth_Ladder_and_Matched_Baseline_Protocol.md#p-pmx-k16), [p-fo-b-pmx-k16](https://github.com/dimitarpg13/semsimula-paper/blob/0e3e3f22199a5595d86c15c39a27319746b55ae2/companion_notes/Depth_Ladder_and_Matched_Baseline_Protocol.md#p-fo-b-pmx-k16).
 
-**The second-order arm (PMX-K16, 2026-10-23).** Settled 54.24: 7.0% better than SR2 and 0.7% better than PMX at 64 modes. The second-order model gains no more from 64 modes than from 16. It leans on its velocity about 60 times as much as PMX (Gate 1 +5,788%). Both K = 16 arms trained from step 0 at seed 0, so they share training and evaluation batches and are paired by step.
+**The second-order arm (PMX-K16, 2026-10-23).** Settled 54.24: 7.0% better than SR2 and 0.7% better than PMX at 64 modes. The second-order model gains no more from 64 modes than from 16. It leans on its velocity about 60 times as much as PMX ([Gate 1](../Refinement_Experiments_and_Variable_Step_Training.md#n-gates) +5,788%). Both K = 16 arms trained from step 0 at seed 0, so they share training and evaluation batches and are paired by step.
 
 **The first-order twin (FO-b-PM16-PMX16, 2026-10-24).** Settled 53.73: 0.93% better than PMX-K16 (paired by step over the last eight evaluations, 0.87% with spread 0.14%). It leads throughout training.
 
@@ -159,7 +159,7 @@ Anchors: [p-pmx-k16](https://github.com/dimitarpg13/semsimula-paper/blob/0e3e3f2
 | reading | registered threshold | FO-b-PM16-PMX16 | PMX-K16 | verdict (2026-10-24) |
 | --- | --- | --- | --- | --- |
 | M1, the wells reorganise | layer-0 attractive modes carry half the force, or 15 of 16 modes in use | 23% of the force; 12.7 / 9.5 modes | 4%; 11.0 / 13.6 | not fired |
-| M2, the pair force V_φ | removal cost at least 1.5 times PMX-K16's, beyond the noise | +3.60% (2.1 times) | +1.71% | fired |
+| M2, the pair force V_φ | [removal cost](Coupling_Removal_Costs_CD.md#n-removal-cost) at least 1.5 times PMX-K16's, beyond the noise | +3.60% (2.1 times) | +1.71% | fired |
 | M2, the context channels | the same rule, on xi_ctx_swap | +337% (1.01 times) | +334% | not fired |
 | M3, the landscape stiffens | V_θ stiffest-mode ω·Δt median at least 15% higher at either layer | 2.13 / 5.31 (layer 1 +16.7%) | 2.87 / 4.55 | fired, narrowly |
 | M4, the velocity was spare | the twin ties and none of M1 to M3 fires | | | does not apply (M2 and M3 fired) |
@@ -205,7 +205,7 @@ The crossover lies between no wells and two. The wells help first order about tw
 
 ## 11. Convergence order of the per-layer flow
 
-Recorded 2026-10-24 (descriptive, CPU), in the block after the K = 2 pair. The question: why does FLOW-R's per-layer flow converge by $N = 16$ substeps for the second-order models and for no first-order one? The candidate explanation was the integrator: the second-order step is second-order accurate, FO-b's is first order.
+Recorded 2026-10-24 (descriptive, CPU), in the block after the K = 2 pair. The question: why does [FLOW-R](The_Per_Layer_Flow_Test_on_Fresh_Batches.md)'s [per-layer flow](The_Per_Layer_Flow_Test.md#n-per-layer-flow) converge by $N = 16$ substeps for the second-order models and for no first-order one? The candidate explanation was the integrator: the second-order step is second-order accurate, FO-b's is first order.
 
 | observed order (k = 4 to 32 substeps) | at initialisation | trained |
 | --- | ---: | ---: |
@@ -240,7 +240,7 @@ Anchors: [p-gpt2-ts](https://github.com/dimitarpg13/semsimula-paper/blob/0e3e3f2
 | first order against second | +2.3% | −0.5% | |
 | FO-a (velocity reset between layers) | FO-TS 5.13 | | |
 
-**Reading, as recorded.** TinyStories reproduces the OpenWebText pattern at a smaller scale. Without wells, true first order trails second order (+2.3%, against +4.9% on OpenWebText); with two wells the gap closes (0.5% in first order's favour, against 1.6% on OpenWebText). As FO-b-OWT did, FO-b-TS leads early, falls behind (by step 5,000) and stays behind. The earlier TinyStories tie was FO-a's: FO-a keeps the stiff modes' rotation within each layer and ties; FO-b removes it too and trails. The protocol reads this as SR3-crit's result (the gain is the rotation) on a second corpus. The two wells learn nearly the same landscape as on OpenWebText (layer 0 repulsive, layer 1 attractive). With them, the second-order model leans heavily on its velocity on TinyStories too (Gate 1 +3,907%).
+**Reading, as recorded.** TinyStories reproduces the OpenWebText pattern at a smaller scale. Without wells, true first order trails second order (+2.3%, against +4.9% on OpenWebText); with two wells the gap closes (0.5% in first order's favour, against 1.6% on OpenWebText). As FO-b-OWT did, FO-b-TS leads early, falls behind (by step 5,000) and stays behind. The earlier TinyStories tie was FO-a's: FO-a keeps the stiff modes' rotation within each layer and ties; FO-b removes it too and trails. The protocol reads this as SR3-crit's result (the gain is the rotation) on a second corpus. The two wells learn nearly the same landscape as on OpenWebText (layer 0 repulsive, layer 1 attractive). With them, the second-order model leans heavily on its velocity on TinyStories too ([Gate 1](../Refinement_Experiments_and_Variable_Step_Training.md#n-gates) +3,907%).
 
 ## 13. The 2B runs: the TL calls as registered
 
@@ -249,7 +249,7 @@ Pre-registered 2026-10-22, before any 2B run; the block sits just before [p-sr2-
 | id | prediction | called |
 | --- | --- | ---: |
 | TL1 | the potential falls along the trained step for at least 99% of tokens at both layers, from snapshot 16,500 on, in all four arms | 80% |
-| TL2 | the per-layer flow penalty at N = 16 is larger at step 84,500 than at 32,500 in at least three of the four arms | 60% |
+| TL2 | the [per-layer flow](The_Per_Layer_Flow_Test.md#n-per-layer-flow) penalty at N = 16 is larger at step 84,500 than at 32,500 in at least three of the four arms | 60% |
 | TL3 | from 32,500 to 130,000 the first-order arm's penalty rises more than its twin's, in both pairs | 55% |
 | TL4 | the first-order arms' median direction cosine at layer 0 stays at least 0.95 at every snapshot | 70% |
 | TL5 | the decay-phase pattern holds at 2B: in both pairs the second-order arm gains more from 84,500 to 130,000 | 65% |
@@ -265,10 +265,10 @@ TL7 to TL10 (the number of modes in use and whether the wells start to remember 
 - The earlier TinyStories tie belongs to FO-a, which keeps the rotation inside each step.
 - The gain lies in the oscillation of the stiff modes, not in inertia as such (SR3-crit, SC3′ hit).
 - With wells the gap closes on both corpora, already at two wells. The wells help first order about twice as much at every $K$ measured.
-- Heavy reliance on the velocity does not mean the velocity is needed (Gate 1 +91% on PMX, +5,788% on PMX-K16, yet both are matched).
+- Heavy reliance on the velocity does not mean the velocity is needed ([Gate 1](../Refinement_Experiments_and_Variable_Step_Training.md#n-gates) +91% on PMX, +5,788% on PMX-K16, yet both are matched).
 - The first-order twins replace the velocity with more pair-force coupling and a stiffer layer-1 landscape (M2 and M3 fired at $K = 16$; the same signature at $K = 64$ and, stronger, at $K = 2$).
 - At this budget the wells are a positional potential, not a memory of content.
-- Second order's per-layer flow converges at a higher order than first order's.
+- Second order's [per-layer flow](The_Per_Layer_Flow_Test.md#n-per-layer-flow) converges at a higher order than first order's.
 
 **What is open:**
 

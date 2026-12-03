@@ -2,7 +2,7 @@
 
 **What this note is.** The pre-registration of PMX-K16-NP: the second-order model with sixteen Poisson-mode wells, PMX-K16, trained without the pair force $V_\varphi$. It is the fourth corner of order × pair force on the line with sixteen wells, and the second-order companion of [FO-b-PMX-K16-NP](Stage3e_FO_b_PMX_K16_Without_Pair_Force.md). The author added it to the plan on 2026-11-22 ([Conservative_Core_Productization_Plan.md](Conservative_Core_Productization_Plan.md), §6). Written 2026-11-24.
 
-**Status.** Trained 2026-11-28 to 29 on an A100 80 GB, from scratch, 32,500 steps; **settled 54.21**, 0.06% below PMX-K16 (§7). **The calls in §4 were confirmed by the author on 2026-11-24 and are binding.** PN1, PN2 and PN4 hit, PN3 misses by 0.03, PN5 misses (§7.2). On the CPU: conservative, and causal; the causality check flagged one float step in test 1, traced to a batch-wide fallback of the wells' eigensolver, not to information from later tokens; with the fallback made per matrix it reads CLEAN (§7.4). Published 2026-11-29 in the Gen 3 collection: [model card](https://huggingface.co/dimitarpg13/semsimula-ladder-live-owt-d384-l2-none-norc-nophi-pm16-pmx16-sr2).
+**Status.** Trained 2026-11-28 to 29 on an A100 80 GB, from scratch, 32,500 steps; **settled 54.21**, 0.06% below PMX-K16 (§7). **The calls in §4 were confirmed by the author on 2026-11-24 and are binding.** PN1, PN2 and PN4 hit, PN3 misses by 0.03, PN5 misses (§7.2). On the CPU: conservative, and causal; the [causality check](../depth_ladder/Causality_and_Conservativity_Checks.md#n-causality-check) flagged one float step in test 1, traced to a batch-wide fallback of the wells' eigensolver, not to information from later tokens; with the fallback made per matrix it reads CLEAN (§7.4). Published 2026-11-29 in the Gen 3 collection: [model card](https://huggingface.co/dimitarpg13/semsimula-ladder-live-owt-d384-l2-none-norc-nophi-pm16-pmx16-sr2).
 
 ---
 
@@ -137,7 +137,7 @@ Leave `FIRST_ORDER_OVERDAMPED` off and `SEED` at 0. Then run Cell 0 → 1 → 1b
   - `vtheta_omega_dt.py` (layer stiffness);
   - `pair_force_order_probe.py` (this arm's step readings, against the three other corners);
   - `recall_pathway_probe.py` (recall through the context channels, against PMX-K16);
-  - `refinement_flow_confirmation.py` (the per-layer flow and the kick share);
+  - `refinement_flow_confirmation.py` (the [per-layer flow](../depth_ladder/The_Per_Layer_Flow_Test.md#n-per-layer-flow) and the [kick share](../depth_ladder/The_Per_Layer_Flow_Test.md#n-kick-share));
   - the causality and conservativity checks (options `nophi`, `pm16`, `pmx16`, `sr2`).
 
 ## 7. Results
@@ -226,7 +226,7 @@ Run 2026-11-29 on the CPU after the template battery, one job at a time with a w
 - the output head is not the cause: given identical rows up to the cut, its product is bit-identical whatever the later rows hold. The state that enters it already differs by one float step;
 - the cause is in `cfc_baoab._psd_eig_desc`, which the exact wells (PMX) call. It diagonalises every token's well matrix in one batched SVD and, if any one fails to converge, recomputes the whole batch with `eigh`, which gives the same eigenpairs to rounding. On the flagged draw the SVD fails at batch element 795, sequence 1, position 283, after the cut; on the base window and the other two draws it does not fail.
 
-So a token after the cut decides which solver every token uses, and nothing else about it reaches earlier positions. The effect is one float step, and on scoring the leak tax is −7.5e-7 nats. It can occur in any PMX model, in training as well, wherever one matrix in a batch fails to converge. The same mechanism can couple the sequences of a batch; test 2 did not trigger it. The fallback was made per matrix on 2026-11-29: on a failure the batch is halved until each failing matrix is alone, and only those use `eigh`. Rerun, the causality check reads CLEAN on all three tests, future perturbation exactly 0 at every cut and draw ([L8_PMX_K16_NP_Wells_at_Depth.md](../depth_ladder/L8_PMX_K16_NP_Wells_at_Depth.md), §6). Trained runs are unaffected; the change acts only on a failure.
+So a token after the cut decides which solver every token uses, and nothing else about it reaches earlier positions. The effect is one float step, and on scoring the leak tax is −7.5e-7 nats. It can occur in any PMX model, in training as well, wherever one matrix in a batch fails to converge. The same mechanism can couple the sequences of a batch; test 2 did not trigger it. The fallback was made per matrix on 2026-11-29: on a failure the batch is halved until each failing matrix is alone, and only those use `eigh`. Rerun, the [causality check](../depth_ladder/Causality_and_Conservativity_Checks.md#n-causality-check) reads CLEAN on all three tests, future perturbation exactly 0 at every cut and draw ([L8_PMX_K16_NP_Wells_at_Depth.md](../depth_ladder/L8_PMX_K16_NP_Wells_at_Depth.md), §6). Trained runs are unaffected; the change acts only on a failure.
 
 Still to run, as FO-b-PMX-K16-NP had: `vtheta_omega_dt.py`, `pair_force_order_probe.py`, `recall_pathway_probe.py`, `refinement_flow_confirmation.py`, `pm_mode_usage.py` and `pm_static_landscape.py`.
 

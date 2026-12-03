@@ -37,17 +37,17 @@ What has been measured, as of this date:
 | --- | --- | ---: | ---: | --- |
 | SO-TS against FO-TS (FO-a), settled after a 3,000-step extension | TinyStories, 266M tokens | 5.16 | 5.13 | scored: Δ = −0.6%, inside the pre-registered ±3% |
 | SR2 against FO-b-OWT (FO-b), 32,500 steps | OpenWebText, 532.5M tokens | 58.32 | 61.16 | scored: Δ = **+4.9%**; FB2 (≥ +3%, called 60%) hit |
-| stiffness of the wells, median ω·Δt (Cell 6b-13), same pair | OpenWebText | 7.55 | 0.74 | descriptive: the first-order model builds wells ten times softer, with the same context horizons |
+| stiffness of the wells, median ω·Δt ([Cell 6b-13](depth_ladder/Ladder_Notebook_Diagnostic_Cells.md#n-cell-6b-13)), same pair | OpenWebText | 7.55 | 0.74 | descriptive: the first-order model builds wells ten times softer, with the same context horizons |
 | SR2 against SR3-crit (critical damping of the stiff modes, velocity between layers kept) | OpenWebText, 532.5M tokens | 58.32 | 63.28 (critically damped, second order) | scored: **+8.5%**, worse than FO-b; SC3′ (falls toward FO-b, called 25%) hit |
 | SR2 against the learned per-token damping ζ(h) | OpenWebText, 532.5M tokens | 58.32 | 59.29 (second order, moderately damped) | scored: +1.7%; the model adds damping and keeps the oscillation (protocol §5.13) |
 | PMX against FO-b-PMX (FO-b), 32,500 steps | OpenWebText, 532.5M tokens | 54.63 | 54.02 | scored: Δ = **−1.1%**, a tie; FBX1 (≥ +3%, called 60%) missed, FBX3 and FBX4 hit; both published in the [first-vs-second-order collection](https://huggingface.co/collections/dimitarpg13/semantic-simulation-gen-3-first-vs-second-order-6ad7681596d9a670c268b524) |
-| Gate 1, the velocity reset at inference on the trained second-order weights | both | +2% (SO-TS), +3.9% (SR2) | — | reliance, not need |
+| [Gate 1](Refinement_Experiments_and_Variable_Step_Training.md#n-gates), the velocity reset at inference on the trained second-order weights | both | +2% (SO-TS), +3.9% (SR2) | — | reliance, not need |
 
 Two further facts frame the discussion. First, the Stage-0 rule that predicted a first-order gap from anharmonic wells (ε ≥ 0.3) missed on its first trained test: FO-TS learns wells more anharmonic than SO-TS's (ε 4.5 against 2.6 at the output step) and matches it. Second, the FO-a model is robust to extra layers where the second-order one is not (Gate 2: +1% against +25% for one extra layer, +77% against +2,000% for six), while its standard refinement is worse (Gate 3 at N = 3: +48% against +24%), for a reason given in §3.
 
 ![Reliance against need: Gate 1 by arm, and the trained first-order twins against their second-order anchors](figures/future_second_order/fso_reliance_vs_need.png)
 
-*Panel A: how much each trained second-order model loses when its velocity is reset at inference (Cell 6b-7, Gate 1). Panel B: what a model trained first-order from scratch loses against its second-order twin, on the same evaluation batches, through training. Both pairs are scored. On TinyStories the first-order lead shrank through the decay to −0.6%. On OpenWebText the first-order model led until step 10,500, stalled, fell behind at step 11,000, held about 3% behind through the constant phase, and lost more ground in the decay: SR2 gained 0.196 nats from step 21,000 to 32,500, FO-b 0.175.*
+*Panel A: how much each trained second-order model loses when its velocity is reset at inference ([Cell 6b-7](depth_ladder/Ladder_Notebook_Diagnostic_Cells.md#n-cell-6b-7), Gate 1). Panel B: what a model trained first-order from scratch loses against its second-order twin, on the same evaluation batches, through training. Both pairs are scored. On TinyStories the first-order lead shrank through the decay to −0.6%. On OpenWebText the first-order model led until step 10,500, stalled, fell behind at step 11,000, held about 3% behind through the constant phase, and lost more ground in the decay: SR2 gained 0.196 nats from step 21,000 to 32,500, FO-b 0.175.*
 
 ---
 
@@ -159,9 +159,9 @@ The first-order-sufficiency chapter of the book and the corpus-statistics note b
 | --- | ---: | ---: |
 | settled perplexity | 58.32 | 61.16 |
 | context channels' decay rates α at the end of training | 0.386, 0.521, 0.887, 0.981, 0.995 | 0.357, 0.511, 0.888, 0.992, 0.982 |
-| stiffness of the wells, median ω·Δt at the endpoint (Cell 6b-13) | **7.55** | **0.74** |
+| stiffness of the wells, median ω·Δt at the endpoint ([Cell 6b-13](depth_ladder/Ladder_Notebook_Diagnostic_Cells.md#n-cell-6b-13)) | **7.55** | **0.74** |
 | share of stiff-mode readings past the explicit-integrator wall (2.0) | 99.7% | 18.4% |
-| share of the layer step carried by the kick rather than the exactly integrated quadratic (FLOW-R) | 0.37 (layer 0), 0.51 (layer 1) | 0.995, 0.967 |
+| share of the layer step carried by the kick rather than the exactly integrated quadratic ([FLOW-R](depth_ladder/The_Per_Layer_Flow_Test_on_Fresh_Batches.md)) | 0.37 (layer 0), 0.51 (layer 1) | 0.995, 0.967 |
 
 Same corpus, same schedule, and the same context horizons to within a few hundredths: the context side is not where the two models differ. **The difference is in the wells: trained first order, the model builds them about ten times softer**, and in layer 1 most retained modes have almost no stiffness at all; nearly all of its movement comes from the kick, so the exactly integrated stiff quadratic does almost nothing. This is what Proposition 2's re-reading predicts. A second-order layer can use a stiff well as a rotor: the phase turns, the distinctions between tokens survive, and the well becomes a precise feature. A first-order layer cannot afford a stiff well, because a stiff mode under a gradient flow collapses every token onto its minimum within the step. So the first-order model is pushed to soft wells and gives up the expressivity that stiff modes provide; on TinyStories that costs nothing measurable, on OpenWebText 4.9%. (FO-TS on TinyStories built softer wells than SO-TS as well, ω·Δt 5.7 against 6.7, a far smaller difference, at no cost in perplexity.)
 
@@ -169,7 +169,7 @@ The corpus prediction stands open: the gap should grow on code and on any corpus
 
 **SR3-crit confirms the mechanism inside one corpus.** Critical damping keeps the velocity between layers and turns every stiff mode into a contraction (a critically damped mode returns monotonically, with no overshoot). By this account it should lose what FO-b loses, and it does, more so:
 
-| model | stiff modes | velocity between layers | settled | ω·Δt at the endpoint | per-layer flow, penalty at N = 16 |
+| model | stiff modes | velocity between layers | settled | ω·Δt at the endpoint | [per-layer flow](depth_ladder/The_Per_Layer_Flow_Test.md#n-per-layer-flow), penalty at N = 16 |
 | --- | --- | --- | ---: | ---: | ---: |
 | SR2 | lightly damped, oscillating (ζ ≈ 0.03) | yes | **58.32** | 7.55 | 0.104, converged |
 | FO-b | relaxed by a gradient flow | none | 61.16 | 0.74 | 0.904, not converging |
@@ -183,7 +183,7 @@ The corpus prediction stands open: the gap should grow on code and on any corpus
 
 ### A corollary on refinement
 
-A step from rest moves a token by about $(dt^2 / 2m) f$. So $N$ steps of length $T / N$, each from rest, move it by about $T^2 / (2 m N)$ in total: the distance covered shrinks with $N$. FO-a is therefore not a discretisation of any one flow, and its Gate 3 (+48% at N = 3) measures that mismatch, not whether the model can refine. FO-b ties its mobility to the trained step, so $N$ substeps cover one gradient flow; that was prediction FB4 of the protocol (refinement at N = 3 at most +10%, against SR2's +50%). **It missed on OpenWebText, on both tests.** The standard refinement costs +19.5% at N = 3 (half of SR2's +50%), and the per-layer flow does not converge: it sits about 0.9 nats above the trained step and moves 0.048 nats between N = 12 and 16, where SR2's converges to 0.104. The reason is the step itself: one FO-b step is first order in the step size (one explicit gradient step), so at the trained Δt = 4 it is far from the continuous flow, and the model learned to use the coarse map. Removing inertia makes extra layers harmless (one more layer costs +0.6% against SR2's +35%) but does not make the stack refinement-ready. Of the models measured, only SR2's second-order step is a close sample of a convergent per-layer flow.
+A step from rest moves a token by about $(dt^2 / 2m) f$. So $N$ steps of length $T / N$, each from rest, move it by about $T^2 / (2 m N)$ in total: the distance covered shrinks with $N$. FO-a is therefore not a discretisation of any one flow, and its [Gate 3](Refinement_Experiments_and_Variable_Step_Training.md#n-gates) (+48% at N = 3) measures that mismatch, not whether the model can refine. FO-b ties its mobility to the trained step, so $N$ substeps cover one gradient flow; that was prediction FB4 of the protocol (refinement at N = 3 at most +10%, against SR2's +50%). **It missed on OpenWebText, on both tests.** The standard refinement costs +19.5% at N = 3 (half of SR2's +50%), and the [per-layer flow](depth_ladder/The_Per_Layer_Flow_Test.md#n-per-layer-flow) does not converge: it sits about 0.9 nats above the trained step and moves 0.048 nats between N = 12 and 16, where SR2's converges to 0.104. The reason is the step itself: one FO-b step is first order in the step size (one explicit gradient step), so at the trained Δt = 4 it is far from the continuous flow, and the model learned to use the coarse map. Removing inertia makes extra layers harmless (one more layer costs +0.6% against SR2's +35%) but does not make the stack refinement-ready. Of the models measured, only SR2's second-order step is a close sample of a convergent per-layer flow.
 
 ---
 
@@ -226,8 +226,8 @@ The first version of this section read the conservative core as overdamped becau
 | mass and damping | two parameters | one, the mobility μ = 1 / (m γ) |
 | the learned mass (semantic mass) | inertia per token | mobility per token: how far a token moves per unit force |
 | position-dependent damping γ(h), the roadmap item | a mechanism | position-dependent mobility μ(h), the same roadmap item renamed |
-| depth as time | fragile: extra layers overshoot (Gate 2) | robust: a flow with a Lyapunov function, the potential itself, which decreases along it at fixed context |
-| refinement | a coarse sample of a convergent per-layer flow (SR2) | the same, and predicted cleaner (FB4) |
+| depth as time | fragile: extra layers overshoot ([Gate 2](Refinement_Experiments_and_Variable_Step_Training.md#n-gates)) | robust: a flow with a Lyapunov function, the potential itself, which decreases along it at fixed context |
+| refinement | a coarse sample of a convergent [per-layer flow](depth_ladder/The_Per_Layer_Flow_Test.md#n-per-layer-flow) (SR2) | the same, and predicted cleaner (FB4) |
 | inference cost | position and velocity, a friction step | position only; cheaper and simpler |
 
 What does not change: the potentials, the context channels, conservativity, causality, the coupling order (register read ≻ exchange field ≻ V_φ), the per-layer flow finding, and the stiffness problem. A stiff gradient flow still needs exact relaxation of its stiff modes, which is exactly what FO-b does; the CfC idea survives, the oscillation does not.
@@ -244,7 +244,7 @@ The Fock arms add, on top of the conservative core's correlated forces, the stro
 
 The register bank persists across layers; the reverse channel injects it into tokens at every layer; the exchange field is a cross-token force. All three correlate successive forces in depth, on top of the shared V_θ bank that already does so in the conservative core (item 2 of §4), which is the condition under which momentum across layers can help. The reliance measurements agree with that reading: the velocity reset costs the conservative SR2 +3.9%, the Fock arms +33% to +55%, and XRB-F, the arm with a cross-token field and no register read to replace it, +113%.
 
-But reliance is not need. Any state variable present during training can be loaded with information, whether or not a first-order model could have put the same information in the position. The one case with both readings, SR2 on TinyStories, went from +2% reliance to zero need. And a large Gate 1 can be an integrator artefact rather than a sign of correlated forces: F3.1, with no register path to the tokens, reads +34%, ten times SR2's, with the same forces and the same γ. G2 and G3′ on the F3.1 integrator read the same +33–34%, so at L = 2 the Fock mechanism added no reliance on top of the integrator's. That leaves the exchange field's +113% as the one reading the integrator does not explain.
+But reliance is not need. Any state variable present during training can be loaded with information, whether or not a first-order model could have put the same information in the position. The one case with both readings, SR2 on TinyStories, went from +2% reliance to zero need. And a large [Gate 1](Refinement_Experiments_and_Variable_Step_Training.md#n-gates) can be an integrator artefact rather than a sign of correlated forces: F3.1, with no register path to the tokens, reads +34%, ten times SR2's, with the same forces and the same γ. G2 and G3′ on the F3.1 integrator read the same +33–34%, so at L = 2 the Fock mechanism added no reliance on top of the integrator's. That leaves the exchange field's +113% as the one reading the integrator does not explain.
 
 Three outcomes, and what each would mean:
 
@@ -262,7 +262,7 @@ The Poisson-mode registers (PM1, PMX) add memory wells to the potential: attract
 
 **The capture argument.** A gradient flow is always captured by a well it enters. A token with inertia passes through a well if its kinetic energy exceeds the well's depth. If the task sometimes needs a token to approach a memory and not be bound by it, the second-order model has that option and the first-order model does not; the first-order model would have to make the well shallower for everyone, or move it.
 
-**What the measurements say so far.** PMX at its step-8,000 probe showed a momentum lock at the layer-1 wells, +30,600% on Gate 1: the step balanced the incoming velocity against the wells' pull. By the end of training that reliance had fallen to +91%, so exact integration removed most of it. Under FO-a its trained weights lose ×1.82, under FO-b ×4.1, far more than SR2's ×1.03 and ×1.33: PMX's trained weights lean on inertia more than any arm on the SR2 base. None of that is need. FO-b-PMX, pre-registered with predictions FBX1–FBX4 (a gap of at least 3% called at 60%), measures need.
+**What the measurements say so far.** PMX at its step-8,000 probe showed a momentum lock at the layer-1 wells, +30,600% on [Gate 1](Refinement_Experiments_and_Variable_Step_Training.md#n-gates): the step balanced the incoming velocity against the wells' pull. By the end of training that reliance had fallen to +91%, so exact integration removed most of it. Under FO-a its trained weights lose ×1.82, under FO-b ×4.1, far more than SR2's ×1.03 and ×1.33: PMX's trained weights lean on inertia more than any arm on the SR2 base. None of that is need. FO-b-PMX, pre-registered with predictions FBX1–FBX4 (a gap of at least 3% called at 60%), measures need.
 
 **A first-order well model is a known object.** With the wells integrated by a gradient flow, PMX becomes a context-conditioned Hopfield network with dynamic, decaying memories: tokens relax toward the memories placed by past tokens. That is a legible position in the literature, and the exact relaxation of indefinite modes (a negative stiffness grows as $e^{\mu |\kappa| t}$ over the step) is what makes it well-posed. One risk is pre-registered as FBX4: the unstable well directions that the damped oscillator contains may grow unchecked without inertia.
 
@@ -293,12 +293,12 @@ The first two are the **implicit memory** of a second-order step. They remember 
 - The gap closes with the wells: +4.9% without them, −1.1% with them. The wells help the first-order model twice as much (11.7% against 6.3%), as substitution predicts: it lacked a memory, the second-order model had one.
 - The gain on the core was the rotation (SR3-crit), the within-step part of the implicit memory.
 - Reliance is not need: resetting the velocity costs PMX +91% and SR2 +3.9%, yet PMX's first-order twin matches it.
-- The first-order model built its memory from attractive wells (Cell 6b-15): 64% and 61% of its depths are positive, medians +0.03 and +0.07, where PMX's are balanced (50%, 48%; medians at zero) with a repulsive tail at layer 1 twice as deep. A gradient flow is captured by every attractive well it enters; a token with inertia can pass through, and PMX uses repulsive wells as much as attractive ones. The half-lives are the same (medians 8.4 and 9.1 tokens): the two models remember over the same horizons and differ in how the memory acts.
+- The first-order model built its memory from attractive wells ([Cell 6b-15](depth_ladder/Ladder_Notebook_Diagnostic_Cells.md#n-cell-6b-15)): 64% and 61% of its depths are positive, medians +0.03 and +0.07, where PMX's are balanced (50%, 48%; medians at zero) with a repulsive tail at layer 1 twice as deep. A gradient flow is captured by every attractive well it enters; a token with inertia can pass through, and PMX uses repulsive wells as much as attractive ones. The half-lives are the same (medians 8.4 and 9.1 tokens): the two models remember over the same horizons and differ in how the memory acts.
 - The explicit memory frees the model from the momentum lock: one extra layer costs FO-b-PMX +0.3% and PMX +956%; refinement at three steps 0.67 nats against 1.10.
 
 ![The evidence: order against wells, reliance against need, the gap through training](figures/memory_substitution/ms_substitution_evidence.png)
 
-*A. Settled perplexity of the second-order models and their first-order twins, without and with the wells. B. The cost of resetting the velocity at inference (Gate 1). C. The first-order model against its second-order twin through training, on both bases; the shaded region is the learning-rate decay.*
+*A. Settled perplexity of the second-order models and their first-order twins, without and with the wells. B. The cost of resetting the velocity at inference ([Gate 1](Refinement_Experiments_and_Variable_Step_Training.md#n-gates)). C. The first-order model against its second-order twin through training, on both bases; the shaded region is the learning-rate decay.*
 
 ![The trained wells of PMX and FO-b-PMX](figures/memory_substitution/ms_wells_compare.png)
 
@@ -314,7 +314,7 @@ The first two are the **implicit memory** of a second-order step. They remember 
 | --- | --- | --- | ---: |
 | MS1 | the seed spread (SR2, seed 1) | below 2% | 65% |
 | MS2 | dose-response: pairs at K = 16 and 256 modes, against K = 0 and 64 | the gap falls with K and is within the seed spread from K = 64 | 60% |
-| MS2′ | Cell 6b-15 along the dose | the first-order arm's wells grow more attractive and carry more force as K rises | 55% |
+| MS2′ | [Cell 6b-15](depth_ladder/Ladder_Notebook_Diagnostic_Cells.md#n-cell-6b-15) along the dose | the first-order arm's wells grow more attractive and carry more force as K rises | 55% |
 | MS3 | SR3-crit on PMX | within 2% of PMX (it cost 8.5% without wells) | 55% |
 | MS4 | the 2B pair with wells | the tie holds at 2B tokens | 50% |
 | MS5 | a code corpus, with and without wells | a gap without wells, none with them | 45% |
@@ -332,7 +332,7 @@ The first two are the **implicit memory** of a second-order step. They remember 
 
 **Geodesics, after FO-b-OWT and SR3-crit.** On OpenWebText the conservative core is not only inertial: its advantage comes from the lightly damped, oscillating motion of the stiff modes, the regime in which tokens' paths are damped Jacobi geodesics in the original sense. The geodesic chapter keeps its object there, and the rotation reading of §3 gives it a job: a geodesic through a stiff well is a rotation that keeps tokens distinct. The paragraphs below describe what would replace geodesics in an overdamped regime; they apply to TinyStories if FO-b-TS comes out level, and to any token a learned γ(h) moves to the overdamped end.
 
-A geodesic is the natural path of an inertial particle. In the overdamped regime the natural path is the steepest-descent line of the layer's potential in the metric set by the mobility, $\dot{h} = -M^{-1} \nabla V$ with $M$ the mass (or inverse-mobility) tensor. The two coincide only in special cases. So the geodesic residual of the book's Riemannian chapter and E1 ("is the layer step a damped V_θ geodesic?") measured the distance to a reference curve the overdamped model does not follow. Their first-order successor already exists: the per-layer flow test, which measures the distance from the trained step to the V_θ gradient flow, and which SR2 passes on both corpora (a limit 0.104 nats above the trained step on OpenWebText, 0.097 on TinyStories).
+A geodesic is the natural path of an inertial particle. In the overdamped regime the natural path is the steepest-descent line of the layer's potential in the metric set by the mobility, $\dot{h} = -M^{-1} \nabla V$ with $M$ the mass (or inverse-mobility) tensor. The two coincide only in special cases. So the geodesic residual of the book's Riemannian chapter and E1 ("is the layer step a damped V_θ geodesic?") measured the distance to a reference curve the overdamped model does not follow. Their first-order successor already exists: the [per-layer flow](depth_ladder/The_Per_Layer_Flow_Test.md#n-per-layer-flow) test, which measures the distance from the trained step to the V_θ gradient flow, and which SR2 passes on both corpora (a limit 0.104 nats above the trained step on OpenWebText, 0.097 on TinyStories).
 
 What survives: the metric, with a changed role. The learned mass becomes the metric of a Riemannian gradient flow, and the curvature along a trajectory is set by the Hessian of the potential, which is the anharmonic-fraction measurement M1. The Riemannian chapter keeps its mathematics and gains a second reference curve. For the Fock arms, if G3′ turns out to need inertia (§6), the geodesic reading keeps its original object there.
 
@@ -401,7 +401,7 @@ The scope line for the claim as it stands: at 0.5B tokens, L = 2, d = 384, one s
 - [The Overdamped Limit and the Position of the Second-Order Lagrangian Framework](The_Overdamped_Limit_and_The_Position_of_The_2nd_Order_Lagrangian_Framework.md): the formal reduction from the Newton equation to the gradient flow, and the mobility.
 - [Corpus Statistics and the First- vs Second-Order Well Gap](Corpus_Statistics_and_the_First_vs_Second_Order_Well_Gap.md): the master inequality and the three corpus channels, now read as a bound on trajectories under a fixed potential.
 - [First-Order vs Second-Order Dynamical Systems](First_Order_vs_Second_Order_Dynamical_Systems.md) and [Replacing the Conservative Mechanism of SPLM with First Order](Replacing_The_Conservative_Mechanism_of_SPLM_with_First_Order.md): the Gen 1 first-order work and its null.
-- [Composing Single-Layer Inferences: Flow or Maps](Composing_Single_Layer_Inferences_Flow_or_Maps.md): Cell 6b-7's gates and the per-layer flow.
+- [Composing Single-Layer Inferences: Flow or Maps](Composing_Single_Layer_Inferences_Flow_or_Maps.md): [Cell 6b-7](depth_ladder/Ladder_Notebook_Diagnostic_Cells.md#n-cell-6b-7)'s gates and the [per-layer flow](depth_ladder/The_Per_Layer_Flow_Test.md#n-per-layer-flow).
 - [Exact Integration of Poisson-Mode Wells (PMX)](Exact_Integration_of_Poisson_Mode_Wells_PMX.md) and [Poisson-Mode Registers (PM1)](Poisson_Mode_Registers_PM1.md): the well models.
 - [Exploiting the Riemannian Geometry of Conservative Language Models](Exploiting_the_Riemannian_geometry_of_conservative_language_models.md) and [Damped Riemannian Geodesics in the SPLM Family](Damped_Riemannian_Geodesics_in_the_SPLM_family-Comparative_Analysis.md): the geodesic programme whose reference curve this note re-scopes.
 - [Depth Ladder and Matched Baseline Protocol](depth_ladder/First_vs_Second_Order_Series.md), §5.13: the FO series' pre-registrations (FO-a, FO-b, FO-b-PMX), amendments and scored results.

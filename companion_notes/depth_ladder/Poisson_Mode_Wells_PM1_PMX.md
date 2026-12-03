@@ -19,9 +19,9 @@
 - **The comparison arms.** F3.1 is the two-layer ($L = 2$) conservative-only configuration (no reverse channel; the pair potential $V_\phi$ and the context field $\xi$ trained with live gradients), settled at 57.76. G2 is F3.1 plus slot registers read through the Fock reverse channel, settled at 53.12. SR2 is F3.1 with the stiff part of the single-token potential $V_\theta$ integrated by an exact damped flow (§5.19), settled at 58.32.
 - **Settled PPL** is the mean validation perplexity of the last three evaluations.
 - **A probe** stops training at step 8,000 and scores it against a gate fixed in advance. A passing probe continues from its own checkpoint, so the stop costs nothing.
-- **The refinement gates** (Cell 6b-7). Gate 1 resets the velocity entering each layer. Gate 2 adds steps at the trained step size. Gate 3 takes $N$ steps over the same total time, so each step is smaller. The trained model is $N = 2$. A penalty is given in percent of PPL, or in nats as $\ln(\mathrm{PPL_N} / \mathrm{PPL_2})$.
-- **The per-layer flow** is the refinement mode in which the context and the LayerNorm projection are held once per layer (FLOW-R, §5.19). It converges by FLOW-R's criterion if the penalties at 16 and 12 steps differ by at most 0.01 nats and those at 12 and 8 by at most 0.02.
-- **The kick share** is the part of a layer step applied as an explicit kick rather than inside the exact flow.
+- **The refinement gates** ([Cell 6b-7](Ladder_Notebook_Diagnostic_Cells.md#n-cell-6b-7)). [Gate 1](../Refinement_Experiments_and_Variable_Step_Training.md#n-gates) resets the velocity entering each layer. Gate 2 adds steps at the trained step size. Gate 3 takes $N$ steps over the same total time, so each step is smaller. The trained model is $N = 2$. A penalty is given in percent of PPL, or in nats as $\ln(\mathrm{PPL_N} / \mathrm{PPL_2})$.
+- **The [per-layer flow](The_Per_Layer_Flow_Test.md#n-per-layer-flow)** is the refinement mode in which the context and the LayerNorm projection are held once per layer ([FLOW-R](The_Per_Layer_Flow_Test_on_Fresh_Batches.md), §5.19). It converges by FLOW-R's criterion if the penalties at 16 and 12 steps differ by at most 0.01 nats and those at 12 and 8 by at most 0.02.
+- **The [kick share](The_Per_Layer_Flow_Test.md#n-kick-share)** is the part of a layer step applied as an explicit kick rather than inside the exact flow.
 
 ## 2. The mechanism
 
@@ -55,7 +55,7 @@
 
 **Probe scored, 2026-10-06: 79.78, perplexity PASS, clip MISS on the letter.** PM1 was below G2 at every evaluation from step 3,000 on, which no prediction anticipated. The pm_ group's pre-clip norm was 0.4 or more on 77% of logged steps, a steady throttle with no divergence. The author chose a fresh arm with the clip at 1.0, with its own probe.
 
-**Clip 1.0, scored 2026-10-07: 81.67, so the 0.3 arm continues.** PC1 (clip hits under 5%) HIT; PC2 (81.4 or lower) MISS by 0.27 PPL; PC3 (78.2 or lower) MISS. Clip 1.0 trailed at every evaluation from step 2,000, by 1.4–4.4%. The reading: under AdamW a constant rescaling cancels in the update, so the 0.3 clip was not a learning-rate cut; it made every step's pm_ gradient count equally. Cell 6b-15 (tuning diagnostics) then flagged no knob on either checkpoint. Both showed the same picture: PM1 acts at layer 1, with attractive wells whose force is 5–6 times the conservative force, and has switched itself off at layer 0.
+**Clip 1.0, scored 2026-10-07: 81.67, so the 0.3 arm continues.** PC1 (clip hits under 5%) HIT; PC2 (81.4 or lower) MISS by 0.27 PPL; PC3 (78.2 or lower) MISS. Clip 1.0 trailed at every evaluation from step 2,000, by 1.4–4.4%. The reading: under AdamW a constant rescaling cancels in the update, so the 0.3 clip was not a learning-rate cut; it made every step's pm_ gradient count equally. [Cell 6b-15](Ladder_Notebook_Diagnostic_Cells.md#n-cell-6b-15) (tuning diagnostics) then flagged no knob on either checkpoint. Both showed the same picture: PM1 acts at layer 1, with attractive wells whose force is 5–6 times the conservative force, and has switched itself off at layer 0.
 
 **Full run scored, 2026-10-08** ([protocol, `p-pm1`](https://github.com/dimitarpg13/semsimula-paper/blob/0e3e3f22199a5595d86c15c39a27319746b55ae2/companion_notes/Depth_Ladder_and_Matched_Baseline_Protocol.md#p-pm1)):
 
@@ -71,7 +71,7 @@
 | — | settled at least 1% better than F3.1 | 50% | HIT (−4.5%) |
 | — | settled between G2 and F3.1 | 45% | HIT |
 | PC4 | settled below G2's 53.12 | 50% | MISS (+3.9%) |
-| RR-PM1 | Gate 3 at N = 3 at or below F3.1's +143% | 60% | MISS (+149%) |
+| RR-PM1 | [Gate 3](../Refinement_Experiments_and_Variable_Step_Training.md#n-gates) at N = 3 at or below F3.1's +143% | 60% | MISS (+149%) |
 | RR-PM2 | Gate 3 at N = 3 below +600% | 85% | HIT |
 | — | most trained depths positive | 60% | HIT on the letter (57%) |
 | — | repetition: Spearman above 0.5 | 55% | MISS (+0.086) |
@@ -93,9 +93,9 @@ A CPU diagnostic (not pre-registered) scaled the trained well depths by a factor
 
 ## 5. PM1-cap
 
-**Mechanism.** Each well's effective depth is $c \tanh(a_{\mathrm{raw}} / c)$, so its size stays below $c$, and the force stays an exact gradient. The cap was $c = 0.3$, which leaves the median layer-1 well almost intact (0.24 to 0.20) and bounds the tails. A post-hoc preview on PM1's weights removed the momentum lock (Gate 1 at $-19\%$) at a 65% perplexity cost (88.53).
+**Mechanism.** Each well's effective depth is $c \tanh(a_{\mathrm{raw}} / c)$, so its size stays below $c$, and the force stays an exact gradient. The cap was $c = 0.3$, which leaves the median layer-1 well almost intact (0.24 to 0.20) and bounds the tails. A post-hoc preview on PM1's weights removed the momentum lock ([Gate 1](../Refinement_Experiments_and_Variable_Step_Training.md#n-gates) at $-19\%$) at a 65% perplexity cost (88.53).
 
-**First registration superseded** (2026-10-09, before the run, author's decision). Its calls CAP0–CAP6 were never scored. FLOW-C and FLOW-R had shown that the per-layer flow converges on SR2 but not on F3.1's split step, so a capped arm on F3.1 could not become refinement-ready. The arm moved to the SR2 base, and its memory gain is read against SR2.
+**First registration superseded** (2026-10-09, before the run, author's decision). Its calls CAP0–CAP6 were never scored. [FLOW-C](The_Per_Layer_Flow_Test.md) and [FLOW-R](The_Per_Layer_Flow_Test_on_Fresh_Batches.md) had shown that the [per-layer flow](The_Per_Layer_Flow_Test.md#n-per-layer-flow) converges on SR2 but not on F3.1's split step, so a capped arm on F3.1 could not become refinement-ready. The arm moved to the SR2 base, and its memory gain is read against SR2.
 
 **Probe scored, 2026-10-10: 92.89, the gate stops the arm.** The gate was 90.1 or lower against SR2's 92.93. The capped arm tracked SR2 within 1% at every evaluation. CS0 (84.0 or lower) MISS; CS1–CS6 not scored, since no full run happened.
 
@@ -112,9 +112,9 @@ A CPU diagnostic (not pre-registered) scaled the trained well depths by a factor
 
 **Design.** A check on PM1's weights found the wells' curvature stiff (median $\omega \Delta t$ 2.10 for its isotropic part) and well described by a quadratic (4.7% of the force missed). PMX takes that quadratic at the start of each step and folds it into SR2's exact low-rank flow, which can handle negative curvature too. The kick keeps only the remainder. The forward value of every force is unchanged; only the integration differs. There is no depth cap.
 
-**Amendment, `pmx16`** (2026-10-10, before any data). The first launch ran above 26 s per step and was stopped. cuSOLVER's batched eigensolvers handle matrices only up to 32 by 32, and PMX's were 80 by 80. The fix keeps every well's force and isotropic curvature in the flow, plus the rank part of each token's 16 strongest wells (32 wide in all). That misses 13.2% of the force at the kick point. On PM1's weights the layer-1 kick share fell to 0.119 (explicit wells 0.938). The probe launched at 2.92 s per step.
+**Amendment, `pmx16`** (2026-10-10, before any data). The first launch ran above 26 s per step and was stopped. cuSOLVER's batched eigensolvers handle matrices only up to 32 by 32, and PMX's were 80 by 80. The fix keeps every well's force and isotropic curvature in the flow, plus the rank part of each token's 16 strongest wells (32 wide in all). That misses 13.2% of the force at the kick point. On PM1's weights the layer-1 [kick share](The_Per_Layer_Flow_Test.md#n-kick-share) fell to 0.119 (explicit wells 0.938). The probe launched at 2.92 s per step.
 
-**Probe scored, 2026-10-11: 79.43, the gate passes** (90.1 or lower). PMX tracked PM1 within 1.2% at every evaluation. Integrating the deep wells exactly kept the memory gain that the cap erased. At the probe, Gate 1 was +30,600%.
+**Probe scored, 2026-10-11: 79.43, the gate passes** (90.1 or lower). PMX tracked PM1 within 1.2% at every evaluation. Integrating the deep wells exactly kept the memory gain that the cap erased. At the probe, [Gate 1](../Refinement_Experiments_and_Variable_Step_Training.md#n-gates) was +30,600%.
 
 **Full run scored, 2026-10-11** ([protocol, `p-pmx`](https://github.com/dimitarpg13/semsimula-paper/blob/0e3e3f22199a5595d86c15c39a27319746b55ae2/companion_notes/Depth_Ladder_and_Matched_Baseline_Protocol.md#p-pmx)), best checkpoint at step 30,500:
 
@@ -124,10 +124,10 @@ A CPU diagnostic (not pre-registered) scaled the trained well depths by a factor
 | CX1 | settled at or below 57.74 (1% better than SR2) | 55% | HIT (54.63) |
 | CX1′ | settled at or below PM1's 55.17 | 30% | HIT (54.63) |
 | CX2 | Gate 3 at N = 3 at or below SR2's 0.405 nats | 40% | MISS (1.097) |
-| CX3 | the per-layer flow converges (FLOW-R criterion) | 50% | MISS on the letter (0.029 against 0.02) |
+| CX3 | the [per-layer flow](The_Per_Layer_Flow_Test.md#n-per-layer-flow) converges ([FLOW-R](The_Per_Layer_Flow_Test_on_Fresh_Batches.md) criterion) | 50% | MISS on the letter (0.029 against 0.02) |
 | CX3′ | its limit within 0.25 nats of the trained step | 40% | MISS (0.387) |
 | CX4 | Gate 1 at or below +100% | 60% | HIT (+91%) |
-| CX5 | the conservativity test passes | 90% | HIT |
+| CX5 | the [conservativity test](Causality_and_Conservativity_Checks.md#n-conservativity-test) passes | 90% | HIT |
 | CX6 | layer-1 kick share at most 0.3 | 75% | HIT (0.288) |
 | RT1 | Gate 3 at N = 3 falls from the probe's 0.584 | — | MISS (rises to 1.097) |
 
@@ -148,4 +148,4 @@ The flow does reach a limit between 12 and 16 steps, more slowly than SR2's, whi
 - **The clip-1.0 continuation.** After PC4 missed, a queued conditional sent the clip-1.0 arm on from its step-8,000 checkpoint, before the seed pair. §5.15 does not record its result.
 - **SR3 on PMX.** Its old rationale (the momentum lock) is gone. It is re-aimed at settling, to be re-registered after CX3.
 - **Candidates, not scheduled:** a clip group of its own for pm_depth; an initial half-life range of 4–32 tokens; removing the layer-0 depths; PMX at layer 1 only; 8 wells in the eigensolve; the sampled Poisson variant.
-- **Related:** the removal costs of the wells and $V_\phi$ (§5.20, [Coupling_Removal_Costs_CD.md](Coupling_Removal_Costs_CD.md)) withdrew PM1's reading that "the wells have taken over $V_\phi$'s role".
+- **Related:** the [removal costs](Coupling_Removal_Costs_CD.md#n-removal-cost) of the wells and $V_\phi$ (§5.20, [Coupling_Removal_Costs_CD.md](Coupling_Removal_Costs_CD.md)) withdrew PM1's reading that "the wells have taken over $V_\phi$'s role".

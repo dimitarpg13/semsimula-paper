@@ -59,7 +59,7 @@ $$
 \rho_M = 1 - \frac{c_{\mathrm{field}}(M)}{c_{\mathrm{off}}}
 $$
 
-is the fraction of the removal cost the field recovers.
+is the fraction of the [removal cost](../depth_ladder/Coupling_Removal_Costs_CD.md#n-removal-cost) the field recovers.
 
 **Copy-split categories.** Each target token is labelled: *first occurrence* (it does not occur earlier in the window), *induction* (the pair of the current token and the target occurred earlier), or *repeat* (it occurred earlier, but not as an induction pair).
 
@@ -100,7 +100,7 @@ The uniform average scores within 0.01 of the EMA everywhere. The remaining cost
 
 ![rho against M](../figures/mean_field_probe_a/pa_rho.png)
 
-*Figure 1. The fraction of the pair force's removal cost the field recovers, against the number of components. Solid: the causal field; dashed: the context-free control. In every model but FO-b-PMX-K16 the two lines lie close, at least from M = 4.*
+*Figure 1. The fraction of the pair force's [removal cost](../depth_ladder/Coupling_Removal_Costs_CD.md#n-removal-cost) the field recovers, against the number of components. Solid: the causal field; dashed: the context-free control. In every model but FO-b-PMX-K16 the two lines lie close, at least from M = 4.*
 
 **Force fidelity (EMA, $M = 8$; median cosine, layer 0 and layer 1).**
 - F3.1: 0.990 and 0.997.
@@ -143,7 +143,7 @@ Confirmed by the author 2026-11-21 (A1 to A5); A0 was proposed only. Scored as w
 
 ## 6. Analysis
 
-**The pair force acts mostly as a function of the token's own state.** On F3.1 the context-free landscape $U_\ell$, with one centre, recovers 94.5% of the removal cost, and the causal field adds nothing to it at any $M$. On SO-CODE and SR2 the context adds less than 0.01 to $\rho_8$, and at most 0.03 at any $M$. This goes beyond the recall test's finding that the pair force does no addressing: in these models, which earlier tokens are near hardly matters to the force a token feels. It is close to a fixed landscape in the state space, the same kind of object as the wells and the context potential $V_\theta$, only with $V_\varphi$'s inverse-distance shape. The router, the 16 gathered sources and the sequence dimension do almost none of the work they are paid for.
+**The pair force acts mostly as a function of the token's own state.** On F3.1 the context-free landscape $U_\ell$, with one centre, recovers 94.5% of the [removal cost](../depth_ladder/Coupling_Removal_Costs_CD.md#n-removal-cost), and the causal field adds nothing to it at any $M$. On SO-CODE and SR2 the context adds less than 0.01 to $\rho_8$, and at most 0.03 at any $M$. This goes beyond the recall test's finding that the pair force does no addressing: in these models, which earlier tokens are near hardly matters to the force a token feels. It is close to a fixed landscape in the state space, the same kind of object as the wells and the context potential $V_\theta$, only with $V_\varphi$'s inverse-distance shape. The router, the 16 gathered sources and the sequence dimension do almost none of the work they are paid for.
 
 **The part that depends on context is small and sits on induction tokens.** What no field recovers is 4% of the removal cost on F3.1, 8% on SO-CODE, 26% on FO-b-PMX-K16 and 42% on SR2. On code it falls entirely on induction tokens, and the context-free control leaves the same remainder (induction share 1.01 at $M = 8$). The causal field's context does not capture it either. It is the part that needs one specific earlier token, the job the programme assigns to the particle store of the templates line ([Mean_Field_PARFLM_Programme.md](../Mean_Field_PARFLM_Programme.md), §7). On code the router selects the earlier occurrence two to three times as often as chance, against 1.3 times on OpenWebText ([Pair_Force_Recall_Split_FO_b_PMX_K16.md](../productization/Pair_Force_Recall_Split_FO_b_PMX_K16.md)).
 

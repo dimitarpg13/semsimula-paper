@@ -153,7 +153,7 @@ Reading 3 is the closest to a converged figure, but it runs the model outside it
 
 ## 7. Depth, and the conjecture to verify
 
-Two layers give a particle a path of two steps. The flow readings on the code models (FLOW-R, [Code_Depth_Runs.md](../depth_ladder/Code_Depth_Runs.md)) replace each trained layer by its own flow cut into finer substeps, and record how far the loss settles from the trained one:
+Two layers give a particle a path of two steps. The flow readings on the code models ([FLOW-R](../depth_ladder/The_Per_Layer_Flow_Test_on_Fresh_Batches.md), [Code_Depth_Runs.md](../depth_ladder/Code_Depth_Runs.md)) replace each trained layer by its own flow cut into finer substeps, and record how far the loss settles from the trained one:
 
 | model | layers | settles at (nats) |
 | --- | ---: | ---: |
@@ -198,7 +198,7 @@ The first answer was given before the readings of §4 and §5 existed on SR2-2B.
 - One model, one checkpoint, one seed. The state and well readings are on ordinary text (12,288 tokens), not on premises; the cosines are on premises.
 - The radius is measured to the well in the layer's own context, before and after the same step. After the LayerNorm the median radius to the entry well is 1.18 at layer 0 and 9.59 at layer 1.
 - The readings of §4 and §5 were seen before the dynamics matchers were scored, and their pre-registration says so.
-- The bank was read inside the forward pass, so the depth-code error found the same day in the conservativity test does not touch these numbers.
+- The bank was read inside the forward pass, so the depth-code error found the same day in the [conservativity test](../depth_ladder/Causality_and_Conservativity_Checks.md#n-conservativity-test) does not touch these numbers.
 
 ## 10. Reproduce
 

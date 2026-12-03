@@ -558,7 +558,7 @@ update replaces it with a concrete, function-by-function design.
   note §37.1-§37.3) is proof this pattern works on this exact codebase: pulling
   `assign_clip_group` / `per_group_grad_norms` / `clip_grads_per_group` out of
   Cell 6 into an importable, unit-tested module fixed a real ordering bug
-  (Cell 6d depending on Cell 6 having already run) and caught the
+  ([Cell 6d](../depth_ladder/Ladder_Notebook_Diagnostic_Cells.md#n-cell-6d) depending on Cell 6 having already run) and caught the
   `replay_all_captures()` memory leak that a notebook cell never would have
   surfaced. The design below is that same move, applied to everything Cell 6d
   grew afterward.
@@ -581,7 +581,7 @@ report) — noted in its own row below.
 
 | Current location (notebook) | Function / config | Target module | Notes |
 |---|---|---|---|
-| Cell 6d | `_isolated_grad_snapshot`, `_isolated_grad_restore` | `semsimula_diag.replay` | the non-pollution invariant's primitives, used by every probe below |
+| [Cell 6d](../depth_ladder/Ladder_Notebook_Diagnostic_Cells.md#n-cell-6d) | `_isolated_grad_snapshot`, `_isolated_grad_restore` | `semsimula_diag.replay` | the non-pollution invariant's primitives, used by every probe below |
 | Cell 6d | `_resolve_bundle_path`, `_load_spike_bundle` | `semsimula_diag.replay` | live-ring-then-archive bundle resolution (added 2026-09-11 after the ring evicted a bundle every replay helper needed); every probe below now goes through this instead of a bare `CKPT_DIR` lookup |
 | Cell 6d | `_cts_group_params`, `_cts_apply_microbatch`, `_cts_splice_back` | `semsimula_diag.replay` | Cell 6d's own copy of the live loop's `clip_then_sum` mechanics, so a replay's `E`/`P` fidelity matches what training actually saw (Mitigations §48.2-§48.3) — distinct from Cell 6's live inline copy below, which this one must stay bit-identical to |
 | Cell 6d | `replay_spike_batch` | `semsimula_diag.probes.layer_profile` | per-layer h-grad profile, activation extremes, exponent occupancy (§7.1) |
@@ -598,12 +598,12 @@ report) — noted in its own row below.
 | Cell 6d-3 | `probe_hot_rows` | `semsimula_diag.probes.tau_saturation` (new) | per-register (`log_tau`) / per-layer (`reverse_channel_scale`) element breakdown plus a pre-softmax creation-gate score capture, full-batch and per-row (Mitigations §48 follow-up) |
 | Cell 6d-4 | `probe_gate_saturation` | `semsimula_diag.probes.tau_saturation` (new) | per-register x per-layer creation-gate readout clamp-saturation map, alongside salience/active-fraction (Mitigations §48.8; the register-14 saturation-rank finding in `Register_Temperature_Instability_in_the_Fock_Creation_Gate.md` §7.2) |
 | Cell 6d-4 | `sweep_log_tau_history` | `semsimula_diag.probes.tau_saturation` (new) | `log_tau`/`register_embed` trajectory mined from every `*_spikebatch.pt` bundle on disk, no checkpoint sweep needed (Mitigations §48.8; feeds the register-temperature report's §3 trajectory figure) |
-| Cell 6b | `stiffness_report` | `semsimula_diag.probes.stiffness` | `omega*dt` distribution against the `baoab_cfc` stability wall (Mitigations §29) |
-| Cell 6b-2 | `sigma_lr_report` | `semsimula_diag.probes.stiffness` | single-checkpoint `sigma_max(B_k)^2` percentiles (§3.3, Mitigations §31.3) |
-| Cell 6b-3 | `bracket_precision_lr_max` | `semsimula_diag.probes.stiffness` | multi-checkpoint `sigma_max(B_k)^2` bracket, healthy vs spike-regime (Mitigations §42.4) |
-| Cell 6b-4 | `sigma_lr_spectrum_report`, `_print_spectrum` | `semsimula_diag.probes.stiffness` | the FULL singular-value spectrum of $B_k$ (not just $\sigma_{\max}$), reduced to a participation ratio, the Frobenius norm and $\sigma_{\max}^2$ — the effective-rank measurement (§17) |
+| [Cell 6b](../depth_ladder/Ladder_Notebook_Diagnostic_Cells.md#n-cell-6b) | `stiffness_report` | `semsimula_diag.probes.stiffness` | `omega*dt` distribution against the `baoab_cfc` stability wall (Mitigations §29) |
+| [Cell 6b-2](../depth_ladder/Ladder_Notebook_Diagnostic_Cells.md#n-cell-6b-2) | `sigma_lr_report` | `semsimula_diag.probes.stiffness` | single-checkpoint `sigma_max(B_k)^2` percentiles (§3.3, Mitigations §31.3) |
+| [Cell 6b-3](../depth_ladder/Ladder_Notebook_Diagnostic_Cells.md#n-cell-6b-3) | `bracket_precision_lr_max` | `semsimula_diag.probes.stiffness` | multi-checkpoint `sigma_max(B_k)^2` bracket, healthy vs spike-regime (Mitigations §42.4) |
+| [Cell 6b-4](../depth_ladder/Ladder_Notebook_Diagnostic_Cells.md#n-cell-6b-4) | `sigma_lr_spectrum_report`, `_print_spectrum` | `semsimula_diag.probes.stiffness` | the FULL singular-value spectrum of $B_k$ (not just $\sigma_{\max}$), reduced to a participation ratio, the Frobenius norm and $\sigma_{\max}^2$ — the effective-rank measurement (§17) |
 | Cell 6b-4 | `spectrum_across_checkpoints` | `semsimula_diag.probes.stiffness` | the above across best/spike/prereload checkpoints, with archive fallback; also tests whether a spike is a spectral-collapse event (§17) |
-| Cell 6c | `_load_bottleneck_mod` | `semsimula_diag.probes.bottleneck` (new) | GPU-compute-bound vs CPU/launch-bound step-time attribution; prefers the standalone `cfc_step_bottleneck_profile.py` when present, falls back to a shipped copy — a *performance* diagnostic, the only family in this table not about stability/spikes |
+| [Cell 6c](../depth_ladder/Ladder_Notebook_Diagnostic_Cells.md#n-cell-6c) | `_load_bottleneck_mod` | `semsimula_diag.probes.bottleneck` (new) | GPU-compute-bound vs CPU/launch-bound step-time attribution; prefers the standalone `cfc_step_bottleneck_profile.py` when present, falls back to a shipped copy — a *performance* diagnostic, the only family in this table not about stability/spikes |
 | Cell 7 | `_mk`, `_eval_on` | `semsimula_diag.probes.component_health` (new) | batch construction and ablation-loss measurement behind the "structural health" / "PPL attribution" component study the cell's own intro markdown describes — the rest of Cell 7 is inline script using these two, not further named functions |
 | Cell 6 (inline) | `run_causal_probe`, `run_trained_leak_probe` | `semsimula_diag.probes.leakage` (new) | periodic prefix-causality certification and trained-model honest-vs-standard-PPL leak probe, run every `CAUSAL_PROBE_INTERVAL`/`TRAINED_LEAK_PROBE_INTERVAL` steps — the correctness-of-the-conservative-mechanism family, distinct from the stability/spike families above |
 | Cell 6 (inline) | `dc_ratio` / `b_proj_sigma_max` computation | `semsimula_diag.phase0` | §5's leading-indicator writers |
@@ -634,9 +634,9 @@ programme, and both already call extracted code rather than adding functions to
 move:
 
 - the in-flight `[resonance]` wall monitor in Cell 6;
-- the offline endpoint probe **Cell 6b-13**.
+- the offline endpoint probe **[Cell 6b-13](../depth_ladder/Ladder_Notebook_Diagnostic_Cells.md#n-cell-6b-13)**.
 
-Both use `semsimula_diag.probes.resonance.observe`; see §18. Its Cells 6b-7
+Both use `semsimula_diag.probes.resonance.observe`; see §18. Its [Cells 6b-7](../depth_ladder/Ladder_Notebook_Diagnostic_Cells.md#n-cell-6b-7)
 to 6b-12 are **thesis experiments, not spike diagnostics**:
 
 - 6b-7: flow or maps;
@@ -1133,9 +1133,9 @@ Full treatment is in
 This section records only what the programme itself gains.
 
 **Three instruments were added on 2026-09-11** (inventory rows in §11.2):
-`sigma_lr_spectrum_report` and `spectrum_across_checkpoints` (Cell 6b-4), which
+`sigma_lr_spectrum_report` and `spectrum_across_checkpoints` ([Cell 6b-4](../depth_ladder/Ladder_Notebook_Diagnostic_Cells.md#n-cell-6b-4)), which
 keep the full singular-value spectrum that `sigma_lr_report` had been computing
-and discarding; and `replay_curvature_rebalance_ablation` (Cell 6d), which
+and discarding; and `replay_curvature_rebalance_ablation` ([Cell 6d](../depth_ladder/Ladder_Notebook_Diagnostic_Cells.md#n-cell-6d)), which
 sweeps `precision_max` and `precision_lr_max` together instead of only the
 latter.
 
@@ -1204,7 +1204,7 @@ against the Störmer/leapfrog wall of 2. The factor of 2 is deliberate: in
 `baoab_cfc` the low-rank part sits in the kick, which runs for the full step,
 and the kick is what carries the wall.
 
-The notebook's older stiffness reading (Cell 6b, §11.2's first
+The notebook's older stiffness reading ([Cell 6b](../depth_ladder/Ladder_Notebook_Diagnostic_Cells.md#n-cell-6b), §11.2's first
 `probes.stiffness` row) does not answer this on the low-rank path. It records
 `k_diag` from `harmonic_terms`, the *diagonal* curvature, which stays under 1
 throughout and would have reported no problem at all. What approaches or
@@ -1240,7 +1240,7 @@ follow from the lesson:
 
 - the in-flight monitor prints `EMPTY SUMMARY -- no substep hook fired. This is
   a MISSING diagnostic, not a passing one` rather than staying silent;
-- Cell 6b-13 refuses to run if `_wrap_harmonic_lowrank` is absent from
+- [Cell 6b-13](../depth_ladder/Ladder_Notebook_Diagnostic_Cells.md#n-cell-6b-13) refuses to run if `_wrap_harmonic_lowrank` is absent from
   `observe`'s source.
 
 The second guard is there because of a related trap. A Colab *runtime* restart
@@ -1257,7 +1257,7 @@ the caller's `if result:` guard is part of the instrument.
 ### 18.3 Cell 6b-13: an offline endpoint probe
 
 In-flight readings come from one arm's training batches, one reading per 500
-steps. Comparing arms needs the same tokens on both. Cell 6b-13
+steps. Comparing arms needs the same tokens on both. [Cell 6b-13](../depth_ladder/Ladder_Notebook_Diagnostic_Cells.md#n-cell-6b-13)
 (`D2 -- omega*dt at the endpoint`, ladder notebook) is built for that:
 
 - it loads the arm's `_best.pt`;
@@ -1352,7 +1352,7 @@ monitor on the `baoab_cfc_lowrank` path:
 - why the diagonal `k_diag` proxy cannot see the wall;
 - a third tooling lesson, from the `semsimula-diag` `409175b` hook-pair fix
   (silence must be distinguishable from absence);
-- Cell 6b-13's offline endpoint design and its first-run NumPy-batch fix;
+- [Cell 6b-13](../depth_ladder/Ladder_Notebook_Diagnostic_Cells.md#n-cell-6b-13)'s offline endpoint design and its first-run NumPy-batch fix;
 - the readings so far: L=4 in-flight p50 2.280 over 25 readings; an L=2
   preview and dry run at about 3.80; both scored Colab endpoints pending.
 

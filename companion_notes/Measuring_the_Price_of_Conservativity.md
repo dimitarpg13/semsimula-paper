@@ -21,7 +21,7 @@ written beyond what already exists.
 > roughly **3 PPL (~5%)** and queued.
 >
 > A caution this note's design would have inherited: **λ-gating a trained
-> model measures sensitivity, not price.** Cell 6b-11 gated the reverse
+> model measures sensitivity, not price.** [Cell 6b-11](depth_ladder/Ladder_Notebook_Diagnostic_Cells.md#n-cell-6b-11) gated the reverse
 > channel continuously to zero and indicated 3.91×, where the trained-
 > without arm says 1.31×. A gated sweep is a useful instrument and a poor
 > price.
@@ -687,7 +687,7 @@ optimum rather than fill a vacuum. **Running Arm C does not separate them**:
 C carries the identical handicap, so N ≈ C ≈ control would be two
 handicapped arms cancelling — a null with no power.
 
-Cell 6b-6 separates them against the endpoint checkpoint, without training.
+[Cell 6b-6](depth_ladder/Ladder_Notebook_Diagnostic_Cells.md#n-cell-6b-6) separates them against the endpoint checkpoint, without training.
 
 #### A. lambda-ablation
 

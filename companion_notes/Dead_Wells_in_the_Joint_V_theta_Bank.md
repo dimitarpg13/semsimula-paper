@@ -35,7 +35,7 @@ Protocol entries: [XI6-CODE](depth_ladder/Code_Dead_Wells_and_Screens.md), [root
 - **Two switches keep layer 1 alive** in 3,000-step screens (§7.2): unit-norm context channels at the bank input (screen A), or V_θ's learning rate × 0.25 (screen B). Each cuts one factor of the centres' growth. Both beat the control's perplexity at step 3,000 (13.54 and 11.27 against 14.80; SO-CODE 12.96).
 - **Screen B at full length closes the gap** (§7.3): settled 5.98 against SO-CODE's 6.00 and XI6-CODE's 8.55, with layer 1 alive to the end (removing its wells costs +242%; SO-CODE +202%). The whole deficit was the dead wells; the sixth channel itself buys nothing on code.
 - **The slower V_θ is a fix, not a general gain** (§7.4). SO-CODE with the same switch (SO-CODE-VTLR) settles at 6.09, +1.6% against SO-CODE. It has screen B's early lead, and its bank follows screen B's checkpoint for checkpoint. Screen B is level with it too (−1.8%, within the paired noise), so the sixth channel adds nothing, with or without the slower V_θ.
-- **Screen A at full length closes the gap too, with V_θ at full speed** (§7.5): settled 5.95 against SO-CODE's 6.00 (paired gap −0.002 nats over the last 3,000 steps). Layer 1's wide wells narrow to one main well (72% of the force, occupancy 0.29), and removing them costs +136%. Its refinement penalty stays near SO-CODE's (Cell 6b-7 Gate 3: 0.587 against 0.639 nats), so the halved penalty of the slower-V_θ arms is the slower V_θ's.
+- **Screen A at full length closes the gap too, with V_θ at full speed** (§7.5): settled 5.95 against SO-CODE's 6.00 (paired gap −0.002 nats over the last 3,000 steps). Layer 1's wide wells narrow to one main well (72% of the force, occupancy 0.29), and removing them costs +136%. Its refinement penalty stays near SO-CODE's ([Cell 6b-7](depth_ladder/Ladder_Notebook_Diagnostic_Cells.md#n-cell-6b-7) [Gate 3](Refinement_Experiments_and_Variable_Step_Training.md#n-gates): 0.587 against 0.639 nats), so the halved penalty of the slower-V_θ arms is the slower V_θ's.
 - **Unit-norm input is a fix, not a default, and it is what the sixth channel pays for** (§7.6). SO-CODE with the same switch (SO-CODE-VTUN) settles at 6.34, +5.8% against SO-CODE (paired gap +0.056 nats, SD 0.002), nearly four times the slower V_θ's cost. Its layer 1 stays alive and its bank follows screen A's to step 2,500. Under unit-norm input the sixth channel is worth about 6% (screen A 5.95 against 6.34), exactly what lets screen A draw level. No configuration beats SO-CODE: the sixth channel recovers each switch's cost and no more.
 
 ---
@@ -286,7 +286,7 @@ added to the training loss with weight λ. Design choices:
 
 **Implementation** (default off):
 - Cell 0: `WELL_REACH_RHO = None` (off) and `WELL_REACH_LAMBDA = 0.1`; tag part `wr<rho>l<lambda>`, e.g. `wr3l0p1`, checked by Cell 5b.
-- Model: config `well_reach_rho` in `parf/model_parf_multixi.py`. The layer step records only its detached inputs, keyed by layer. `pop_well_reach_penalty()` computes the term after the forward, and Cell 6's loss (and Cell 6c's copy) adds `WELL_REACH_LAMBDA * model.pop_well_reach_penalty()`.
+- Model: config `well_reach_rho` in `parf/model_parf_multixi.py`. The layer step records only its detached inputs, keyed by layer. `pop_well_reach_penalty()` computes the term after the forward, and Cell 6's loss (and [Cell 6c](depth_ladder/Ladder_Notebook_Diagnostic_Cells.md#n-cell-6c)'s copy) adds `WELL_REACH_LAMBDA * model.pop_well_reach_penalty()`.
 - Why outside the layer step: under layer checkpointing the step is re-run inside the forward (V_φ's force uses `autograd.grad`, which unpacks checkpointed tensors) and again in the backward. A term built inside the step changed what the checkpoint saves, so PyTorch refused the backward, and it was recorded twice. Recording detached inputs is idempotent and saves nothing.
 - Logging: each log line gains `reach=[median ratio/fraction above ρ]` per layer; each evaluation record gains `well_reach_stats`.
 
@@ -353,7 +353,7 @@ The control is XI6-CODE-WR; SO-CODE is at 12.96 at step 3,000.
 
 Screen B was resumed from its step-3,000 checkpoint (model and optimizer state, with the 0.25 groups) and ran to step 19,250, clean (protocol `p-dw-screen-b-full`).
 
-| | settled perplexity | gap to SO-CODE, steps 16,000–19,000 | layer-1 occupancy, strongest well | layer-1 removal cost | `mu_proj` largest column norm |
+| | settled perplexity | gap to SO-CODE, steps 16,000–19,000 | layer-1 occupancy, strongest well | layer-1 [removal cost](depth_ladder/Coupling_Removal_Costs_CD.md#n-removal-cost) | `mu_proj` largest column norm |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | screen B | **5.98** | +0.002 nats | 0.173 | +242% | 36 |
 | SO-CODE | 6.00 | — | 0.184 | +202% | 101 |
@@ -369,7 +369,7 @@ Screen B was resumed from its step-3,000 checkpoint (model and optimizer state, 
 
 Screen B differs from SO-CODE in two ways: the sixth channel and V_θ's learning rate × 0.25. SO-CODE-VTLR is SO-CODE with only the second, trained from step 0 for 19,250 steps (protocol `p-so-code-vtlr-result`). All three runs share eval batches, so their evals can be compared step by step.
 
-| | settled perplexity | at step 3,000 | gap to SO-CODE, steps 16,000–19,000 | layer-1 removal cost | `mu_proj` largest column norm |
+| | settled perplexity | at step 3,000 | gap to SO-CODE, steps 16,000–19,000 | layer-1 [removal cost](depth_ladder/Coupling_Removal_Costs_CD.md#n-removal-cost) | `mu_proj` largest column norm |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | SO-CODE | 6.00 | 12.96 | — | +202% | 101 |
 | SO-CODE-VTLR | **6.09** | 11.32 | +0.015 nats (SD 0.002) | +272% | 37 |
@@ -378,14 +378,14 @@ Screen B differs from SO-CODE in two ways: the sixth channel and V_θ's learning
 - **The early lead is the slower V_θ's.** SO-CODE-VTLR starts behind SO-CODE (+16% at step 1,000), crosses it before step 2,000 and leads by 13–17% at steps 2,500–3,000, as screen B did. Screen B and the twin stay within the paired noise of each other throughout.
 - **At the end the slower V_θ costs a healthy arm about 1.5%.** The gap to SO-CODE opens in the decay phase and is 1.2–1.7% at every eval from step 14,000 (training loss 1.704 against 1.687). It sits inside the pre-registered ±2% band. Because the two runs differ only in V_θ's learning rate, their evals move together (SD of the paired difference 0.002 nats), so the gap is consistent; it is still one seed each.
 - **The bank is set by V_θ's speed, not by the channel count.** At steps 500, 1,000 and 3,000 and at the end, the twin's layer-1 nearest-well ratio, centre norm, `mu_proj` size, occupancy and removal cost match screen B's. Layer 1 stays alive throughout: its median nearest-well ratio is at most 1.03 at every checkpoint.
-- **So does the halved refinement penalty.** In Cell 6b-7's Gate 3 (three integration steps over the trained time), the penalty is 0.312 nats for the twin, 0.290 for screen B and 0.639 for SO-CODE.
+- **So does the halved refinement penalty.** In [Cell 6b-7](depth_ladder/Ladder_Notebook_Diagnostic_Cells.md#n-cell-6b-7)'s [Gate 3](Refinement_Experiments_and_Variable_Step_Training.md#n-gates) (three integration steps over the trained time), the penalty is 0.312 nats for the twin, 0.290 for screen B and 0.639 for SO-CODE.
 - **What it settles.** The sixth context channel neither helps nor hurts on code. Screen B is a dead-well fix whose cost (about 1.5%) the sixth channel gives back. `VTHETA_LR_MULT = 0.25` is not a setting to adopt for arms whose wells survive at full speed.
 
 ### 7.5 Screen A at full length
 
 Screen A (every context channel scaled to unit norm at the bank input, V_θ at full speed) was resumed from its step-3,000 checkpoint and ran to step 19,250, clean (protocol `p-dw-screen-a-full-result`). Four calls were registered before the run (VA1–VA4, not confirmed by the author); all four hit.
 
-| | settled perplexity | gap to SO-CODE, steps 16,000–19,000 | layer-1 occupancy, strongest well | layer-1 removal cost | layer-1 mean centre norm | `mu_proj` largest column norm | Gate 3 penalty at N = 3 |
+| | settled perplexity | gap to SO-CODE, steps 16,000–19,000 | layer-1 occupancy, strongest well | layer-1 [removal cost](depth_ladder/Coupling_Removal_Costs_CD.md#n-removal-cost) | layer-1 mean centre norm | `mu_proj` largest column norm | [Gate 3](Refinement_Experiments_and_Variable_Step_Training.md#n-gates) penalty at N = 3 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | screen A | **5.95** | −0.002 nats (SD 0.035) | 0.289 | +136% | 7.7 | 137 | 0.587 nats |
 | screen B | 5.98 | +0.002 nats (SD 0.035) | 0.173 | +242% | 29.7 | 36 | 0.290 nats |
@@ -396,7 +396,7 @@ Screen A (every context channel scaled to unit norm at the bank input, V_θ at f
 - **The wide wells narrow.** At step 3,000 layer 1 spread over about five wells and removing them cost +9.5%. At the end one well carries 72% of the force at occupancy 0.29 (n_eff 2.3), and removing layer 1's wells costs +136%. Layer 1 has moved towards SO-CODE's one-well use, less concentrated.
 - **The cap bounds the centres.** The centre map W grows larger than in any arm (largest column 137), yet the layer-1 centres stay small (mean norm 7.7, inside the state sphere of radius 19.6): every channel enters the bank at norm 1, so a large W no longer means large centres.
 - **The nearest-well ratio alone is a weak test for this arm.** Wells near the origin give a ratio near 1 whatever their use (0.97–0.99 through step 3,000, when removing them cost at most +9.5%). Occupancy and removal cost show that layer 1 is alive.
-- **The refinement penalty is SO-CODE's.** In Cell 6b-7's Gate 3 the penalty is 0.587 nats (SO-CODE 0.639; the slower-V_θ arms 0.290–0.312). Live wells do not halve it; the slower V_θ does.
+- **The refinement penalty is SO-CODE's.** In [Cell 6b-7](depth_ladder/Ladder_Notebook_Diagnostic_Cells.md#n-cell-6b-7)'s Gate 3 the penalty is 0.587 nats (SO-CODE 0.639; the slower-V_θ arms 0.290–0.312). Live wells do not halve it; the slower V_θ does.
 - **Resetting the velocity costs more:** +11.5% in Gate 1, against 2.5–4.0% for SO-CODE and the slower-V_θ arms (XI6-CODE +11.8%). These readings do not explain it.
 - **One lookup channel with live wells.** On the same 16 windows as §4.9 (`debug/xi_reach.py`, step 16,000; `results/copy_split_code/xi_reach_xi6vtun.txt`), layer 1's channels 4 and 6 find earlier occurrences 65 or more tokens back at 22 and 29 times an even spread (SO-CODE's longest 26). Channel 5 has become a one-position lookup: a median 1.000 of its weight on one position, a median 114 tokens back. Under unit-norm input such a lookup hands the bank a vector of norm 1, not a full-size state, so it cannot enlarge the centres as it did in XI6-CODE.
 - **What it settles.** Either fix brings XI6 level with SO-CODE: capping the bank's input size (A) or slowing V_θ (B). Net, the sixth channel adds nothing on code by either route. Unlike the slower V_θ, unit-norm input leaves V_θ's speed and the refinement penalty as in SO-CODE. On a healthy arm it costs 5.8%, and screen A draws level only because the sixth channel makes that up (§7.6).
@@ -405,7 +405,7 @@ Screen A (every context channel scaled to unit norm at the bank input, V_θ at f
 
 SO-CODE-VTUN is SO-CODE with screen A's switch alone (`VTHETA_INPUT_UNIT_NORM = True`), trained from step 0 for 19,250 steps with weights-only snapshots at steps 1,000–3,000 (protocol `p-so-code-vtun-result`). Four calls were proposed before the run (VU1–VU4, not confirmed by the author); three missed.
 
-| | settled perplexity | at step 3,000 | gap to SO-CODE, steps 16,000–19,000 | layer-1 occupancy, strongest well | layer-1 removal cost | Gate 1 (velocity reset) | Gate 3 penalty at N = 3 |
+| | settled perplexity | at step 3,000 | gap to SO-CODE, steps 16,000–19,000 | layer-1 occupancy, strongest well | layer-1 [removal cost](depth_ladder/Coupling_Removal_Costs_CD.md#n-removal-cost) | [Gate 1](Refinement_Experiments_and_Variable_Step_Training.md#n-gates) (velocity reset) | Gate 3 penalty at N = 3 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | SO-CODE | 6.00 | 12.96 | — | 0.184 | +202% | +4.0% | 0.639 nats |
 | SO-CODE-VTUN | **6.34** | 13.94 | +0.056 nats (SD 0.002) | 0.250 | +83% | **+25.3%** | 0.473 nats |

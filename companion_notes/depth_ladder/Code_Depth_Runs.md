@@ -25,14 +25,14 @@
 - **Depth at fixed time.** Each model integrates over a total time $T = 8$ in $L$ layer steps of $\Delta t = T / L$. SO-CODE has $L = 2$ and $\Delta t = 4$; L4-CODE has $\Delta t = 2$; L8-CODE has $\Delta t = 1$. Every arm starts from SO-CODE, the second-order conservative model on Python code (see [Code_Set_First_vs_Second_Order.md](Code_Set_First_vs_Second_Order.md)).
 - **Settled perplexity (PPL).** The mean over the evaluations at steps 18,000, 18,500 and 19,000; lower is better. GPT-2-CODE, the matched attention model ($L = 8$), settled at 4.96 (4.959). **Share of the gap closed** is measured in log perplexity, against SO-CODE's gap to GPT-2-CODE.
 - **Paired by step.** Every arm trains from step 0 on the same batches, so evaluations at the same step compare directly. Paired gaps are in nats; 0.01 nats is about 1% in perplexity.
-- **Gates** (Cell 6b-7). **Gate 1** resets the velocity between layers, which measures how much the model leans on inertia. **Gate 2** adds layers at the trained $\Delta t$. **Gate 3** walks $N$ steps of $T / N$ at fixed $T$. Its **penalty** is the loss at $N$ minus the loss at the trained $N = L$, in nats. **MAPS** means the loss has its minimum at the trained step and rises on both sides: the layers are maps tied to their step, not samples of a continuous flow.
-- **FLOW-R** is a CPU check (`refinement_flow_confirmation.py`). It splits each trained layer into $k$ substeps and records the penalty. If the penalty stops changing as $k$ grows, the per-layer flow has settled, and its value is the **limit**: how far the trained step sits from its own continuous flow. The **whole stack** reading is the ordinary refinement of all layers together.
+- **Gates** ([Cell 6b-7](Ladder_Notebook_Diagnostic_Cells.md#n-cell-6b-7)). **[Gate 1](../Refinement_Experiments_and_Variable_Step_Training.md#n-gates)** resets the velocity between layers, which measures how much the model leans on inertia. **Gate 2** adds layers at the trained $\Delta t$. **Gate 3** walks $N$ steps of $T / N$ at fixed $T$. Its **penalty** is the loss at $N$ minus the loss at the trained $N = L$, in nats. **MAPS** means the loss has its minimum at the trained step and rises on both sides: the layers are maps tied to their step, not samples of a continuous flow.
+- **[FLOW-R](The_Per_Layer_Flow_Test_on_Fresh_Batches.md)** is a CPU check (`refinement_flow_confirmation.py`). It splits each trained layer into $k$ substeps and records the penalty. If the penalty stops changing as $k$ grows, the [per-layer flow](The_Per_Layer_Flow_Test.md#n-per-layer-flow) has settled, and its value is the **limit**: how far the trained step sits from its own continuous flow. The **whole stack** reading is the ordinary refinement of all layers together.
 - **Wells and rank.** $V_\theta$ is one bank of Gaussian wells shared by all layers. SO-CODE has 8 wells (`dcvt5x8`); "K2" means 2 wells (`V_THETA_WELLS_PER_HEAD = 2`, tag `dcvt5x2`). Each well's curvature has rank 4 by default; "R6" means rank 6 (`ANISO_RANK = 6`, tag `ar6`).
-- $\omega \Delta t$ (Cell 6b-13) is how far a stiff mode turns in one layer step; past 2 is the explicit integrator's wall.
+- $\omega \Delta t$ ([Cell 6b-13](Ladder_Notebook_Diagnostic_Cells.md#n-cell-6b-13)) is how far a stiff mode turns in one layer step; past 2 is the explicit integrator's wall.
 
 ## 2. The depth axis at a glance
 
-| arm | L | wells, rank | settled PPL | share of SO-CODE's gap closed | Gate 1 cost | FLOW-R limit (nats) |
+| arm | L | wells, rank | settled PPL | share of SO-CODE's gap closed | [Gate 1](../Refinement_Experiments_and_Variable_Step_Training.md#n-gates) cost | [FLOW-R](The_Per_Layer_Flow_Test_on_Fresh_Batches.md) limit (nats) |
 | --- | ---: | --- | ---: | ---: | ---: | ---: |
 | SO-CODE | 2 | 8, 4 | 5.99 | — | +4.0% | 0.369 |
 | L4-CODE | 4 | 8, 4 | 5.48 | 47% | +76% | 0.306 |
@@ -67,7 +67,7 @@ Launched 2026-10-31/11-01 on a Colab A100 80 GB. The calls L4a and L4b were regi
 | settled PPL (evals 5.37, 5.50, 5.59) | 5.48 | 5.99 |
 | against SO-CODE / FOCK-CODE / GPT-2-CODE | −8.5% / −3.0% / +10.6% | |
 | paired gap to SO-CODE, steps 16,000–19,000 | −0.088 nats (SD 0.004) | |
-| Gate 1, velocity reset | +76% (4.66 → 8.21) | +4.0% |
+| [Gate 1](../Refinement_Experiments_and_Variable_Step_Training.md#n-gates), velocity reset | +76% (4.66 → 8.21) | +4.0% |
 | Gate 3 penalty at half the trained step (N = 8) | 1.132 nats | 1.42 (N = 4) |
 | ω·Δt median; past 2 | 2.20; 53.6% | 7.55; 99.97% |
 
@@ -95,12 +95,12 @@ Fixed by the author on 2026-10-31, before L4-CODE trained. L8-CODE is SO-CODE's 
 | within ±2% of SO-CODE (5.88–6.12) | skipped |
 | more than 2% above SO-CODE | skipped |
 
-**Amendment, also fixed by the author on 2026-10-31: a convergence trigger.** L8-CODE also runs if L4-CODE's Gate 3 shows real progress towards a flow, by either test:
+**Amendment, also fixed by the author on 2026-10-31: a convergence trigger.** L8-CODE also runs if L4-CODE's [Gate 3](../Refinement_Experiments_and_Variable_Step_Training.md#n-gates) shows real progress towards a flow, by either test:
 
 - **(a)** the penalty at half the trained step ($N = 8$ at $L = 4$) is below 0.71 nats, half of SO-CODE's 1.42 at its own half step;
 - **(b)** over $N$ = 4, 6, 8, 12 and 16 the successive loss changes shrink at every step, and the penalty at $N = 16$ is within 0.1 nats of that at $N = 8$.
 
-For this, Cell 6b-7 was extended to run $N$ up to $\max(8, 4L)$.
+For this, [Cell 6b-7](Ladder_Notebook_Diagnostic_Cells.md#n-cell-6b-7) was extended to run $N$ up to $\max(8, 4L)$.
 
 Proposed alongside the rule and **not confirmed by the author**: early snapshots for L4-CODE, and settling the dead-wells fix before L8-CODE if L4-CODE lost any layer's wells. Later, after `p-so-code-vtun-result`, the slower $V_\theta$ was proposed as that guard; that choice is not confirmed either.
 
@@ -127,16 +127,16 @@ Set up and launched 2026-11-01. Cell 0 is SO-CODE's changes, keeping the default
 | against L4-CODE / FOCK-CODE / SO-CODE / GPT-2-CODE | −2.4% / −5.3% / −10.7% / +8.0% |
 | share of SO-CODE's gap closed | 60% (L4-CODE 47%) |
 | paired gap to L4-CODE, steps 16,000–19,000 | −0.024 nats (SD 0.0016) |
-| Gate 1, velocity reset | +172% (4.59 → 12.49) |
+| [Gate 1](../Refinement_Experiments_and_Variable_Step_Training.md#n-gates), velocity reset | +172% (4.59 → 12.49) |
 | Gate 3 penalty at N = 16 (half step) / N = 12 | 0.783 / 0.416 nats |
 | ω·Δt median; past 2 | 1.75; 33.8% |
-| FLOW-R limit at k = 8 (L4-CODE / SO-CODE) | 0.035 (0.306 / 0.369) |
+| [FLOW-R](The_Per_Layer_Flow_Test_on_Fresh_Batches.md) limit at k = 8 (L4-CODE / SO-CODE) | 0.035 (0.306 / 0.369) |
 
 - **The 2.4% gain over L4-CODE is just outside the $\pm 2\%$ band.** L8-CODE trails both shallower models early, is level with L4-CODE by step 8,000, and leads from step 10,500.
 - **Skipped updates, steps 1,400 to 3,600.** 34 of the 45 logged steps there show a non-finite gradient norm, and Cell 6 skips such steps. That is roughly 1,650 skipped updates if the logged steps are typical; the exact count was not logged. The cause was not diagnosed. So **the 2.4% gain over L4-CODE is a lower bound** on the eight-layer gain at this budget, as far as the skipped steps go.
 - **The resume kept the pairing.** Evaluation changes of L8-CODE and L4-CODE correlate at 0.991 after the resume and 0.994 before it.
 - **Gate 3 is MAPS.** The half-step penalty falls with depth (1.42, 1.13, 0.78 nats), but the curve still turns up past $N = 12$.
-- **FLOW-R (2026-11-03):** at eight layers the per-layer flow settles 0.035 nats from the trained step. That is ten times closer than at two or four layers, and closer than SR2 on prose (0.10). The whole stack still fails (2.695 nats at $k = 4$).
+- **FLOW-R (2026-11-03):** at eight layers the [per-layer flow](The_Per_Layer_Flow_Test.md#n-per-layer-flow) settles 0.035 nats from the trained step. That is ten times closer than at two or four layers, and closer than SR2 on prose (0.10). The whole stack still fails (2.695 nats at $k = 4$).
 
 **Reading.** Depth at fixed integration time keeps paying on code, with sharply diminishing returns. The loss falls by 0.090 nats from $L = 2$ to 4 and by 0.024 from 4 to 8, with some of L8-CODE's early steps skipped. Matching GPT-2-CODE's depth leaves an 8.0% gap. An interpretation; one seed per model. The entry's list of CPU jobs still to run marks the eight-layer well probe "done, below", but no such result appears in the entry. This is unclear in the log.
 
@@ -160,9 +160,9 @@ Set up and launched 2026-11-02. L8-CODE with two $V_\theta$ wells instead of eig
 
 - **Settled 5.667:** 5.8% behind L8-CODE, 3.3% behind L4-CODE and 5.5% ahead of SO-CODE. It closes 30% of SO-CODE's gap.
 - **At $L = 8$ the six extra wells are worth 0.056 nats,** more than doubling depth from four to eight layers (0.024). Two wells at $L = 8$ still beat eight wells at $L = 2$, with 26.4 M fewer parameters. Outside the embeddings it has 11.6 M parameters against GPT-2-CODE's 14.2 M, and trails it by 14.3%.
-- **Cell 6b-4 (the wells' curvature spectrum):** participation ratio median 3.03 of 4. The Frobenius cap binds, so rank 6 would redistribute the same budget rather than add curvature. Reading it found and fixed a bug: Cells 6b-2 and 6b-4 crashed on joint-bank arms at $K = 2$ and $K = 8$ and were silently wrong at $K = 4$ (the fix was uncommitted at the time of reading).
-- **Gates:** two wells refine no better than eight, and somewhat worse near the trained step. Gate 1's reset costs a factor of 3.71 (L8-CODE 2.72).
-- **FLOW-R (2026-11-04):** the limit is 0.098 nats, about three times L8-CODE's 0.035. At eight layers, six fewer wells move the limit by 0.06 nats.
+- **[Cell 6b-4](Ladder_Notebook_Diagnostic_Cells.md#n-cell-6b-4) (the wells' curvature spectrum):** participation ratio median 3.03 of 4. The Frobenius cap binds, so rank 6 would redistribute the same budget rather than add curvature. Reading it found and fixed a bug: [Cells 6b-2](Ladder_Notebook_Diagnostic_Cells.md#n-cell-6b-2) and 6b-4 crashed on joint-bank arms at $K = 2$ and $K = 8$ and were silently wrong at $K = 4$ (the fix was uncommitted at the time of reading).
+- **Gates:** two wells refine no better than eight, and somewhat worse near the trained step. [Gate 1](../Refinement_Experiments_and_Variable_Step_Training.md#n-gates)'s reset costs a factor of 3.71 (L8-CODE 2.72).
+- **[FLOW-R](The_Per_Layer_Flow_Test_on_Fresh_Batches.md) (2026-11-04):** the limit is 0.098 nats, about three times L8-CODE's 0.035. At eight layers, six fewer wells move the limit by 0.06 nats.
 
 ## 7. K2-L8-R6-CODE: rank 6
 
@@ -203,7 +203,7 @@ Calls proposed 2026-11-04, **not confirmed by the author**:
 - **Rank 6 recovers 41% of what the six extra wells are worth** at $L = 8$ (0.023 of 0.056 nats), with 2.95 M parameters against their 26.6 M.
 - **The setup's reading was wrong.** The cap still binds and the budget is redistributed, not added, but the redistribution helps.
 - **Refinement improves.** Finer steps cost about half of what they cost K2-L8-CODE, but the whole stack still fails: maps, not a flow.
-- **FLOW-R:** the limit is 0.059 nats. Rank 6 closes 62% of the gap in the limit between two wells (0.098) and eight (0.035).
+- **[FLOW-R](The_Per_Layer_Flow_Test_on_Fresh_Batches.md):** the limit is 0.059 nats. Rank 6 closes 62% of the gap in the limit between two wells (0.098) and eight (0.035).
 
 ## 8. K2-L8-R6-VS-CODE: variable step
 
@@ -219,7 +219,7 @@ Calls proposed 2026-11-05, **not re-confirmed by the author**:
 | RV-2 | refinement inside the trained set: penalty at N = 12 and 16 both ≤ 0.02 nats | 65% |
 | RV-3 | interpolation: penalty at every untrained N from 9 to 15 ≤ 0.05 nats | 45% |
 | RV-4 | extrapolation fails: penalty at N = 24 above 0.20 nats | 70% |
-| RV-5 | the per-layer flow moves away: FLOW-R limit at k = 8 above 0.059 | 65% |
+| RV-5 | the [per-layer flow](The_Per_Layer_Flow_Test.md#n-per-layer-flow) moves away: [FLOW-R](The_Per_Layer_Flow_Test_on_Fresh_Batches.md) limit at k = 8 above 0.059 | 65% |
 | RV-6 | stable: no non-finite gradient norm | 85% |
 
 ### 8.2 Result (protocol `p-k2-l8-r6-vs-result`)
@@ -238,7 +238,7 @@ Calls proposed 2026-11-05, **not re-confirmed by the author**:
 | N | 4 | 6 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 24 | 32 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | penalty, this arm (nats) | +2.568 | +0.175 | +0.005 | −0.001 | −0.004 | −0.008 | +0.006 | −0.000 | +0.003 | +0.001 | +0.038 | +0.081 |
-| K2-L8-R6-CODE (Cell 6b-7) | +3.68 | +0.690 | | | | +0.251 | | | | +0.499 | +1.279 | +1.726 |
+| K2-L8-R6-CODE ([Cell 6b-7](Ladder_Notebook_Diagnostic_Cells.md#n-cell-6b-7)) | +3.68 | +0.690 | | | | +0.251 | | | | +0.499 | +1.279 | +1.726 |
 
 | call | result | verdict |
 | --- | --- | --- |
@@ -250,10 +250,10 @@ Calls proposed 2026-11-05, **not re-confirmed by the author**:
 | RV-6 | none in 385 logged steps of the relaunch | hit (relaunch) |
 
 - **Settled 5.651.** The cost at $N = 8$ is +0.020 nats against the fixed-step parent. Variable-step training gives back 87% of what rank 6 had gained over rank 4.
-- **It refines at every $N$ from 8 to 16,** trained or not, and nearly to $N = 32$. Every earlier eight-layer code model failed Gate 3 at every $N$ above 8.
+- **It refines at every $N$ from 8 to 16,** trained or not, and nearly to $N = 32$. Every earlier eight-layer code model failed [Gate 3](../Refinement_Experiments_and_Variable_Step_Training.md#n-gates) at every $N$ above 8.
 - **Extrapolation held,** against the setup's expectation, so RV-4 misses in the favourable direction. SR4a-CODE at $L = 2$ failed beyond its band at the same ratio of substeps per layer. The two models differ in depth and wells, and there is one seed each, so the difference is not attributed to either.
 - **Below the trained $N$ it fails as before** ($N = 4$ costs 2.57 nats).
-- **FLOW-R:** the limit is 0.034 nats, level with eight wells (0.035), so RV-5 misses in the favourable direction. The whole stack at $k = 4$ costs 0.085 nats, against 1.77 for the parent.
+- **[FLOW-R](The_Per_Layer_Flow_Test_on_Fresh_Batches.md):** the limit is 0.034 nats, level with eight wells (0.035), so RV-5 misses in the favourable direction. The whole stack at $k = 4$ costs 0.085 nats, against 1.77 for the parent.
 - Published 2026-11-08 at the author's request as `dimitarpg13/semsimula-ladder-live-code-d384-l8-none-norc-sr2-k2-r6-vs8-12-16`, in the depth-on-code collection.
 
 ## 9. Open points

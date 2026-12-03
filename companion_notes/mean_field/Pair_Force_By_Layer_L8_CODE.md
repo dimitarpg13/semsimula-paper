@@ -105,7 +105,7 @@ Confirmed by the author 2026-11-22, before the run. Scored as written.
 
 **Removing a single middle layer's pair force can help at control positions.** Layer 1 alone lowers the loss at control positions by 0.0065 (0.0018) nats, and layer 2 by 0.0027 (0.0014). There, in isolation, the middle layers' pair force costs more than it gives; the joint cut shows the stack as a whole still needs it.
 
-**The field's loss recovery and its poor direction fit together.** With the field in every layer, Probe A recovered 76% of the removal cost, even though the deep layers' field points only loosely along the model's force. Redundancy explains how. If the deep layers can compensate for one another's missing force, they can also compensate for one another's approximate force, so a loose copy in every layer loses less than its cosine suggests.
+**The field's loss recovery and its poor direction fit together.** With the field in every layer, Probe A recovered 76% of the [removal cost](../depth_ladder/Coupling_Removal_Costs_CD.md#n-removal-cost), even though the deep layers' field points only loosely along the model's force. Redundancy explains how. If the deep layers can compensate for one another's missing force, they can also compensate for one another's approximate force, so a loose copy in every layer loses less than its cosine suggests.
 
 ## 7. What it means
 

@@ -26,7 +26,7 @@
 - **First order (FO-b).** A true overdamped first-order Langevin step, with exact exponential relaxation of the low-rank stiff modes and no velocity. Switch `FIRST_ORDER_OVERDAMPED = True`.
 - **Wells.** Poisson-mode wells, here $K = 2$ of them (the PM2-PMX16 setting). "Without wells" means $K = 0$.
 - **Paired by step.** All code arms train from step 0 at seed 0 on the same batches, so their evaluations at a given step can be compared directly.
-- **Diagnostic cells.** Cell 6b-7 runs four gates on the trained model: Gate 0 checks the patch changes nothing; Gate 1 resets the velocity between layers; Gate 2 adds layers at the trained step size; Gate 3 refines the step at fixed total time. Cell 6b-13 reads $\omega \Delta t$, how far a stiff mode of frequency $\omega$ turns in one layer step; past 2 is the explicit integrator's wall.
+- **Diagnostic cells.** [Cell 6b-7](Ladder_Notebook_Diagnostic_Cells.md#n-cell-6b-7) runs four gates on the trained model: [Gate 0](../Refinement_Experiments_and_Variable_Step_Training.md#n-gates) checks the patch changes nothing; Gate 1 resets the velocity between layers; Gate 2 adds layers at the trained step size; Gate 3 refines the step at fixed total time. [Cell 6b-13](Ladder_Notebook_Diagnostic_Cells.md#n-cell-6b-13) reads $\omega \Delta t$, how far a stiff mode of frequency $\omega$ turns in one layer step; past 2 is the explicit integrator's wall.
 - **Settling check (the 2026-10-04 rule).** A straight line is fitted to the evaluations over steps 16,000 to 19,000. As the entries apply it, the run is "settled" when the fitted change is smaller than the residual standard deviation (SD).
 
 ## 2. The corpus and its reference model
@@ -84,7 +84,7 @@ Started 2026-10-26, finished 2026-10-27. 19,250 steps in 5.92 h; 76,572,109 para
 | against GPT-2-CODE (4.96) | +21.0% |
 | gap to GPT-2 at step 2,000 / end of stable phase / decay / floor | +82% / +14.7% / +16.9% / +21.2% |
 | settling check | fitted change −0.020 nats against SD 0.015: not settled by the letter |
-| Gate 1, velocity reset | +4.0% (5.06 → 5.26) |
+| [Gate 1](../Refinement_Experiments_and_Variable_Step_Training.md#n-gates), velocity reset | +4.0% (5.06 → 5.26) |
 | Gate 2, one extra layer | +42% |
 | Gate 3 at N = 3 | +89% (0.639 nats) |
 | ω·Δt median (layer 0 / layer 1) | 7.55 (9.58 / 4.94); 99.97% past 2 |
@@ -103,7 +103,7 @@ Finished 2026-10-27. 19,250 steps in 5.65 h, one session; no watchdog trigger; S
 | best | 6.43 at step 18,000 | 5.87 |
 | against SO-CODE | +9.2% | |
 | against GPT-2-CODE | +32.0% | +21.0% |
-| Gate 1, velocity reset | +0.00 (no velocity exists) | +4.0% |
+| [Gate 1](../Refinement_Experiments_and_Variable_Step_Training.md#n-gates), velocity reset | +0.00 (no velocity exists) | +4.0% |
 | Gate 2, one extra layer | +3.6% | +42% |
 | Gate 3 at N = 3 | +32% (0.277 nats) | +89% (0.639) |
 | ω·Δt median (layer 0 / layer 1); past 2 | 0.86 (1.17 / 0.002); 22.9% | 7.55; 99.97% |
@@ -207,7 +207,7 @@ Set up 2026-11-09 (author: "let us wrap the CODE testing with this last pair"). 
 
 The reasoning behind PMCS1: trained wells have fixed directions and no per-file content, so they should help with what every file shares, not with copying.
 
-**After the runs** the plan lists Cells 7, 6b-7, 6b-15 and 6b-13, the CPU probes, the copy split and FLOW-R. FLOW-R's `code` kind needs an extension (freezing the wells' quadratic per layer) before it can run on these two.
+**After the runs** the plan lists Cells 7, 6b-7, 6b-15 and 6b-13, the CPU probes, the copy split and [FLOW-R](The_Per_Layer_Flow_Test_on_Fresh_Batches.md). FLOW-R's `code` kind needs an extension (freezing the wells' quadratic per layer) before it can run on these two.
 
 ### 6.2 Results (from the published model cards, 2026-11-10)
 

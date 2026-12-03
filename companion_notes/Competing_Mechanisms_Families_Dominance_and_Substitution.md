@@ -59,7 +59,7 @@ The tenet needs two measurements, kept apart throughout (book §27.15, protocol 
 - **Reliance:** the cost of removing a mechanism from a trained model at inference. It says what the network routes through the mechanism.
 - **Value:** the cost of training without the mechanism. It says what the model would lose, after it has had the chance to compensate.
 
-Reliance overstates value, often by a large factor: removing the register path from the trained L = 2 model costs 4.0 times in perplexity, while the model trained without it is only 1.087 times worse. **Displacement is visible in reliance** (a displaced mechanism's removal cost falls), **substitution only in value** (a model trained without the stronger mechanism recovers through the weaker one).
+Reliance overstates value, often by a large factor: removing the register path from the trained L = 2 model costs 4.0 times in perplexity, while the model trained without it is only 1.087 times worse. **Displacement is visible in reliance** (a displaced mechanism's [removal cost](depth_ladder/Coupling_Removal_Costs_CD.md#n-removal-cost) falls), **substitution only in value** (a model trained without the stronger mechanism recovers through the weaker one).
 
 ## 4. The whole picture in one graph
 
@@ -187,7 +187,7 @@ The 2B-token runs decide the third, through their snapshots along training. The 
 | wells make the velocity redundant | value: first-order twins with the wells | the first-order twin matches at 64 wells (−1.1%) and leads at 16 (−0.9%) and 2 (−1.6%), paired by step; on TinyStories level at 2 wells (−0.5%) | protocol §5.13, MS, TS-K2 |
 | velocity does not stand in for the wells | value: second order without wells | SR2 58.32 against 54.24–54.71 with 2 to 64 wells; on TinyStories SO-TS 5.16 against PM2-TS 4.99 | protocol §5.13, TS-K2 |
 | the wells matter more without a velocity | value: the wells' gain by order, in log perplexity | twice as large in first order at 2, 16 and 64 wells (0.128 against 0.064 at two); 1.8 times on TinyStories (0.061 against 0.034) | protocol §5.13, MS, TS-K2 |
-| the velocity takes up share as the wells shrink | reliance: resetting the velocity (Gate 1) | SR2 +3.9%, 64 wells +91%, 16 wells +5,788%, 2 wells +5,150% (at the reading's ceiling); TinyStories +2.0% without wells, +3,907% with two | Cell 6b-7 outputs |
+| the velocity takes up share as the wells shrink | reliance: resetting the velocity ([Gate 1](Refinement_Experiments_and_Variable_Step_Training.md#n-gates)) | SR2 +3.9%, 64 wells +91%, 16 wells +5,788%, 2 wells +5,150% (at the reading's ceiling); TinyStories +2.0% without wells, +3,907% with two | [Cell 6b-7](depth_ladder/Ladder_Notebook_Diagnostic_Cells.md#n-cell-6b-7) outputs |
 | V phi and a stiffer landscape partly stand in for the velocity | reliance in the first-order twins | V phi removal 1.7, 2.1 and 1.2 times its twin's (64, 16, 2 wells); V theta layer-1 stiffness +21%, +17%, +48% | protocol §5.13, M1–M4 |
 | depth stands in for the wells after a head start | value by step: the wells' paired gain at two and at eight layers; reliance: removing the wells | two layers: 7.35% settled, 13% at step 8,000; eight layers: 5.8% at step 1,500, 0.0% at 5,000, 1.2% at 25,500; removal +150% (two layers), +156% (eight, step 25,500) | [Wells_at_Eight_Layers_Over_Training.md](depth_ladder/Wells_at_Eight_Layers_Over_Training.md) |
 | the context channels are not displaced | reliance: context channels from another text | +303% to +351%, the two orders within 1.01–1.05 times of each other at every K | protocol §5.13, M2 amendment |

@@ -72,7 +72,7 @@ Confirmed by the author on 2026-11-21, at the probabilities below; binding. Sett
 
 Open `colab_fock_cfc_baoab_lowrank_depth_ladder_openwebtext_d384.ipynb` from GitHub after the tag change of §2 is pushed. In Cell 0, set the six values of §2. Run Cell 0 → 1 → 1b → 1c → 1d → 2 → 3 → 4 → 5 → 5b → 6. Check that Cell 0 prints the SR2-NP-T tag of §2 (with `_ob_tied_`), Cell 5 reports 57,135,619 parameters, and Cell 6's header reads `[clip-then-sum] active for groups ['P'] (1 param(s) total)`.
 
-After training, on the best checkpoint, the same diagnostic cells as SR2-NP: 6b-7 (flow or maps; its Gate 1 reads the velocity reset), 6b-9 (the damped $V_\theta$ geodesic step), 6b-12 (is the forcing sparse), 6b-13 ($\omega \Delta t$ at the endpoint), 7 (component diagnostics) and 8 (the training curve). Cells 6b-8, 6b-10 and 6b-11 concern the reverse channel or the register path and do not apply. Expected time: SR2-NP's, about 6 hours on an A100, perhaps slightly less (a smaller optimizer state); if evaluation runs out of memory, `EVAL_LAYER_CHECKPOINT = True` as before.
+After training, on the best checkpoint, the same diagnostic cells as SR2-NP: 6b-7 (flow or maps; its [Gate 1](../Refinement_Experiments_and_Variable_Step_Training.md#n-gates) reads the velocity reset), 6b-9 (the damped $V_\theta$ geodesic step), 6b-12 (is the forcing sparse), 6b-13 ($\omega \Delta t$ at the endpoint), 7 (component diagnostics) and 8 (the training curve). [Cells 6b-8](../depth_ladder/Ladder_Notebook_Diagnostic_Cells.md#n-cell-6b-8), 6b-10 and 6b-11 concern the reverse channel or the register path and do not apply. Expected time: SR2-NP's, about 6 hours on an A100, perhaps slightly less (a smaller optimizer state); if evaluation runs out of memory, `EVAL_LAYER_CHECKPOINT = True` as before.
 
 ## 5. Results
 
@@ -101,11 +101,11 @@ After training, on the best checkpoint, the same diagnostic cells as SR2-NP: 6b-
 
 **The dynamics** (Colab cells on the best checkpoint, against SR2-NP's):
 
-- **The velocity carries more.** Gate 1 of Cell 6b-7 (velocity reset between the layers): +5.80 in perplexity (57.20 to 63.00, +10.1%) against +3.21 (+5.6%) in SR2-NP.
+- **The velocity carries more.** [Gate 1](../Refinement_Experiments_and_Variable_Step_Training.md#n-gates) of [Cell 6b-7](../depth_ladder/Ladder_Notebook_Diagnostic_Cells.md#n-cell-6b-7) (velocity reset between the layers): +5.80 in perplexity (57.20 to 63.00, +10.1%) against +3.21 (+5.6%) in SR2-NP.
 - **Less tolerant of a changed step.** Under the standard refinement (Cell 6b-7, gate 3: three steps of 8/3 in place of two of 4) the loss rises by 1.16 nats, against 0.40 in SR2-NP; one step of 8 costs 3.80 nats against 1.94. One extra step at the trained size (gate 2) costs about the same (0.21 against 0.26 nats). Both models are maps, not flows; the tied one is fitted more tightly to its trained step.
-- **Larger steps.** Median step size relative to the state, Cell 6b-12: 6.56 and 1.08 at layers 0 and 1, against 6.06 and 0.76.
-- **Layer 1 closer to the bank's geodesic.** The bare $V_\theta$ geodesic deviates from the step by 0.17 at layer 1 (Cell 6b-9), against 0.31; layer 0 is unchanged (0.66 against 0.69).
-- **Stiffer at layer 0.** Median $\omega \Delta t$ 8.61 at layer 0 and 3.99 at layer 1 (Cell 6b-13), against 7.29 and 4.31; both outside the pre-registered band of the L = 2 ladder, as SR2-NP was.
+- **Larger steps.** Median step size relative to the state, [Cell 6b-12](../depth_ladder/Ladder_Notebook_Diagnostic_Cells.md#n-cell-6b-12): 6.56 and 1.08 at layers 0 and 1, against 6.06 and 0.76.
+- **Layer 1 closer to the bank's geodesic.** The bare $V_\theta$ geodesic deviates from the step by 0.17 at layer 1 ([Cell 6b-9](../depth_ladder/Ladder_Notebook_Diagnostic_Cells.md#n-cell-6b-9)), against 0.31; layer 0 is unchanged (0.66 against 0.69).
+- **Stiffer at layer 0.** Median $\omega \Delta t$ 8.61 at layer 0 and 3.99 at layer 1 ([Cell 6b-13](../depth_ladder/Ladder_Notebook_Diagnostic_Cells.md#n-cell-6b-13)), against 7.29 and 4.31; both outside the pre-registered band of the L = 2 ladder, as SR2-NP was.
 
 **Checks.**
 

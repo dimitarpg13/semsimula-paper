@@ -29,7 +29,7 @@ The design was pre-registered and verified on 2026-10-10 (protocol [`Poisson_Mod
 
 PM1 put the wells' force into the explicit kick of the integrator, beside V_φ. Three measurements on PM1's trained weights showed that this was the weak point.
 
-- **The explicit part of the step was almost all of it.** At layer 1 the kick share (how far the step moves if the explicit kick is set to zero, divided by the step) was 0.94.
+- **The explicit part of the step was almost all of it.** At layer 1 the [kick share](depth_ladder/The_Per_Layer_Flow_Test.md#n-kick-share) (how far the step moves if the explicit kick is set to zero, divided by the step) was 0.94.
 - **The wells sat at the explicit stability wall.** Their isotropic curvature gave ω·Δt between 2.00 and 2.18 at layer 1 (p05 to p95), and every token also had one unstable radial direction with rate × Δt about 0.97 (protocol §5.15, Phase 0). An explicit split step is stable only for ω·Δt below 2.
 - **The refinement failure lived there.** Removing the layer-1 wells removed both PM1's refinement failure and its dependence on the incoming velocity (protocol §5.15, "PM1 refinement localized").
 
@@ -117,7 +117,7 @@ Two consequences shape the whole design.
 
 ### 3.1 The frozen quadratic
 
-At the start $h_0$ of a step (in the per-layer flow, of a layer's share; §7), take the wells' force and Hessian and freeze them for the step:
+At the start $h_0$ of a step (in the [per-layer flow](depth_ladder/The_Per_Layer_Flow_Test.md#n-per-layer-flow), of a layer's share; §7), take the wells' force and Hessian and freeze them for the step:
 
 $$
 F_w(x) \approx F_w(h_0) - H_w(h_0)(x - h_0).
@@ -399,7 +399,7 @@ Refinement asks what happens when a layer's share of the integration time is cut
 
 The linearisation point has to be stored with the quadratic. The flow's force is $f_{\mathrm{flow}}(x) = F_w(h_0) - H_w(h_0)(x - h_0)$. Caching $F_w(h_0)$ and $H_w(h_0)$ but measuring the displacement from the current substep's start $x_{\mathrm{cur}}$ would give $F_w(h_0) - H_w(h_0)(x - x_{\mathrm{cur}})$, which is a different, wrong linear model. The model stores the quadruple and $h_0$ together in its flow context (`_flow_ctx["pmq"]`), and the refinement harness opens a fresh context at each share's first substep (`split_stack(..., pmq_freeze=True)`).
 
-Until 2026-12-02 this was also the per-layer flow of the refinement tests (protocol §5.19), and the harness's per-layer flow at $N = 4L$ reproduces it bit for bit (§9). Since then the tests take the wells live. The flow keeps $\xi$ and $V_{\theta}$'s quadratic for the whole share but re-takes the wells' quadratic and the occupations at every substep, as the trained step takes them once per layer ([The_Per_Layer_Flow_Test.md](depth_ladder/The_Per_Layer_Flow_Test.md), §3.7). The reason is where the occupations were taken: at the share's first force evaluation, half a substep in, a point that moves with $k$, so the frozen flow's equation changed with $k$. The harness gets the live flow from the model's own `substeps_per_layer` path, run under a flow context that never stores the wells' quadratic or $\phi$ (`WellsLiveCtx` in `refinement_flow_confirmation.py`). The inference mode itself still freezes them. With the wells live the eight-layer model's flow converges; the two-layer models' flows do not within eight substeps per layer ([The_Per_Layer_Flow_Test_on_Fresh_Batches.md](depth_ladder/The_Per_Layer_Flow_Test_on_Fresh_Batches.md), §6.1).
+Until 2026-12-02 this was also the [per-layer flow](depth_ladder/The_Per_Layer_Flow_Test.md#n-per-layer-flow) of the refinement tests (protocol §5.19), and the harness's per-layer flow at $N = 4L$ reproduces it bit for bit (§9). Since then the tests take the wells live. The flow keeps $\xi$ and $V_{\theta}$'s quadratic for the whole share but re-takes the wells' quadratic and the occupations at every substep, as the trained step takes them once per layer ([The_Per_Layer_Flow_Test.md](depth_ladder/The_Per_Layer_Flow_Test.md), §3.7). The reason is where the occupations were taken: at the share's first force evaluation, half a substep in, a point that moves with $k$, so the frozen flow's equation changed with $k$. The harness gets the live flow from the model's own `substeps_per_layer` path, run under a flow context that never stores the wells' quadratic or $\phi$ (`WellsLiveCtx` in `refinement_flow_confirmation.py`). The inference mode itself still freezes them. With the wells live the eight-layer model's flow converges; the two-layer models' flows do not within eight substeps per layer ([The_Per_Layer_Flow_Test_on_Fresh_Batches.md](depth_ladder/The_Per_Layer_Flow_Test_on_Fresh_Batches.md), §6.1).
 
 ---
 
@@ -430,7 +430,7 @@ From `debug/verify_pm_wells_exact.py`, `debug/verify_pmx_split.py`, `debug/verif
 | worst condition number of the well directions, PM1's states | 8.7 |
 | short series (12 terms) against 40 | identical to float64 rounding |
 | split and Cholesky routines against the original, model level | logits 2.4 × 10⁻⁵ and 1.0 × 10⁻⁶ relative |
-| per-layer flow at N = 8 against `substeps_per_layer = 4`, trained PMX | bit-identical |
+| [per-layer flow](depth_ladder/The_Per_Layer_Flow_Test.md#n-per-layer-flow) at N = 8 against `substeps_per_layer = 4`, trained PMX | bit-identical |
 
 **Kick share**, the explicit part of the step (median; Figure 2, middle):
 
@@ -438,7 +438,7 @@ From `debug/verify_pm_wells_exact.py`, `debug/verify_pmx_split.py`, `debug/verif
 | --- | ---: | ---: |
 | PM1, explicit wells | 0.586 | 0.938 |
 | PMX design, on PM1's weights | 0.319 | 0.119 |
-| PMX trained (FLOW-R, 2026-10-11) | 0.319 | 0.288 |
+| PMX trained ([FLOW-R](depth_ladder/The_Per_Layer_Flow_Test_on_Fresh_Batches.md), 2026-10-11) | 0.319 | 0.288 |
 
 ---
 
@@ -460,7 +460,7 @@ Both regimes are what §2.3 predicts for repulsive and attractive wells, and bot
 ## 11. Cost
 
 - **GPU:** 2.92 s per step at launch, against 1.72 for SR2, under the 3.5 s cap set before the run; peak memory 26.1 GB.
-- **Where it goes** (Cell 6b-16): the batched SVD kernel costs a fixed $32 \times 16$ Jacobi tile whatever the width, so the eigensolves are about a third of PMX's overhead and the exact substeps about a quarter.
+- **Where it goes** ([Cell 6b-16](depth_ladder/Ladder_Notebook_Diagnostic_Cells.md#n-cell-6b-16)): the batched SVD kernel costs a fixed $32 \times 16$ Jacobi tile whatever the width, so the eigensolves are about a third of PMX's overhead and the exact substeps about a quarter.
 - **Mathematically identical speed-ups,** each verified (§9): the split basis (16 columns orthonormalised, not 32), Cholesky QR in place of one batched SVD, and the 12-term series at PMX's γ·τ.
 
 ---
@@ -470,9 +470,9 @@ Both regimes are what §2.3 predicts for repulsive and attractive wells, and bot
 PMX trained for 32,500 steps on the SR2 base (protocol §5.15, "PMX full run scored"):
 
 - **Settled perplexity 54.63:** 6.3% better than SR2, 1.0% better than PM1, 2.8% behind the Fock model G2. The best conservative model on the ladder.
-- **Gate 1, the incoming velocity reset: +91%,** down from +30,600% at the 8,000-step probe; PM1 ended at +10,600%. The momentum lock at the layer-1 wells was a mid-training state, and the exact flow has removed it.
-- **Layer-1 kick share 0.288**, within the pre-registered 0.3 (PM1: 0.94).
-- **Standard refinement still fails** (penalty 1.10 nats at N = 3); the per-layer flow, the architectural test (CX3), is being scored.
+- **[Gate 1](Refinement_Experiments_and_Variable_Step_Training.md#n-gates), the incoming velocity reset: +91%,** down from +30,600% at the 8,000-step probe; PM1 ended at +10,600%. The momentum lock at the layer-1 wells was a mid-training state, and the exact flow has removed it.
+- **Layer-1 [kick share](depth_ladder/The_Per_Layer_Flow_Test.md#n-kick-share) 0.288**, within the pre-registered 0.3 (PM1: 0.94).
+- **Standard refinement still fails** (penalty 1.10 nats at N = 3); the [per-layer flow](depth_ladder/The_Per_Layer_Flow_Test.md#n-per-layer-flow), the architectural test (CX3), is being scored.
 
 **Scope.** Every PMX result is for a model trained on 532.5M tokens, about 7 tokens per parameter, a third of compute-optimal. A refinement failure at this budget does not show that a fully trained PMX model cannot refine (protocol §5.19, scope caveat).
 
@@ -492,7 +492,7 @@ PMX trained for 32,500 steps on the SR2 base (protocol §5.15, "PMX full run sco
 | §5.2–5.3 coefficients and series | `damped_mode_coefficients`, `series_terms_for` |
 | §5.1, §5.4 the exact flow on all of R^d | `lowrank_iso_damped_substep` |
 | §6.1 the step; no O-step | `_layer_step_langevin`, `pmx` branch |
-| §7 the per-layer flow | `_flow_ctx`, `substeps_per_layer`; harness `split_stack(pmq_freeze=True)` |
+| §7 the [per-layer flow](depth_ladder/The_Per_Layer_Flow_Test.md#n-per-layer-flow) | `_flow_ctx`, `substeps_per_layer`; harness `split_stack(pmq_freeze=True)` |
 | switches | Cell 0 `POISSON_WELLS_EXACT`, `POISSON_WELLS_EXACT_MODES`; tag `pmx16` |
 
 **Related notes.** [`Poisson_Mode_Registers_PM1.md`](Poisson_Mode_Registers_PM1.md) for the registers, the Poisson-mean theorem and conservativity; [`Doi_Peliti_Dynamics_of_Semantic_Particles_and_Registers.md`](Doi_Peliti_Dynamics_of_Semantic_Particles_and_Registers.md) for why the formalism is bosonic; [`Single_Particle_Hilbert_Space_in_Semantic_Simulation.md`](Single_Particle_Hilbert_Space_in_Semantic_Simulation.md) for what a mode is; [`Two_Clustering_Mechanisms_Saturation_and_Synchronization.md`](Two_Clustering_Mechanisms_Saturation_and_Synchronization.md) §5.2–5.3 for the registers as a conservative coupling route.

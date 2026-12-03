@@ -12,12 +12,14 @@
 4. [Extensions: PMX and the exchange-field arms](#4-extensions-pmx-and-the-exchange-field-arms)
 5. [§5.21 VF: the trained-without factorial](#5-521-vf-the-trained-without-factorial)
 
+<a name="n-removal-cost"></a>
+
 ## 1. Terms and method
 
 - **The couplings** are the routes by which tokens act on one another. $V_\phi$ is a pairwise potential between tokens. The **Fock channel** (register read) carries information through a bank of registers. The **wells** are PM1's and PMX's Poisson-mode wells. The **exchange field** is an attention-shaped potential.
 - **The arms.** F3.1 has $V_\phi$ alone. SR2 is F3.1 with an exact damped flow for the stiff part of the potential. G2 has $V_\phi$ and the Fock channel. PM1 has $V_\phi$ and explicit wells; PMX integrates its wells exactly.
-- **Why a common unit.** The Cell 6b-9 attributions showed $V_\phi$ carrying the part of the step not due to $V_\theta$ only in F3.1 ($-0.291$) and moving it by less than 0.02 wherever it has a competitor. But 6b-9 measures displacement, not importance, and different mechanisms' shares are in different units.
-- **The removal cost** of a term is $c = \ln(\mathrm{PPL_{removed}} / \mathrm{PPL_{full}})$ in nats, with a paired standard error over Cell 6b-7's 12 validation batches (each 4 sequences of 512 tokens). The term is switched off at inference on the trained weights: no training.
+- **Why a common unit.** The [Cell 6b-9](Ladder_Notebook_Diagnostic_Cells.md#n-cell-6b-9) attributions showed $V_\phi$ carrying the part of the step not due to $V_\theta$ only in F3.1 ($-0.291$) and moving it by less than 0.02 wherever it has a competitor. But 6b-9 measures displacement, not importance, and different mechanisms' shares are in different units.
+- **The removal cost** of a term is $c = \ln(\mathrm{PPL_{removed}} / \mathrm{PPL_{full}})$ in nats, with a paired standard error over [Cell 6b-7](Ladder_Notebook_Diagnostic_Cells.md#n-cell-6b-7)'s 12 validation batches (each 4 sequences of 512 tokens). The term is switched off at inference on the trained weights: no training.
 - **Readings fixed in advance.** $V_\phi$ is **dormant** in an arm if its cost is below 0.01 nats (1% PPL), and **load-bearing** if it is at least 0.05.
 - **Checks.** All switches restore the logits bit for bit, and the patched potential is called on every layer step.
 
@@ -47,7 +49,7 @@ In G2, $V_\phi$ is not dormant but **subordinate**: 8 times below its F3.1 cost 
 
 ## 3. What it changes
 
-1. **Displacement is not reliance.** 6b-9 shares of 0.0002 and 0.017 hid costs of 3.7% and 38%. No 6b-9 share is to be quoted as importance again without a removal cost beside it.
+1. **Displacement is not reliance.** 6b-9 shares of 0.0002 and 0.017 hid costs of 3.7% and 38%. No 6b-9 share is to be quoted as importance again without a [removal cost](#n-removal-cost) beside it.
 2. **The Fock arm fits the exclusivity conjecture; the wells arm does not.** In G2 one coupling carries the model, and the two costs add (1.524 against 1.523). In PM1 both couplings are load-bearing and overlap by 13% (0.956 against 1.099).
 3. **A partial order in the removal unit:** Fock channel (1.49), wells (0.77), $V_\phi$ uncontested (0.28–0.32), $V_\phi$ beside Fock (0.037), $V_\phi$ under SR2 (0.014).
 4. **Reliance overstates value.** The gains of training with a term are much smaller than its removal costs: G2 against F3.1 0.084 nats (the Fock channel), PM1 against F3.1 0.046 (the wells), against removal costs of 1.49 and 0.77. A removal cost says what this network routes through a term, not what a model trained without it would lose.

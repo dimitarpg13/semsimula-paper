@@ -437,7 +437,7 @@ Every switch is verified on SR2's trained weights before its run, on CPU, in flo
 | --- | --- | --- |
 | `debug/verify_sr3_switch.py` | SR3-crit | off is bit-identical to the code before the change (logits, loss, all 73 gradients); at γ = 2ω the exact flow reproduces the closed-form critical response (1 + ωt)e^(−ωt) to 1e-16 and an RK4 solve to 7e-15; the step changes only on span(U); it trains; no parameters added |
 | `debug/verify_gzh_switch.py` | learned γ(h) | off is bit-identical; at initialisation it equals SR3 at the fixed ratio 0.005 in logits, loss and all shared gradients; the head receives finite, non-zero gradients and is the only addition; `zeta_stats` read 0.005 at initialisation, follow a shift of the head's bias, and stop at the cap; the clip group matches the head exactly |
-| `debug/verify_fob_switch.py` | FO-b | off is bit-identical; the relaxations match RK4 to 1e-14; the per-layer flow converges to the gradient flow at first order; it trains; no parameters added; a step does not depend on `cfg.dt` |
+| `debug/verify_fob_switch.py` | FO-b | off is bit-identical; the relaxations match RK4 to 1e-14; the [per-layer flow](depth_ladder/The_Per_Layer_Flow_Test.md#n-per-layer-flow) converges to the gradient flow at first order; it trains; no parameters added; a step does not depend on `cfg.dt` |
 | `debug/verify_pm_switch.py` | all | the shared harness: builds a model from the notebook's own cells and loads a checkpoint, accepting the head's tensors as the only new keys |
 
 On SR2's trained weights the learned arm at initialisation moves the evaluation loss from 3.5072 to 3.5076 nats: it starts as SR2.
@@ -503,17 +503,17 @@ Two readings follow.
 
 ### 6.5 Diagnostics
 
-Best checkpoints (step 31,000), Cells 6b-7, 6b-13 and 6b-9 of the ladder notebook, and FLOW-R (`refinement_flow_confirmation.py`).
+Best checkpoints (step 31,000), [Cells 6b-7](depth_ladder/Ladder_Notebook_Diagnostic_Cells.md#n-cell-6b-7), 6b-13 and 6b-9 of the ladder notebook, and [FLOW-R](depth_ladder/The_Per_Layer_Flow_Test_on_Fresh_Batches.md) (`refinement_flow_confirmation.py`).
 
 | reading | SR2 | learned γ(h) | SR3-crit | FO-b |
 | --- | ---: | ---: | ---: | ---: |
-| Gate 1, velocity reset between layers | +3.9% | +4.3% | +3.6% | 0 |
+| [Gate 1](Refinement_Experiments_and_Variable_Step_Training.md#n-gates), velocity reset between layers | +3.9% | +4.3% | +3.6% | 0 |
 | Gate 2, one extra layer at the trained Δt | +35% | +49% | +132% | +0.6% |
 | Gate 3 at N = 3 (nats) | 0.405 | 0.747 | 0.447 | 0.178 |
 | ωΔt of the stiffest mode, median over tokens (6b-13) | 7.55 | 7.82 | 2.06 | 0.74 |
 | the same, layer 0 / layer 1 | 8.93 / — | 10.16 / 6.56 | 1.69 / 5.46 | 0.99 / 0.00 |
 | R(geo), distance from the V_θ geodesic (6b-9) | 0.62 | 0.48 | 0.85 | — |
-| FLOW-R: per-layer flow at N = 16 (nats above the trained step) | 0.104, converged | 0.312, levelling off | 0.300, drifting | 0.904, not converging |
+| FLOW-R: [per-layer flow](depth_ladder/The_Per_Layer_Flow_Test.md#n-per-layer-flow) at N = 16 (nats above the trained step) | 0.104, converged | 0.312, levelling off | 0.300, drifting | 0.904, not converging |
 
 - **Inertia matters as much as in SR2.** The velocity reset costs +4.3% (SR2 +3.9%): the added damping did not make the model less reliant on the velocity it carries between layers.
 - **Depth extension follows the damping.** One extra layer costs +49%, between SR2 (+35%) and SR3-crit (+132%).
@@ -534,7 +534,7 @@ Only the lightly damped SR2 gives a trained step that closely samples a converge
 
 Three CPU measurements on the learned arm's best checkpoint (step 31,000), 2026-10-22; outputs in the run's `results/` folder.
 
-**D3, the damping dial** (`debug/d3_damping_dial.py`). The trained ratio is replaced by $c \zeta(h)$ at inference, on Cell 6b-7's twelve fixed batches, so $c = 1$ reproduces that cell's 58.02 exactly.
+**D3, the damping dial** (`debug/d3_damping_dial.py`). The trained ratio is replaced by $c \zeta(h)$ at inference, on [Cell 6b-7](depth_ladder/Ladder_Notebook_Diagnostic_Cells.md#n-cell-6b-7)'s twelve fixed batches, so $c = 1$ reproduces that cell's 58.02 exactly.
 
 | c | 0 | 0.1 | 0.25 | 0.5 | 0.75 | 1 | 1.25 | 1.5 | 2 | 3 | 5 | 10 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -547,7 +547,7 @@ Three CPU measurements on the learned arm's best checkpoint (step 31,000), 2026-
 - **The reliance sits at layer 0**, the more heavily damped layer: removing its added damping costs +70%, removing layer 1's +6.7%.
 - Like every fixed-weight dial, this measures reliance, not need.
 
-**D2, FLOW-R** (`refinement_flow_confirmation.py … gzh`). The per-layer flow freezes the quadratic at each trained layer's first substep and recomputes $\zeta(h)$ at every substep, as the model's own substep path does; all checks pass, including the match with that path. The trained step leans more on the kick than SR2's (kick share 0.54 and 0.63 at the two layers, SR2 0.37 and 0.51). The flow's penalty at N = 4, 6, 8, 12, 16 is 0.291, 0.272, 0.284, 0.300, 0.312 nats: inside the convergence criterion between N = 8 and 12 (a change of 0.016) but still creeping up, toward about 0.31.
+**D2, [FLOW-R](depth_ladder/The_Per_Layer_Flow_Test_on_Fresh_Batches.md)** (`refinement_flow_confirmation.py … gzh`). The [per-layer flow](depth_ladder/The_Per_Layer_Flow_Test.md#n-per-layer-flow) freezes the quadratic at each trained layer's first substep and recomputes $\zeta(h)$ at every substep, as the model's own substep path does; all checks pass, including the match with that path. The trained step leans more on the kick than SR2's ([kick share](depth_ladder/The_Per_Layer_Flow_Test.md#n-kick-share) 0.54 and 0.63 at the two layers, SR2 0.37 and 0.51). The flow's penalty at N = 4, 6, 8, 12, 16 is 0.291, 0.272, 0.284, 0.300, 0.312 nats: inside the [convergence criterion](depth_ladder/The_Per_Layer_Flow_Test_on_Fresh_Batches.md#n-flow-criterion) between N = 8 and 12 (a change of 0.016) but still creeping up, toward about 0.31.
 
 **D1, the head read token by token** (`debug/d1_zeta_readout.py`; 8,192 tokens per layer; the ratio captured from the head itself). Spearman rank correlation of $\zeta$ with each property:
 
@@ -573,7 +573,7 @@ Three CPU measurements on the learned arm's best checkpoint (step 31,000), 2026-
 | id | what | where | the question |
 | --- | --- | --- | --- |
 | D1 | the trained head read token by token, against frequency, position, surprisal, the local anharmonic fraction ε and the stiffness of the modes it damps | CPU | what sets ζ(h); scores GH2 (ζ against ε) |
-| D2 | FLOW-R on the learned arm | CPU | where a model at ζ 0.36–0.56 sits between SR2 (converged) and SR3-crit (drifting) |
+| D2 | [FLOW-R](depth_ladder/The_Per_Layer_Flow_Test_on_Fresh_Batches.md) on the learned arm | CPU | where a model at ζ 0.36–0.56 sits between SR2 (converged) and SR3-crit (drifting) |
 | D3 | the damping dial: ζ(h) replaced by c·ζ(h) at inference, c from 0.1 to 10, weights fixed | CPU | how sharp the optimum is, and whether the head is past its own |
 | D4 | the constant control: SR3's form at ζ̄ = 0.46, no head | GPU, 10 h | level against position dependence |
 | D5 | the per-mode head ζᵢ(h) (§4.4) | GPU, 10 h | which stiff modes the model keeps ringing |

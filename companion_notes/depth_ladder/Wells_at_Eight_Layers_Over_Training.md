@@ -48,7 +48,7 @@ At two layers the 16 exact wells lower the settled perplexity by 7.35% (SR2-NP 5
 - **At eight layers the wells act at a step of 1.** Early in training their gain is larger than at two layers: 5.5% at step 1,500, four times the two-layer gain at that step. So the step explanation of the run note's §8.2, in the form "at a step of 1 the wells barely act", does not hold for the early model.
 - **Their benefit goes in one window.** Between steps 1,500 and 5,000, just after the warm-up ends (step 1,625), the eight-layer gain falls to zero, while the two-layer gain starts to grow; it reaches 13% at step 8,000. Whatever removes the benefit at depth happens in that window, and the checkpoints of that window can show it.
 
-**The wells' gradient.** The step line names the parameter group with the largest gradient norm before the per-group clip (`top[...]`). The wells' parameters (`pm_mu`, `pm_log_kappa2`, `pm_logit_lambda`, `pm_depth`) form the group `pm_`, clipped at 0.3 (`POISSON_MODE_CLIP`); at two layers 99% of its squared norm is `pm_depth` (Cell 6b-15 on PMX-K16-NP).
+**The wells' gradient.** The step line names the parameter group with the largest gradient norm before the per-group clip (`top[...]`). The wells' parameters (`pm_mu`, `pm_log_kappa2`, `pm_logit_lambda`, `pm_depth`) form the group `pm_`, clipped at 0.3 (`POISSON_MODE_CLIP`); at two layers 99% of its squared norm is `pm_depth` ([Cell 6b-15](Ladder_Notebook_Diagnostic_Cells.md#n-cell-6b-15) on PMX-K16-NP).
 
 | steps | two layers: `pm_` largest | its norm, median | eight layers: `pm_` largest | its norm, median |
 | --- | ---: | ---: | ---: | ---: |
@@ -127,7 +127,7 @@ $$C_{\ell} = \frac{\lVert \sum_{t} F_{\ell}(t) \rVert}{\sum_{t} \lVert F_{\ell}(
 
 with $F_{\ell}(t)$ the wells' force on token $t$; also for the part of $F_{\ell}(t)$ tangent to the state, $F - (F \cdot h) h / \lVert h \rVert^{2}$, since the LayerNorm after the layer removes the radial part. $C_{\ell} = 1$ when every token gets the same vector, a drift common to all; near 0 when the force has no common direction. Why: broad Gaussian wells seen from a sphere are close to linear tilts, so the wells could be acting as a learned drift per layer, which depth can supply in other ways.
 
-`pm_depth_readout.py` reproduces Cell 6b-15 on PMX-K16-NP (force shares 0.56 and 3.62 against 0.558 and 3.675; the same half-lives and widths; 42 s, 7.4 GB). `nll_by_position.py` on the three best checkpoints above took 133 s and 13.4 GB. Both outputs, from before the checkpoints arrived, are in `scaleup/results/wells_at_depth/`.
+`pm_depth_readout.py` reproduces [Cell 6b-15](Ladder_Notebook_Diagnostic_Cells.md#n-cell-6b-15) on PMX-K16-NP (force shares 0.56 and 3.62 against 0.558 and 3.675; the same half-lives and widths; 42 s, 7.4 GB). `nll_by_position.py` on the three best checkpoints above took 133 s and 13.4 GB. Both outputs, from before the checkpoints arrived, are in `scaleup/results/wells_at_depth/`.
 
 Peak memory per run 17 to 24 GB, 6 threads, one run at a time.
 

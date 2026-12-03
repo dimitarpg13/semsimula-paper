@@ -5,7 +5,7 @@
 | note | what it holds |
 | --- | --- |
 | [Transformers_as_Dynamical_Systems.md](Transformers_as_Dynamical_Systems.md) | a reading guide: the residual step as an Euler step, a layer as a split integrator step (Lu et al.), tokens clustering on the sphere (Geshkovski, Letrouit, Polyanskiy, Rigollet), when attention is a gradient flow (Sinkformers, Hopfield), rank collapse, what the theorems assume, and the comparison with the conservative step |
-| [Depth_Smoothness_GPT2_vs_Conservative.md](Depth_Smoothness_GPT2_vs_Conservative.md) | whether the depth trajectory samples a smooth flow, measured the same way on SR2-NP-L8 and the parameter-matched GPT-2 (FF14): the turn of successive steps, each trained step's distance from its own flow, the change of the layer maps along depth, and whole-stack refinement; calls DSM1 to DSM6 (five hits; SR2-NP-L8's per-layer flows define a language model 0.20 nats above the trained one, FF14's block flows do not) |
+| [Depth_Smoothness_GPT2_vs_Conservative.md](Depth_Smoothness_GPT2_vs_Conservative.md) | whether the depth trajectory samples a smooth flow, measured the same way on SR2-NP-L8 and the parameter-matched GPT-2 (FF14): the turn of successive steps, each trained step's distance from its own flow, the change of the layer maps along depth, and whole-stack refinement; calls DSM1 to DSM6 (five hits; SR2-NP-L8's [per-layer flows](../depth_ladder/The_Per_Layer_Flow_Test.md#n-per-layer-flow) define a language model 0.20 nats above the trained one, FF14's block flows do not) |
 
 **Related notes elsewhere.**
 

@@ -159,7 +159,7 @@ Three conclusions, in increasing order of consequence:
    is why the CfC+BAOAB programme measures geodesicity by replaying the
    model's own discrete integrator with $V_\theta$ as the only force and
    comparing trajectories — no Christoffel symbols, no parametrisation, no
-   derivatives (E1, Cell 6b-9,
+   derivatives (E1, [Cell 6b-9](depth_ladder/Ladder_Notebook_Diagnostic_Cells.md#n-cell-6b-9),
    [`Geodesic_Experiments_with_CfC_BAOAB.md`](Geodesic_Experiments_with_CfC_BAOAB.md)
    §4) — and why E1's 0.0003 on the conservative-only arm, itself exact
    damped Newton plus LayerNorm, is that instrument passing precisely the

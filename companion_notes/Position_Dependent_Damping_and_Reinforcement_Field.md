@@ -1196,21 +1196,21 @@ Nothing here trained a position-dependent $\gamma$. The arms were SR2 (the exact
 
 The note's §9.7 and the SR series expected mode-resolved or state-dependent damping to be part of making the layer step a sample of a flow. It was not.
 
-- SR2 keeps $\gamma = 0.1$ constant and integrates the damping exactly on the stiff subspace. Its stiff modes **stiffened** once the split integrator's phase error was gone: $\omega\Delta t$ rose from 4.3 (F3.1) to 8.9 at layer 0 (Cell 6b-13), so the damping ratio of the stiffest modes is
+- SR2 keeps $\gamma = 0.1$ constant and integrates the damping exactly on the stiff subspace. Its stiff modes **stiffened** once the split integrator's phase error was gone: $\omega\Delta t$ rose from 4.3 (F3.1) to 8.9 at layer 0 ([Cell 6b-13](depth_ladder/Ladder_Notebook_Diagnostic_Cells.md#n-cell-6b-13)), so the damping ratio of the stiffest modes is
 
 $$
 \zeta = \frac{\gamma}{2\omega} = \frac{0.1 \cdot \Delta t}{2 \cdot \omega\Delta t} \approx \frac{0.4}{17.9} \approx 0.02,
 $$
 
   badly underdamped, with about 1.4 rotations per layer step.
-- Under the per-layer flow (context, stiffness and projection fixed per layer) SR2's refinement **converges** anyway: FLOW-R, pre-registered and replicated on fresh batches, pen(8) 0.103, pen(12) 0.104, pen(16) 0.104 nats. The residual failure of F3.1 was integrator error, not under-damping.
+- Under the [per-layer flow](depth_ladder/The_Per_Layer_Flow_Test.md#n-per-layer-flow) (context, stiffness and projection fixed per layer) SR2's refinement **converges** anyway: [FLOW-R](depth_ladder/The_Per_Layer_Flow_Test_on_Fresh_Batches.md), pre-registered and replicated on fresh batches, pen(8) 0.103, pen(12) 0.104, pen(16) 0.104 nats. The residual failure of F3.1 was integrator error, not under-damping.
 - So the rationale that SR3 (constant damping ratio $\zeta = 1$ across modes) inherited from the refinement question is gone. What constant-ratio damping still targets is settling, property (S), and the energy readings.
 
 ### 11.2 The wells are where damping matters, and PMX built the tool
 
 The momentum dependence of the trained step sits in the layer-1 memory wells, and nowhere else:
 
-| arm | Gate 1 of Cell 6b-7 (incoming velocity reset) |
+| arm | [Gate 1](Refinement_Experiments_and_Variable_Step_Training.md#n-gates) of [Cell 6b-7](depth_ladder/Ladder_Notebook_Diagnostic_Cells.md#n-cell-6b-7) (incoming velocity reset) |
 |---|---:|
 | SR2 | +3.9% |
 | F3.1 | +34% |
@@ -1243,7 +1243,7 @@ The clustering note ([`Two_Clustering_Mechanisms_Saturation_and_Synchronization.
 
 - **Order.** SR3-on-PMX, the curvature-keyed and exactly integrated damping of §11.2, comes before any learned or potential-derived $\gamma(h)$ of §4: it tests the sign question of §4.1 against §11.2 with no new parameters and no stability risk.
 - **Corpus.** The §10.2 sequence started on TinyStories; the momentum lock is an OpenWebText, L = 2, Poisson-well phenomenon, so the test runs there, on the PMX checkpoint's configuration.
-- **Measurements to add** to any $\gamma(h)$ arm: Gate 1 of Cell 6b-7 and the per-layer-flow convergence (FLOW-R's criterion), beside perplexity and the settling check. The success criteria of §10.3 did not include robustness off the trained velocity; they should.
+- **Measurements to add** to any $\gamma(h)$ arm: [Gate 1](Refinement_Experiments_and_Variable_Step_Training.md#n-gates) of [Cell 6b-7](depth_ladder/Ladder_Notebook_Diagnostic_Cells.md#n-cell-6b-7) and the per-layer-flow convergence ([FLOW-R](depth_ladder/The_Per_Layer_Flow_Test_on_Fresh_Batches.md)'s criterion), beside perplexity and the settling check. The success criteria of §10.3 did not include robustness off the trained velocity; they should.
 - **The FO link of §10's last item** has a preview now: Gate 1 is the FO-a switch applied at inference, and the FO 2×2's second-order anchor has been moved to SR2 for that reason (checklist, FO series, 2026-10-11).
 
 ## 12. Per-mode damping ζᵢ(h): theory, and what the October 2026 damping arms set up (2026-10-21)
@@ -1351,7 +1351,7 @@ Take a trained damping arm and, without retraining, replace its ζ(h) by c·ζ(h
 
 - **What it measures.** How sharp the optimum the model found is, and in which direction the trained wells are more fragile. The wells were shaped together with the damping they were trained under, so the curve has its minimum near c = 1 by construction; its width and asymmetry are the information.
 - **What to expect.** The arms so far suggest the curve is steeper toward critical than toward light damping: on OpenWebText critical damping cost 8.5% when trained in, and SR2's light damping is the best measured. A curve that is broad on the light side would mean the learned arm's extra damping (ζ 0.36–0.56) buys little; a sharp one, that it is finely tuned. The learned arm settled 1.7% behind SR2, so the dial also asks whether the trained head is past its own optimum: if scaling ζ down (c below 1) on its fixed weights lowers perplexity, the head added more damping than its own wells need.
-- **What it cannot measure.** Like Gate 1, it is reliance, not need: fixed weights tell how a model trained one way reacts to another damping, not what a model trained at that damping would reach. The constant-ζ control (D4) and SR3-crit are the trained counterparts.
+- **What it cannot measure.** Like [Gate 1](Refinement_Experiments_and_Variable_Step_Training.md#n-gates), it is reliance, not need: fixed weights tell how a model trained one way reacts to another damping, not what a model trained at that damping would reach. The constant-ζ control (D4) and SR3-crit are the trained counterparts.
 - **For the per-mode arm,** the dial generalises to one dial per band of mode ranks (stiffest four, middle, softest), which reads directly which modes' damping the model depends on.
 
 ![The damping dial and the constant-ζ decomposition, illustrated](figures/per_mode_damping/pmd_dial_and_control.png)
@@ -1397,7 +1397,7 @@ PMX integrates, exactly and with damping, the frozen spring made of V_θ's retai
 ### 12.10 What the per-mode run will measure
 
 - **The design.** The head outputs one ratio per retained mode, ζᵢ(h), indexed by the mode's stiffness rank (the eigensolve returns the modes in descending stiffness, so rank 1 is the stiffest mode for every token), with the per-token arm's log parameterisation, start (0.005, near SR2) and cap (10) of §12.1. At initialisation it equals SR3 at the fixed ratio 0.005, which the verification checks bit for bit, as for the per-token arm.
-- **The readings.** ζᵢ by rank and layer, with their spread over tokens; the implied γᵢ, amplitude kept and angle turned, scoring H1–H3 (§12.5); the dial per rank band (§12.6); perplexity against SR2, the per-token arm and the constant-ζ control (§12.7); Cell 6b-7's gates, 6b-13's stiffness and the per-layer flow, as for every damping arm.
+- **The readings.** ζᵢ by rank and layer, with their spread over tokens; the implied γᵢ, amplitude kept and angle turned, scoring H1–H3 (§12.5); the dial per rank band (§12.6); perplexity against SR2, the per-token arm and the constant-ζ control (§12.7); [Cell 6b-7](depth_ladder/Ladder_Notebook_Diagnostic_Cells.md#n-cell-6b-7)'s gates, 6b-13's stiffness and the [per-layer flow](depth_ladder/The_Per_Layer_Flow_Test.md#n-per-layer-flow), as for every damping arm.
 - **The calls** are registered in the protocol before the run, once the per-token arm and D4 are scored, since both set what a per-mode gain over them would mean.
 
 ![Recorded: perplexity along the damping axis, and the learned ζ(h) through training](figures/per_mode_damping/pmd_damping_axis.png)

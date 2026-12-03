@@ -728,7 +728,7 @@ thought, not typing.
   - **Prop 44, phase-sampled dissipation:** the split A·O·A step's dissipation carries a phase-dependent term amplified by θ/sin θ, proportional to γ/ω, so adding damping within the split does not remove it. It aliases at ωΔt > π, as in the L=2 conservative-only arm.
   - **Prop 45, exact damped-mode flow:** closed form for all damping regimes, refinement-invariant by the group property.
   - Settling argument (inertial fraction 1.41 at L=4); causal links (1a)⇒(3), (2)⇒(3), (1b)⇒extension in part, (3)⇏extension; the common cause.
-  - The four-arm Gate 1 / Gate 3 rank-order table, and the SR1–SR4 experiment table with a pointer to the pre-registration.
+  - The four-arm [Gate 1](Refinement_Experiments_and_Variable_Step_Training.md#n-gates) / Gate 3 rank-order table, and the SR1–SR4 experiment table with a pointer to the pre-registration.
   - Corrects my own earlier claim that critical damping removes phase sensitivity: only the joint exact flow does.
   - A3: SR table. Protocol §5.9: pre-registration and decision rule. Checklist: SR agenda.
   - Rebuilt clean: **505 pp.**; Conservative Obstruction is now **Theorem 83, p. 258** |
@@ -737,7 +737,7 @@ thought, not typing.
 
 - **New book §18d subsection `subsec:geom-requirements`** ("What the capabilities require of the dynamics"; §37.6, p. 444).
   - It names three properties: (C) a conservative step, (R) refinement invariance, (S) settling. A table shows which capability needs which, and where the OWT models stand.
-  - The Gen 2 Fock arm has η = 1.6/3.0 on (C). Every arm fails Gate 3 on (R). The L=4 live arm costs +41%/+435% on Gate 2 on (S).
+  - The Gen 2 Fock arm has η = 1.6/3.0 on (C). Every arm fails [Gate 3](Refinement_Experiments_and_Variable_Step_Training.md#n-gates) on (R). The L=4 live arm costs +41%/+435% on Gate 2 on (S).
   - The tension: momentum and the register path both earn perplexity and break the properties.
   - The deciding experiments are SR1–SR4, CB1–CB3, and a new reading, CG8.
 - **Pointers added:** §8.9 (closing paragraph "Why this matters beyond depth"), §18d intro and §18d Summary.

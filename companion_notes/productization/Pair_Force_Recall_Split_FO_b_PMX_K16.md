@@ -157,7 +157,7 @@ About two thirds of FO-b-PMX-K16's pair-force cost falls outside the recall posi
 
 - **The mean field stays a candidate for the PMX line.** The pair force does no addressing in FO-b-PMX-K16, so a field loses nothing the router provides. Whether the field can represent the force at all is Probe A's question; this test only removes the strongest reason it could not.
 - **The field's components must be addressed by content.** The value concentrates where the context repeats a topic, so the prototypes and responsibilities of §2.1 must depend on content, as the programme's design already has them. Probe A should report its fit separately at recall and at control positions.
-- **The next step is the GPU arm:** FO-b-PMX-K16 trained without the pair force ([Stage3e_FO_b_PMX_K16_Without_Pair_Force.md](Stage3e_FO_b_PMX_K16_Without_Pair_Force.md)). Reliance is not value, and SR2 lost only 0.3% when trained without a force whose removal cost 1.8%. If the trained-out cost is small, neither the pair force nor a field is needed on this line.
+- **The next step is the GPU arm:** FO-b-PMX-K16 trained without the pair force ([Stage3e_FO_b_PMX_K16_Without_Pair_Force.md](Stage3e_FO_b_PMX_K16_Without_Pair_Force.md)). Reliance is not value, and SR2 lost only 0.3% when trained without a force whose [removal cost](../depth_ladder/Coupling_Removal_Costs_CD.md#n-removal-cost) 1.8%. If the trained-out cost is small, neither the pair force nor a field is needed on this line.
 
 ## 7. A correction to the earlier SR2 reading
 

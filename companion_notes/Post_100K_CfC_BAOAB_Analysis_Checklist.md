@@ -542,7 +542,7 @@ replay_integrator_ablation(87196, lowrank_layers=frozenset({0, 1, 2}))
 
 - `bracket_precision_lr_max()` — cross-check ambient stiffness, healthy vs.
   spike-regime, if 2.3's picture is unclear.
-- `_load_bottleneck_mod` (Cell 6c) — GPU-compute vs. CPU/launch step-time
+- `_load_bottleneck_mod` ([Cell 6c](depth_ladder/Ladder_Notebook_Diagnostic_Cells.md#n-cell-6c)) — GPU-compute vs. CPU/launch step-time
   profiling. Unrelated to the stability question; only relevant if
   wall-clock/step suddenly looks off.
 - Cell 7 component-health probe (`_mk`/`_eval_on`) — general "is each Fock

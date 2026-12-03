@@ -22,7 +22,7 @@
 
 The productization work disabled the pair force on 2026-11-17, and every lever since was measured on models with $V_\varphi$ removed at inference. Removal measures how much a trained model relies on a term, not what a model trained without it loses: SR2 loses 1.8% in perplexity when its pair force is removed (59.36 against 58.28 on 16 validation windows), and a model that never had the term may lose less, or more. This arm measures it, and it becomes the base every later lever is measured on.
 
-The pair force carries little in SR2. Its share of the layer step is 0.053 at layer 0 and nothing at layer 1 (Cell 6b-12), and on code it carries none of the recall: removing the earlier occurrence from layer 1's pair force changes the far-recall loss by +0.000 nats ([Second_Order_Memory_Probes.md](../depth_ladder/Second_Order_Memory_Probes.md), probe 6). It is also the largest cost at long context: 38% to 69% of SR2's inference time ([Stage1_CPU_Levers.md](Stage1_CPU_Levers.md)).
+The pair force carries little in SR2. Its share of the layer step is 0.053 at layer 0 and nothing at layer 1 ([Cell 6b-12](../depth_ladder/Ladder_Notebook_Diagnostic_Cells.md#n-cell-6b-12)), and on code it carries none of the recall: removing the earlier occurrence from layer 1's pair force changes the far-recall loss by +0.000 nats ([Second_Order_Memory_Probes.md](../depth_ladder/Second_Order_Memory_Probes.md), probe 6). It is also the largest cost at long context: 38% to 69% of SR2's inference time ([Stage1_CPU_Levers.md](Stage1_CPU_Levers.md)).
 
 This arm comes before VF0 (F3.1 trained without $V_\varphi$, pre-registered in [Coupling_Removal_Costs_CD.md](../depth_ladder/Coupling_Removal_Costs_CD.md)). VF0 measures the pair force's value on F3.1, where it carries 0.28 nats; that is what the postponed mean-field agenda needs (the plan's §5.1), not productization.
 
@@ -77,7 +77,7 @@ The paired gap by phase, in nats (this arm minus SR2; mean over the shared evalu
 
 Both arms reach their best at step 31,000: 56.49 for SR2 and 56.71 here. The arm without the pair force is slightly lower through the stable phase and slightly higher at the end, and every gap is a small fraction of the evaluation scatter. Training without the pair force costs about 0.3% in perplexity, against 1.8% for removing it from SR2 after training: the model moves the pair force's small share of the work elsewhere.
 
-$\omega \Delta t$ at the endpoint (Cell 6b-13, best checkpoint, same 16,384 tokens as SR2): median 6.18 against SR2's 7.55 (layer 0: 7.29 against 8.93; layer 1: 4.31 against 5.46); 99.7% of tokens over the explicit-integrator bound of 2 in both.
+$\omega \Delta t$ at the endpoint ([Cell 6b-13](../depth_ladder/Ladder_Notebook_Diagnostic_Cells.md#n-cell-6b-13), best checkpoint, same 16,384 tokens as SR2): median 6.18 against SR2's 7.55 (layer 0: 7.29 against 8.93; layer 1: 4.31 against 5.46); 99.7% of tokens over the explicit-integrator bound of 2 in both.
 
 The case for NP1: the pair force's share of SR2's step is small, a model trained without it can move that work to the wells and the context channels, and a removal overstates the cost. The case against: the pair force may shape what the wells learn during training, which a removal at the end cannot show.
 
@@ -94,7 +94,7 @@ Read 2026-11-21. The model card holds the full tables: [`semsimula-ladder-live-o
 **The decay gain** (`results/decay_noise/sr2np/`): 0.187 nats against SR2's 0.193. Measured over predicted is 0.74 at step 22,500, inside the band of SR2-L1, SR2-2B and GPT-2 2B.
 
 **The standard cells** (results folder of the run):
-- Gate 3 at N = 3: +0.404 nats, against SR2's +0.405.
+- [Gate 3](../Refinement_Experiments_and_Variable_Step_Training.md#n-gates) at N = 3: +0.404 nats, against SR2's +0.405.
 - $\omega \Delta t$ median: 6.18, against SR2's 7.55.
 - With no pair force, 6b-9 and 6b-12 read zero deflection from the $V_\theta$ geodesic plus LayerNorm, by construction.
 
@@ -134,7 +134,7 @@ PAIR_POTENTIAL='none'                               # the one new change
 
 These five are the only settings that differ from the notebook's defaults (checked 2026-11-21 by executing Cell 0 both ways at `eda2c35`; with `VPHI_ANALYTIC_FORCE` left at its default, the build check gives the same tag, parameter count, loss and gradients as with it on). Then run Cell 0 → 1 → 1b → 1c → 1d → 2 → 3 → 4 → 5 → 5b → 6. Check that Cell 0 prints the tag above and Cell 5 reports 76,434,307 parameters.
 
-After training, on the best checkpoint, the diagnostic cells of the recent arms: 6b-7 (flow or maps), 6b-9 (the damped $V_\theta$ geodesic step), 6b-12 (is the forcing sparse), 6b-13 ($\omega \Delta t$ at the endpoint) and 7 (component diagnostics), then 8 (the training curve). Cells 6b-9 and 6b-12 switch the pair force off by zeroing its output, which is already zero here, so they run and their $V_\varphi$ rows read zero by construction. Cells 6b-8, 6b-10 and 6b-11 concern the reverse channel or the register path and do not apply. Without the pair force the step should be faster and lighter than SR2's; if evaluation runs out of memory on a 40 GB card, set `EVAL_LAYER_CHECKPOINT = True` (recompute during evaluation only; the training arithmetic and the tag are unchanged), as K4-R6 did. Expected: well under SR2's time per step, about 6 to 8 hours on an A100, one session.
+After training, on the best checkpoint, the diagnostic cells of the recent arms: 6b-7 (flow or maps), 6b-9 (the damped $V_\theta$ geodesic step), 6b-12 (is the forcing sparse), 6b-13 ($\omega \Delta t$ at the endpoint) and 7 (component diagnostics), then 8 (the training curve). [Cells 6b-9](../depth_ladder/Ladder_Notebook_Diagnostic_Cells.md#n-cell-6b-9) and 6b-12 switch the pair force off by zeroing its output, which is already zero here, so they run and their $V_\varphi$ rows read zero by construction. [Cells 6b-8](../depth_ladder/Ladder_Notebook_Diagnostic_Cells.md#n-cell-6b-8), 6b-10 and 6b-11 concern the reverse channel or the register path and do not apply. Without the pair force the step should be faster and lighter than SR2's; if evaluation runs out of memory on a 40 GB card, set `EVAL_LAYER_CHECKPOINT = True` (recompute during evaluation only; the training arithmetic and the tag are unchanged), as K4-R6 did. Expected: well under SR2's time per step, about 6 to 8 hours on an A100, one session.
 
 ## 7. Caveats
 

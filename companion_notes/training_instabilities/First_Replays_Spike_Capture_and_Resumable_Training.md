@@ -178,7 +178,7 @@ Three changes to
 2. **`SPIKEBATCH_SNAPSHOT_MAX_KEEP` raised 5 -> 12**, so the run
    accumulates a small *library* of moderate-band captures to replay
    across, rather than only ever holding the single latest one.
-3. **New `replay_all_captures()` in Cell 6d**, which replays every
+3. **New `replay_all_captures()` in [Cell 6d](../depth_ladder/Ladder_Notebook_Diagnostic_Cells.md#n-cell-6d)**, which replays every
    `_spikebatch.pt` currently on disk and prints one summary table (step,
    pre-clip norm, fidelity gap, leading group, next two groups) instead of
    requiring a separate `replay_spike_batch(step_tag)` call per capture.
@@ -220,7 +220,7 @@ whether that trend holds up over a larger n.
 
 ### 37.1 The problem: inspecting captures cost a full restart
 
-§36's `replay_all_captures()` needs Cell 6d's functions, which (before this
+§36's `replay_all_captures()` needs [Cell 6d](../depth_ladder/Ladder_Notebook_Diagnostic_Cells.md#n-cell-6d)'s functions, which (before this
 section) required Cell 6 to have already run at least once, and running
 `replay_all_captures()` at all meant *interrupting* Cell 6's training loop.
 Two practical problems followed directly from Cell 6 being a bare
@@ -316,7 +316,7 @@ a small `GradClipConfig` dataclass (`default_clip`, `overrides`,
 This was the one piece of Cell 6 judged low-risk enough to extract in this
 pass: the three functions are pure functions of `(model, config)` with no
 hidden state, and moving them fixes a real, pre-existing wart --
-Cell 6d's `replay_spike_batch`/`replay_all_captures` silently depended on
+[Cell 6d](../depth_ladder/Ladder_Notebook_Diagnostic_Cells.md#n-cell-6d)'s `replay_spike_batch`/`replay_all_captures` silently depended on
 Cell 6 having already executed at least once, purely so these three names
 existed as globals. `grad_clip_utils.py` ships with
 `test_grad_clip_utils.py` (4 CPU-only tests against a toy module, run via
@@ -363,7 +363,7 @@ temporaries* was missing.
 session.** Every notebook cell was re-parsed with `ast.parse()` after the
 edit (no `SyntaxError`s), `grad_clip_utils.py`'s 4 unit tests pass, and the
 full CfC/BAOAB test suite (`test_cfc_baoab.py`) still passes unchanged.
-`git diff` on the notebook is limited to Cell 6d's relocation, Cell 6's
+`git diff` on the notebook is limited to [Cell 6d](../depth_ladder/Ladder_Notebook_Diagnostic_Cells.md#n-cell-6d)'s relocation, Cell 6's
 edits, and a trailing-newline addition -- no unrelated cells were touched.
 Next real test is the first live interrupt-and-resume cycle on the running
 L=8 job.

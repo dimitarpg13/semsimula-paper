@@ -121,7 +121,7 @@ Related notes: the conjecture that the bank is a memory store of the second-orde
 
 Trained with 24 directions, layer 0 fills all of them, as SR2's layer 0 fills its 32. Layer 1's directions fit inside one well when the well is wide enough.
 
-**The cells** (best checkpoint; SR2 in brackets). Cell 6b-13: median $\omega \Delta t$ (how far a stiff mode turns in one step) 6.83 [7.55]; layer 0 7.80 [8.93], layer 1 4.69 [5.46]; 99.4% past the explicit wall. Fewer, wider wells are a little softer. The cell's "pre-registered band" MISS is its depth-ladder band, not a call of this screen. Cell 6b-7: Gate 0 PASS; Gate 1 (velocity reset) +2.83 perplexity [+2.22]; Gate 2 at $N = 3$ +0.243 nats [+0.299]; Gate 3 at $N = 3$ +0.653 nats [+0.405]; MAPS, as for SR2. Cell 6b-9: R(geo) 0.601 [0.620]. Cell 6b-12: layer 0 median deflection 0.060 [0.053], layer 1 none. Cell 7: the registers ablate to +0.00. FLOW-R has not been run on K4-R6.
+**The cells** (best checkpoint; SR2 in brackets). [Cell 6b-13](Ladder_Notebook_Diagnostic_Cells.md#n-cell-6b-13): median $\omega \Delta t$ (how far a stiff mode turns in one step) 6.83 [7.55]; layer 0 7.80 [8.93], layer 1 4.69 [5.46]; 99.4% past the explicit wall. Fewer, wider wells are a little softer. The cell's "pre-registered band" MISS is its depth-ladder band, not a call of this screen. [Cell 6b-7](Ladder_Notebook_Diagnostic_Cells.md#n-cell-6b-7): [Gate 0](../Refinement_Experiments_and_Variable_Step_Training.md#n-gates) PASS; Gate 1 (velocity reset) +2.83 perplexity [+2.22]; Gate 2 at $N = 3$ +0.243 nats [+0.299]; Gate 3 at $N = 3$ +0.653 nats [+0.405]; MAPS, as for SR2. [Cell 6b-9](Ladder_Notebook_Diagnostic_Cells.md#n-cell-6b-9): R(geo) 0.601 [0.620]. [Cell 6b-12](Ladder_Notebook_Diagnostic_Cells.md#n-cell-6b-12): layer 0 median deflection 0.060 [0.053], layer 1 none. Cell 7: the registers ablate to +0.00. [FLOW-R](The_Per_Layer_Flow_Test_on_Fresh_Batches.md) has not been run on K4-R6.
 
 **Reading.** A bank of 23.6M parameters, against SR2's 35.4M, costs 2.2% at 0.5B. Layer 0 uses all 24 directions and loses 29.5% without its fourth well, so 24 is below what layer 0 would use. Layer 1 needs six directions and one well. Whether layer 0's shortfall grows with the budget is left open: SR2-2B's layer 0 need was flat from step 16,500, while K4-R6 lost ground steadily from step 10,000.
 
@@ -162,7 +162,7 @@ The noise argument does not explain K4-R6's smaller decay gain: it carries sligh
 | project onto 20 / 24 / 28 | +9.8% / +5.0% / +1.8% | +6.8% / +3.5% / +1.4% |
 | energy in the top 8 directions (median) | 79% | 66% |
 
-FO-b's layer 0 also fills its budget but degrades more gently: at 8 and 12 directions removal costs SR2 3.3 and 2.1 times what it costs FO-b. FO-b's layer 1 runs on one well and four directions or fewer. By removal, at K2-R6's 12 directions the first-order model should lose less than SR2, not more; this is a removal reading on two models trained with 32 directions.
+FO-b's layer 0 also fills its budget but degrades more gently: at 8 and 12 directions [removal costs](Coupling_Removal_Costs_CD.md#n-removal-cost) SR2 3.3 and 2.1 times what it costs FO-b. FO-b's layer 1 runs on one well and four directions or fewer. By removal, at K2-R6's 12 directions the first-order model should lose less than SR2, not more; this is a removal reading on two models trained with 32 directions.
 
 ---
 
@@ -197,7 +197,7 @@ K4-R6's settled value is 59.61 in this table and 59.62 in its own entry; both ar
 | cell reading | K2-R6 | K4-R6 | SR2 |
 | --- | --- | --- | --- |
 | 6b-13, ω·Δt median (layer 0, layer 1) | 6.11 (7.55, 4.11) | 6.83 (7.80, 4.69) | 7.55 |
-| 6b-7, Gate 1 | +4.92 | +2.83 | |
+| 6b-7, [Gate 1](../Refinement_Experiments_and_Variable_Step_Training.md#n-gates) | +4.92 | +2.83 | |
 | 6b-7, Gate 3 at N = 3 (nats) | +0.790 | 0.653 | 0.405 |
 | 6b-9, R(geo) at layer 0 | 0.760 | 0.601 | |
 
@@ -294,4 +294,4 @@ For comparison, plain SVD truncation of `B_proj` to rank 512 (7,274,496 weights,
 
 - **Stands.** Shrinking the bank costs perplexity: +2.2% at 24 directions (K4-R6), +11.7% at 12 (K2-R6). Layer 0 fills whatever direction budget it is given; layer 1 runs on one well of rank 6. The smaller banks drain less in the decay than their gradient noise predicts (ratios 0.67 to 0.70). Layer 0's wells share no precision core.
 - **Caveats.** One seed per arm. Every screen comparison with SR2 carries the pool caveat: the registered check scored "different pool", with evidence that the draws are the same.
-- **Open.** K8-R6 is deferred. FLOW-R on K4-R6 is still to come, if the author wants it. The twins PA and PB are proposed, unconfirmed and not run. K4-R6's same-machine speed was queued.
+- **Open.** K8-R6 is deferred. [FLOW-R](The_Per_Layer_Flow_Test_on_Fresh_Batches.md) on K4-R6 is still to come, if the author wants it. The twins PA and PB are proposed, unconfirmed and not run. K4-R6's same-machine speed was queued.

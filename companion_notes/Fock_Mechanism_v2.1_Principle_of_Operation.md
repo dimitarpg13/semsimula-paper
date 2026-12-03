@@ -355,7 +355,7 @@ Made by [`figures/_make_xr_figs.py`](figures/_make_xr_figs.py).
 
 1. **The field alone is a real but weaker route.** It takes the conservative core three quarters of the way the register path does (6.0% against 8.0%).
 2. **Beside the registers it adds almost nothing** (0.4%). The two routes largely substitute for each other: each, alone, does most of what the pair does.
-3. **Refinement.** XRB-F refines about as well as F3.1 and G3′ (Gate 3 at 1.5× the steps: +134%, against +143% and +115%), and far better than G2 and G3 (above +1,200%). The exchange field does not cause the large refinement failures.
+3. **Refinement.** XRB-F refines about as well as F3.1 and G3′ ([Gate 3](Refinement_Experiments_and_Variable_Step_Training.md#n-gates) at 1.5× the steps: +134%, against +143% and +115%), and far better than G2 and G3 (above +1,200%). The exchange field does not cause the large refinement failures.
 4. **It leans on momentum.** Resetting the velocity between layers costs XRB-F +113%, against +33% to +34% for every other two-layer model, including G3′. This was not predicted and is not yet explained.
 
 One seed per model; settled values have an evaluation spread of about ±1.

@@ -173,7 +173,7 @@ if s_ell is not None:
 
 Driving `raw_v_phi_scale` to $-\infty$ (or the branch to `None`) zeroes
 $V_\phi$'s contribution without touching a weight elsewhere. That is exactly
-the ablation Cell 6b-6 already performs on $\lambda$, restoring in a
+the ablation [Cell 6b-6](depth_ladder/Ladder_Notebook_Diagnostic_Cells.md#n-cell-6b-6) already performs on $\lambda$, restoring in a
 `finally`.
 
 **Pre-registered expectation: this should hurt.** $V_\phi$ is the only

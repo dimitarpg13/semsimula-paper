@@ -15,11 +15,11 @@ If the layers really sample a continuous flow, the model should keep working whe
 - **Refinement:** at fixed $T$, taking $N \gt L$ steps of $\Delta t = T/N$ should not hurt.
 - **Settling:** the velocity at the end of the trajectory should be small, so the state has come to rest.
 
-The protocol reads these with three gates (Cell 6b-7 of the ladder notebook). Each compares perplexity (PPL) against the trained model:
+The protocol reads these with three gates ([Cell 6b-7](Ladder_Notebook_Diagnostic_Cells.md#n-cell-6b-7) of the ladder notebook). Each compares perplexity (PPL) against the trained model:
 
 | gate | what changes at inference | what it measures |
 | --- | --- | --- |
-| Gate 1 | the velocity entering each layer is reset to zero | how much the model relies on inertia |
+| [Gate 1](../Refinement_Experiments_and_Variable_Step_Training.md#n-gates) | the velocity entering each layer is reset to zero | how much the model relies on inertia |
 | Gate 2 | more steps at the trained step size, so T grows | depth extension |
 | Gate 3 | more steps at fixed T, so the step size shrinks | refinement |
 
@@ -46,7 +46,7 @@ Thresholds are on the F3.1 readings above, at $N = 3$ against the trained $N = 2
 | arm | what it changes | registered thresholds | status | headline |
 | --- | --- | --- | --- | --- |
 | SR1 | palindromic step order A·O½·B·O½·A | all gates within ±25% of F3.1; PPL within ±2% (no change predicted) | not run | — |
-| SR2 | exact damped flow on the stiff subspace, constant γ = 0.1 | Gate 3 ≤ +100%; Gate 1 within ±25%; PPL within ±3% | scored 2026-10-09 | Gate 3 at N = 3 +50% (0.405 nats), PPL +1.0% |
+| SR2 | exact damped flow on the stiff subspace, constant γ = 0.1 | [Gate 3](../Refinement_Experiments_and_Variable_Step_Training.md#n-gates) ≤ +100%; Gate 1 within ±25%; PPL within ±3% | scored 2026-10-09 | Gate 3 at N = 3 +50% (0.405 nats), PPL +1.0% |
 | SR3 | SR2 plus constant-ratio friction ζ* = 1 on the stiff modes | Gate 3 ≤ +70%; Gate 2 ≤ +50%; Gate 1 ≤ +25%; PPL within +5% | run as SR3-crit, scored 2026-10-20 | PPL 63.28, +8.5% against SR2 |
 | SR4a | train with N drawn from {2, 3, 4} at fixed T = 8 | Gate 3 ≤ +10% on N in {2, 3, 4}; Gate 1 ≥ +27%; PPL within +5% | run on code as SR4a-CODE, scored 2026-11-04 | refines inside {2, 3, 4}, fails at N = 6 and 8 |
 | SR4b | train with N drawn from {2, 3} at fixed Δt = 4 | Gate 2 ≤ +10% at N = 3; PPL within +5% | not run | — |
@@ -70,7 +70,7 @@ Thresholds are on the F3.1 readings above, at $N = 3$ against the trained $N = 2
 | reading | SR2 | F3.1 |
 | --- | ---: | ---: |
 | settled PPL | 58.32 | 57.76 |
-| Gate 1, velocity reset | +3.9% | +34.3% |
+| [Gate 1](../Refinement_Experiments_and_Variable_Step_Training.md#n-gates), velocity reset | +3.9% | +34.3% |
 | Gate 2, N = 3 | +35% | +92% |
 | Gate 3, N = 3 (nats) | 0.405 (+50%) | 0.889 (+143%) |
 | Gate 3, N = 8 (nats) | 2.110 (+725%) | 2.275 (+873%) |
@@ -83,13 +83,13 @@ Thresholds are on the F3.1 readings above, at $N = 3$ against the trained $N = 2
 
 **Against the §5.9 table** (this note's reading; the protocol scored E1 and E2 rather than this table): Gate 3 +50% meets the $\le +100\%$ line and PPL +1.0% is inside $\pm 3\%$. Gate 1 left its predicted band, downwards.
 
-**Where the remaining penalty lives** (the two blocks after `p-sr2`, 2026-10-09). A CPU diagnostic, not pre-registered, re-ran Gate 3 with three switches applied once per trained layer instead of at every substep: one LayerNorm projection per layer, the low-rank quadratic of the potential frozen at the layer's start, and the context frozen at the layer's start. With all three on, SR2's penalty shrinks as steps get finer (0.331, 0.269, 0.143 nats at $N = 3, 4, 8$). No single switch does it. FLOW-R then replicated this per-layer flow on fresh batches, pre-registered the same day:
+**Where the remaining penalty lives** (the two blocks after `p-sr2`, 2026-10-09). A CPU diagnostic, not pre-registered, re-ran Gate 3 with three switches applied once per trained layer instead of at every substep: one LayerNorm projection per layer, the low-rank quadratic of the potential frozen at the layer's start, and the context frozen at the layer's start. With all three on, SR2's penalty shrinks as steps get finer (0.331, 0.269, 0.143 nats at $N = 3, 4, 8$). No single switch does it. [FLOW-R](The_Per_Layer_Flow_Test_on_Fresh_Batches.md) then replicated this [per-layer flow](The_Per_Layer_Flow_Test.md#n-per-layer-flow) on fresh batches, pre-registered the same day:
 
 | call | prediction | called | result |
 | --- | --- | --- | --- |
 | R1 | the per-layer flow converges by N = 12–16 | 80% | HIT: 0.0001 and 0.0012 |
 | R2 | its limit is within 0.25 nats of the trained step | 80% | HIT: 0.104 |
-| R3 | the gap replicates FLOW-C's 0.129 within 0.05 | 70% | HIT |
+| R3 | the gap replicates [FLOW-C](The_Per_Layer_Flow_Test.md)'s 0.129 within 0.05 | 70% | HIT |
 | R4 | standard refinement still diverges, pen(8) ≥ 1.5 | 90% | HIT: 2.004 |
 | R5 | the explicit kick carries at least 10% of the step | 90% | HIT: 0.369 and 0.505 |
 
@@ -104,11 +104,11 @@ So SR2's layer step is a coarse sample of a convergent per-layer flow, 0.104 nat
 | reading | SR2 | SR3-crit | FO-b |
 | --- | ---: | ---: | ---: |
 | settled PPL | 58.32 | 63.28 | 61.16 |
-| Gate 1, velocity reset | +3.9% | +3.6% | 0 |
+| [Gate 1](../Refinement_Experiments_and_Variable_Step_Training.md#n-gates), velocity reset | +3.9% | +3.6% | 0 |
 | Gate 2, one extra layer | +35% | +132% | +0.6% |
 | Gate 3, N = 3 (nats) | 0.405 | 0.447 | 0.178 |
 | ω·Δt median | 7.55 | 2.06 | 0.74 |
-| per-layer flow at N = 16 (nats) | 0.104, converged | 0.300, drifting | 0.904, not converging |
+| [per-layer flow](The_Per_Layer_Flow_Test.md#n-per-layer-flow) at N = 16 (nats) | 0.104, converged | 0.300, drifting | 0.904, not converging |
 
 - **SC3′** (3% or more behind SR2, toward FO-b; 25%): **HIT**. SC1′ and SC2′: MISS. The superseded SC1 and SC3: MISS.
 - **SC4** (Gate 1 at most SR2's +3.9%; 60%): **HIT, narrowly** (+3.6%).
@@ -121,9 +121,9 @@ So SR2's layer step is a coarse sample of a convergent per-layer flow, 0.104 nat
 
 ## 5. SR4a: variable-step training
 
-[protocol, `p-sr4a-code`](https://github.com/dimitarpg13/semsimula-paper/blob/0e3e3f22199a5595d86c15c39a27319746b55ae2/companion_notes/Depth_Ladder_and_Matched_Baseline_Protocol.md#p-sr4a-code). SR4a moved to the code corpus after FLOW-R on code showed every model's whole stack failing refinement by 1.4 to 3 nats while its per-layer flow settles. Its base is SO-CODE, the second-order conservative model on code ($L = 2$, already with SR2's exact flow). Each optimizer step draws $N$ uniformly from $\lbrace 2, 3, 4 \rbrace$ at $T = 8$. The calls VS1 to VS5 were **proposed 2026-11-01 and not confirmed by the author before launch**; they are scored as proposed. VS1 and VS3 carry the §5.9 thresholds over unchanged.
+[protocol, `p-sr4a-code`](https://github.com/dimitarpg13/semsimula-paper/blob/0e3e3f22199a5595d86c15c39a27319746b55ae2/companion_notes/Depth_Ladder_and_Matched_Baseline_Protocol.md#p-sr4a-code). SR4a moved to the code corpus after [FLOW-R](The_Per_Layer_Flow_Test_on_Fresh_Batches.md) on code showed every model's whole stack failing refinement by 1.4 to 3 nats while its [per-layer flow](The_Per_Layer_Flow_Test.md#n-per-layer-flow) settles. Its base is SO-CODE, the second-order conservative model on code ($L = 2$, already with SR2's exact flow). Each optimizer step draws $N$ uniformly from $\lbrace 2, 3, 4 \rbrace$ at $T = 8$. The calls VS1 to VS5 were **proposed 2026-11-01 and not confirmed by the author before launch**; they are scored as proposed. VS1 and VS3 carry the §5.9 thresholds over unchanged.
 
-Result, 2026-11-04 ([protocol, `p-sr4a-code-result`](https://github.com/dimitarpg13/semsimula-paper/blob/0e3e3f22199a5595d86c15c39a27319746b55ae2/companion_notes/Depth_Ladder_and_Matched_Baseline_Protocol.md#p-sr4a-code-result)). Gate 3 penalty in nats, $\ln(\mathrm{PPL_N} / \mathrm{PPL_2})$:
+Result, 2026-11-04 ([protocol, `p-sr4a-code-result`](https://github.com/dimitarpg13/semsimula-paper/blob/0e3e3f22199a5595d86c15c39a27319746b55ae2/companion_notes/Depth_Ladder_and_Matched_Baseline_Protocol.md#p-sr4a-code-result)). [Gate 3](../Refinement_Experiments_and_Variable_Step_Training.md#n-gates) penalty in nats, $\ln(\mathrm{PPL_N} / \mathrm{PPL_2})$:
 
 | N | 2 | 3 | 4 | 6 | 8 |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -151,7 +151,7 @@ Result, 2026-11-04 ([protocol, `p-sr4a-code-result`](https://github.com/dimitarp
 | test | single cause tested | verdict |
 | --- | --- | --- |
 | SR-π.3 | stiff modes crossing θ = π under refinement | MISS: ratio 1.21 against ≥ 2 predicted |
-| SR-π.3b | register bookkeeping repeated per substep | MISS: Gate 3 +994% against ≤ +300% predicted |
+| SR-π.3b | register bookkeeping repeated per substep | MISS: [Gate 3](../Refinement_Experiments_and_Variable_Step_Training.md#n-gates) +994% against ≤ +300% predicted |
 | SR-π.4 | the LayerNorm projection rewriting large jumps | MISS: rank orders do not match |
 | SR-π.2 | SR2 on the Fock arm G2 | withdrawn untested (author, 2026-10-05) |
 | SR-π.1 | an L = 8 Fock arm trained below π | pending; the call fell from 60% to about 30% |
@@ -161,7 +161,7 @@ Result, 2026-11-04 ([protocol, `p-sr4a-code-result`](https://github.com/dimitarp
 **Established (one seed each, about 0.5B tokens unless stated):**
 
 - The split step's stiff-mode phase error is real and removable. SR2 halves the penalty at $N = 3$ at no perplexity cost. Later conservative arms (SR3-crit, SO-CODE, SR2-2B) build on it.
-- What remains at fine steps is not integration error on the stiff modes. It comes from recomputing the context and projecting at every substep. Defined per layer, SR2's step is a coarse sample of a convergent flow (FLOW-R, 0.104 nats).
+- What remains at fine steps is not integration error on the stiff modes. It comes from recomputing the context and projecting at every substep. Defined per layer, SR2's step is a coarse sample of a convergent flow ([FLOW-R](The_Per_Layer_Flow_Test_on_Fresh_Batches.md), 0.104 nats).
 - Damping the stiff modes critically costs perplexity (+8.5%) and depth extension, and does not buy refinement. The oscillation does useful work.
 - Variable-step training makes a model work at the step counts it was trained on, and keeps its inertia. At $L = 2$ it did not extrapolate; at $L = 8$ it did.
 
@@ -169,6 +169,6 @@ Result, 2026-11-04 ([protocol, `p-sr4a-code-result`](https://github.com/dimitarp
 
 - SR1, SR4b, SR5a and SR5b have not run. The decision rule's SR5 branches and SR5c are therefore unscored.
 - The §5.9 decision rule was never formally applied as a whole. The arms were re-aimed as the programme moved, and SR3 and SR4a were scored on later calls.
-- RT3 missed: at 2.13B tokens SR2 refines worse (0.772 nats at $N = 3$), and its per-layer flow limit rose to 0.920 nats. Whether refinement improves or degrades with training is unresolved.
+- RT3 missed: at 2.13B tokens SR2 refines worse (0.772 nats at $N = 3$), and its [per-layer flow](The_Per_Layer_Flow_Test.md#n-per-layer-flow) limit rose to 0.920 nats. Whether refinement improves or degrades with training is unresolved.
 - Why variable-step training extrapolates at $L = 8$ but not at $L = 2$.
 - SR3-crit on PMX (MS3) and SR-π.1 have no result yet.

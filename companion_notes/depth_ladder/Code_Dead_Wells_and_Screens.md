@@ -26,7 +26,7 @@
 - **Nearest-well ratio.** The distance to the nearest well divided by $\lvert h \rvert$. Near 1 is healthy; the dead layer in XI6-CODE read 3.43.
 - **Removal cost.** The perplexity change when every well of a layer is switched off on the trained model. A large cost means the layer relies on its wells.
 - **The two switches.** `VTHETA_LR_MULT = 0.25` (tag `vtlr0p25`) trains every $V_\theta$ parameter at a quarter of the learning rate. `VTHETA_INPUT_UNIT_NORM = True` (tag `vtun`) scales every context channel to unit norm at the bank's input.
-- **Gates.** Cell 6b-7: Gate 1 resets the velocity between layers; Gate 3 refines the step at fixed total time, with its penalty in nats. Cell 6b-13 reads $\omega \Delta t$, a mode's turn per layer step.
+- **Gates.** [Cell 6b-7](Ladder_Notebook_Diagnostic_Cells.md#n-cell-6b-7): [Gate 1](../Refinement_Experiments_and_Variable_Step_Training.md#n-gates) resets the velocity between layers; Gate 3 refines the step at fixed total time, with its penalty in nats. [Cell 6b-13](Ladder_Notebook_Diagnostic_Cells.md#n-cell-6b-13) reads $\omega \Delta t$, a mode's turn per layer step.
 
 ## 2. XI6-CODE and the root cause
 
@@ -39,7 +39,7 @@ Proposed 2026-10-27 after the copy split; the author decided it should run. It i
 | settled PPL (evals 8.45, 8.58, 8.62) | 8.55 | 6.00 |
 | against SO-CODE / GPT-2-CODE | +42.7% / +72% | |
 | paired gap, steps 16,000–19,000 | 0.352 nats (SD 0.009) | |
-| Gate 1, velocity reset | +11.8% | +4.0% |
+| [Gate 1](../Refinement_Experiments_and_Variable_Step_Training.md#n-gates), velocity reset | +11.8% | +4.0% |
 | Gate 3 at N = 3 | +18.3% (0.168 nats) | +89% (0.639) |
 | ω·Δt median (layer 0 / layer 1) | 2.61 (2.84 / 0.000) | 7.55 (9.58 / 4.94) |
 
@@ -106,8 +106,8 @@ Resumed 2026-10-30 from the step-3,000 checkpoint; steps 3,001 to 19,250 in 5.2 
 | best | 5.86 at step 16,000 | | |
 | paired gap to SO-CODE, steps 16,000–19,000 | +0.002 nats (SD 0.034) | | +0.352 |
 | settling check | −0.022 against SD 0.040: settled | | |
-| layer-1 removal cost | +242% | +202% | — |
-| Gate 1, velocity reset | +2.5% | +4.0% | +11.8% |
+| layer-1 [removal cost](Coupling_Removal_Costs_CD.md#n-removal-cost) | +242% | +202% | — |
+| [Gate 1](../Refinement_Experiments_and_Variable_Step_Training.md#n-gates), velocity reset | +2.5% | +4.0% | +11.8% |
 | Gate 3 at N = 3 | +34% (0.290 nats) | +89% (0.639) | +18.3% (0.168) |
 
 Layer 1's ratio stays at 0.76 to 0.83 to the end, with no late death. The layer works like SO-CODE's: one well carries the force. With live wells there are no one-position lookups, so the lookups in XI6-CODE followed from the dead wells.
@@ -122,7 +122,7 @@ Registered 2026-10-30 with the author's go-ahead. SO-CODE's Cell 0 plus `VTHETA_
 | --- | --- | ---: |
 | VT1 | settles within ±2% of SO-CODE (5.88–6.12) | 55% |
 | VT2 | more than 5% ahead of SO-CODE at step 3,000 (paired) | 65% |
-| VT3 | layer-1 wells alive: ratio below 1.2 throughout, removal cost at the end above +100% | 90% |
+| VT3 | layer-1 wells alive: ratio below 1.2 throughout, [removal cost](Coupling_Removal_Costs_CD.md#n-removal-cost) at the end above +100% | 90% |
 | VT4 | screen B and SO-CODE-VTLR within ±2% of each other | 60% |
 
 ### 4.3 SO-CODE-VTLR: result (protocol `p-so-code-vtlr-result`)
@@ -135,8 +135,8 @@ Run 2026-10-30, 6.0 h, clean.
 | against SO-CODE | +1.6% | | |
 | paired gap to SO-CODE, steps 2,000–4,000 | −0.121 nats | | |
 | paired gap to SO-CODE, steps 16,000–19,000 | +0.015 nats (SD 0.002) | | |
-| layer-1 removal cost, end | +272% | +242% | +202% |
-| Gate 3 at N = 3 | +37% (0.312 nats) | +34% (0.290) | +89% (0.639) |
+| layer-1 [removal cost](Coupling_Removal_Costs_CD.md#n-removal-cost), end | +272% | +242% | +202% |
+| [Gate 3](../Refinement_Experiments_and_Variable_Step_Training.md#n-gates) at N = 3 | +37% (0.312 nats) | +34% (0.290) | +89% (0.639) |
 
 | call | result | verdict |
 | --- | --- | --- |
@@ -157,7 +157,7 @@ Launched 2026-10-31, resumed from the step-3,000 checkpoint. The question: unit-
 | --- | --- | ---: |
 | VA1 | settles within ±2% of SO-CODE (5.88–6.12) | 55% |
 | VA2 | layer 1 alive at the best checkpoint: ratio below 1, strongest-well occupancy above 0.05 | 60% |
-| VA3 | Gate 3 (N = 3) above 0.45 nats, near SO-CODE's 0.639 | 60% |
+| VA3 | [Gate 3](../Refinement_Experiments_and_Variable_Step_Training.md#n-gates) (N = 3) above 0.45 nats, near SO-CODE's 0.639 | 60% |
 | VA4 | paired gap to SO-CODE over steps 16,000–19,000 within ±0.02 nats | 55% |
 
 ### 5.2 Screen A at full length: result (protocol `p-dw-screen-a-full-result`)
@@ -169,8 +169,8 @@ Steps 3,001 to 19,250 in 5.3 h, clean.
 | settled PPL (evals 5.96, 5.88, 6.03) | 5.95 | 5.98 | 6.00 |
 | best | 5.85 at step 16,000 | | |
 | paired gap to SO-CODE, steps 16,000–19,000 | −0.002 nats (SD 0.035) | | |
-| layer-1 removal cost | +136% | +242% | +202% |
-| Gate 1, velocity reset | +11.5% | +2.5% | +4.0% |
+| layer-1 [removal cost](Coupling_Removal_Costs_CD.md#n-removal-cost) | +136% | +242% | +202% |
+| [Gate 1](../Refinement_Experiments_and_Variable_Step_Training.md#n-gates), velocity reset | +11.5% | +2.5% | +4.0% |
 | Gate 3 at N = 3 | +80% (0.587 nats) | +34% (0.290) | +89% (0.639) |
 
 | call | result | verdict |
@@ -193,8 +193,8 @@ Registered 2026-10-31 with the author's go-ahead. SO-CODE's Cell 0 plus `VTHETA_
 | --- | --- | ---: |
 | VU1 | settles within ±2% of SO-CODE (5.88–6.12) | 65% |
 | VU2 | paired gap to SO-CODE over steps 16,000–19,000 below +0.015 nats | 55% |
-| VU3 | layer-1 wells alive: occupancy above 0.05 and removal cost above +100% at the best checkpoint | 85% |
-| VU4 | Gate 3 at N = 3 above 0.45 nats | 75% |
+| VU3 | layer-1 wells alive: occupancy above 0.05 and [removal cost](Coupling_Removal_Costs_CD.md#n-removal-cost) above +100% at the best checkpoint | 85% |
+| VU4 | [Gate 3](../Refinement_Experiments_and_Variable_Step_Training.md#n-gates) at N = 3 above 0.45 nats | 75% |
 
 ### 5.4 SO-CODE-VTUN: result (protocol `p-so-code-vtun-result`)
 
@@ -205,8 +205,8 @@ Run 2026-10-31, 6.1 h, clean.
 | settled PPL (evals 6.23, 6.37, 6.43) | 6.34 | 5.95 | 6.00 |
 | against SO-CODE | +5.8% | | |
 | paired gap to SO-CODE, steps 16,000–19,000 | +0.056 nats (SD 0.002) | | |
-| layer-1 removal cost, end | +83% | +136% | +202% |
-| Gate 1, velocity reset | +25.3% | +11.5% | +4.0% |
+| layer-1 [removal cost](Coupling_Removal_Costs_CD.md#n-removal-cost), end | +83% | +136% | +202% |
+| [Gate 1](../Refinement_Experiments_and_Variable_Step_Training.md#n-gates), velocity reset | +25.3% | +11.5% | +4.0% |
 | Gate 3 at N = 3 | +60% (0.473 nats) | +80% (0.587) | +89% (0.639) |
 
 | call | result | verdict |

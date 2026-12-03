@@ -28,8 +28,8 @@
 - **Perplexity (PPL).** Lower is better. **Settled** is the mean of the last three evaluations.
 - **WSD schedule.** Warm-up, then a stable phase at the peak learning rate, then a decay. For 130,000 steps: warm-up to 6,500, stable to 84,500, decay to 130,000. Peak $1.2 \times 10^{-3}$, floor $6 \times 10^{-5}$.
 - **Decay gain.** How much the decay phase improves the model, in nats (natural-log units of perplexity). Its exact definition is in [section 5](#decay-gain).
-- **Gate 3 at N = 3.** The whole two-layer stack is run in three smaller steps at the same total time, at inference. The cost, in nats, is the refinement penalty. A small penalty means the model behaves like a continuous flow.
-- **FLOW-R penalty at N = 16.** The same idea applied layer by layer: each trained layer is cut into substeps, 16 in total. The penalty is how far that finer path lands from the trained step, in nats.
+- **[Gate 3](../Refinement_Experiments_and_Variable_Step_Training.md#n-gates) at N = 3.** The whole two-layer stack is run in three smaller steps at the same total time, at inference. The cost, in nats, is the refinement penalty. A small penalty means the model behaves like a continuous flow.
+- **[FLOW-R](The_Per_Layer_Flow_Test_on_Fresh_Batches.md) penalty at N = 16.** The same idea applied layer by layer: each trained layer is cut into substeps, 16 in total. The penalty is how far that finer path lands from the trained step, in nats.
 - **Kick share.** The fraction of a layer step carried by the explicit kick (the force term), measured by replaying the step with the kick set to zero.
 - **Wells needed.** The model's learned potential $V_\theta$ has eight wells per layer. "Wells needed" is the smallest $k$ such that keeping only the $k$ strongest wells gives a perplexity within 0.5% of all eight.
 
@@ -47,7 +47,7 @@
 
 Each arm is its 0.5B configuration plus 130,000 steps: 2.13B tokens, G2B's budget, about 1.07 passes over the 2.0B-token pool. Each run saves weights-only **snapshots** at steps 6,500, 16,500, 32,500, 48,500, 65,000, 84,500, 97,500, 113,500 and 130,000, so one run gives a trend over training.
 
-**Calls carried in** (as registered): MS4, the first-order twin within the seed spread of PMX at 2B, 50%. RT3, SR2-2B's Gate 3 at $N = 3$ at or below 0.30 nats with its per-layer flow still converging, 45%.
+**Calls carried in** (as registered): MS4, the first-order twin within the seed spread of PMX at 2B, 50%. RT3, SR2-2B's [Gate 3](../Refinement_Experiments_and_Variable_Step_Training.md#n-gates) at $N = 3$ at or below 0.30 nats with its [per-layer flow](The_Per_Layer_Flow_Test.md#n-per-layer-flow) still converging, 45%.
 
 **The TL calls:**
 
@@ -109,7 +109,7 @@ The calls are the registered ones: RT3, TL1, TL2 and TL4 on this arm, and its ha
 - So the ratio to the matched GPT-2 goes from 1.206 to 1.138.
 - At the end of the stable phase SR2-2B is 3.3% ahead (59.81 against 61.84). The decay turns that into 13.8% behind.
 
-**RT3: MISS.** Gate 3 at $N = 3$ reads 0.772 nats (0.405 at 0.5B), against the call's 0.30 or less. FLOW-R's per-layer flow converges by the letter (successive differences 0.006 and 0.005 nats), but to a penalty of 0.920 nats (0.104 at 0.5B). Also recorded: Gate 1 +42.2 and Gate 2 at $N = 3$ +39.7 perplexity. *Unclear in the source:* the unit of the Gate 1 and Gate 2 figures (percent or perplexity points) is not stated beyond "perplexity".
+**RT3: MISS.** [Gate 3](../Refinement_Experiments_and_Variable_Step_Training.md#n-gates) at $N = 3$ reads 0.772 nats (0.405 at 0.5B), against the call's 0.30 or less. [FLOW-R](The_Per_Layer_Flow_Test_on_Fresh_Batches.md)'s [per-layer flow](The_Per_Layer_Flow_Test.md#n-per-layer-flow) converges by the letter (successive differences 0.006 and 0.005 nats), but to a penalty of 0.920 nats (0.104 at 0.5B). Also recorded: Gate 1 +42.2 and Gate 2 at $N = 3$ +39.7 perplexity. *Unclear in the source:* the unit of the Gate 1 and Gate 2 figures (percent or perplexity points) is not stated beyond "perplexity".
 
 **The map departs from the flow with training.** FLOW-R's penalty at $N = 16$ on every snapshot:
 
@@ -117,7 +117,7 @@ The calls are the registered ones: RT3, TL1, TL2 and TL4 on this arm, and its ha
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | penalty at N = 16, nats | 0.008 | 0.079 | 0.486 | 0.619 | 0.691 | 0.797 | 0.807 | 0.879 | 0.922 |
 
-Step 6,500 is the end of warm-up, 84,500 the start of the decay, 130,000 the end. Layer 1's kick share rises from 0.36 to 0.86 over the run. *Note:* RT3's 0.920 and the 130,000 snapshot's 0.922 differ slightly. The setup planned FLOW-R for RT3 on the best checkpoint, which would explain it, but the result entry does not say which checkpoint gave 0.920.
+Step 6,500 is the end of warm-up, 84,500 the start of the decay, 130,000 the end. Layer 1's [kick share](The_Per_Layer_Flow_Test.md#n-kick-share) rises from 0.36 to 0.86 over the run. *Note:* RT3's 0.920 and the 130,000 snapshot's 0.922 differ slightly. The setup planned FLOW-R for RT3 on the best checkpoint, which would explain it, but the result entry does not say which checkpoint gave 0.920.
 
 **TL calls on this arm.** TL2's condition holds here: 0.486 at 32,500 against 0.797 at 84,500, both at the peak rate. TL2 itself is scored when three of its four arms have run. TL1 waits for `descent_readout.py` to support SR2. TL4 applies to first-order arms only.
 
@@ -186,7 +186,7 @@ An optional decayed 1B point (a branch from step 37,500 with a 65,000-step sched
 
 | call | called | outcome |
 | --- | ---: | --- |
-| RT3 | 45% | MISS (Gate 3 at N = 3: 0.772 nats) |
+| RT3 | 45% | MISS ([Gate 3](../Refinement_Experiments_and_Variable_Step_Training.md#n-gates) at N = 3: 0.772 nats) |
 | DG1 | 30% | refuted (0.220) |
 | DG2 | 75% | HIT (0.148 below G2B) |
 | OC1 | 65% | MISS |

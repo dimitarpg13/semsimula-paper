@@ -1,6 +1,6 @@
 # Composing single-layer inferences: is the layer stack a flow, or a sequence of maps?
 
-> **Status 2026-09-24.** Gates 0–3 have been run on the L=2 `'none'`
+> **Status 2026-09-24.** [Gates 0–3](Refinement_Experiments_and_Variable_Step_Training.md#n-gates) have been run on the L=2 `'none'`
 > @1.2e-03 checkpoint; results and verdict in §8.1. The verdict is **MAPS**.
 > Successor programme:
 > [`Geodesic_Experiments_with_CfC_BAOAB.md`](Geodesic_Experiments_with_CfC_BAOAB.md).
@@ -445,7 +445,7 @@ extrapolation), so it is the cheapest first probe.
 Checkpoint `..._L2probe_..._idt4_lr0p0012_noattn_best.pt`, step 31,500,
 12 fixed batches x 4 x 512 = 24,576 tokens per point.
 
-**Gate 0 — PASS, bit-exact.** Unpatched 68.6531, patched (N=L, `hold`)
+**[Gate 0](Refinement_Experiments_and_Variable_Step_Training.md#n-gates) — PASS, bit-exact.** Unpatched 68.6531, patched (N=L, `hold`)
 68.6531, `|d loss| = 0.00e+00`. *(Re-run 2026-09-27 to file a log that had
 never been saved: every number in this section reproduces to the digit, from
 the 68.6531 gate to the 435.61 at N=8. The arm is deterministic under the
@@ -453,7 +453,7 @@ probe, which is worth knowing before any of these figures reach the book.)* Wort
 the cell would have failed this gate: it patched `_layer_step_ex` into the
 loop rather than `_fock_layer_step`, silently dropping the registers, the
 reverse channel and one LayerNorm — roughly the +275% register path of
-Cell 6b-8. Gate 0 is what caught it, before any number was read.
+[Cell 6b-8](depth_ladder/Ladder_Notebook_Diagnostic_Cells.md#n-cell-6b-8). Gate 0 is what caught it, before any number was read.
 
 **Gate 1 — inertia is worth +50.5%** *(re-scoped 2026-09-25: this is the
 value of the velocity **as the conduit for the reverse-channel readout**,
@@ -497,7 +497,7 @@ the trained dt, follows the `V_theta` Jacobi geodesic — a logically
 independent claim that has never been measured on CfC+BAOAB. The
 distinction, the reason CfC+BAOAB is in fact the *better* home for that
 claim (its A-substep is the exact harmonic flow), the piecewise-geodesic
-reading, and the experiment that decides it (E1, Cell 6b-9) are in
+reading, and the experiment that decides it (E1, [Cell 6b-9](depth_ladder/Ladder_Notebook_Diagnostic_Cells.md#n-cell-6b-9)) are in
 [`Geodesic_Experiments_with_CfC_BAOAB.md`](Geodesic_Experiments_with_CfC_BAOAB.md),
 which is now the master document for that programme.
 
@@ -519,7 +519,7 @@ discretisation, which is precisely what "maps" means.
 Checkpoint `..._norc_L2probe_..._lr0p0012_noattn_best.pt`, step 31,000,
 PPL 85.90. Same cell, same 12 x 4 x 512 fixed batches. `REVERSE_CHANNEL =
 False`, so the Fock mechanism is off and every force in the model is the
-gradient of a scalar potential. Gate 0 passed bit-exactly (91.1953 both
+gradient of a scalar potential. [Gate 0](Refinement_Experiments_and_Variable_Step_Training.md#n-gates) passed bit-exactly (91.1953 both
 ways).
 
 This arm was run to test one hypothesis: **that the reverse channel is what
@@ -551,7 +551,7 @@ measurement of each:
 
 | obstruction | question | conservative only | full Fock |
 | --- | --- | --- | --- |
-| **the maps** | is the stack a flow that refines? | **no** (Gate 3, 4.32×) | **no** (6.35×) |
+| **the maps** | is the stack a flow that refines? | **no** ([Gate 3](Refinement_Experiments_and_Variable_Step_Training.md#n-gates), 4.32×) | **no** (6.35×) |
 | **the forcing** | is each step, at the trained dt, a geodesic? | by construction yes, up to LayerNorm — E1 quantifies | **no**, R(geo) = 1.09 |
 
 The conservative model is therefore **piecewise geodesic with maps between
@@ -561,7 +561,7 @@ it replaces because it separates two things that were conflated.
 
 ### Inertia is mostly carrying memory, not carrying dynamics
 
-The striking number is Gate 1: **+50.5% with the Fock mechanism, +5.2%
+The striking number is [Gate 1](Refinement_Experiments_and_Variable_Step_Training.md#n-gates): **+50.5% with the Fock mechanism, +5.2%
 without it** *(and +27.2% on the `'attention'` arm — see §8.3, which
 corrects the reading below with a substitution clause)*. Resetting `h_prev = h` at every step reduces the stack to
 gradient descent on Vθ + Vφ (§3.1), and the conservative model barely
@@ -591,7 +591,7 @@ Two consequences:
 
 ### Depth extrapolation is far more graceful
 
-Gate 2 runs extra hops at the trained dt. At N = 8, four times the trained
+[Gate 2](Refinement_Experiments_and_Variable_Step_Training.md#n-gates) runs extra hops at the trained dt. At N = 8, four times the trained
 depth, the conservative model goes 91.20 → 348.32 (**3.8×**) while the
 full model goes 68.65 → 4036.30 (**58.8×**). Both degrade, but one degrades
 gracefully and the other diverges.
@@ -605,7 +605,7 @@ inference-time depth-extension scheme built on the Fock arm.
 
 ## 8.3 Results — **run 2026-09-26**, the `'attention'` arm (Cell 6b-7)
 
-Checkpoint `..._lr0p0012_attn_best.pt`, step 31,000, PPL 61.49. Gate 0
+Checkpoint `..._lr0p0012_attn_best.pt`, step 31,000, PPL 61.49. [Gate 0](Refinement_Experiments_and_Variable_Step_Training.md#n-gates)
 passed bit-exactly (62.3714 both ways). The third and last arm the gates
 have been run on, and it completes an ordering.
 
@@ -618,7 +618,7 @@ have been run on, and it completes an ordering.
 
 ### Refinement brittleness tracks non-conservative content
 
-Successive Gate 3 changes: 2202.5, 239.9, 260.0, 848.4, 523.1 — not
+Successive [Gate 3](Refinement_Experiments_and_Variable_Step_Training.md#n-gates) changes: 2202.5, 239.9, 260.0, 848.4, 523.1 — not
 shrinking, and the largest departure of any arm. Ordered by how much
 non-gradient force each arm carries:
 
@@ -638,7 +638,7 @@ whose non-conservative share is largest breaks hardest.
 
 ### Inertia: a substitution effect, and a prediction missed
 
-**Gate 1 gives +27.2% here, against +50.5% for `'none'` and +5.2% for the
+**[Gate 1](Refinement_Experiments_and_Variable_Step_Training.md#n-gates) gives +27.2% here, against +50.5% for `'none'` and +5.2% for the
 conservative arm.** When §8.2 was written I predicted this arm would come
 in *above* 50%, on the reasoning that it has a second non-conservative
 mechanism for the velocity to carry. **That was wrong, and the error is
@@ -675,7 +675,7 @@ past its trained horizon; learned non-conservative forcing does not.**
 
 ## 8.4 Results — **run 2026-09-27**, the `'attention_potential'` arm (Cell 6b-7)
 
-Checkpoint `..._lr0p0012_attnpot_best.pt`, step 31,000, PPL 79.14. Gate 0
+Checkpoint `..._lr0p0012_attnpot_best.pt`, step 31,000, PPL 79.14. [Gate 0](Refinement_Experiments_and_Variable_Step_Training.md#n-gates)
 passed bit-exactly (83.3686 both ways). The fourth arm, and the one that
 turns §8.3's account from a correlation into a tested prediction.
 
@@ -695,7 +695,7 @@ test, because it adds an exchange field that is a **gradient**: its
 non-conservative content is identical to `'none'`'s (the reverse channel,
 and nothing else).
 
-| arm | non-gradient forces | Gate 3 at N = 8 |
+| arm | non-gradient forces | [Gate 3](Refinement_Experiments_and_Variable_Step_Training.md#n-gates) at N = 8 |
 | --- | --- | ---: |
 | conservative only | none | 4.32× |
 | `'none'` | reverse channel | 6.35× |
@@ -712,7 +712,7 @@ refinement.
 
 ### The substitution question, answered
 
-§8.3 posed a question it could not resolve: Gate 1 falls from +50.5%
+§8.3 posed a question it could not resolve: [Gate 1](Refinement_Experiments_and_Variable_Step_Training.md#n-gates) falls from +50.5%
 (`'none'`) to +27.2% (`'attention'`) when a second coupling exists, but is
 that because the velocity now has *an alternative route*, or specifically a
 *non-conservative* one? The prediction recorded before this run: near 27%
@@ -793,9 +793,9 @@ it is the strongest entry §37 has.
   registers.** `tanh(reverse_channel_scale)` initialises to 0 and the warmup
   is `reverse_warmup_step / 4000`, so on a freshly built model the
   register-to-token path is shut and every probe reports registers doing
-  nothing — at *any* depth. Cell 6b-8 prints the effective gate first for
+  nothing — at *any* depth. [Cell 6b-8](depth_ladder/Ladder_Notebook_Diagnostic_Cells.md#n-cell-6b-8) prints the effective gate first for
   exactly this reason.
 
-- **Gate 0 is not a formality.** If N = L with `hold` does not reproduce
+- **[Gate 0](Refinement_Experiments_and_Variable_Step_Training.md#n-gates) is not a formality.** If N = L with `hold` does not reproduce
   the checkpoint's perplexity bit-for-bit, nothing downstream means
   anything.

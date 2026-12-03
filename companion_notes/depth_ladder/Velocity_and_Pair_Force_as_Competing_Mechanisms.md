@@ -74,7 +74,7 @@ is small. The book's example is the wells and the pair force under the explicit 
 
 **Soft and stiff directions.** At a token, the directions in which $V_\theta$ has small and large curvature. In the stiff directions the step integrates $V_\theta$ exactly as a damped oscillation of angular frequency $\omega$; $\omega\Delta t$ is the angle such a mode turns through in one layer step.
 
-**Gate 1.** A reading of Cell 6b-7: the perplexity of the trained model with its velocity carried across each layer boundary, against the same model with the velocity reset to zero at each boundary.
+**[Gate 1](../Refinement_Experiments_and_Variable_Step_Training.md#n-gates).** A reading of [Cell 6b-7](Ladder_Notebook_Diagnostic_Cells.md#n-cell-6b-7): the perplexity of the trained model with its velocity carried across each layer boundary, against the same model with the velocity reset to zero at each boundary.
 
 **Recall and control positions.** From the [recall pathway probe](Recall_Pathway_Probe.md): a recall position predicts a token that occurred earlier in the window; a control position predicts a token that did not.
 
@@ -114,7 +114,7 @@ and layer 1, entered with that velocity, gives the stack's output
 
 $$h_t^{(2)} = h_t^{(0)} + (2 + c) \delta_t + \kappa F_t^{(1)}\big(h_t^{(0)} + 2 \delta_t\big) .$$
 
-With the velocity reset at the boundary (Gate 1), the same stack gives instead
+With the velocity reset at the boundary ([Gate 1](../Refinement_Experiments_and_Variable_Step_Training.md#n-gates)), the same stack gives instead
 
 $$h_t^{(2)} = h_t^{(0)} + \delta_t + \kappa F_t^{(1)}\big(h_t^{(0)} + \delta_t\big) .$$
 
@@ -141,7 +141,7 @@ $$r(\omega\Delta t) = \frac{\sin(\omega \Delta t)}{\omega \Delta t}, \qquad \lve
 
 The friction inside the exact flow scales this by about $e^{-\gamma \Delta t / 2} = 0.82$ and leaves the envelope's order unchanged.
 
-The measured stiffest modes sit at $\omega\Delta t$ between about 3 and 10 (Cell 6b-13), where $\lvert r \rvert$ is at most 1/3. So the carried velocity acts mainly in the soft directions. SR2-NP's modes are softer than SR2's: median 6.18 against 7.55, and at layer 1, where the velocity arrives, 4.31 against 5.46. The envelope $1/(\omega\Delta t)$ loosens by about 27% at layer 1 (5.46 / 4.31). A softer landscape is consistent with a model that lets its velocity act more widely; this is a reading, not a test.
+The measured stiffest modes sit at $\omega\Delta t$ between about 3 and 10 ([Cell 6b-13](Ladder_Notebook_Diagnostic_Cells.md#n-cell-6b-13)), where $\lvert r \rvert$ is at most 1/3. So the carried velocity acts mainly in the soft directions. SR2-NP's modes are softer than SR2's: median 6.18 against 7.55, and at layer 1, where the velocity arrives, 4.31 against 5.46. The envelope $1/(\omega\Delta t)$ loosens by about 27% at layer 1 (5.46 / 4.31). A softer landscape is consistent with a model that lets its velocity act more widely; this is a reading, not a test.
 
 ![Weights and reach of the carried velocity](../figures/velocity_pair_force/vp_weights_reach.png)
 
@@ -160,7 +160,7 @@ So in SR2 the pair force was mostly an extra learned nonlinear term in $F^{(\ell
 
 ![The measurements](../figures/velocity_pair_force/vp_measurements.png)
 
-**Figure 3.** (a) The pair force's reliance and value: removing it from the trained SR2 costs 1.85% on 16 validation windows; the model trained without it (SR2-NP) is 0.22% behind on the same windows and 0.33% behind in settled perplexity. (b) Gate 1, the velocity reset, in both models. (c) The velocity entering layer 1 set to zero, by class (recall pathway probe), with one standard error over windows.
+**Figure 3.** (a) The pair force's reliance and value: removing it from the trained SR2 costs 1.85% on 16 validation windows; the model trained without it (SR2-NP) is 0.22% behind on the same windows and 0.33% behind in settled perplexity. (b) [Gate 1](../Refinement_Experiments_and_Variable_Step_Training.md#n-gates), the velocity reset, in both models. (c) The velocity entering layer 1 set to zero, by class (recall pathway probe), with one standard error over windows.
 
 **The pair force: relied on, worth little.** The recovered share on the same windows is
 
@@ -216,4 +216,4 @@ The run is FO-b-OWT with `PAIR_POTENTIAL = 'none'`: one arm, the size of SR2-NP.
 - **One integrator.** The pair force goes idle under the exact flow and is relied on under the explicit integrator, so the edges hold for the exact flow only.
 - **The calls of SR2-NP** (NP1 to NP3) were scored as written, but were not confirmed by the author before launch.
 
-The figures are made by [`figures/_make_velocity_pair_force_figs.py`](../figures/_make_velocity_pair_force_figs.py). Figures 2b and 3 read the run outputs: Cell 6b-13 and Cell 6b-7 of SR2 and SR2-NP, and the recall pathway JSON files.
+The figures are made by [`figures/_make_velocity_pair_force_figs.py`](../figures/_make_velocity_pair_force_figs.py). Figures 2b and 3 read the run outputs: [Cell 6b-13](Ladder_Notebook_Diagnostic_Cells.md#n-cell-6b-13) and [Cell 6b-7](Ladder_Notebook_Diagnostic_Cells.md#n-cell-6b-7) of SR2 and SR2-NP, and the recall pathway JSON files.

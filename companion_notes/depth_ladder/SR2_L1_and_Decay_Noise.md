@@ -86,11 +86,11 @@ One layer leads for the first 7,000 steps. The two cross near 8,000, and the gap
 
 **Diagnostic cells on the best checkpoint (step 31,000).**
 
-- **Gate 1** (velocity reset) reads +0.00, as it must at $L = 1$.
+- **[Gate 1](../Refinement_Experiments_and_Variable_Step_Training.md#n-gates)** (velocity reset) reads +0.00, as it must at $L = 1$.
 - **Gate 2** (more hops at $\Delta t = 8$): 71.88 trained, 74.33 at two hops (+3.4%). SR2's one extra hop costs +34.8%. The one-layer step lands near a fixed point of itself.
 - **Gate 3** (refining the one step): 91.57 at $N = 2$ (+27.4%), 158.31 at $N = 3$. A map, not a flow, as SR2.
 - **What the step is made of.** The single step moves the state 7.2 times its own norm. SR2's layer 0 moves it 6.0 times and its layer 1 0.72 times. The $V_\phi$ part of the step has median 0.17 at $L = 1$, against 0.053 at SR2's layer 0 and 0.000 at its layer 1.
-- **Not yet read:** well occupancy, keep-k and the direction count on SR2-L1's best checkpoint, and FLOW-R at $L = 1$.
+- **Not yet read:** well occupancy, keep-k and the direction count on SR2-L1's best checkpoint, and [FLOW-R](The_Per_Layer_Flow_Test_on_Fresh_Batches.md) at $L = 1$.
 
 <a name="a1"></a>
 ## 4. A1: depth against wells (protocol `p-sr2-l1-setup`, scored in `p-k2-r6-result`)
@@ -170,6 +170,6 @@ Both fall below the 0.72 to 0.74 band: the smaller banks drain less than their n
 **Open.**
 
 - L1a to L1c remain unconfirmed by the author.
-- Well occupancy, keep-k, the direction count and FLOW-R on SR2-L1.
+- Well occupancy, keep-k, the direction count and [FLOW-R](The_Per_Layer_Flow_Test_on_Fresh_Batches.md) on SR2-L1.
 - Whether the training files of SR2 and SR2-L1 hold the same tokens.
 - Why the smaller banks fall below the band.

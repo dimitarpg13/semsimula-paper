@@ -108,7 +108,7 @@ Then run Cell 0 → 1 → 1b → 1c → 1d → 2 → 3 → 4 → 5 → 5b → 6.
 
 **After training,** on the best checkpoint:
 - the diagnostic cells FO-b-PMX-K16 ran: 6b-7 (flow or maps), 6b-9 (the damped $V_\theta$ geodesic step), 6b-13 ($\omega \Delta t$ at the endpoint), 6b-15 (the wells), 7 and 8;
-- on the CPU: `mechanism_ablations.py` (FN4, and the context-swap reading), `vtheta_omega_dt.py` (layer stiffness), `recall_pathway_probe.py` (recall through the context channels, against FO-b-PMX-K16), and the causality check.
+- on the CPU: `mechanism_ablations.py` (FN4, and the context-swap reading), `vtheta_omega_dt.py` (layer stiffness), `recall_pathway_probe.py` (recall through the context channels, against FO-b-PMX-K16), and the [causality check](../depth_ladder/Causality_and_Conservativity_Checks.md#n-causality-check).
 
 ## 7. Results
 
@@ -152,11 +152,11 @@ On the best checkpoint, against FO-b-PMX-K16 on the same windows where both were
 | swapping the context channels with another sequence's | +349.4% | +337.5% |
 | swapping the wells' occupations with another sequence's | −0.00% | +0.01% |
 | stiffness of the context potential, median angle per step of its stiffest mode, layer 0 / layer 1 | 2.35 / 6.43 | 2.13 / 5.31 |
-| wells' force against the rest of the force, layer 0 / layer 1 (Cell 6b-15) | 0.535 / 3.81 | 0.559 / 3.24 |
+| wells' force against the rest of the force, layer 0 / layer 1 ([Cell 6b-15](../depth_ladder/Ladder_Notebook_Diagnostic_Cells.md#n-cell-6b-15)) | 0.535 / 3.81 | 0.559 / 3.24 |
 | wells' depth positive, layer 0 / layer 1 (Cell 6b-15) | 50% / 88% | 31% / 75% |
 | freezing the wells' clock, first 16 positions | +61.8% | +28.8% |
 | layer 1: share of the step made by the explicit kick | 0.585 | 0.417 |
-| per-layer flow, refinement penalty at 16 substeps, wells live (nats) | 0.961 | 1.249 |
+| [per-layer flow](../depth_ladder/The_Per_Layer_Flow_Test.md#n-per-layer-flow), refinement penalty at 16 substeps, wells live (nats) | 0.961 | 1.249 |
 | the same, wells frozen per layer, the definition before 2026-12-02 (nats) | 1.430 | 1.414 |
 | far recall: earlier occurrence removed from the layer-1 context channels (nats) | +0.456 (0.052) | +0.463 (0.055) |
 

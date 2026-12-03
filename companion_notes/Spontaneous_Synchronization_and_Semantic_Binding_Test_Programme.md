@@ -179,7 +179,7 @@ Already known for the wells, without the order parameters: scaling PM1's trained
 
 ### SY5. Over-synchronization as the failure mode of extra depth
 
-Gate 2 (extra layers at the trained step) is catastrophic in every arm: PMX goes from 53 to 562 in perplexity with one extra layer. The hypothesis is that extra time over-synchronizes the tokens. Measure $R$ and the effective rank of the final states along Gate 2's axis (N = 2, 3, 4). If the perplexity blow-up comes with $R$ rising and the effective rank falling, synchronization is load-bearing and has to be kept in balance, and Gate 2's failure is explained. If not, the failure has another cause.
+[Gate 2](Refinement_Experiments_and_Variable_Step_Training.md#n-gates) (extra layers at the trained step) is catastrophic in every arm: PMX goes from 53 to 562 in perplexity with one extra layer. The hypothesis is that extra time over-synchronizes the tokens. Measure $R$ and the effective rank of the final states along Gate 2's axis (N = 2, 3, 4). If the perplexity blow-up comes with $R$ rising and the effective rank falling, synchronization is load-bearing and has to be kept in balance, and Gate 2's failure is explained. If not, the failure has another cause.
 
 ### SY6. What is specific to the Lagrangian framework
 
@@ -210,7 +210,7 @@ Gate 2 (extra layers at the trained step) is catastrophic in every arm: PMX goes
 
 | arm | couplings | role |
 | --- | --- | --- |
-| F3.1 | V_φ | V_φ alone, load-bearing (removal cost 0.28 nats) |
+| F3.1 | V_φ | V_φ alone, load-bearing ([removal cost](depth_ladder/Coupling_Removal_Costs_CD.md#n-removal-cost) 0.28 nats) |
 | SR2 | V_φ, marginal | V_φ nearly sidelined by the exact flow |
 | PM1 | V_φ + wells (explicit) | the wells, explicitly integrated |
 | PMX | V_φ + wells (exact) | the primary arm |
@@ -247,7 +247,7 @@ Installing the annotation packages and downloading BLiMP needs the author's go-a
 | `sy_capture.py` | captured layer inputs and outputs, and replays with each coupling off or ξ frozen (from the 6b-9 replay) |
 | `vphi_pair_attraction.py` | per-pair radial force, attraction contrast, selection enrichment |
 | `sy_ablate.py` | targeted and matched-random pair removal; mode removal; loss at binding-dependent positions; BLiMP |
-| `sy_dose.py` | SY4's λ sweep and SY5's Gate 2 axis, with the order parameters |
+| `sy_dose.py` | SY4's λ sweep and SY5's [Gate 2](Refinement_Experiments_and_Variable_Step_Training.md#n-gates) axis, with the order parameters |
 
 Every script follows the house rules: checks first (switches off reproduce the trained model bit for bit; replays reproduce captured steps), outputs written beside the script.
 
@@ -361,7 +361,7 @@ $$
 - **Principal components.** The directions in which the states vary most across tokens. "The top 16 components" means the 16 most varied directions.
 - **Probe.** A small model trained to read a piece of information out of the states. If it cannot, the information is not there in a readable form.
 - **Effective rank.** How many dimensions the tokens of a text really occupy: the exponential of the entropy of the normalized squared singular values of the centred states. A collapse onto a few directions lowers it.
-- **Extra-depth test.** The trained model run for more steps than it was trained for, at the same step size (in the protocol this is "Gate 2"). It is catastrophic in every model, and §22 asks whether over-synchronization is why.
+- **Extra-depth test.** The trained model run for more steps than it was trained for, at the same step size (in the protocol this is "[Gate 2](Refinement_Experiments_and_Variable_Step_Training.md#n-gates)"). It is catastrophic in every model, and §22 asks whether over-synchronization is why.
 - **Matched GPT-2.** A standard transformer with the same width (384), data, token budget and readout as our models, and 8 layers. In it, every influence of one token on another passes through **attention**, which is therefore its only coupling. It is replayed exactly like ours: as trained, switched off, and replaced by its token average.
 
 ## 14. The measuring tools, and why two were replaced

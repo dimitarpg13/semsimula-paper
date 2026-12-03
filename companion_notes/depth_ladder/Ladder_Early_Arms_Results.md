@@ -86,7 +86,7 @@ Run 3 at the ladder learning rate. The queue cites this result as "§5.4a"; no h
 - **The LR sweep closed the question.** 1.2e-03 beat 3e-04 by **+10.8%** (66.98 against 75.09), moving the GPT-2 ratio from 1.507 to 1.345. 2.4e-03 came back at 69.59, worse by 3.9%. A quadratic through the three points puts the vertex at 1.13e-03. "`LADDER_LR = 1.2e-03` is the ladder learning rate."
 - Closing 68.33 to 49.81 needs 27%, and LR tuning typically buys 5–15%.
 - Health, from later sections: clip-hit 0.0% (max 0.42); `bproj_sig` saturated at 85.4; the decay bought 19.3% (83.05 at 21,500 to 66.98).
-- Endpoint stiffness (Cell 6b-13, 2026-09-29): $\omega \Delta t$ median 3.796, inside the band pre-registered for it (see the L=4 section).
+- Endpoint stiffness ([Cell 6b-13](Ladder_Notebook_Diagnostic_Cells.md#n-cell-6b-13), 2026-09-29): $\omega \Delta t$ median 3.796, inside the band pre-registered for it (see the L=4 section).
 - On 2026-09-28/29 a stale notebook resumed this finished arm by accident. The folder was repaired byte-exact, and 66.98 stands.
 
 <a name="e-l1"></a>
@@ -288,7 +288,7 @@ Runs 10 and 11 complete a two-by-two with two cells already measured:
 - Health: clip-hit 0.5% (3 of 650, max 1.96) against run 4's 0.0%, "a MISS on the letter of the criterion"; SCAF CLEAN at all seven audits; no watchdog trigger.
 - Fair statement as recorded: the first conservative-forward model in the programme to reach the matched transformer's perplexity at the same token budget, with 2.3× its parameters and half its depth. One seed; neither side tuned.
 
-**The forecastability rule, CG3 (Cell 6b-10), pre-registered 2026-10-02 before the run finished.** $L = 4$ is the first arm where the test can be read: at $L = 2$ the first step is the projection onto the LayerNorm sphere. Read only layers 2 and 3, and use the tangential coherence (a⊥).
+**The forecastability rule, CG3 ([Cell 6b-10](Ladder_Notebook_Diagnostic_Cells.md#n-cell-6b-10)), pre-registered 2026-10-02 before the run finished.** $L = 4$ is the first arm where the test can be read: at $L = 2$ the first step is the projection onto the LayerNorm sphere. Read only layers 2 and 3, and use the tangential coherence (a⊥).
 
 - **Forecastable:** the true-velocity forecast error (b) is at most 0.90 **and** (a⊥) is above 0.
 - **Not forecastable:** (b) at least 1.0 at both layers, i.e. on the stay-put null.

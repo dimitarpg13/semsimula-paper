@@ -4,7 +4,7 @@
 
 **In brief.**
 - The forward pass, training, every perplexity, and every reading taken inside a forward pass are **not** affected.
-- Nine conservativity runs, their router checks, and four gradient and verification checks were rerun. Layer 1 readings of the conservativity test are unchanged.
+- Nine conservativity runs, their router checks, and four gradient and verification checks were rerun. Layer 1 readings of the [conservativity test](Causality_and_Conservativity_Checks.md#n-conservativity-test) are unchanged.
 - The qualitative error was one: the force of $V_\theta$ at layer 0 was reported as negligible in several models. It is not, in any of them.
 - No trained model is reclassified. Of the conservativity verdicts one changes: the total conservative force of G2 passes, where its control said it failed.
 
@@ -31,7 +31,7 @@ $$
 
 and the precisions and weights depend on the same shifted context. The bank holds one active layer at a time. A wrapper around the layer step sets it, and the bank keeps the last value when the step ends.
 
-A script that captures the layer inputs in a forward pass and evaluates the force afterwards therefore finds the bank at the **last** layer. It must select the layer itself. Five scripts did not. At the last layer the reading is right. At layer 0 it is the force of a landscape that the model never applies to those states. It is a well-formed force, so nothing failed: it is the gradient of a potential, and the conservativity test passed.
+A script that captures the layer inputs in a forward pass and evaluates the force afterwards therefore finds the bank at the **last** layer. It must select the layer itself. Five scripts did not. At the last layer the reading is right. At layer 0 it is the force of a landscape that the model never applies to those states. It is a well-formed force, so nothing failed: it is the gradient of a potential, and the [conservativity test](Causality_and_Conservativity_Checks.md#n-conservativity-test) passed.
 
 ## 2. What was affected
 
@@ -43,13 +43,13 @@ A script that captures the layer inputs in a forward pass and evaluates the forc
 | `verify_fob_switch.py` | the damping report (pass or fail) | a freshly built model holds layer 0's code, so here it was layer 1 that was read with the wrong one. Both sides of the comparison used it, so the check stayed valid; the layer-1 errors change (§3.5) |
 | `verify_sr3_switch.py` | the same | none: it reads layer 0 of a fresh model, and the rerun reproduces the committed output exactly |
 
-All five now select the layer. The conservativity test also asserts that the $V_\theta$ force it replays is the one the forward pass used. The assertion passes on seven of the nine models when their router checks are repeated (outputs identical). With the selection disabled it fails on SR2, where layer 0 is off by 1.7 times its largest component.
+All five now select the layer. The [conservativity test](Causality_and_Conservativity_Checks.md#n-conservativity-test) also asserts that the $V_\theta$ force it replays is the one the forward pass used. The assertion passes on seven of the nine models when their router checks are repeated (outputs identical). With the selection disabled it fails on SR2, where layer 0 is off by 1.7 times its largest component.
 
 ## 3. Corrected numbers
 
 ### 3.1 The force of the context potential at layer 0
 
-Median over the test's five tokens, from the conservativity test.
+Median over the test's five tokens, from the [conservativity test](Causality_and_Conservativity_Checks.md#n-conservativity-test).
 
 | model | first run | corrected | total force, corrected |
 | --- | ---: | ---: | ---: |
@@ -136,7 +136,7 @@ The observed order between 64 and 128 substeps is 0.99 for both SR2 rows (it was
 
 ## 5. What was audited and found right
 
-- **Taken inside a forward pass, where the wrapper sets the layer:** all notebook cells, the refinement tests and the per-layer flow (FLOW-R), the settling map, the well probes, the pair-force probe, `layer_force_split.py`, `vphi_ste_term.py`, mechanism ablations, the recall probe, the synchronization tests, the well-force and descent readings, `fobpmx_omega_dt.py` and `vtheta_omega_dt.py`.
+- **Taken inside a forward pass, where the wrapper sets the layer:** all notebook cells, the refinement tests and the [per-layer flow](The_Per_Layer_Flow_Test.md#n-per-layer-flow) ([FLOW-R](The_Per_Layer_Flow_Test_on_Fresh_Batches.md)), the settling map, the well probes, the pair-force probe, `layer_force_split.py`, `vphi_ste_term.py`, mechanism ablations, the recall probe, the synchronization tests, the well-force and descent readings, `fobpmx_omega_dt.py` and `vtheta_omega_dt.py`.
 - **Set the layer themselves:** `geodesic_residual.py`, `d1_zeta_readout.py`, `stage0_models.py`, the SCAF stiffness and well probes, `cpu_throughput_benchmark.py`.
 - **Evaluate the last layer only:** `verify_pm_wells_exact.py`.
 - **The wells of the Poisson modes, the pair force and the reverse channel carry no depth code in $V_\theta$.** Their own rows are unchanged.
@@ -152,4 +152,4 @@ if hasattr(model.V_theta, 'set_active_layer'):
     model.V_theta.set_active_layer(layer)
 ```
 
-and asserts that its replay equals what the forward pass produced. The test that would have caught this compares the replayed force with the captured one, at every layer. The conservativity test now does this for the $V_\theta$ force at every layer.
+and asserts that its replay equals what the forward pass produced. The test that would have caught this compares the replayed force with the captured one, at every layer. The [conservativity test](Causality_and_Conservativity_Checks.md#n-conservativity-test) now does this for the $V_\theta$ force at every layer.

@@ -129,7 +129,7 @@ Switching SR2's exact stiff-mode flow on, after training, on the weights of F3.1
 
 ### 4.2 The stiffness is set by the integrator
 
-Median ω·Δt of the stiffest well modes at the endpoint (Cell 6b-13), same data and budget:
+Median ω·Δt of the stiffest well modes at the endpoint ([Cell 6b-13](depth_ladder/Ladder_Notebook_Diagnostic_Cells.md#n-cell-6b-13)), same data and budget:
 
 | model | step | median ω·Δt |
 | --- | --- | ---: |
@@ -141,7 +141,7 @@ The same bank architecture trains wells ten times softer under a first-order ste
 
 ### 4.3 The tuning tightens with training
 
-SR2's layer step is a coarse sample of a convergent per-layer flow: run each layer as $k$ smaller substeps (`substeps_per_layer`) and perplexity converges as $k$ grows. This is the closest thing the ladder has to running a different dynamics against a trained landscape without retraining. Its limit, read on fresh batches (FLOW-R):
+SR2's layer step is a coarse sample of a convergent [per-layer flow](depth_ladder/The_Per_Layer_Flow_Test.md#n-per-layer-flow): run each layer as $k$ smaller substeps (`substeps_per_layer`) and perplexity converges as $k$ grows. This is the closest thing the ladder has to running a different dynamics against a trained landscape without retraining. Its limit, read on fresh batches ([FLOW-R](depth_ladder/The_Per_Layer_Flow_Test_on_Fresh_Batches.md)):
 
 | model | training tokens | per-layer flow limit above the trained step (nats) |
 | --- | --- | ---: |
@@ -221,7 +221,7 @@ The first version's two variants (§5 there) stand as a design distinction:
 
 A bounded Gaussian well's force peaks at its width and decays exponentially beyond it; past about three widths a state far from every well moves almost freely (first version §6). The first version's cures stand: anchor coverage, or a wide, shallow background well, in preference to a harmonic confiner that would make the potential unbounded.
 
-**In Gen 3 the LayerNorm projection at the end of each layer confines the state to a shell of radius about $\sqrt d$**, so the escape problem is bounded by construction, and the wells only have to cover the shell. A consumer that drops or moves the projection (a different placement, or substeps that project once per layer, as the per-layer flow does) changes where the states sit relative to the frozen wells.
+**In Gen 3 the LayerNorm projection at the end of each layer confines the state to a shell of radius about $\sqrt d$**, so the escape problem is bounded by construction, and the wells only have to cover the shell. A consumer that drops or moves the projection (a different placement, or substeps that project once per layer, as the [per-layer flow](depth_ladder/The_Per_Layer_Flow_Test.md#n-per-layer-flow) does) changes where the states sit relative to the frozen wells.
 
 ---
 
@@ -279,7 +279,7 @@ The position-dependent-damping report (`Tech_Report_Position_Dependent_Damping_C
 - **The stiffness** (§4.2): each integrator trains its own precisions; a bank moved to another integrator carries the wrong curvature.
 - **The use of $V_\phi$** (§4.7): an integrator can leave a potential idle.
 - **Whether a velocity crosses layers**: second-order consumers hand a velocity from layer to layer, first-order ones do not. A bank trained with inertia between layers places layer 1's wells for states that arrive with momentum.
-- **The step size and depth** (§4.3, §4.6): within one integrator, a different $\Delta t$ or $L$ is itself a change of step. The per-layer flow shows that SR2's wells tolerate a finer step at 0.53B and not at 2.13B.
+- **The step size and depth** (§4.3, §4.6): within one integrator, a different $\Delta t$ or $L$ is itself a change of step. The [per-layer flow](depth_ladder/The_Per_Layer_Flow_Test.md#n-per-layer-flow) shows that SR2's wells tolerate a finer step at 0.53B and not at 2.13B.
 
 ### 11.3 The thermal axis (planned, not run)
 
@@ -400,7 +400,7 @@ Cheaper first steps on the CPU, before any of these: the init-scale and use gate
 1. **The trained object is a conditional field.** A Gen 3 bank is a rule that builds eight wells for every token and layer from the context; capturing it means capturing the maps, the context module, the depth codes and the frame together.
 2. **Frame first, always.** Shared tokenizer and embedding make the frame identical; otherwise align before anything else.
 3. **Stiffness belongs to the integrator.** The same bank trains wells ten times softer under a first-order step (§4.2); an integrator switched onto trained weights costs 0.126 nats where training with it costs nothing (§4.1).
-4. **The tuning tightens with tokens.** The per-layer flow sits 0.104 nats from SR2's step at 0.53B and 0.922 at 2.13B (§4.3). A frozen landscape from a long run is the hardest to reuse under another step.
+4. **The tuning tightens with tokens.** The [per-layer flow](depth_ladder/The_Per_Layer_Flow_Test.md#n-per-layer-flow) sits 0.104 nats from SR2's step at 0.53B and 0.922 at 2.13B (§4.3). A frozen landscape from a long run is the hardest to reuse under another step.
 5. **The layers read the bank differently**, so depth is a portability axis of its own (§4.6).
 6. **Cutting or compressing a trained bank is not the same as training a smaller one** (§4.4, §4.5).
 7. **A directed force never ports**; it is warmed from zero in the consumer, and it may substitute for the landscape rather than use it (§12).
@@ -411,7 +411,7 @@ Cheaper first steps on the CPU, before any of these: the init-scale and use gate
 ## 19. Related notes
 
 **The Gen 3 model.**
-- `depth_ladder/README.md`, `depth_ladder/Refinement_Invariance_Tests.md`, `depth_ladder/Coupling_Removal_Costs_CD.md` — the ladder, every arm's setup and result; §5.19 (the exact flow, FLOW-C and FLOW-R, the post-hoc switch), §5.20 (removal costs), `p-sr2-2b-result`, `p-well-screen-setup`.
+- `depth_ladder/README.md`, `depth_ladder/Refinement_Invariance_Tests.md`, `depth_ladder/Coupling_Removal_Costs_CD.md` — the ladder, every arm's setup and result; §5.19 (the exact flow, [FLOW-C](depth_ladder/The_Per_Layer_Flow_Test.md) and [FLOW-R](depth_ladder/The_Per_Layer_Flow_Test_on_Fresh_Batches.md), the post-hoc switch), §5.20 ([removal costs](depth_ladder/Coupling_Removal_Costs_CD.md#n-removal-cost)), `p-sr2-2b-result`, `p-well-screen-setup`.
 - `Analytic_Multi_Channel_Integration_in_Structured_Vtheta.md` — the joint bank.
 - `Closed_Form_and_Hybrid_Integration_Strategies_for_Fock-PARFLM.md`, `Blended_CfC_BAOAB_Deep_Dive.md` — the integrator.
 - `Structured_VTheta_Design_and_Theory.md`, `Structured_VPhi_Design_and_Theory.md` — the potentials' design.

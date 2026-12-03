@@ -132,12 +132,12 @@ counterfactual, and what input they require.
 | instrument | cell | measures | input required | mode |
 |---|---|---|---|---|
 | `b_proj_sigma_max` (live log field) | Cell 6 | $\sigma_{\max}(W_B)$ per bank — the producible-capacity proxy, pre-clamp | none (weights only, every `LOG_INTERVAL`) | observe |
-| `stiffness_report` | Cell 6b | distribution of $\omega \Delta t$ from the diagonal harmonic model | a batch | observe |
-| `sigma_lr_report` | Cell 6b-2 | percentiles of $\sigma_{\max}(B_k)^2$ over layers, channels, wells | a batch | observe |
-| `bracket_precision_lr_max` | Cell 6b-3 | the same percentiles across several checkpoints, for choosing a budget | checkpoints plus a neutral batch | observe |
-| `sigma_lr_spectrum_report` | **Cell 6b-4** | the **full** singular-value spectrum, participation ratio, Frobenius norm | a batch | observe |
+| `stiffness_report` | [Cell 6b](../depth_ladder/Ladder_Notebook_Diagnostic_Cells.md#n-cell-6b) | distribution of $\omega \Delta t$ from the diagonal harmonic model | a batch | observe |
+| `sigma_lr_report` | [Cell 6b-2](../depth_ladder/Ladder_Notebook_Diagnostic_Cells.md#n-cell-6b-2) | percentiles of $\sigma_{\max}(B_k)^2$ over layers, channels, wells | a batch | observe |
+| `bracket_precision_lr_max` | [Cell 6b-3](../depth_ladder/Ladder_Notebook_Diagnostic_Cells.md#n-cell-6b-3) | the same percentiles across several checkpoints, for choosing a budget | checkpoints plus a neutral batch | observe |
+| `sigma_lr_spectrum_report` | **[Cell 6b-4](../depth_ladder/Ladder_Notebook_Diagnostic_Cells.md#n-cell-6b-4)** | the **full** singular-value spectrum, participation ratio, Frobenius norm | a batch | observe |
 | `spectrum_across_checkpoints` | **Cell 6b-4** | the above across best/spike/prereload checkpoints | checkpoints plus a neutral batch | observe |
-| `replay_precision_cap_ablation` | Cell 6d | pre-clip grad norm and exponent minima under swept `precision_lr_max` | a spikebatch bundle | intervene |
+| `replay_precision_cap_ablation` | [Cell 6d](../depth_ladder/Ladder_Notebook_Diagnostic_Cells.md#n-cell-6d) | pre-clip grad norm and exponent minima under swept `precision_lr_max` | a spikebatch bundle | intervene |
 | `replay_curvature_rebalance_ablation` | **Cell 6d** | the same, under a 2-D sweep of **both** caps | a spikebatch bundle | intervene |
 
 The three in bold are new (2026-09-11) and are the subject of this note. The
@@ -600,13 +600,13 @@ Stated in advance, in the spirit of the diagnostic programme:
 
 **Implemented and verified (2026-09-11), not yet run against live data:**
 
-- `sigma_lr_spectrum_report` and `spectrum_across_checkpoints` (Cell 6b-4).
+- `sigma_lr_spectrum_report` and `spectrum_across_checkpoints` ([Cell 6b-4](../depth_ladder/Ladder_Notebook_Diagnostic_Cells.md#n-cell-6b-4)).
   Participation-ratio arithmetic verified against a closed-form computation on
   synthetic banks with known spectra — flat 4.000, mild decay 2.982, steep 1.202,
   degenerate 1.000 — and the normalised spectrum recovers its input exactly.
   Bundle lookup falls back to the permanent archive when the live ring has
   rotated.
-- `replay_curvature_rebalance_ablation` (Cell 6d). Grid resolution, the
+- `replay_curvature_rebalance_ablation` ([Cell 6d](../depth_ladder/Ladder_Notebook_Diagnostic_Cells.md#n-cell-6d)). Grid resolution, the
   dual-attribute swap and restore, and the stricter two-axis `[AS TRAINED]`
   matching are verified in isolation; the machinery it inherits from
   `replay_precision_cap_ablation` is not re-verified here.

@@ -193,7 +193,7 @@ Three readings bear on H1:
 | layer 1: share of the step made by the explicit kick | 0.39 | 0.42 | **0.59** |
 | layer 1: rest of the force at the kick point, median | 0.64 | 0.32 | **0.34** |
 | layer 0: rest of the force at the kick point, median | 0.21 | 0.24 | 0.23 |
-| wells' force against the rest at layer 1 (Cell 6b-15) | 3.53 | 3.24 | **3.81** |
+| wells' force against the rest at layer 1 ([Cell 6b-15](Ladder_Notebook_Diagnostic_Cells.md#n-cell-6b-15)) | 3.53 | 3.24 | **3.81** |
 | first 16 positions: cost of freezing the wells' clock at its late value | +14.9% | +28.8% | **+61.8%** |
 
 In the model trained without the pair force:
@@ -211,7 +211,7 @@ In the model trained without the pair force:
 
 Both terms matter at layer 0 and the context potential's is the larger. The first-order pair force aligns with both. The ratio of the two agrees with Cell 6b-15 (0.535 for this arm).
 
-**Correction (2026-11-25).** From 2026-11-24 this section said that the force of $V_\theta$ is negligible at layer 0 and that the pair force therefore reinforces the wells' positional clock. That was wrong. The figures came from the conservativity test, whose script read layer 0 with layer 1's depth code, and they contradicted Cell 6b-15. Rerun with the right code, the test gives $V_\theta$ a force of 0.17 at layer 0 on PMX-K16, 0.09 on FO-b-PMX-K16 and 0.10 on FO-b-PMX-K16-NP (medians of its five tokens), in line with the table above. A first correction, made the same day, blamed a misread row of the output; the output itself was wrong ([Depth_Code_Correction.md](Depth_Code_Correction.md)).
+**Correction (2026-11-25).** From 2026-11-24 this section said that the force of $V_\theta$ is negligible at layer 0 and that the pair force therefore reinforces the wells' positional clock. That was wrong. The figures came from the [conservativity test](Causality_and_Conservativity_Checks.md#n-conservativity-test), whose script read layer 0 with layer 1's depth code, and they contradicted Cell 6b-15. Rerun with the right code, the test gives $V_\theta$ a force of 0.17 at layer 0 on PMX-K16, 0.09 on FO-b-PMX-K16 and 0.10 on FO-b-PMX-K16-NP (medians of its five tokens), in line with the table above. A first correction, made the same day, blamed a misread row of the output; the output itself was wrong ([Depth_Code_Correction.md](Depth_Code_Correction.md)).
 
 The context channels change little, and recall runs through them exactly as before: removing the earlier occurrence from the layer-1 channels costs 0.456 nats on far recall, against 0.463 (paired difference −0.004, standard error 0.002).
 
@@ -273,4 +273,4 @@ The folders are the runs' Drive folders with their `checkpoints/`. Each run take
 
 - **Outputs:** `results/pair_force_order/pair_force_order_{pmxk16,fobk16,fobk16np}_{best,step500}.{txt,json}`. The JSON files hold every reading's percentiles, the readings and losses by position, and the per-sequence losses of every variant.
 - **Figures:** [`figures/_make_pair_force_order_figs.py`](../figures/_make_pair_force_order_figs.py), written to `figures/pair_force_order/`.
-- **The other readings in §5.4:** each model's `mechanism_ablations_*`, `vtheta_omega_dt_*`, `refinement_flow_confirmation_*`, `pm_static_landscape_*` and `conservativity_test_output.txt` outputs in its results folder, and Cell 6b-15.
+- **The other readings in §5.4:** each model's `mechanism_ablations_*`, `vtheta_omega_dt_*`, `refinement_flow_confirmation_*`, `pm_static_landscape_*` and `conservativity_test_output.txt` outputs in its results folder, and [Cell 6b-15](Ladder_Notebook_Diagnostic_Cells.md#n-cell-6b-15).

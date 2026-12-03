@@ -57,9 +57,9 @@ $$
 m_t \ddot{h}_t = -\nabla_{h_t} V_\theta(\xi_t, h_t) - \nabla_{h_t} V_\phi - \nabla_{h_t} U_t - \gamma m_t \dot{h}_t, \qquad (1.2)
 $$
 
-with $U_t$ the Poisson wells where present, followed by one LayerNorm projection per layer. In the limit of large friction, $\gamma m \dot{h} = F$, the velocity is proportional to the force and (1.2) becomes a first-order system like (1.1): a transformer layer is the **overdamped** limit of our step. Cell 6b-7's Gate 1 measures exactly the distance from that limit ("reset = gradient descent on V_θ"); SR2 at +3.9% sits near it, PMX at +30,600% relies on inertia.
+with $U_t$ the Poisson wells where present, followed by one LayerNorm projection per layer. In the limit of large friction, $\gamma m \dot{h} = F$, the velocity is proportional to the force and (1.2) becomes a first-order system like (1.1): a transformer layer is the **overdamped** limit of our step. [Cell 6b-7](depth_ladder/Ladder_Notebook_Diagnostic_Cells.md#n-cell-6b-7)'s [Gate 1](Refinement_Experiments_and_Variable_Step_Training.md#n-gates) measures exactly the distance from that limit ("reset = gradient descent on V_θ"); SR2 at +3.9% sits near it, PMX at +30,600% relies on inertia.
 
-**Two readings of LayerNorm follow.** In (1.1) it is a holonomic constraint: the radial component of the velocity field, which otherwise grows like $e^{tV}$ (2023a, §3), is removed by the projection. It is not damping in the Langevin sense, which needs a velocity. In (1.2) the projection acts once per layer on the position; our FLOW-C result that the trained model samples the once-per-layer version, not the per-substep one, is consistent with that discrete reading.
+**Two readings of LayerNorm follow.** In (1.1) it is a holonomic constraint: the radial component of the velocity field, which otherwise grows like $e^{tV}$ (2023a, §3), is removed by the projection. It is not damping in the Langevin sense, which needs a velocity. In (1.2) the projection acts once per layer on the position; our [FLOW-C](depth_ladder/The_Per_Layer_Flow_Test.md) result that the trained model samples the once-per-layer version, not the per-substep one, is consistent with that discrete reading.
 
 ---
 
@@ -92,7 +92,7 @@ $$
 L = \sum_{k} g_k B_k B_k^{\top},
 $$
 
-and each block has full column rank (Cell 6b-4 measured a participation ratio of 3.68 against rank 4), so the rank of L is the number of active wells times the rank. One active well leaves 4 eigenvalues above the floor and 28 near zero and nearly equal: a degenerate spectrum, which is what cuSOLVER reports as "ill-conditioned or has too many repeated eigenvalues". That was the 2026-09-17 failure, and the hardening in `_gram_eigh` (symmetrisation, float64, a deterministic ramp that splits exact repeats, SVD in place of eigh, inert-column masking) is the response to this spectrum. §6 measures which of the two factors produced it.
+and each block has full column rank ([Cell 6b-4](depth_ladder/Ladder_Notebook_Diagnostic_Cells.md#n-cell-6b-4) measured a participation ratio of 3.68 against rank 4), so the rank of L is the number of active wells times the rank. One active well leaves 4 eigenvalues above the floor and 28 near zero and nearly equal: a degenerate spectrum, which is what cuSOLVER reports as "ill-conditioned or has too many repeated eigenvalues". That was the 2026-09-17 failure, and the hardening in `_gram_eigh` (symmetrisation, float64, a deterministic ramp that splits exact repeats, SVD in place of eigh, inert-column masking) is the response to this spectrum. §6 measures which of the two factors produced it.
 
 ---
 
@@ -186,7 +186,7 @@ The three papers agree on a hierarchy, and it is worth stating because LayerNorm
 
 The book's conservative obstruction (Theorem 85, §17c) says a force map that is the gradient of one scalar on all $T$ token states cannot be asymmetric, content-decoupled and budget-normalised at once. Its corollary leaves two ways out: **(a)** extend the state space with auxiliary degrees of freedom, or **(b)** admit a force that is the gradient of no scalar. Both routes the book develops ("Two routes across the obstruction": the Fock registers and Fock Attention) take branch (b).
 
-The Poisson-mode registers take **branch (a) alone.** Their occupations $\phi_v(t)$ are auxiliary state, built from the strict past, and the force they exert on token $t$ is the gradient of a potential in $h_t$ at fixed occupation. V_φ is conservative in the same sense: a gradient in $h_t$ with its sources held fixed. "Conservative" here is the per-token sense of property (C) (book §37.6), not the global sense of the theorem: under causal masking no global potential exists for any of our arms (Karagodin et al.'s point, §4), but the per-token gradient survives, and it is what the conservativity test checks (PM1: all terms conservative, wells exact).
+The Poisson-mode registers take **branch (a) alone.** Their occupations $\phi_v(t)$ are auxiliary state, built from the strict past, and the force they exert on token $t$ is the gradient of a potential in $h_t$ at fixed occupation. V_φ is conservative in the same sense: a gradient in $h_t$ with its sources held fixed. "Conservative" here is the per-token sense of property (C) (book §37.6), not the global sense of the theorem: under causal masking no global potential exists for any of our arms (Karagodin et al.'s point, §4), but the per-token gradient survives, and it is what the [conservativity test](depth_ladder/Causality_and_Conservativity_Checks.md#n-conservativity-test) checks (PM1: all terms conservative, wells exact).
 
 So the trained arms carry context between tokens by two routes:
 
@@ -200,9 +200,9 @@ So the trained arms carry context between tokens by two routes:
 
 **What this does not yet license.**
 
-- **"The wells enable V_φ."** 0.32 against 0.28 compares two models against their own baselines, and a removal cost measures the trained network's reliance on a term, not its value. Whether V_φ is *worth more* beside the wells needs models trained without it (§7 item 8; protocol §5.21).
+- **"The wells enable V_φ."** 0.32 against 0.28 compares two models against their own baselines, and a [removal cost](depth_ladder/Coupling_Removal_Costs_CD.md#n-removal-cost) measures the trained network's reliance on a term, not its value. Whether V_φ is *worth more* beside the wells needs models trained without it (§7 item 8; protocol §5.21).
 - **"Competing in expressivity."** The comparison is on perplexity. The corollary is about attention-like routing in the formal sense, which the F-falsifiers (Dyck tasks) test; neither route has been run on them.
-- **The decisive axis is still open.** A per-token gradient flow is what refinement needs, and the Fock route fails refinement badly (Gate 3 +1,274% at N = 3 in G2). If PMX passes CX3, the conservative route has an advantage the non-conservative one structurally cannot match.
+- **The decisive axis is still open.** A per-token gradient flow is what refinement needs, and the Fock route fails refinement badly ([Gate 3](Refinement_Experiments_and_Variable_Step_Training.md#n-gates) +1,274% at N = 3 in G2). If PMX passes CX3, the conservative route has an advantage the non-conservative one structurally cannot match.
 
 ---
 
@@ -210,7 +210,7 @@ So the trained arms carry context between tokens by two routes:
 
 ![Measured: the two factors of g by layer, the rank of G, coherence of token states with depth, and the pairwise-cosine histogram entering layer 1](figures/clustering_mechanisms/cm_measured.png)
 
-**Figure 4.** `debug/dsync_clustering_diagnostics.py` on F3.1, SR2 and PM1 (best checkpoints), 4 × 512 tokens from Cell 6b-7's first batch, on the layer inputs the model used. Left: effective number of wells, $\exp H$, for the gating $w$, the proximity $\exp(-e/2)$ and the responsibility $g$ (medians over tokens). Second: participation-ratio rank of $G$, with the count of eigenvalues above the floor. Third: mean pairwise cosine of the token states at the embeddings, after layer 0 and after layer 1. Right: the histogram of pairwise cosines entering layer 1.
+**Figure 4.** `debug/dsync_clustering_diagnostics.py` on F3.1, SR2 and PM1 (best checkpoints), 4 × 512 tokens from [Cell 6b-7](depth_ladder/Ladder_Notebook_Diagnostic_Cells.md#n-cell-6b-7)'s first batch, on the layer inputs the model used. Left: effective number of wells, $\exp H$, for the gating $w$, the proximity $\exp(-e/2)$ and the responsibility $g$ (medians over tokens). Second: participation-ratio rank of $G$, with the count of eigenvalues above the floor. Third: mean pairwise cosine of the token states at the embeddings, after layer 0 and after layer 1. Right: the histogram of pairwise cosines entering layer 1.
 
 ### 6.1 The degeneracy was saturation
 
@@ -255,7 +255,7 @@ By the overlap alone (the creation rate of PM1 note equation 1.1, a Gaussian in 
 
 ### 6.4 Removal costs: which coupling carries the model
 
-`debug/coupling_dominance_ablation.py` (protocol §5.20, pre-registered and scored 2026-10-11): each coupling removed at inference from the trained weights, on Cell 6b-7's 12 × 4 × 512 batches, cost $c = \ln(\mathrm{PPL}\_{\text{removed}} / \mathrm{PPL}\_{\text{full}})$ in nats. Every switch exact (identity patch and restores bit-identical).
+`debug/coupling_dominance_ablation.py` (protocol §5.20, pre-registered and scored 2026-10-11): each coupling removed at inference from the trained weights, on [Cell 6b-7](depth_ladder/Ladder_Notebook_Diagnostic_Cells.md#n-cell-6b-7)'s 12 × 4 × 512 batches, cost $c = \ln(\mathrm{PPL}\_{\text{removed}} / \mathrm{PPL}\_{\text{full}})$ in nats. Every switch exact (identity patch and restores bit-identical).
 
 | arm | remove V_φ | remove the other coupling | remove both | 6b-9 V_φ share |
 | --- | ---: | ---: | ---: | ---: |
@@ -270,7 +270,7 @@ By the overlap alone (the creation rate of PM1 note equation 1.1, a Gaussian in 
 - **The wells and V_φ both carry PM1,** overlapping by 13% (0.956 against 1.099).
 - **Under SR2's exact flow V_φ is marginal** with no competitor at all: V_θ integrated exactly does most of its work.
 - **PMX (added 2026-10-11): the PM1 coexistence was the explicit integrator's.** With the wells integrated exactly, V_φ is as marginal as in SR2 and the wells carry more than in PM1. On the exact-flow base the conservative route is the wells alone; what sidelines V_φ is the exact flow, not the wells.
-- **Reliance overstates value.** The trained-without gains are 0.084 nats for the Fock channel (G2 against F3.1) and 0.046 for the wells (PM1 against F3.1), against removal costs of 1.49 and 0.77.
+- **Reliance overstates value.** The trained-without gains are 0.084 nats for the Fock channel (G2 against F3.1) and 0.046 for the wells (PM1 against F3.1), against [removal costs](depth_ladder/Coupling_Removal_Costs_CD.md#n-removal-cost) of 1.49 and 0.77.
 
 ---
 
@@ -288,7 +288,7 @@ $$
 
    is a gradient per token at fixed sources, as V_φ is. Miyato et al. 2025 built networks of such oscillators with attention-like coupling. In our framework it would be a second pair potential, to be pre-registered like any other arm.
 6. **Over-synchronization is a failure mode to monitor,** the collapse of representations that deep attention stacks show. The order parameter and the pairwise-cosine histogram per layer are cheap to log in flight, as the resonance monitor is.
-7. **A theorem to try.** Karagodin et al. prove convergence without a global energy by using the causal hierarchy. Our conservative arms have the same hierarchy and, per token at fixed context, an energy that friction alone decreases (PM1 note §4.3). A sequential Lyapunov argument for the per-layer flow of SR2 would turn FLOW-R's measured convergence into a statement about the model class, which is what property (R) in the book asks for.
+7. **A theorem to try.** Karagodin et al. prove convergence without a global energy by using the causal hierarchy. Our conservative arms have the same hierarchy and, per token at fixed context, an energy that friction alone decreases (PM1 note §4.3). A sequential Lyapunov argument for the [per-layer flow](depth_ladder/The_Per_Layer_Flow_Test.md#n-per-layer-flow) of SR2 would turn [FLOW-R](depth_ladder/The_Per_Layer_Flow_Test_on_Fresh_Batches.md)'s measured convergence into a statement about the model class, which is what property (R) in the book asks for.
 8. **Does V_φ gain value beside the wells? The trained-without test.** §6.4 measures reliance. Value needs the models trained without V_φ (`PAIR_POTENTIAL = 'none'`), on F3.1's base so that the three measured arms are the other cells: no coupling, wells, Fock, each without V_φ. V_φ's worth in each setting is ln(PPL without / PPL with). If its worth beside the wells exceeds its worth uncontested, the wells enhance the pair potential; if it is near zero beside Fock, the channel substitutes for it in training as well as at inference. This is the live-gradient successor to the protocol's runs 10 and 11, which were never run. Pre-registered in protocol §5.21.
 
 ---
@@ -302,4 +302,4 @@ $$
 - Y. Kuramoto, *Self-entrainment of a population of coupled non-linear oscillators*, 1975; S. H. Strogatz, *From Kuramoto to Crawford*, Physica D 143 (2000). The order parameter and the critical coupling.
 - J. Markdahl, J. Thunberg, J. Goncalves, *Almost global consensus on the n-sphere*, IEEE TAC 2018 (the result quoted as Theorem 6.1 in Geshkovski et al. 2023b).
 - T. Miyato, S. Löwe, A. Geiger, M. Welling, *Artificial Kuramoto oscillatory neurons*, ICLR 2025, [arXiv:2410.13821](https://arxiv.org/abs/2410.13821). Oscillators on the hypersphere coupled through attention-like terms.
-- This repository: [`Poisson_Mode_Registers_PM1.md`](Poisson_Mode_Registers_PM1.md) (§4.3, the per-token energy; §6.6, the wells and refinement), the protocol's §5.15 (PM1-cap, PMX) and §5.19 (SR2, FLOW-C, FLOW-R), and the book's §17c (ii) and §37.6.
+- This repository: [`Poisson_Mode_Registers_PM1.md`](Poisson_Mode_Registers_PM1.md) (§4.3, the per-token energy; §6.6, the wells and refinement), the protocol's §5.15 (PM1-cap, PMX) and §5.19 (SR2, [FLOW-C](depth_ladder/The_Per_Layer_Flow_Test.md), [FLOW-R](depth_ladder/The_Per_Layer_Flow_Test_on_Fresh_Batches.md)), and the book's §17c (ii) and §37.6.

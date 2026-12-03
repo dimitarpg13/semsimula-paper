@@ -210,7 +210,7 @@ optimizer was handed, decomposed along an axis the parameter genuinely has.
 ## 3. The diagnostic apparatus
 
 Two probes were written for this investigation and added to the notebook's
-Cell 6d alongside the existing replay helpers. Both follow the same
+[Cell 6d](../depth_ladder/Ladder_Notebook_Diagnostic_Cells.md#n-cell-6d) alongside the existing replay helpers. Both follow the same
 snapshot-and-restore invariant every other helper in that cell uses: save
 gradients, state dict, and RNG state; monkey-patch; run; restore
 unconditionally in a `finally` block.
@@ -250,7 +250,7 @@ quantities, so a backward pass is strictly unnecessary — but a grad-enabled
 forward with **no** backward leaves the entire autograd graph pinned, which
 is precisely the eval-time out-of-memory pattern this notebook has already
 fought once. The probe therefore runs the full backward, trading runtime for
-consistency with the rest of Cell 6d.
+consistency with the rest of [Cell 6d](../depth_ladder/Ladder_Notebook_Diagnostic_Cells.md#n-cell-6d).
 
 ### 3.2 `sweep_log_tau_history`
 
@@ -1483,7 +1483,7 @@ readout patch would affect both.
 | creation gate, temperature and QK-norm paths | `notebooks/conservative_arch/parf/model_fock_parf_v2.py`, `QKVCreationGate_v21` |
 | gate construction and config plumbing | `notebooks/conservative_arch/parf/model_fock_parf_multixi.py` |
 | training loop, clip groups, monitor, floor, optimizer split | `notebooks/conservative_arch/scaleup/colab_fock_cfc_baoab_aniso_gaussian_openwebtext_d384.ipynb`, Cell 6 |
-| replay and probe helpers | same notebook, Cell 6d |
+| replay and probe helpers | same notebook, [Cell 6d](../depth_ladder/Ladder_Notebook_Diagnostic_Cells.md#n-cell-6d) |
 | figure generation for this report | `companion_notes/figures/register_temperature/make_figures.py` |
 
 ### 15.2 Primary evidence

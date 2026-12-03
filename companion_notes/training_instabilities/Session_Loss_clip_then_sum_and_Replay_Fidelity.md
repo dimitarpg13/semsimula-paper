@@ -214,7 +214,7 @@ live optimizer actually saw and applied.
 
 ### 48.3 The fix: mirroring the exact splice for `replay_spike_batch`; a documented caveat instead for `attribute_spike_rows`
 
-Three small helpers were added to Cell 6d, reproducing Cell 6's own
+Three small helpers were added to [Cell 6d](../depth_ladder/Ladder_Notebook_Diagnostic_Cells.md#n-cell-6d), reproducing Cell 6's own
 `clip_then_sum` mechanics exactly (same `nn.utils.clip_grad_norm_` call,
 same running-total-keyed-by-`id(param)` accumulation, same post-loop
 splice into `.grad`):
@@ -434,7 +434,7 @@ the shared early-layer backward amplification those rows have in common
 
 ### 48.9 Status and next steps
 
-The fix is live in Cell 6d; every future replay of a `clip_then_sum`-era
+The fix is live in [Cell 6d](../depth_ladder/Ladder_Notebook_Diagnostic_Cells.md#n-cell-6d); every future replay of a `clip_then_sum`-era
 capture now gets a correct fidelity check automatically, with no per-call
 action needed. Two follow-ups noted but not yet done:
 

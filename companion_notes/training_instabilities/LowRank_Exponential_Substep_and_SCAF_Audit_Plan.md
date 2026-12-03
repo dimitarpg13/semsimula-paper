@@ -200,7 +200,7 @@ concrete L=8 candidate pair on hand: the step-27,000 best checkpoint
 `_reload_best()` already wrote to Drive — no separate capture run needed.
 A lighter-weight, no-`scaf`-dependency route to the same
 `sigma_max(B_k)^2` percentiles is now also available directly in the
-training notebook (`sigma_lr_report`, Cell 6b-2, added alongside
+training notebook (`sigma_lr_report`, [Cell 6b-2](../depth_ladder/Ladder_Notebook_Diagnostic_Cells.md#n-cell-6b-2), added alongside
 `stiffness_report`), for a quick in-Colab check against these exact
 checkpoints ahead of, or instead of, the full offline SCAF audit below.
 

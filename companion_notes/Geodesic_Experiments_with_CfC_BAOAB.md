@@ -2,11 +2,11 @@
 
 > **Status.** Master document for the Riemannian-geodesic programme on the
 > **CfC+BAOAB** integrator. Opened **2026-09-25**, immediately after the
-> flow/maps sweep (Cell 6b-7) returned its verdict. **E1 has run (Cell 6b-9,
-> §4.7): R(geo) = 1.09. E3 has run at L=2 (Cell 6b-10, §6.8): null, and
-> needs L ≥ 3. E5 has run (Cell 6b-11, §11.6): the pure damped geodesic
+> flow/maps sweep ([Cell 6b-7](depth_ladder/Ladder_Notebook_Diagnostic_Cells.md#n-cell-6b-7)) returned its verdict. **E1 has run ([Cell 6b-9](depth_ladder/Ladder_Notebook_Diagnostic_Cells.md#n-cell-6b-9),
+> §4.7): R(geo) = 1.09. E3 has run at L=2 ([Cell 6b-10](depth_ladder/Ladder_Notebook_Diagnostic_Cells.md#n-cell-6b-10), §6.8): null, and
+> needs L ≥ 3. E5 has run ([Cell 6b-11](depth_ladder/Ladder_Notebook_Diagnostic_Cells.md#n-cell-6b-11), §11.6): the pure damped geodesic
 > costs 3.9× in PPL with no knee.** The F-series on the forcing itself (F1 built,
-> Cell 6b-12) lives in
+> [Cell 6b-12](depth_ladder/Ladder_Notebook_Diagnostic_Cells.md#n-cell-6b-12)) lives in
 > [`Forced_Lagrangian_Reformulation.md`](Forced_Lagrangian_Reformulation.md);
 > E2 and E4 are
 > designed and pre-registered here so their predictions are on record before
@@ -64,7 +64,7 @@ Three things follow, and they organise the rest of this document.
    only force (§4).
 
 If E1's residual is small, the framework survives as **piecewise-geodesic
-flow** — exact between punctuations, learned across them — and Gate 3 only
+flow** — exact between punctuations, learned across them — and [Gate 3](Refinement_Experiments_and_Variable_Step_Training.md#n-gates) only
 says the pieces cannot be subdivided. If it is near 1, the geodesic reading
 fails at the trained step too, and that should be said plainly.
 
@@ -113,7 +113,7 @@ flowchart LR
   style BR fill:#eef4fa,stroke:#2f6f9f
 ```
 
-The measurement, from Cell 6b-7 on the L=2 `'none'` @1.2e-03 checkpoint:
+The measurement, from [Cell 6b-7](depth_ladder/Ladder_Notebook_Diagnostic_Cells.md#n-cell-6b-7) on the L=2 `'none'` @1.2e-03 checkpoint:
 
 | N | dt | ppl | vs trained |
 | ---: | ---: | ---: | ---: |
@@ -124,7 +124,7 @@ The measurement, from Cell 6b-7 on the L=2 `'none'` @1.2e-03 checkpoint:
 | 6 | 1.333 | 361.09 | +426% |
 | 8 | 1.000 | 435.61 | +535% |
 
-Gate 0 reproduced the checkpoint bit-exactly, so this is the model that was
+[Gate 0](Refinement_Experiments_and_Variable_Step_Training.md#n-gates) reproduced the checkpoint bit-exactly, so this is the model that was
 trained. Successive changes (64.8, 103.2, 124.5, 74.5) do not shrink: not a
 Cauchy sequence, hence not a discretisation of anything.
 
@@ -359,10 +359,10 @@ $V_\phi$'s, `cons+LN -> full` is the reverse channel's.
 
 ### 4.4 Gate 0, and why it is not a formality
 
-The first draft of Cell 6b-7 patched `_layer_step_ex` into the loop instead
+The first draft of [Cell 6b-7](depth_ladder/Ladder_Notebook_Diagnostic_Cells.md#n-cell-6b-7) patched `_layer_step_ex` into the loop instead
 of `_fock_layer_step` — the inner multi-xi step rather than the Fock
 wrapper — and so silently dropped the registers, the reverse channel and
-one of the two LayerNorms. Gate 0 would have failed by roughly the value of
+one of the two LayerNorms. [Gate 0](Refinement_Experiments_and_Variable_Step_Training.md#n-gates) would have failed by roughly the value of
 the register path, **+275%**. It was caught before running, by the same
 bit-exactness check E1 carries. Any harness that reports a residual without
 first reproducing the model's own step is reporting on a different model.
@@ -375,7 +375,7 @@ is non-zero).
 ### 4.5 An interpretive caution, stated before the run
 
 The reverse channel's learned gate is $\tanh(s) \approx 0.017$ — small —
-yet ablating it costs **+275% perplexity** (Cell 6b-8). So its deflection
+yet ablating it costs **+275% perplexity** ([Cell 6b-8](depth_ladder/Ladder_Notebook_Diagnostic_Cells.md#n-cell-6b-8)). So its deflection
 may be small in norm while the model is exquisitely sensitive to its
 direction. Formally, the loss change under a deflection $\delta h$ is
 $\langle \nabla_h \mathcal{L}, \delta h \rangle$, which can be large when
@@ -390,7 +390,7 @@ non-geodesic remainder is dispensable for prediction — that is E3's question
 
 | R(geo) | reading |
 | --- | --- |
-| below ~0.3 | the step is predominantly the `V_theta` geodesic; the framework survives as piecewise-geodesic flow and Gate 3 only forbids subdivision |
+| below ~0.3 | the step is predominantly the `V_theta` geodesic; the framework survives as piecewise-geodesic flow and [Gate 3](Refinement_Experiments_and_Variable_Step_Training.md#n-gates) only forbids subdivision |
 | 0.3 to 0.7 | geodesic and deflection are comparable; the framework is a first-order description with a large learned correction |
 | above ~0.7 | the `V_theta` geodesic is a minority of the step; the Riemannian reading fails at the trained step as well |
 
@@ -402,7 +402,7 @@ channel's share should be small in norm despite its PPL weight (§4.5).
 
 ### 4.7 Result — **run 2026-09-25**, L=2 `'none'` @1.2e-03
 
-Gate 0 passed bit-exactly (`max |d| = 0.000e+00`, all six captured steps).
+[Gate 0](Refinement_Experiments_and_Variable_Step_Training.md#n-gates) passed bit-exactly (`max |d| = 0.000e+00`, all six captured steps).
 
 | arm | layer 0 R_h | layer 0 R_v | layer 1 R_h | layer 1 R_v |
 | --- | ---: | ---: | ---: | ---: |
@@ -495,7 +495,7 @@ escape routes, all closed:
 2. **Enlarge the configuration space to the pair (h, r).** A magnetic-type force
    can become geodesic in a larger space (Kaluza–Klein), but that requires
    the $r$-dynamics to be Lagrangian. Register writes are top-k selection,
-   salience decay and gated overwrites — maps, not flow. Gate 3 already
+   salience decay and gated overwrites — maps, not flow. [Gate 3](Refinement_Experiments_and_Variable_Step_Training.md#n-gates) already
    showed the consequence: $(M \circ F_{T/N})^N \neq M \circ F_T$
    (§1, and
    [`Composing_Single_Layer_Inferences_Flow_or_Maps.md`](Composing_Single_Layer_Inferences_Flow_or_Maps.md)
@@ -515,7 +515,7 @@ prices the geodesic in PPL.
 
 ### 4.10 E1 on the `'attention'` arm — **run 2026-09-26**: two non-gradient forces, least geodesic of the three
 
-Checkpoint `..._lr0p0012_attn_best.pt`, step 31,000, PPL 61.49. Gate 0
+Checkpoint `..._lr0p0012_attn_best.pt`, step 31,000, PPL 61.49. [Gate 0](Refinement_Experiments_and_Variable_Step_Training.md#n-gates)
 passed bit-exactly. Reverse-channel effective gate **0.03934** — more than
 twice as open as the `'none'` arm's 0.01738.
 
@@ -545,7 +545,7 @@ from the true next state than not moving at all.
 zeroes Vφ *and* the exchange field together. The −0.1208 row is therefore
 **Vφ + exchange field**, not Vφ. Since Vφ measures −0.0002 and −0.0015 on
 the two arms where it is unbundled, essentially all of it is the exchange
-field. Cell 6b-9 now prints `V_phi+exch` with a bundling warning whenever a
+field. [Cell 6b-9](depth_ladder/Ladder_Notebook_Diagnostic_Cells.md#n-cell-6b-9) now prints `V_phi+exch` with a bundling warning whenever a
 relax field is present.
 
 This arm therefore has **two** non-gradient forces, and §4.8's structural
@@ -564,7 +564,7 @@ no longer a single contrast; it is an ordering.
 
 ### 4.11 E1 on the `'attention_potential'` arm — **run 2026-09-27**: why R(geo) is the wrong yardstick here
 
-Checkpoint `..._lr0p0012_attnpot_best.pt`, step 31,000, PPL 79.14. Gate 0
+Checkpoint `..._lr0p0012_attnpot_best.pt`, step 31,000, PPL 79.14. [Gate 0](Refinement_Experiments_and_Variable_Step_Training.md#n-gates)
 passed bit-exactly. Reverse-channel effective gate 0.02353.
 
 | arm | layer 0 R_h | layer 1 R_h |
@@ -624,14 +624,14 @@ only fired for `force_relaxation` in `('attention', 'nonconservative')`,
 where the field is added directly to `f_phi`. The potential modes reach
 `f_phi` by a different route — `_add_relax_potential` adds to `U_pair`,
 whose gradient *is* `f_phi` — so this run printed a bare `V_phi` label for a
-bundled quantity. Cell 6b-9 now labels every non-`'none'` relax mode.
+bundled quantity. [Cell 6b-9](depth_ladder/Ladder_Notebook_Diagnostic_Cells.md#n-cell-6b-9) now labels every non-`'none'` relax mode.
 
 ---
 
 <a name="n-cg2"></a>
 ## 5. E2 — decomposed refinement
 
-Re-run Gate 3, but refine **only the $V_\theta$ flow**: $k$ CfC substeps of
+Re-run [Gate 3](Refinement_Experiments_and_Variable_Step_Training.md#n-gates), but refine **only the $V_\theta$ flow**: $k$ CfC substeps of
 size $\Delta t/k$ per layer, recomputing the frozen coefficients at each,
 with every per-step map applied once as trained. Prediction: **converges** —
 it is a Hamiltonian ODE under an exponential integrator, and nothing in
@@ -651,7 +651,7 @@ everything else should nearly converge. If it does, the flow is proven real
 and the punctuations are proven to be the cause of Gate 3. If it does not,
 §3.2's account is wrong and the obstruction is somewhere in the forces.
 
-Evaluation-only; reuses Cell 6b-7's loop with the A-substep subdivided.
+Evaluation-only; reuses [Cell 6b-7](depth_ladder/Ladder_Notebook_Diagnostic_Cells.md#n-cell-6b-7)'s loop with the A-substep subdivided.
 
 ---
 
@@ -786,7 +786,7 @@ for name, v in (('true', v_true), ('fd', v_fd)):
 # (c): re-run the stack from h_0 + delta, read |dh_l|/|h_l| against |delta|/|h_0|
 ```
 
-Implemented as **Cell 6b-10** of the ladder notebook. Details fixed at build
+Implemented as **[Cell 6b-10](depth_ladder/Ladder_Notebook_Diagnostic_Cells.md#n-cell-6b-10)** of the ladder notebook. Details fixed at build
 time, beyond the sketch:
 
 - The GPT-2 side re-implements the baseline's modules with the same
@@ -928,7 +928,7 @@ $\epsilon \in \lbrace10^{-2}, 3 \times 10^{-2}, 10^{-1}\rbrace$.
 metrics are invalid there for a structural reason that is itself a finding:
 with two layers, half of the "trajectory" is the embedding being projected
 onto the sphere, and the model's second-order state at layer 1 is the
-derivative of that projection. Gate 1 (+50.5% from inertia) stands — the
+derivative of that projection. [Gate 1](Refinement_Experiments_and_Variable_Step_Training.md#n-gates) (+50.5% from inertia) stands — the
 model *uses* $h_{\mathrm{prev}}$ — but at L=2 what it uses is the raw
 embedding, not a velocity along a curve. The E3 question is open, and it is
 an L ≥ 3 question. The one clean cross-model number, (c) at
@@ -1056,7 +1056,7 @@ written that way is exact for the scheme it is measuring.
 
 | experiment | cell | status | result |
 | --- | --- | --- | --- |
-| Gate 3 (refinement) | 6b-7 | **done 2026-09-24** | fails, monotone 68.7 to 435.6; §1 |
+| [Gate 3](Refinement_Experiments_and_Variable_Step_Training.md#n-gates) (refinement) | 6b-7 | **done 2026-09-24** | fails, monotone 68.7 to 435.6; §1 |
 | Gate 3, **conservative-only arm** | 6b-7 | **done 2026-09-25** | **still fails** (91.2 to 394.2): the reverse channel is not what breaks refinement. Gate 1 collapses +50.5% to +5.2%; Gate 2 degrades 3.8× against 58.8×. Flow/maps note §8.2 |
 | **E1** deflection | **6b-9** | **run 2026-09-25** | **R(geo) = 1.09**; reverse channel ~90% of the step, V_phi inert; §4.7 |
 | **E1, `'attention_potential'` arm** | **6b-9** | **run 2026-09-27** | `cons+LN` = **1.0205** (the reverse channel's deflection); R(geo) = 1.274 is **not** cross-arm comparable here — a second scalar potential is charged to it; §4.11 |
@@ -1160,7 +1160,7 @@ On the same eight validation batches:
 
 The printed reading gives PPL(0)/PPL(1), and $\lambda^\ast$ = the
 smallest $\lambda$ within 5% of PPL(1) — the point down to which the
-reverse channel is redundant. Gate 0 (replay at $\lambda = 1$ reproduces
+reverse channel is redundant. [Gate 0](Refinement_Experiments_and_Variable_Step_Training.md#n-gates) (replay at $\lambda = 1$ reproduces
 the capture bit-exactly) guards the replay.
 
 ### 11.4 What to expect, stated before the run
@@ -1216,7 +1216,7 @@ dominates $\lvert h_{\mathrm{geo}} \rvert$.
 
 ### 11.6 Result — **run 2026-09-25**, L=2 `'none'` @1.2e-03
 
-Gate 0 passed bit-exactly. Checkpoint `_best.pt` (step 31,500; tanh(gate)
+[Gate 0](Refinement_Experiments_and_Variable_Step_Training.md#n-gates) passed bit-exactly. Checkpoint `_best.pt` (step 31,500; tanh(gate)
 per layer 0.0174 / 0.0148; warmup complete, so λ = 1 is the checkpoint's
 own state). 8 × 4 × 512 tokens per point.
 

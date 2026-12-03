@@ -25,7 +25,7 @@ Before XR they had been compared only by their value as trained. The register pa
 **Terms.**
 
 - **Removal cost**: the rise in per-token loss, in nats, when a route is switched off at inference on the trained weights. It measures **reliance**, not the value of training without the route (§5.20).
-- **Overlap**: $1 - c_{\mathrm{both}} / (c_{\mathrm{field}} + c_{\mathrm{read}})$, from the removal costs. It is 0 when the routes carry separate loss.
+- **Overlap**: $1 - c_{\mathrm{both}} / (c_{\mathrm{field}} + c_{\mathrm{read}})$, from the [removal costs](Coupling_Removal_Costs_CD.md#n-removal-cost). It is 0 when the routes carry separate loss.
 - **Target classes**, by the next token. **Induction**: the current token occurred earlier, and the next token is the one that followed it then. **Repeated**: the next token occurred earlier otherwise. **Novel**: it did not occur earlier.
 - **The kernel** of a route is how much each earlier token feeds each later one (rows normalised to sum to 1). From it: the share of routing mass more than 64 tokens back; the **effective number of sources** (the exponential of the row entropy); the **effective rank**; and the **induction score** (mass on induction targets).
 - **Retained value** at $k$: the share of a route's removal cost recovered by keeping only its top $k$ heads or registers.
@@ -84,7 +84,7 @@ Row overlap of the two kernels: cosine 0.29 (G3) and 0.49 (G3′).
 | call | prediction | called | result |
 | --- | --- | ---: | --- |
 | XR1 | overlap ≥ 0.20 in G3 and G3′ | 60% | MISS (0.225, 0.084) |
-| XR2 | the read's removal cost exceeds the field's | 75% | HIT (1.56 vs 0.52; 1.34 vs 0.47) |
+| XR2 | the read's [removal cost](Coupling_Removal_Costs_CD.md#n-removal-cost) exceeds the field's | 75% | HIT (1.56 vs 0.52; 1.34 vs 0.47) |
 | XR3 | the register path reaches further (mass beyond 64 tokens) | 55% | MISS: the field reaches slightly further |
 | XR4 | row cosine between the kernels below 0.3 | 55% | MISS (0.29, 0.49) |
 | XR5a | the read's induction ÷ novel cost ≥ 1.5 in G2, G3 and G3′ | 50% | MISS: 1.93 in G2, 0.64 and 0.69 beside the field |
@@ -118,13 +118,13 @@ The run finished cleanly at step 32,500, with every causal-leak audit CLEAN. Set
 | XRB1 | the field alone helps: at most 56.60 | 55% | HIT (54.27, 6.0% below F3.1) |
 | XRB2 | it does not match the register path: above 53.12 | 70% | HIT (54.27, 2.2% above G2) |
 | XRB3 | it is worth more alone than beside the registers, by at least 2 points | 55% | HIT (6.0% against 0.4%) |
-| XRB4 | its removal cost at novel positions is at least 0.50 nats | 50% | HIT (1.16) |
+| XRB4 | its [removal cost](Coupling_Removal_Costs_CD.md#n-removal-cost) at novel positions is at least 0.50 nats | 50% | HIT (1.16) |
 | XRB5 | its removal cost at induction positions is at least 1.74 nats | 60% | HIT (2.61) |
-| XRB6 | Gate 3 at 1.5× below F3.1's +143% | 40% | HIT, narrowly (+134%) |
+| XRB6 | [Gate 3](../Refinement_Experiments_and_Variable_Step_Training.md#n-gates) at 1.5× below F3.1's +143% | 40% | HIT, narrowly (+134%) |
 
 **Reading, by the rule fixed in advance** (XRB1 and XRB2 both hit): the field is a real but weaker route, and the register path stays the stronger instrument. The two largely substitute for each other: with both, the model is only 0.4 points better than with the register path alone. One seed per arm; settled values have an evaluation spread of about 1 PPL either way.
 
-**Refinement** (Cell 6b-7, best checkpoint; Gate 0 passes):
+**Refinement** ([Cell 6b-7](Ladder_Notebook_Diagnostic_Cells.md#n-cell-6b-7), best checkpoint; Gate 0 passes):
 
 | | XRB-F | G3′ | G2 | F3.1 |
 | --- | ---: | ---: | ---: | ---: |
@@ -139,7 +139,7 @@ The run finished cleanly at step 32,500, with every causal-leak audit CLEAN. Set
 
 Same script and sequences as part A. The local build reproduces Colab (52.7508 against 52.7510).
 
-| removal cost (nats per token) | induction | repeated | novel | all positions | induction / novel |
+| [removal cost](Coupling_Removal_Costs_CD.md#n-removal-cost) (nats per token) | induction | repeated | novel | all positions | induction / novel |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | XRB-F: exchange field (no register read) | 2.61 | 1.17 | 1.16 | 1.32 [1.24, 1.41] | 2.25 |
 | G2: register path (no field) | 2.42 | 1.33 | 1.25 | 1.42 | 1.94 |
@@ -173,5 +173,5 @@ The eight SY scripts (§5.22) were run on 2026-10-18, descriptive since part B f
 
 - **A second run without the hardening** would separate the hardening's effect; the pre-registration lists it as optional.
 - **A fully register-free control** (no register writes and no repulsion term) is a separate question.
-- **The Gate 1 account** (velocity standing in for the register path) is untested.
+- **The [Gate 1](../Refinement_Experiments_and_Variable_Step_Training.md#n-gates) account** (velocity standing in for the register path) is untested.
 - **Seeds.** Every arm has one seed; the protocol gives the settled values an evaluation spread of about 1 PPL either way. All of XR is at $L = 2$ and 532.5M tokens.

@@ -32,7 +32,7 @@
 | 0. exists | do the couplings contract the token set? | Γ_spec passes the floor at some layer for some coupling, replicated |
 | 1. structured | along linguistic structure? | (a) V_φ attracts related pairs with selection enrichment ≥ 1.2, or (b) the wells' mode assignment gains NMI; and (c) B_spec passes the floor for the same grouping; all beat the shuffled-label control |
 | 2. used | does the model use it? | targeted removal of related pairs hurts at least 1.5× more than random removal, plus a BLiMP drop |
-| 3. root | is it the root? | level 2 holds, plus a λ-sweep peak and over-synchronization along Gate 2 |
+| 3. root | is it the root? | level 2 holds, plus a λ-sweep peak and over-synchronization along [Gate 2](../Refinement_Experiments_and_Variable_Step_Training.md#n-gates) |
 
 The verdict is the highest level that holds: refuted (0 fails), semantically blind (1 fails), epiphenomenal (2 fails), load-bearing for binding (3 fails), or root (3 holds).
 
@@ -90,7 +90,7 @@ Scored 2026-10-14. All replays reproduce the trained steps bit for bit.
 
 ## 6. SY5: does extra depth over-synchronize?
 
-The criterion was amended on 2026-10-15, before it was built, because the original used the rejected coherence $R$. Over-synchronization holds in an arm if, from 2 to 3 steps at the trained step size (Gate 2), the final-state contraction $S$ is at least 0.05 or the effective rank falls by at least 20%, while perplexity rises.
+The criterion was amended on 2026-10-15, before it was built, because the original used the rejected coherence $R$. Over-synchronization holds in an arm if, from 2 to 3 steps at the trained step size ([Gate 2](../Refinement_Experiments_and_Variable_Step_Training.md#n-gates)), the final-state contraction $S$ is at least 0.05 or the effective rank falls by at least 20%, while perplexity rises.
 
 | arm | PPL at L → first extra step | S | effective rank | over-synchronization |
 | --- | --- | ---: | ---: | --- |

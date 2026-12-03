@@ -5,8 +5,8 @@
 > is the thesis document; the lab notebook with the pre-registered
 > experiments and gate-0 checks stays in
 > [`Geodesic_Experiments_with_CfC_BAOAB.md`](Geodesic_Experiments_with_CfC_BAOAB.md)
-> and is cited, not repeated. **F1 is built (Cell 6b-12) and
-> harness-validated; nothing in the F-series has run.** E5 (Cell 6b-11)
+> and is cited, not repeated. **F1 is built ([Cell 6b-12](depth_ladder/Ladder_Notebook_Diagnostic_Cells.md#n-cell-6b-12)) and
+> harness-validated; nothing in the F-series has run.** E5 ([Cell 6b-11](depth_ladder/Ladder_Notebook_Diagnostic_Cells.md#n-cell-6b-11))
 > has run: §3.0. The paper-side consequences are
 > planned separately in
 > [`Paper_v5_Restructure_Plan.md`](Paper_v5_Restructure_Plan.md).
@@ -29,7 +29,7 @@ reverse channel — the force by which the Fock register bank acts on the
 token state. Damping is not the cause; friction is tangential and bends
 nothing (master doc §4.8). The pairwise potential $V_\phi$ is inert. At
 L=2 the second-order state at layer 1 is the raw embedding, not a velocity
-along a curve (E3, §6.8). Refinement fails (Gate 3). *All measured, at
+along a curve (E3, §6.8). Refinement fails ([Gate 3](Refinement_Experiments_and_Variable_Step_Training.md#n-gates)). *All measured, at
 L=2.*
 
 **The other half, measured the same week.** Switch the reverse channel off
@@ -80,9 +80,9 @@ flowchart LR
 | --- | --- | --- | --- |
 | Verlet era | trajectory = damped geodesic; residual diagnostic (§18 of the paper) | trained stiffness pushed ω·Δt past Verlet's stability bound of 2; E/P spikes; runs unstable | integrator replaced |
 | CfC+BAOAB | exact harmonic A-substep, exact friction; Jacobi's theorem removes the Christoffel symbols | stable; 66.98 at L=2 `'none'`; spikes gone | **kept, exact** |
-| Gate 3 (Cell 6b-7) | refinement invariance: the stack samples one curve | PPL 68.7 → 435.6 as N goes 2 → 8; the stack is maps between flows | **withdrawn** |
-| E1 (Cell 6b-9) | the step is the damped V_θ geodesic | R(geo) = 1.09; reverse channel ~90%; V_φ inert; LN helps | **withdrawn at L=2** |
-| E3 (Cell 6b-10) | the second-order state makes the trajectory forecastable | null at L=2; two of three metrics structurally invalid there | **open, L ≥ 3** |
+| [Gate 3](Refinement_Experiments_and_Variable_Step_Training.md#n-gates) ([Cell 6b-7](depth_ladder/Ladder_Notebook_Diagnostic_Cells.md#n-cell-6b-7)) | refinement invariance: the stack samples one curve | PPL 68.7 → 435.6 as N goes 2 → 8; the stack is maps between flows | **withdrawn** |
+| E1 ([Cell 6b-9](depth_ladder/Ladder_Notebook_Diagnostic_Cells.md#n-cell-6b-9)) | the step is the damped V_θ geodesic | R(geo) = 1.09; reverse channel ~90%; V_φ inert; LN helps | **withdrawn at L=2** |
+| E3 ([Cell 6b-10](depth_ladder/Ladder_Notebook_Diagnostic_Cells.md#n-cell-6b-10)) | the second-order state makes the trajectory forecastable | null at L=2; two of three metrics structurally invalid there | **open, L ≥ 3** |
 | E1 on the conservative arm (6b-9) | — | **`geo+LN` = 0.0003**: the step is the projected Vθ geodesic; LN accounts for the deflection, Vφ for none | **geodesics established** |
 | Gate 3 on the conservative arm (6b-7) | the reverse channel is what breaks refinement | **refuted** — still fails (4.32×); the per-step maps are the cause | two independent obstructions |
 | Gate 1 on the conservative arm (6b-7) | inertia is worth +50.5% | **+5.2% without the Fock mechanism** — the velocity carries memory, not dynamics | §17h, measured |
@@ -194,7 +194,7 @@ a driven system" is a narrower name and a true one.
 
 ### 2.6 Given up, without hedging
 
-- Refinement invariance and any continuum-limit language (Gate 3; Remark
+- Refinement invariance and any continuum-limit language ([Gate 3](Refinement_Experiments_and_Variable_Step_Training.md#n-gates); Remark
   52 and its footnote already in the paper).
 - Depth as an inference-time knob.
 - The geodesic residual as a *geometric* statement about a curve; it is a
@@ -410,7 +410,7 @@ a correlation with it, and step size itself reads ρ = −0.925. The
 position and step-size quintile profiles have nearly the same shape
 (1.363 → 1.079 against 1.433 → 1.002), which is what mediation looks like.
 
-**Cell 6b-12 now prints a partial correlation** alongside the raw one:
+**[Cell 6b-12](depth_ladder/Ladder_Notebook_Diagnostic_Cells.md#n-cell-6b-12) now prints a partial correlation** alongside the raw one:
 both R_tok and the key are rank-residualised against step size and then
 correlated. Validated on the toy harness, where it separates the two
 cleanly (`position` raw −0.123 / partial −0.185; `mass` raw +0.020 /

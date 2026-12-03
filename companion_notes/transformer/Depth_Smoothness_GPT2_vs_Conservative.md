@@ -1,6 +1,6 @@
 # Depth Smoothness: The Matched GPT-2 Against SR2-NP-L8
 
-**Status 2026-12-01: measured (§6). DSM1 to DSM4 and DSM6 hit; DSM5 misses on its bound: SR2-NP-L8's per-layer flow converges, to 0.200 nats above the trained model where the call allowed 0.15. GPT-2 small, a fully trained reference measured without calls, shows the same picture as FF14 (§6.6).**
+**Status 2026-12-01: measured (§6). DSM1 to DSM4 and DSM6 hit; DSM5 misses on its bound: SR2-NP-L8's [per-layer flow](../depth_ladder/The_Per_Layer_Flow_Test.md#n-per-layer-flow) converges, to 0.200 nats above the trained model where the call allowed 0.15. GPT-2 small, a fully trained reference measured without calls, shows the same picture as FF14 (§6.6).**
 
 ## 1. The question
 
@@ -8,7 +8,7 @@ A geodesic of a smooth metric is a smooth curve, and a curve with a corner is no
 
 None of the papers in [Transformers_as_Dynamical_Systems.md](Transformers_as_Dynamical_Systems.md) measures this on a trained transformer. Sander, Ablin and Peyré (2022) bound the distance between a residual network and the equation that interpolates its residual functions in depth by a constant times the step (their Proposition 1); the bound is tight and does not shrink with depth unless the residual functions change smoothly from layer to layer. A transformer whose layers are initialised independently has no such guarantee. On the conservative side, SR2-NP-L8 samples a smooth path inside each layer ([SR2_NP_L8_Template_Battery_Results.md](../semantic_templates/SR2_NP_L8_Template_Battery_Results.md), §4.5), and every model trained at one step count that has been measured fails whole-stack refinement (book §7a). Its own layers are not autonomous either: $V_{\theta}$'s wells are shared by the layers, but each layer adds its own learned depth code to the context, drawn independently per layer at initialisation (`depth_code` in `parf/model_aniso_gaussian_vtheta.py`).
 
-One reading of each side already exists. The forecastability test CG3 (Cell 6b-10, book §18, subsection "The replay instrument and the forecastability test") compares successive steps along depth: the tangential direction coherence of successive steps is $+0.195$ for the matched eight-layer GPT-2 (the W2 configuration on its cosine schedule) and $+0.833$ for SR2-NP-L8, and the error of forecasting the next step from the last is 1.314 against 0.572, where $\sqrt{2}$ is the value for unrelated steps ([SR2-NP-L8's model card](https://huggingface.co/dimitarpg13/semsimula-ladder-live-owt-d384-l8-none-norc-nophi-sr2), "The trajectory against GPT-2 at the same depth"). Cell 6b-7's Gate 3 on SR2-NP-L8 costs $+0.282$ nats at 12 steps, 1.5 per trained layer (the same card).
+One reading of each side already exists. The forecastability test CG3 ([Cell 6b-10](../depth_ladder/Ladder_Notebook_Diagnostic_Cells.md#n-cell-6b-10), book §18, subsection "The replay instrument and the forecastability test") compares successive steps along depth: the tangential direction coherence of successive steps is $+0.195$ for the matched eight-layer GPT-2 (the W2 configuration on its cosine schedule) and $+0.833$ for SR2-NP-L8, and the error of forecasting the next step from the last is 1.314 against 0.572, where $\sqrt{2}$ is the value for unrelated steps ([SR2-NP-L8's model card](https://huggingface.co/dimitarpg13/semsimula-ladder-live-owt-d384-l8-none-norc-nophi-sr2), "The trajectory against GPT-2 at the same depth"). [Cell 6b-7](../depth_ladder/Ladder_Notebook_Diagnostic_Cells.md#n-cell-6b-7)'s [Gate 3](../Refinement_Experiments_and_Variable_Step_Training.md#n-gates) on SR2-NP-L8 costs $+0.282$ nats at 12 steps, 1.5 per trained layer (the same card).
 
 This note measures both models the same way, at equal depth, width and tokens, and extends those readings to the flow each step samples, the change of the layer maps along depth, and refinement over a range of step counts.
 
@@ -21,7 +21,7 @@ This note measures both models the same way, at equal depth, width and tokens, a
 Two token sets, both from the OpenWebText validation split:
 
 - **Path set**: the 2,048 ordinary-text tokens of `template_depth_test.py` (16 windows of 160 tokens, positions 32 to 159), so that SR2-NP-L8's path readings reproduce §4.5 of the battery note.
-- **Perplexity set**: Cell 6b-7's 12 batches of $4 \times 512$ tokens at the cell's own batch seed 20260920, as Gate 3 in the training notebook. (FLOW-R's seed 20261009 runs the as-trained walk at two step counts only, so the full range needs the cell's seed.)
+- **Perplexity set**: [Cell 6b-7](../depth_ladder/Ladder_Notebook_Diagnostic_Cells.md#n-cell-6b-7)'s 12 batches of $4 \times 512$ tokens at the cell's own batch seed 20260920, as [Gate 3](../Refinement_Experiments_and_Variable_Step_Training.md#n-gates) in the training notebook. ([FLOW-R](../depth_ladder/The_Per_Layer_Flow_Test_on_Fresh_Batches.md)'s seed 20261009 runs the as-trained walk at two step counts only, so the full range needs the cell's seed.)
 
 ## 3. What is measured
 
@@ -37,7 +37,7 @@ A sampled smooth curve turns little from one sample to the next when the samples
 
 ### 3.2 How far each step lies from its own flow
 
-The per-layer flow cuts layer $\ell$'s step into $k$ substeps of a $k$-th of its size, with the layer's own parameters, from the trained input $h^{(\ell)}$:
+The [per-layer flow](../depth_ladder/The_Per_Layer_Flow_Test.md#n-per-layer-flow) cuts layer $\ell$'s step into $k$ substeps of a $k$-th of its size, with the layer's own parameters, from the trained input $h^{(\ell)}$:
 
 - **GPT-2**: write $A_{\ell}$ for block $\ell$'s attention sub-block and $F_{\ell}$ for its feed-forward sub-block, each with the LayerNorm it reads through. Each substep applies the two with weight $1/k$, attention first, as the block does: first $h \leftarrow h + A_{\ell}(h)/k$, then $h \leftarrow h + F_{\ell}(h)/k$, every token moved together and the attention recomputed from the current states at each substep. This is the Lie–Trotter reading of the block (Lu et al. 2019) with the step $1/k$ written out. At $k = 1$ it is the trained block, bit for bit.
 - **SR2-NP-L8**: the per-layer flow of protocol §5.19 as `template_depth_test.py` replays it: substeps of $\Delta t/k$, the context, the low-rank quadratic and the wells frozen at the first substep, one LayerNorm at the end.
@@ -58,11 +58,11 @@ the median over tokens: how different the next layer's step would be from this o
 
 ### 3.4 Whole-stack refinement
 
-The stack is walked in $N = kL$ steps over the same depth, each trained layer taking $k$ of them, for $k$ = 1.5, 2, 3, 4, 6 and 8. The penalty is the logarithm of the ratio of the perplexity at $N$ steps to the trained one, in nats, on the perplexity set. A stack that samples a flow gives penalties that settle as $k$ grows; the volume's convergence criterion is a change of at most 0.02 nats from $k = 4$ to 6 and at most 0.01 from 6 to 8.
+The stack is walked in $N = kL$ steps over the same depth, each trained layer taking $k$ of them, for $k$ = 1.5, 2, 3, 4, 6 and 8. The penalty is the logarithm of the ratio of the perplexity at $N$ steps to the trained one, in nats, on the perplexity set. A stack that samples a flow gives penalties that settle as $k$ grows; the volume's [convergence criterion](../depth_ladder/The_Per_Layer_Flow_Test_on_Fresh_Batches.md#n-flow-criterion) is a change of at most 0.02 nats from $k = 4$ to 6 and at most 0.01 from 6 to 8.
 
-- **GPT-2, piecewise constant**: each layer's $k$ substeps as in §3.2. GPT-2 has no operation between blocks other than the addition to the stream, so for GPT-2 this is both the whole stack and the per-layer flow.
+- **GPT-2, piecewise constant**: each layer's $k$ substeps as in §3.2. GPT-2 has no operation between blocks other than the addition to the stream, so for GPT-2 this is both the whole stack and the [per-layer flow](../depth_ladder/The_Per_Layer_Flow_Test.md#n-per-layer-flow).
 - **GPT-2, interpolated residual functions**: substep $j$ of layer $\ell$ ($j = 0, \dots, k - 1$, depth $\ell + j/k$) uses $(1 - j/k)$ times layer $\ell$'s sub-block plus $j/k$ times layer $\ell + 1$'s, the last layer held constant: Sander et al.'s interpolation of the residual functions (their Definition 1), which is permutation-free. At $k = 1$ it is the trained model.
-- **SR2-NP-L8**: Gate 3 as trained (every per-step operation applied at every step, the `hold` walk) and the per-layer flow, by `refinement_flow_confirmation.py`.
+- **SR2-NP-L8**: [Gate 3](../Refinement_Experiments_and_Variable_Step_Training.md#n-gates) as trained (every per-step operation applied at every step, the `hold` walk) and the per-layer flow, by `refinement_flow_confirmation.py`.
 
 Fractional $k$ ($N = 12$) gives the layers unequal shares, as K2-L8-R6-VS-CODE's walk does.
 
@@ -74,7 +74,7 @@ Proposed and confirmed 2026-12-01, before anything was measured. One seed per mo
 - **DSM2 (GPT-2's trained steps lie further from their flows).** The median over layers 1 to 7 of FF14's $g_{1}$ is at least twice SR2-NP-L8's. P = 0.60.
 - **DSM3 (GPT-2's maps change from layer to layer).** The median over layers 1 to 6 of FF14's $r_{\ell}$ is at least 0.5, and at least twice SR2-NP-L8's. P = 0.60.
 - **DSM4 (GPT-2's stack does not refine).** FF14's piecewise-constant penalty at $k = 2$ is at least 0.3 nats, and under both GPT-2 walks the penalty fails the convergence criterion. P = 0.70.
-- **DSM5 (SR2-NP-L8: smooth per layer, a map as a stack).** SR2-NP-L8's Gate 3 as trained costs more than 0.5 nats at $k = 4$, and its per-layer flow meets the convergence criterion with a penalty of at most 0.15 nats at $k = 8$. P = 0.65.
+- **DSM5 (SR2-NP-L8: smooth per layer, a map as a stack).** SR2-NP-L8's [Gate 3](../Refinement_Experiments_and_Variable_Step_Training.md#n-gates) as trained costs more than 0.5 nats at $k = 4$, and its [per-layer flow](../depth_ladder/The_Per_Layer_Flow_Test.md#n-per-layer-flow) meets the [convergence criterion](../depth_ladder/The_Per_Layer_Flow_Test_on_Fresh_Batches.md#n-flow-criterion) with a penalty of at most 0.15 nats at $k = 8$. P = 0.65.
 - **DSM6 (the margin, like for like).** At $k = 2$, FF14's piecewise-constant penalty (its per-layer flow) is at least three times SR2-NP-L8's per-layer flow penalty. P = 0.65.
 
 DSM1 to DSM4 and DSM6 measure the transformer against the conservative model; DSM5 measures the conservative model against itself. A hit on DSM1 to DSM4 shows that the matched GPT-2's depth trajectory is not a sample of a smooth flow at its trained step; a hit on DSM6 shows by how much more than the conservative model's. A miss on DSM3 for SR2-NP-L8's half (its $r_{\ell}$ not below FF14's) would mean that the depth code makes the conservative model as non-autonomous as the transformer, layer to layer.
@@ -87,7 +87,7 @@ On machine A's CPU, one job at a time, at most six threads.
 2. **`debug/template_depth_test.py ... flowonly=1`** on SR2-NP-L8: §3.1 and §3.2, reproducing the battery note's numbers, plus §3.3 by a new option that replays each layer with the next layer's depth code.
 3. **`debug/refinement_flow_confirmation.py`** on SR2-NP-L8 with a new kind for OpenWebText models of any depth, built from the folder's tag as the `code` kind is, `micro=1`: §3.4. It ran 2 hours 23 minutes at a peak of 34 GB (the L8 code runs had suggested 20 to 27).
 
-Every check passed exactly: for FF14 the hand-written blocks reproduce the model's per-block states and both walks at $N = L$ reproduce its logits; for SR2-NP-L8 the as-trained walk at $N = 8$ and 9 reproduces Cell 6b-7's stack, the per-layer flow at $N = 8$ reproduces the trained model, and at $N = 32$ it reproduces the model's own `substeps_per_layer = 4`, all to a maximum logit difference of 0. The figures are drawn by `figures/_make_depth_smoothness_figs.py`; the outputs are in `scaleup/results/depth_smoothness/`.
+Every check passed exactly: for FF14 the hand-written blocks reproduce the model's per-block states and both walks at $N = L$ reproduce its logits; for SR2-NP-L8 the as-trained walk at $N = 8$ and 9 reproduces [Cell 6b-7](../depth_ladder/Ladder_Notebook_Diagnostic_Cells.md#n-cell-6b-7)'s stack, the [per-layer flow](../depth_ladder/The_Per_Layer_Flow_Test.md#n-per-layer-flow) at $N = 8$ reproduces the trained model, and at $N = 32$ it reproduces the model's own `substeps_per_layer = 4`, all to a maximum logit difference of 0. The figures are drawn by `figures/_make_depth_smoothness_figs.py`; the outputs are in `scaleup/results/depth_smoothness/`.
 
 ## 6. Results
 
@@ -99,7 +99,7 @@ Every check passed exactly: for FF14 the hand-written blocks reproduce the model
 | DSM2 | median flow gap of the trained step, layers 1 to 7 | 0.373 | 0.092 | hit, 4.1 times |
 | DSM3 | median map change, layers 1 to 6 | 1.26 | 0.30 | hit, 4.3 times |
 | DSM4 | piecewise penalty at two steps per layer; convergence of both walks | 2.73 nats; neither walk converges | | hit |
-| DSM5 | as trained at four steps per layer; per-layer flow at eight | | 2.06 nats; converges, at 0.200 nats | miss: the bound was 0.15 |
+| DSM5 | as trained at four steps per layer; [per-layer flow](../depth_ladder/The_Per_Layer_Flow_Test.md#n-per-layer-flow) at eight | | 2.06 nats; converges, at 0.200 nats | miss: the bound was 0.15 |
 | DSM6 | per-layer flow penalty at two steps per layer | 2.73 nats | 0.312 nats | hit, 8.7 times |
 
 Five hits in six, where the stated probabilities add up to four.
@@ -140,7 +140,7 @@ Penalty in nats against the trained step count, at each number of steps per trai
 | FF14, weights held per block | 2.728 | 4.369 | 4.719 | 4.938 | 5.031 | 6,487 |
 | FF14, blocks interpolated | 3.827 | 5.373 | 6.216 | 7.236 | 7.845 | 108,192 |
 | SR2-NP-L8, as trained | 0.647 | 1.471 | 2.062 | 2.599 | 2.784 | 773.8 |
-| SR2-NP-L8, per-layer flow | 0.312 | 0.197 | 0.202 | 0.201 | 0.200 | 58.41 |
+| SR2-NP-L8, [per-layer flow](../depth_ladder/The_Per_Layer_Flow_Test.md#n-per-layer-flow) | 0.312 | 0.197 | 0.202 | 0.201 | 0.200 | 58.41 |
 
 The trained perplexities are 42.37 for FF14 and 47.81 for SR2-NP-L8.
 
@@ -157,7 +157,7 @@ The trained perplexities are 42.37 for FF14 and 47.81 for SR2-NP-L8.
 - **SR2-NP-L8 follows a smooth flow, layer by layer.** From layer 1 on:
   - its trained step lies 2% to 26% of a step from the flow it samples;
   - successive steps turn little, with cosines of 0.79 to 0.96;
-  - the stack of per-layer flows converges to a language model 0.20 nats above the trained one.
+  - the stack of [per-layer flows](../depth_ladder/The_Per_Layer_Flow_Test.md#n-per-layer-flow) converges to a language model 0.20 nats above the trained one.
 - **The parameter-matched GPT-2 does not.**
   - Its trained block steps lie 34% to 81% of a step from the flows they sample.
   - Successive steps are nearly orthogonal.

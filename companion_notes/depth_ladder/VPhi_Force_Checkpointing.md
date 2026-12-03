@@ -114,7 +114,7 @@ switch entry quoted L8-CODE at 5.6 s per step while it was running; its final re
 **Verdict:** it did what it was built for. Every $L = 8$ code arm recorded after L8-CODE trained at
 $16 \times 2$ without layer checkpointing, below the 80 GB limit.
 
-**Open point.** The entry planned to run Cell 6b-17 on L8-CODE's checkpoint ($K = 8$) to decide
+**Open point.** The entry planned to run [Cell 6b-17](Ladder_Notebook_Diagnostic_Cells.md#n-cell-6b-17) on L8-CODE's checkpoint ($K = 8$) to decide
 whether the switch beats layer checkpointing there. The log still lists it as "still to run", and no result is recorded.
 
 ## Where to look

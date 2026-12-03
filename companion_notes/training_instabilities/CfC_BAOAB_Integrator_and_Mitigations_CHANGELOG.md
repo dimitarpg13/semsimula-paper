@@ -246,7 +246,7 @@ reported at `layer=-1`. `dc_ratio` logging added to Cell 6's periodic log
 line so a future mining pass can check whether it leads a hard-trigger or
 only coincides with one).
 Previously updated the same day (adds §38.6: rather than waiting on
-new localized captures, Cell 6d's replay was deepened to re-interrogate
+new localized captures, [Cell 6d](../depth_ladder/Ladder_Notebook_Diagnostic_Cells.md#n-cell-6d)'s replay was deepened to re-interrogate
 the two already-on-disk localized bundles (steps 39,983/41,837) for free
 -- fixes a real bug where `activation_extremes` silently only ever
 reflected the LAST layer (7) for `creation_gate_qkv`/`reverse_ch`/`V_theta`

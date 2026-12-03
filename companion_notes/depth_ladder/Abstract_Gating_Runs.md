@@ -26,7 +26,7 @@
 - **Live gradients.** In the Gen 2 models some paths had their gradient cut (detached). "Live" opens the gradient and leaves the forward computation unchanged (see [Gradient_Starvation_Investigation.md](../Gradient_Starvation_Investigation.md)).
 - **F3.1** is the $L = 2$ conservative-only model with live $V_\varphi$ and $\xi$ and no register path: settled 57.76.
 - **Settled** is the mean of the last three evaluations. All runs use the same notebooks, data and 32,500-step schedule as the published arms.
-- **6b readings** are the diagnostic cells of the ladder notebook. 6b-6 switches the exchange field off. 6b-7 runs three gates against the trained perplexity: Gate 1 resets the velocity entering each layer, Gate 2 takes more steps at the trained step size, Gate 3 takes more steps at fixed total time (refinement, here 1.5 times the steps). 6b-8 ablates at inference (reverse channel off; register bank frozen at initialisation). 6b-9 (CG1) attributes the step to each force; its R(geo) is the distance from the $V_\theta$-only geodesic. 6b-12 reads how strongly tokens are forced. 6b-13 reads $\theta = \omega \Delta t$, how far a stiff mode rotates in one layer step.
+- **6b readings** are the diagnostic cells of the ladder notebook. 6b-6 switches the exchange field off. 6b-7 runs three gates against the trained perplexity: [Gate 1](../Refinement_Experiments_and_Variable_Step_Training.md#n-gates) resets the velocity entering each layer, Gate 2 takes more steps at the trained step size, Gate 3 takes more steps at fixed total time (refinement, here 1.5 times the steps). 6b-8 ablates at inference (reverse channel off; register bank frozen at initialisation). 6b-9 (CG1) attributes the step to each force; its R(geo) is the distance from the $V_\theta$-only geodesic. 6b-12 reads how strongly tokens are forced. 6b-13 reads $\theta = \omega \Delta t$, how far a stiff mode rotates in one layer step.
 - **SCAF** is the causality audit run during training: "CLEAN" means a perturbation of future tokens changes nothing.
 
 ## 2. The plan (protocol §5.10)
@@ -93,7 +93,7 @@ The abstract's wording for each outcome was fixed in advance, so the results fil
 | --- | ---: | ---: | ---: |
 | CG1 V_φ share | −0.291 | **−0.0002** | −0.0035 |
 | CG1 R(geo) | 0.665 | 0.911 | 1.369 |
-| Gate 1, velocity reset | +34.3% | **+32.7%** | +55% |
+| [Gate 1](../Refinement_Experiments_and_Variable_Step_Training.md#n-gates), velocity reset | +34.3% | **+32.7%** | +55% |
 | Gate 2, 1.5× steps at the trained Δt | +92% | +50.7% (N=3) | +41% |
 | Gate 3, 1.5× steps at fixed T | +143% | **+1,274%** (N=3) | +216% (N=6) |
 | CG7 ω·Δt median | 4.32 | **3.40**, in the L=2 band [3.3, 4.2]: HIT | 2.35 |
@@ -144,7 +144,7 @@ The abstract's wording for each outcome was fixed in advance, so the results fil
 - **6b-6: the field is load-bearing.** Switching it off costs +29.46 PPL (+56%), yet the model trained without it (G2) is 2.1% better. The field substitutes for work done elsewhere.
 - **Routing probe** (step 500 against step 31,000): the $W_q$ and $W_k$ spectral norms grew from about 0.9–1.4 to 5.0–6.3, and the attainable logit scale about 28 times. Layer-1 routing entropy stays near 0.6 of uniform: it sharpened but did not collapse. The field carries about 92% of layer 1's conservative force. The logit-growth hypothesis is confirmed in the weights.
 - **Where the gradient grows:** the field's offline gradient grows 12 times from step 500 to best, almost all of it in the value projection $W_v$ (24 times). QK-norm acts on $W_q$ and $W_k$, not on $W_v$.
-- **6b-7:** Gate 1 +49%, Gate 2 at N = 3 +325%, Gate 3 at N = 3 +1,342%.
+- **6b-7:** [Gate 1](../Refinement_Experiments_and_Variable_Step_Training.md#n-gates) +49%, Gate 2 at N = 3 +325%, Gate 3 at N = 3 +1,342%.
 - **6b-13:** $\theta$ median 2.07, outside the registered band [3.3, 4.2]: **MISS**. It does not cross $\pi$, yet Gate 3 is as bad as G2's, so the $\pi$ crossing does not explain refinement failure here. The SR-π.1 call drops from 60% to about 40%.
 - **6b-8:** reverse channel off +393.7%; bank frozen +16.7%.
 
@@ -188,7 +188,7 @@ G3′ held a steady 3–4% lead over G3, while its lead over G2 was shrinking. P
 | measure | G3′ | G3 | G2 | F3.1 | L=4 |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | 6b-6, exchange field off | +26.0 PPL (+51%) | +29.5 (+56%) | — | — | — |
-| Gate 1, velocity reset | +34% | +49% | +33% | +34% | +55% |
+| [Gate 1](../Refinement_Experiments_and_Variable_Step_Training.md#n-gates), velocity reset | +34% | +49% | +33% | +34% | +55% |
 | Gate 2, N = 3 at fixed Δt | +441% | +325% | +51% | +92% | +41% |
 | **Gate 3, 1.5× refinement** | **+115%** | +1,342% | +1,274% | +143% | +216% |
 | 6b-8, reverse channel off | +291% | +394% | +300% | — | — |
@@ -207,7 +207,7 @@ G3′ held a steady 3–4% lead over G3, while its lead over G2 was shrinking. P
 
 ## 7. G4: a forecastability check (protocol §5.10)
 
-Cell 6b-10 on run 4, the Gen 2 twin of the $L = 4$ live arm. Prediction: tangential coherence below +0.526, and the integrator-velocity forecast error above 0.759. If run 4 is also forecastable, the property belongs to the $L = 4$ architecture. **Result:** none recorded in the protocol.
+[Cell 6b-10](Ladder_Notebook_Diagnostic_Cells.md#n-cell-6b-10) on run 4, the Gen 2 twin of the $L = 4$ live arm. Prediction: tangential coherence below +0.526, and the integrator-velocity forecast error above 0.759. If run 4 is also forecastable, the property belongs to the $L = 4$ architecture. **Result:** none recorded in the protocol.
 
 ## 8. CB1 to CB3: balancing the two paths (protocol §5.11)
 
@@ -232,4 +232,4 @@ Cell 6b-10 on run 4, the Gen 2 twin of the $L = 4$ live arm. Prediction: tangent
 
 - **G1** was dropped by the author on 2026-11-27 (§3).
 - **G4 and CB1 to CB3.** The protocol has no scored entry for any of them. This note does not say whether they were dropped or are still queued.
-- **G3′'s Gate 3.** The Colab reading is +115%. Protocol §5.18 (RR-B, a local replay on SR-π.3's tokens) reads +119% after the 2026-10-16 correction. They appear to be different measurements; both are quoted as written.
+- **G3′'s [Gate 3](../Refinement_Experiments_and_Variable_Step_Training.md#n-gates).** The Colab reading is +115%. Protocol §5.18 (RR-B, a local replay on SR-π.3's tokens) reads +119% after the 2026-10-16 correction. They appear to be different measurements; both are quoted as written.

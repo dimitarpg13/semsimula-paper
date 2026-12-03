@@ -82,7 +82,7 @@ The difference is exactly the separate head, 19,298,688 parameters. In both, the
 | --- | --- | ---: |
 | ST1 | **the trigger:** SR2-T settles at or below 58.75, so the pair force recovers at least half of the tie's cost (its value in the tied model, against SR2-NP-T, at least 1.0%, three times its untied 0.33%) | 25% |
 | ST2 | the interaction is negative beyond seed scatter: SR2-T settles at or below 58.98, 0.3% under the additive 59.16 | 40% |
-| ST3 | the pair force takes part of the velocity's load: resetting the velocity (Cell 6b-7, gate 1) costs SR2-T less than SR2-NP-T's +5.80 in perplexity | 70% |
+| ST3 | the pair force takes part of the velocity's load: resetting the velocity ([Cell 6b-7](../depth_ladder/Ladder_Notebook_Diagnostic_Cells.md#n-cell-6b-7), gate 1) costs SR2-T less than SR2-NP-T's +5.80 in perplexity | 70% |
 | ST4 | the recovery is where the tie's cost sits: on the most frequent fifth, SR2-T's paired loss difference from SR2 is at most +0.021 nats, half of SR2-NP-T's +0.043 against SR2-NP | 30% |
 
 - **The threshold of ST1.** Half the tie's cost is $0.0072$ nats, and $58.32 \times e^{0.0072} \approx 58.74$; 58.75 rounds it.
@@ -110,10 +110,10 @@ Open `colab_fock_cfc_baoab_lowrank_depth_ladder_openwebtext_d384.ipynb` from Git
 
 **After training, on the best checkpoint:**
 
-- **On the GPU:** Cells 6b-7 (gate 1 for ST3), 6b-9 and 6b-12 (here they read the pair force's share of the step), 6b-13, 7 and 8.
+- **On the GPU:** [Cells 6b-7](../depth_ladder/Ladder_Notebook_Diagnostic_Cells.md#n-cell-6b-7) (gate 1 for ST3), 6b-9 and 6b-12 (here they read the pair force's share of the step), 6b-13, 7 and 8.
 - **On the CPU,** one job at a time:
   - the frequency quintiles of SR2 and SR2-T on the same windows (`debug/frequency_quintile_loss.py`; SR2's per-token losses are not cached yet), for ST4;
-  - the causality check (`debug/causality_check_checkpoint.py OUT FOLDER False live live none default sr2 tied`);
+  - the [causality check](../depth_ladder/Causality_and_Conservativity_Checks.md#n-causality-check) (`debug/causality_check_checkpoint.py OUT FOLDER False live live none default sr2 tied`);
   - the embedding–head alignment test with SR2 and SR2-T (`debug/embedding_head_alignment.py`), to see whether the shared matrix takes the same role with the pair force present;
   - the layer-1 well screen.
 
@@ -156,21 +156,21 @@ The interaction is 0.035 nats, ten times the pair force's untied value and of th
 
 The last two columns are the tie's paired effect: SR2-NP-T minus SR2-NP, and SR2-T minus SR2 (standard error clustered by window). Without the pair force, the tie helps every rarer fifth and costs the frequent one. With the pair force, it costs the frequent fifth more and keeps only about a third of the gain on the rarer ones. The pair force spoils the tie at both ends.
 
-**The diagnostics: SR2-T sits in F3.1's regime.** Cell outputs on each run's best checkpoint; the gates of Cell 6b-7 as a share of the carried perplexity:
+**The diagnostics: SR2-T sits in F3.1's regime.** Cell outputs on each run's best checkpoint; the gates of [Cell 6b-7](../depth_ladder/Ladder_Notebook_Diagnostic_Cells.md#n-cell-6b-7) as a share of the carried perplexity:
 
 | reading | SR2 | SR2-NP | SR2-NP-T | **SR2-T** | F3.1 |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | velocity reset (gate 1) | +3.9% | +5.6% | +10.1% | **+40.9%** | +34% |
 | one hop more, same step (gate 2, N = 3) | +35% | +29% | +23% | **+134%** | +92% |
 | refinement, same span (gate 3, N = 3) | +50% | +50% | +219% | **+123%** | +143% |
-| median $\omega \Delta t$ (Cell 6b-13) | 7.55 | 6.18 | 6.25 | **4.21** | 4.32 |
-| step's distance from the $V_\theta$ geodesic, R(geo) (Cell 6b-9) | 0.62 | 0.50 | 0.42 | **0.90** | |
+| median $\omega \Delta t$ ([Cell 6b-13](../depth_ladder/Ladder_Notebook_Diagnostic_Cells.md#n-cell-6b-13)) | 7.55 | 6.18 | 6.25 | **4.21** | 4.32 |
+| step's distance from the $V_\theta$ geodesic, R(geo) ([Cell 6b-9](../depth_ladder/Ladder_Notebook_Diagnostic_Cells.md#n-cell-6b-9)) | 0.62 | 0.50 | 0.42 | **0.90** | |
 | the pair force's share of it (R moved, geo → cons) | −0.002 | 0 | 0 | **−0.326** | |
 
 - **The stiff modes are soft.** SR2's median $\omega \Delta t$ is 7.55, and 6.2 in both models without the pair force. SR2-T's is 4.21, F3.1's 4.32. The exact stiff-mode flow is still there, but the trained landscape no longer puts much in the stiff directions.
-- **The pair force does a third of the step's work.** In SR2 the pair force moves the step 0.002 away from the $V_\theta$ geodesic; in SR2-T, 0.326, the same order as SR3-crit's 0.30, the other model where the pair force took over part of the step. Cell 6b-12, which in these conservative-only models reads the pair force's per-token contribution, finds 92.8% of tokens strongly forced at layer 1 (deflection past 0.75); in SR2 it finds none (all tokens under 0.25).
+- **The pair force does a third of the step's work.** In SR2 the pair force moves the step 0.002 away from the $V_\theta$ geodesic; in SR2-T, 0.326, the same order as SR3-crit's 0.30, the other model where the pair force took over part of the step. [Cell 6b-12](../depth_ladder/Ladder_Notebook_Diagnostic_Cells.md#n-cell-6b-12), which in these conservative-only models reads the pair force's per-token contribution, finds 92.8% of tokens strongly forced at layer 1 (deflection past 0.75); in SR2 it finds none (all tokens under 0.25).
 - **The velocity is carrying.** Resetting it costs +41%, more than in F3.1 (+34%) and ten times SR2's.
-- **No flow.** Gates 2 and 3 grow away from the trained step, as in F3.1. SR2-NP-T is also poor under refinement (+219%), so the tie alone already costs SR2 its flow under refinement; the pair force adds the loss under more hops.
+- **No flow.** [Gates 2](../Refinement_Experiments_and_Variable_Step_Training.md#n-gates) and 3 grow away from the trained step, as in F3.1. SR2-NP-T is also poor under refinement (+219%), so the tie alone already costs SR2 its flow under refinement; the pair force adds the loss under more hops.
 
 **Reading.** SR2's defining property in the earlier arms was that the exact stiff-mode flow idles the pair force (reliance 1.8%, value 0.3%). That property does not survive tying the embeddings. Tied, the same configuration trains into the regime of the split-step model F3.1, where the pair force and the velocity do much of the work, and that regime is 3.2% worse here than the same tied model without the pair force. The tie and the pair force compete: each is affordable alone, and together they push training to a worse operating point. That is a measured case of competing mechanisms for the book's §28, and a stronger one than ST2 contemplated. Why the tie has this effect is not known. The embedding–head alignment test on SR2-T (§6) is the first CPU reading of it: whether, with the pair force present, the shared matrix gave up the input geometry it kept in SR2-NP-T.
 
@@ -186,7 +186,7 @@ The last two columns are the tie's paired effect: SR2-NP-T minus SR2-NP, and SR2
 - **Well screen** (`debug/vtheta_well_probe.py`, `debug/keep_k_curves.py`, 16 windows of OpenWebText; `results/well_screen/*sr2t*`). Layer 1 runs on a single well (well 0) with 100% of the force weight, and keeping only it changes nothing (+0.0%). The benchmark's layer-1 pruning for this checkpoint is `prune=1:0`. At layer 0 the strongest well carries 49.0% of the force weight, against 86.3% in SR2-NP-T and 77.4% in SR2-NP: tied and with the pair force, layer 0 spreads its work over its wells. A first run defaulted to the code validation set and is discarded.
 - **How much SR2-T leans on its pair force** (the trained per-layer scale set to zero; 16 windows of OpenWebText). Loss 4.050 to 4.840: **+0.790 nats, +120% in perplexity.** Removing the pair force costs SR2 0.0135 nats (+1.4%), F3.1 0.282 and PM1 0.324 (the CD measurements). SR2-T relies on its pair force about 60 times as much as SR2, the most of any OpenWebText model measured. The trained scales are 0.063 at layer 0 and 1.694 at layer 1, against SR2's 0.020 and 0.006.
 
-**Published (2026-11-23, the author asked):** [`semsimula-ladder-live-owt-d384-l2-none-norc-sr2-tied`](https://huggingface.co/dimitarpg13/semsimula-ladder-live-owt-d384-l2-none-norc-sr2-tied), with the best weights (step 31,000), the step-500 weights, the run's results, the CPU readings above and the code; position 12 of the Gen 3 collection by settled perplexity. The causality check and the removal by scale were rerun on 2026-11-23 to save their outputs (`causality_check_output.txt` in the run folder, `well_screen/pair_force_scale_off_sr2t_owt.txt`); both reproduce the readings above.
+**Published (2026-11-23, the author asked):** [`semsimula-ladder-live-owt-d384-l2-none-norc-sr2-tied`](https://huggingface.co/dimitarpg13/semsimula-ladder-live-owt-d384-l2-none-norc-sr2-tied), with the best weights (step 31,000), the step-500 weights, the run's results, the CPU readings above and the code; position 12 of the Gen 3 collection by settled perplexity. The [causality check](../depth_ladder/Causality_and_Conservativity_Checks.md#n-causality-check) and the removal by scale were rerun on 2026-11-23 to save their outputs (`causality_check_output.txt` in the run folder, `well_screen/pair_force_scale_off_sr2t_owt.txt`); both reproduce the readings above.
 
 **A caveat specific to this result.** A switch of operating point from one seed is the kind of result a different seed could undo. The size of the change (four readings moving by factors of two to ten) argues against noise, but it is one run.
 

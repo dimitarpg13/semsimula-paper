@@ -31,7 +31,7 @@ SR2-NP-L8 is the conservative second-order core SR2 without the pair force, at e
 - **Depth.** Against SR2-NP the ratio is about 0.84 at every eval from step 10,000 to the end. The layers share their weights, so depth adds steps, not parameters.
 - **Against GPT-2.** L8 led W2 in the stable phase of the schedule (about 0.87 of W2's perplexity at steps 20,000 to 25,000). W2 gained more in the decay and ends 1.9% ahead. The ladder and W2 are evaluated on different batches, so only the settled numbers are compared, not the curves.
 - **The best checkpoint is batch-selected.** The best eval, 47.43 at step 31,000, is an easy eval batch: every ladder run dips about 3% at that step (F3.1-NP, SR2-TE, SR2-NP-CFDP, FO-b-PMX-K16-NP). The settled number is the result.
-- **Conservative, as measured.** SR2-NP-L8 passes the conservativity test on its trained weights in all eight layers: at fixed context, the antisymmetric part of the force's Jacobian is at most $9.1 \times 10^{-7}$ and the loop work at most $4.6 \times 10^{-7}$, the float32 floor, as for SR2-NP in both of its layers ([conservativity_test_output.txt](../../notebooks/conservative_arch/scaleup/results/cfc_baoab_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_nophi_xilive_sr2_L8probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_lr0p0012_noattn/conservativity_test_output.txt)). There is no pair force, no reverse channel and no attention. The causality check is clean too (leak tax $+7.3 \times 10^{-7}$).
+- **Conservative, as measured.** SR2-NP-L8 passes the [conservativity test](Causality_and_Conservativity_Checks.md#n-conservativity-test) on its trained weights in all eight layers: at fixed context, the antisymmetric part of the force's Jacobian is at most $9.1 \times 10^{-7}$ and the loop work at most $4.6 \times 10^{-7}$, the float32 floor, as for SR2-NP in both of its layers ([conservativity_test_output.txt](../../notebooks/conservative_arch/scaleup/results/cfc_baoab_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_nophi_xilive_sr2_L8probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_lr0p0012_noattn/conservativity_test_output.txt)). There is no pair force, no reverse channel and no attention. The [causality check](Causality_and_Conservativity_Checks.md#n-causality-check) is clean too (leak tax $+7.3 \times 10^{-7}$).
 
 ## 2. What 2B tokens could give
 
@@ -146,7 +146,7 @@ Each model gets the same branches, with the same decay fraction. For GPT-2-2B, t
 
 ### 4.3 The flow-retention test (decided 2026-12-01)
 
-**The question.** At 0.53B tokens each layer of SR2-NP-L8 lies close to its own flow, and the stack of those flows is a language model $0.20$ nats above the trained one ([../transformer/Depth_Smoothness_GPT2_vs_Conservative.md](../transformer/Depth_Smoothness_GPT2_vs_Conservative.md), §6). Trained four times longer, the two-layer SR2-2B moved away from its flow: its per-layer flow penalty rose from $0.104$ nats at 0.53B to $0.922$ at 2.13B ([Two_Billion_Token_Runs.md](Two_Billion_Token_Runs.md)). Does the eight-layer model keep its near-flow layers with more training, or does a near-flow step belong to early training at every depth?
+**The question.** At 0.53B tokens each layer of SR2-NP-L8 lies close to its own flow, and the stack of those flows is a language model $0.20$ nats above the trained one ([../transformer/Depth_Smoothness_GPT2_vs_Conservative.md](../transformer/Depth_Smoothness_GPT2_vs_Conservative.md), §6). Trained four times longer, the two-layer SR2-2B moved away from its flow: its [per-layer flow](The_Per_Layer_Flow_Test.md#n-per-layer-flow) penalty rose from $0.104$ nats at 0.53B to $0.922$ at 2.13B ([Two_Billion_Token_Runs.md](Two_Billion_Token_Runs.md)). Does the eight-layer model keep its near-flow layers with more training, or does a near-flow step belong to early training at every depth?
 
 **The arms.** Two eight-layer runs at 2.13B tokens:
 
@@ -169,7 +169,7 @@ Each model gets the same branches, with the same decay fraction. For GPT-2-2B, t
 
 1. **A tolerance written before the run.** "No worse" means settled at most 1.02 times the reference's: at most 43.54 against GPT-2-2B, and at most 1.02 times FF14-2B's settled number once it exists. For the $L = 4$ live arm the book called 1.006 parity within eval noise, and the ladder's eval scatter is about 2%.
 2. **All models scored on the same tokens.** After training, each final checkpoint (both L8 runs, GPT-2-2B and FF14-2B, and FF14-T-2B if it runs) is evaluated on one held-out set of identical windows (512 tokens each, from the OpenWebText validation split), and the ratio is reported with an interval from resampling the windows. This removes the eval-batch difference of §1.
-3. **The conservativity test on the trained checkpoints**, at 0.5B and at 2B: every layer, at fixed context, asymmetry and loop at the float32 floor, as for SR2-NP. "Truly conservative" is then measured, not assumed.
+3. **The [conservativity test](Causality_and_Conservativity_Checks.md#n-conservativity-test) on the trained checkpoints**, at 0.5B and at 2B: every layer, at fixed context, asymmetry and loop at the float32 floor, as for SR2-NP. "Truly conservative" is then measured, not assumed.
 4. **Parameters and compute in the same sentence as the result.** Against GPT-2-2B depth and width are matched and parameters are not (76.6M against 33.7M); against FF14-2B width, depth and parameters are matched and the feed-forward shape is not. The per-step cost is about eight times GPT-2's at width 384.
 5. **One seed per arm**, stated.
 
@@ -184,7 +184,7 @@ CP1 to CP10 proposed 2026-11-28 and 2026-11-29, **not confirmed**; each is confi
 | CP3 | on identical held-out tokens, the ratio of SR2-NP-L8-2B to GPT-2-2B has the upper end of its interval at most 1.02 | 50% |
 | CP4 (lapsed with W640) | SR2-NP-L8-2B settles at or below W640-2B | 15% |
 | CP5 | over the four budgets, the fitted rate of gain from data of SR2-NP-L8 is larger than GPT-2's, with the interval of the difference above zero | 35% |
-| CP6 | the SR2-NP-L8-2B checkpoint passes the conservativity test in every layer | 95% |
+| CP6 | the SR2-NP-L8-2B checkpoint passes the [conservativity test](Causality_and_Conservativity_Checks.md#n-conservativity-test) in every layer | 95% |
 | CP7 | the tie costs less than 2% at 2B: SR2-NP-L8-T-2B settles at most 1.02 times SR2-NP-L8-2B | 65% |
 | CP8 | SR2-NP-L8-T-2B settles at most 1.02 times GPT-2-2B's settled perplexity (at most 43.54) | 40% |
 | CP9 | the tie costs less at 2B than at 0.53B: the tied-to-untied ratio of the 2B runs is below that of their 0.53B branches | 55% |
@@ -311,7 +311,7 @@ so it moves with the context $\xi$. "The wells in their rightful place" means th
 - **The context channels** $\xi$ are a causal softmax read of the earlier states: a learned distance prior plus a query–key content term ($d_{\mathrm{k}} = 48$), with the states as values (family E of the context-mixing taxonomy).
 - **The joint well bank** makes every well's centre, weight and stiff directions a function of all five channels at once, so the mixed context sets the shape of the landscape.
 
-The read is asymmetric, decouples coupling from content, and is normalised: the three properties the theorem denies a potential on the tokens alone. The force on a token stays the gradient of $V_\theta(\xi, h)$ in its own state at fixed $\xi$, which is what the conservativity test checks.
+The read is asymmetric, decouples coupling from content, and is normalised: the three properties the theorem denies a potential on the tokens alone. The force on a token stays the gradient of $V_\theta(\xi, h)$ in its own state at fixed $\xi$, which is what the [conservativity test](Causality_and_Conservativity_Checks.md#n-conservativity-test) checks.
 
 **The hypothesis (the author's).** The attention-like context mixing inside the joint $V_\theta$ is what lets the conservative core come this close to attention.
 

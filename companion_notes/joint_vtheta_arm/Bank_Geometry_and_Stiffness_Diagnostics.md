@@ -73,7 +73,7 @@ All the probes are deterministic functions of saved checkpoints, so none of them
 ## 3. Before running anything
 
 - **Cell order for a diagnostics-only session:** Cell 0 → 1 → 1c → 2 → 3 → 4 → 5 → 6b → 6b-2 → 6b-3 → 6b-4. Cell 1c must run (it archives the spikebatch and prereload rings before rotation; cheap, idempotent). Cells 6d-2, 6d-3 and 6d-4 were deleted from this notebook on 2026-09-14: they were hard-coded to the additive arm's steps 70522, 71194 and 71703, register 14 and `model_fock_parf_v2`, and 6d-4 probed `log_tau`, which does not exist under QK-norm (`[tau-floor] no creation_gate_qkv.log_tau on this model`).
-- **Cell 6d's helpers need Cell 6 to have at least started.** `replay_spike_batch` and `attribute_spike_rows` look up Cell 6's globals (`forward_with_vreg`, `LAMBDA_V`, `_GRAD_CLIP_CFG`, `WATCHDOG_EXCLUDE_GROUPS`, `CKPT_DIR` and `CKPT_PREFIX`) at call time. A session that skips Cell 6 can define them but not call them. The additive arm's checklist says to skip Cell 6, which may only have worked because nothing there called 6d; verify before relying on it.
+- **[Cell 6d](../depth_ladder/Ladder_Notebook_Diagnostic_Cells.md#n-cell-6d)'s helpers need Cell 6 to have at least started.** `replay_spike_batch` and `attribute_spike_rows` look up Cell 6's globals (`forward_with_vreg`, `LAMBDA_V`, `_GRAD_CLIP_CFG`, `WATCHDOG_EXCLUDE_GROUPS`, `CKPT_DIR` and `CKPT_PREFIX`) at call time. A session that skips Cell 6 can define them but not call them. The additive arm's checklist says to skip Cell 6, which may only have worked because nothing there called 6d; verify before relying on it.
 - **Verify what is loaded before trusting any live-model probe.** Cell 5 builds the model but does not load weights; confirm the resume step printed by Cell 2. A silent Cell 2 resume failure once produced a random-init model that read as "homogeneous" and cost a full round of measurements (Mitigations §42.5).
 - **Read PR against its null of 3.96,** not against $r$ (§1).
 
@@ -205,7 +205,7 @@ with $\Phi$ the standard normal distribution function. A **rigid shift** is $\mu
 
 ## 8. Files
 
-- **Notebook:** the joint arm's training notebook (Cells 6b to 6b-4 and 6d for these probes).
+- **Notebook:** the joint arm's training notebook ([Cells 6b](../depth_ladder/Ladder_Notebook_Diagnostic_Cells.md#n-cell-6b) to 6b-4 and 6d for these probes).
 - **Diagnostics:** `semsimula-diag` (`probes.stiffness`, `probes.precision_cap`, `probes.resonance`).
 - **Figures:** [`figures/_make_joint_vtheta_arm_figs.py`](../figures/_make_joint_vtheta_arm_figs.py), writing `figures/joint_vtheta_arm/`.
 - **Related:** [`Post_100K_CfC_BAOAB_Analysis_Checklist.md`](../Post_100K_CfC_BAOAB_Analysis_Checklist.md) (the additive arm's counterparts), [`Gradient_Spikes_as_Routing_Conjunctions.md`](../Gradient_Spikes_as_Routing_Conjunctions.md), [`Analytic_Multi_Channel_Integration_in_Structured_Vtheta.md`](../Analytic_Multi_Channel_Integration_in_Structured_Vtheta.md) §5, [`Register_Temperature_Instability_in_the_Fock_Creation_Gate.md`](../training_instabilities/Register_Temperature_Instability_in_the_Fock_Creation_Gate.md).
