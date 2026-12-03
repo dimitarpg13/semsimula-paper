@@ -1,0 +1,31 @@
+FLOW-C, the per-layer flow: owt  ...e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_lr0p0012_noattn  (L = 8, dt = 1)
+   12 x 4 x 512 tokens (Cell 6b-7's batches); policy hold; T = 8; Gate 3 in forwards of 1; wells live: their quadratic and phi re-taken at every substep; steps detached
+CHECK  N=8: as trained vs Cell 6b-7 _fom_stack, max |d logit| 0.0e+00
+CHECK  N=9: as trained vs Cell 6b-7 _fom_stack, max |d logit| 0.0e+00
+CHECK  N=8: per-layer flow vs the trained model, max |d logit| 0.0e+00
+CHECK  N=16: per-layer flow, steps detached vs not, max |d logit| 0.0e+00
+CHECK  N=32 per-layer flow: fresh quadratic / xi / wells quadratic = (8, 8, 32) (one per trained layer: 8; the wells one per substep: 32)
+CHECK  N=32 per-layer flow vs the model's substeps_per_layer = 4: max rel |d logit| 0.0e+00
+CHECK  layer 0: replay with the normal clamp vs captured output, max |d| 0.0e+00
+CHECK  layer 1: replay with the normal clamp vs captured output, max |d| 0.0e+00
+CHECK  layer 2: replay with the normal clamp vs captured output, max |d| 0.0e+00
+CHECK  layer 3: replay with the normal clamp vs captured output, max |d| 0.0e+00
+CHECK  layer 4: replay with the normal clamp vs captured output, max |d| 0.0e+00
+CHECK  layer 5: replay with the normal clamp vs captured output, max |d| 0.0e+00
+CHECK  layer 6: replay with the normal clamp vs captured output, max |d| 0.0e+00
+CHECK  layer 7: replay with the normal clamp vs captured output, max |d| 0.0e+00
+-> checks PASS
+
+KICK SHARE at the trained N = 8 (first batch, 4 x 512 tokens): |h(no kick) - h| / |h - h_in|
+   layer 0: position median 0.007 (p90 0.017); velocity median 0.026
+   layer 1: position median 0.009 (p90 0.028); velocity median 0.011
+   layer 2: position median 0.033 (p90 0.097); velocity median 0.037
+   layer 3: position median 0.033 (p90 0.075); velocity median 0.039
+   layer 4: position median 0.031 (p90 0.067); velocity median 0.039
+   layer 5: position median 0.023 (p90 0.055); velocity median 0.039
+   layer 6: position median 0.016 (p90 0.039); velocity median 0.037
+   layer 7: position median 0.009 (p90 0.018); velocity median 0.016
+
+GATE 3: PPL at N steps of dt = T/N, then the penalty ln(PPL_N / PPL_8) in nats
+   per-layer flow  PPL N=8:196.66  N=16:196.73  N=32:196.75  N=48:196.75  N=64:196.76
+                   pen N=16:0.000  N=32:0.000  N=48:0.000  N=64:0.000
