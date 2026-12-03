@@ -2,7 +2,8 @@
 (FLOW-R), 2026-12-02.
 
 Reads every refinement_flow_confirmation_*.json under notebooks/ (debug/refinement_flow_confirmation.py: FLOW-C on Cell
-6b-7's batches when the file has no seed, FLOW-R with seed=20261009). Writes into figures/per_layer_flow_test/:
+6b-7's batches when the file has no seed, FLOW-R with seed=20261009). For a model with exact wells a run with the wells
+live replaces the frozen run of the same batch set (FLOW-C note, section 3.7). Writes into figures/per_layer_flow_test/:
   plf_walks.png       one layer's share under the trained step, the as-trained walk and the per-layer flow at k = 4: where
                       the context and quadratic are computed, where the kicks fall, where LayerNorm acts; right, the depth
                       time each layer receives under the 'hold' policy at N = 1.5L against N = 2L (L = 8)
@@ -63,7 +64,10 @@ def load():
         seed = re.search(r"_seed(\d+)", stem)
         stem = re.sub(r"_seed\d+.*$", "", stem)
         folder = f.parent.name if "/results/" in str(f) else str(f)
+        stem = re.sub(r"-wellslive$", "", stem)
         d = json.load(open(f))
+        # the exactly integrated wells (a pmx16 tag): the outputs before 2026-12-02 froze them and record no options
+        wells = d.get("options", {}).get("wells", "frozen") if "_pmx16_" in folder else None
         g3 = d.get("gate3", {})
         flow, trained = g3.get("per-layer flow", {}), g3.get("as trained", {})
         if not flow:
@@ -80,8 +84,16 @@ def load():
             corpus = "code"
         kick = [v["h_share_median"] for _, v in sorted(d.get("kick_share", {}).items(), key=lambda x: int(x[0]))]
         rows.append(dict(label=label(stem, folder), test="FLOW-R" if seed else "FLOW-C", L=L, corpus=corpus, pen=pen,
-                         tpen=tpen, ppl=float(np.exp(base)), kick=kick, file=str(f.relative_to(NB.parent))))
-    return rows
+                         tpen=tpen, ppl=float(np.exp(base)), kick=kick, wells=wells, file=str(f.relative_to(NB.parent))))
+    # for the exact wells the per-layer flow takes them live (FLOW-C note, section 3.7): a live reading replaces the
+    # frozen one of the same model and batch set; the as-trained walk does not depend on it and is kept from the
+    # frozen run when the live run did not walk it
+    live = {(r["label"], r["test"]): r for r in rows if r["wells"] == "live"}
+    for r in rows:
+        lr = live.get((r["label"], r["test"]))
+        if r["wells"] == "frozen" and lr is not None and not lr["tpen"]:
+            lr["tpen"] = r["tpen"]
+    return [r for r in rows if not (r["wells"] == "frozen" and (r["label"], r["test"]) in live)]
 
 
 def converged(p):

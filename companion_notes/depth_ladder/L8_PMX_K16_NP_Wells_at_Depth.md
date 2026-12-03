@@ -1,6 +1,6 @@
 # L8-PMX-K16-NP: the Exact Wells at Eight Layers
 
-**Status (2026-11-30).** Running: launched on a G4 (RTX PRO 6000 Blackwell, 102 GB) without layer checkpointing; at step 11,000 of 32,500 the best validation perplexity is 68.38 (step 10,500), level with SR2-NP-L8 at the same steps (§4); leak probe at step 10,000 CLEAN. CPU build check passed (§3). **Calls LW1 to LW4 (§5) were proposed by the agent and confirmed by the author on 2026-11-29, as written; they are binding.** Proposed by the author on 2026-11-29, to run before the 2B trunks of the parity plan ([Conservative_Parity_at_2B_Plan.md](Conservative_Parity_at_2B_Plan.md)). The run needs the per-matrix solver fallback of §6 pushed to GitHub first.
+**Status (2026-12-02): done; settled 48.55, 1.46% below SR2-NP-L8 (49.27). LW2 hits; LW1, LW3 and LW4 miss (§5).** Sessions 1 and 2 ran on a G4 (RTX PRO 6000 Blackwell, 102 GB), session 3 on an A100 80 GB from step 25,625 to the end. The best evaluation, 46.75 at step 31,000, is a dip SR2-NP-L8 shares (47.43 at the same step, on the same evaluation batches). The decay gain is 0.191 nats against SR2-NP-L8's 0.184, so the wells did not lower it at eight layers as they did at two. The creation gate's sharpness reached its ceiling at step 20,200, a first for the ladder; it does not explain the wells' missing gain (§4). Leak probes CLEAN to step 32,500. The diagnostic cells on the best checkpoint are read in [L8_PMX_K16_NP_Standard_Cells.md](L8_PMX_K16_NP_Standard_Cells.md): the wells leave the model further from a smooth flow than SR2-NP-L8 (the as-trained walk at 32 steps costs 2.96 nats against 2.06, the stack of per-layer flows lies 0.82 nats from the trained model at eight substeps per layer against 0.20, still rising; 0.42 and settled when the wells' quadratic and occupation are re-taken at every substep). Why the wells pay so little at depth is answered by the checkpoints (§8.9, [Wells_at_Eight_Layers_Over_Training.md](Wells_at_Eight_Layers_Over_Training.md)): nothing is broken; the wells act as at two layers, and eight layers without them learn the same job by step 3,000. CPU build check passed (§3). **Calls LW1 to LW4 (§5) were proposed by the agent and confirmed by the author on 2026-11-29, as written; they are binding.** Proposed by the author on 2026-11-29, to run before the 2B trunks of the parity plan ([Conservative_Parity_at_2B_Plan.md](Conservative_Parity_at_2B_Plan.md)). The run needs the per-matrix solver fallback of §6 pushed to GitHub first.
 
 **In brief.**
 - **The question.** Do the 16 exact Poisson-mode wells still pay at eight layers? L8-PMX-K16-NP is SR2-NP-L8 with the wells of PMX-K16-NP added, and nothing else changed.
@@ -42,7 +42,7 @@ Settled perplexity is the mean of the last three evaluations; the ladder runs sh
 
 ## 2. Configuration
 
-SR2-NP-L8's Cell 0 with the two wells settings of PMX-K16-NP. Layer checkpointing stays on, its default, as in SR2-NP-L8's first session; without it the evaluations would not fit in 80 GB (§4).
+SR2-NP-L8's Cell 0 with the two wells settings of PMX-K16-NP. Layer checkpointing is off in training and on in the evaluations (`EVAL_LAYER_CHECKPOINT = True`, default False): the training peak is then 55.5 GB and the evaluation peak 60.0 GB, so it fits a card of 80 GB or more (§4); on an A100 40 GB both stay at their defaults.
 
 | setting | default | SR2-NP-L8 | PMX-K16-NP | this arm |
 | --- | --- | --- | --- | --- |
@@ -54,7 +54,8 @@ SR2-NP-L8's Cell 0 with the two wells settings of PMX-K16-NP. Layer checkpointin
 | `POISSON_WELLS_EXACT` | False | False | True | **True** |
 | `POISSON_WELLS_EXACT_MODES` | 16 | 16 | 16 | 16 |
 | `LADDER_L` | 2 | 8 | 2 | 8 |
-| `LAYER_CHECKPOINT` | True | True | False | True |
+| `LAYER_CHECKPOINT` | True | True | False | False |
+| `EVAL_LAYER_CHECKPOINT` | False | False | False | True |
 | `SEED` | 0 | 0 | 0 | 0 |
 
 **Tag:**
@@ -147,6 +148,84 @@ The wells' solve in float32 is the same model to float32 rounding. $V_{\theta}$'
 
 A training step is two such batches plus the optimizer, so the f64 row accounts for the measured 5.9 s per step. On this card the float64 solves take 70% of the forward and backward: the wells' solve 0.91 s (33%), $V_{\theta}$'s solve and the oscillator coefficients 1.05 s (38%). The wells' solve in float32 would bring the step to about 4.1 s, and the remaining 19,340 steps from about 32 to about 22 hours; all three in float32 to about 2.0 s, but that variant is a different model (the table above). This is the cause of the gap between the G4 and the estimate of 3.1 to 3.6 s per step: the estimate scaled from SR2-NP-L8, which has no wells' solve, on A100s. The run keeps float64 throughout, as decided above. For later arms, [Mode_Solves_Without_Float64.md](../productization/Mode_Solves_Without_Float64.md) separates the three solves and gives a replacement for $V_{\theta}$'s that does no iterative solve on $G^{\top} G$ in float32 (logits within $1.3 \times 10^{-4}$ at two layers); its speed on the G4 is measured at the start of the next session.
 
+**The GPU timing, A100 80 GB, session 3** (the same reading, with the three variants of that note added; `LAYER_CHECKPOINT = False`):
+
+| variant | seconds | against f64 |
+| --- | ---: | ---: |
+| f64 | 1.474 | 1.000 |
+| wells32 | 1.204 | 0.817 |
+| all32 | 1.053 | 0.714 |
+| vtchol | 1.358 | 0.921 |
+| vtcholr | 1.386 | 0.940 |
+| fast | 1.128 | 0.765 |
+
+The same arithmetic runs 1.9 times faster per forward and backward than on the G4, and the float64 solves take 29% of it instead of 70%: the wells' solve 0.27 s (18%), $V_{\theta}$'s solve and the oscillator coefficients 0.15 s (10%). The step should take about 3.1 to 3.3 s with the evaluations, so the remaining 6,875 steps about 6 to 6.5 hours. `fast` (the wells' solve in float32 and $V_{\theta}$'s replaced by `vtcholr`) saves 23.5% of the forward and backward on this card. The run keeps float64.
+
+**The end of the stable phase and the start of the decay** (session 2; the learning-rate decay starts at step 21,125):
+
+| step | SR2-NP-L8 | L8-PMX-K16-NP | change |
+| ---: | ---: | ---: | ---: |
+| 12,000 | 67.58 | 66.86 | -1.1% |
+| 18,500 | 59.54 | 58.90 | -1.1% |
+| 19,000 | 59.52 | 59.22 | -0.5% |
+| 19,500 | 59.62 | 60.09 | +0.8% |
+| 20,000 | 58.76 | 57.57 | -2.0% |
+| 20,500 | 58.45 | 57.96 | -0.8% |
+| 21,000 | 59.71 | 58.91 | -1.3% |
+| 21,500 | 58.54 | 58.10 | -0.8% |
+| 22,000 | 59.78 | 58.82 | -1.6% |
+| 22,500 | 56.58 | 55.74 | -1.5% |
+| 23,000 | 56.71 | 55.89 | -1.4% |
+| 23,500 | 59.36 | 58.31 | -1.8% |
+| 24,000 | 57.21 | 56.25 | -1.7% |
+| 24,500 | 55.42 | 54.58 | -1.5% |
+| 25,000 | 55.06 | 54.24 | -1.5% |
+
+- **The level by stretch** (ratio of the geometric means of the evaluations): steps 5,000 to 10,000, 1.003; 10,500 to 15,000, 0.990; 15,500 to 21,000, 0.988. The arm's small lead over SR2-NP-L8 builds after step 10,000. Over the window of the decay gain, steps 19,000 to 21,000, the arm is 0.8% below SR2-NP-L8 (ratio of the geometric means 0.992). Over the first six evaluations of the decay, steps 22,500 to 25,000, it is 1.6% below (0.984), and steady, between 1.4 and 1.8%.
+- **What it means for the calls.** The window of the decay gain is now fixed, so LW1 and LW4 cannot both hit. The arm's decay gain minus SR2-NP-L8's equals $\ln(0.992 / r)$, where $r$ is the ratio of the two settled values. LW4 needs $r$ above 0.992; LW1 needs $r$ at or below $48.28 / 49.27 = 0.980$. If the ratio holds at 0.984, the arm settles near 48.5: LW1 misses by about 0.2, LW4 misses (0.192 nats against 0.184), LW2 hits and LW3 misses. LW1 needs the lead to widen from 1.6% to 2.0% over the rest of the decay.
+- **Against two layers.** There the wells lowered the decay gain, from 0.187 to 0.164 nats. Here, so far, they raise it.
+- **Session 2, the resume.** Session 1 saved a safety checkpoint at step 13,160, when the VM's uptime passed 23.5 hours, and session 2 resumed from it: 62 of 62 tensors, the optimizer state, the batch sampler and the running best (66.68) restored. The "Previous PPL: 99.48" it prints is the placeholder the safety save writes, $e^{4.6}$, not an evaluation. Steps 13,200 to 13,450 ran in both sessions; their training losses agree to 0.002, close but not bit-identical, as expected of the GPU's nondeterministic reductions. In session 2 there are no spikes and no watchdog events; the largest gradient norm is 1.81 at step 18,800, recovered at once. Leak probes at steps 15,000, 20,000 and 25,000 CLEAN; the trained-model probe at step 20,000 CLEAN (the target with 511 tokens of left context has the lower perplexity, 32.99 against 34.38, as a causal model should), and the causal probe at step 20,000 PASS.
+- **The rest of the step line.** Leak tax at step 25,000 $+9.5 \times 10^{-7}$ nats. $\omega \Delta t$ has a median of 1.39 to 1.44 and a maximum of 3.0 to 3.4, with 16 to 18% over the wall, in the logs from step 18,000 on. Session 2 runs at about 6.3 s per training step.
+
+**Session 3 and the end of the run** (A100 80 GB, from the manual checkpoint at step 25,625; 62 of 62 tensors, the optimizer state and the batch sampler restored):
+
+| step | SR2-NP-L8 | L8-PMX-K16-NP | change |
+| ---: | ---: | ---: | ---: |
+| 26,000 | 52.92 | 52.26 | -1.2% |
+| 27,000 | 52.24 | 51.35 | -1.7% |
+| 28,000 | 51.05 | 50.36 | -1.4% |
+| 29,000 | 49.95 | 49.28 | -1.3% |
+| 30,000 | 49.34 | 48.52 | -1.7% |
+| 30,500 | 48.87 | 48.18 | -1.4% |
+| 31,000 | 47.43 | 46.75 | -1.4% |
+| 31,500 | 49.25 | 48.57 | -1.4% |
+| 32,000 | 49.36 | 48.69 | -1.4% |
+| 32,500 | 49.19 | 48.39 | -1.6% |
+
+- **The lead held through the decay.** From step 25,000 to the end the arm sits 0.8 to 1.7% below SR2-NP-L8 at every evaluation, 1.46% at the settled value. Both runs dip at step 31,000 by the same amount, so the dip belongs to the evaluation batches, and the best checkpoints of both runs are from that step.
+- **Health.** No spikes and no watchdog events; the largest gradient norm 0.82. Causal probe at step 30,000 PASS; leak probes at steps 30,000 and 32,500 CLEAN. `sig_max` stays at 100 (register 6). $\omega \Delta t$ median 1.45 and maximum 3.25 at the end, 18.7% over the wall.
+- **Time.** 6,875 steps in 25,485 s, 3.71 s per step with the evaluations, against the 3.1 to 3.3 s estimated from the timing; about 7.1 hours.
+
+**The creation gate reaches its sharpness ceiling.** The creation gate of the Fock registers normalizes its queries and keys (`cgqk`) and multiplies each register's cosine scores by a learned sharpness $\sigma_k = \min(e^{\lambda_k}, 100)$, where 100 is `CREATION_LOGIT_SCALE_MAX` (`parf/model_fock_parf_v2.py`). The step line logs the largest $\sigma_k$ and its register as `sig_max`. The ceiling is a clamp in the forward pass. Once $e^{\lambda_k}$ is above 100, the loss gives $\lambda_k$ no gradient, and $\lambda_k$, a one-dimensional parameter, has no weight decay either (`NO_DECAY_1D = True`). So the register's sharpness stops learning for the rest of the run. The notebook's comment on the monitor calls this an absorbing state. Session 2's optimizer line confirms that `logit_scale` is among the 27 undecayed one-dimensional tensors. Its fallback is to project $\lambda_k$ back under the ceiling after each optimizer step instead of clamping in the forward pass, as Cell 12 already does for the creation temperature's floor (`TAU_CREATE_MIN`).
+
+| step | SR2-NP-L8 `sig_max` | L8-PMX-K16-NP `sig_max` |
+| ---: | ---: | ---: |
+| 2,000 | 28.9 | 30.8 |
+| 12,000 | 59.6 | 58.3 (register 28) |
+| 14,000 | 66.1 | 65.9 (register 28) |
+| 14,500 | | 69.8 (register 8) |
+| 16,500 | | 91.0 (register 8) |
+| 19,000 | 71.5 | 95.8 |
+| 20,000 | 73.7 | 99.2 |
+| 20,200 | | 100.0 (register 8) |
+| 25,000 | 82.3 | 100.0 (register 6) |
+| 32,500 | 91.1 | |
+
+- **When.** The two arms are level up to step 14,000. At step 14,500 register 8 takes the lead and rises from 70 to 91 in 2,000 steps; then it slows, and it reaches the ceiling at step 20,200. At step 25,000 the logged register changes from 8 to 6. Ties go to the first index, and register 8 cannot leave the ceiling, so register 6 has reached it too.
+- **No other run reached it.** SR2-NP-L8 ends at 91.1, still rising. PMX-K16-NP at two layers ends at 61.5. SR2-2B, at two layers and 2.1B tokens, levels off at 62 to 64 (64.4 at step 80,000, 62.1 at step 130,000). Depth raises the gate's sharpness, and the wells at depth raise it further.
+- **It does not explain the missing gain of the wells.** The wells' early lead was gone by step 3,500 (the first table of this section), and at step 12,000 the two arms' `sig_max` were still level, 8,000 steps before the ceiling. And after the ceiling the arm's lead over SR2-NP-L8 grew, from 0.8% to 1.6%. A cost after step 20,200 is not excluded: two registers can no longer soften or sharpen. But no cost is visible in the perplexity.
+- **For the 2B trunks.** SR2-NP-L8 was at 91 and rising when its run ended. A trunk at eight layers that trains four times longer will likely reach the ceiling, with or without wells. Whether to switch to the projection on the trunks is decided before they launch; the running arm stays as it is.
+
 ## 5. Calls
 
 Proposed 2026-11-29, before the run, and **confirmed by the author the same day**, as written and at the probabilities below.
@@ -159,6 +238,17 @@ Proposed 2026-11-29, before the run, and **confirmed by the author the same day*
 | LW4 | its decay gain is smaller than SR2-NP-L8's 0.184 nats | 60% |
 
 The decay gain is the mean log-perplexity over the evaluations from step 19,000 to 21,000 minus the settled log-perplexity, in nats ([SR2_L1_and_Decay_Noise.md](SR2_L1_and_Decay_Noise.md), §1).
+
+**Scored 2026-12-02.** Settled 48.55 (48.57, 48.69 and 48.39 at steps 31,500 to 32,500); SR2-NP-L8 49.27; ratio 0.985.
+
+| id | result | verdict |
+| --- | --- | --- |
+| LW1 | 48.55, 1.46% below SR2-NP-L8, against 48.28 or less | MISS by 0.27 |
+| LW2 | 48.55, above 45.65 | HIT |
+| LW3 | 48.55, against FF14's 44.07 | MISS, as called at 10% |
+| LW4 | decay gain 0.191 nats (mean log-perplexity 4.0732 over steps 19,000 to 21,000, minus the log of 48.55), against 0.184 | MISS |
+
+LW1 misses: by the reading written before the run, depth takes over what the wells give at two layers; SR2-NP-L8 stays the 2B trunk, and the wells' case rests on shallow models, interpretability and the template work. The wells raised the decay gain by 0.007 nats where at two layers they lowered it by 0.023. The ratio before the decay was 0.992 and after it 0.985, as projected in §4 at step 25,000.
 
 **Reasoning.**
 - **LW1, LW2.** At two layers the wells give 7.3%. Depth and the wells both add landscape: eight layers already give the state more steps through $V_{\theta}$, so part of what the wells add may already be there. A gain of 2% or more is called at 60%; the full two-layer gain at 25%.
@@ -192,12 +282,15 @@ Push `notebooks/conservative_arch/parf/cfc_baoab.py` first. In Cell 0 of `colab_
 REVERSE_CHANNEL=False, XI_GRAD_PATH='live',
 LOWRANK_DAMPED_FLOW=True, PAIR_POTENTIAL='none',
 POISSON_MODES=16, POISSON_WELLS_EXACT=True,
-LADDER_L=8                                # LAYER_CHECKPOINT stays at its default, True
+LADDER_L=8,
+LAYER_CHECKPOINT=False, EVAL_LAYER_CHECKPOINT=True   # on a card of 80 GB or more; defaults True and False
 ```
+
+With these two settings the training peak is 55.5 GB and the evaluation peak 60.0 GB (session 1, G4). On an A100 40 GB keep both at their defaults.
 
 Run Cell 0 → 1 → 1b → 1c → 1d → 2 → 3 → 4 → 5 → 5b → 6. Before Cell 6, check that Cell 0 prints the tag of §2, Cell 5 reports 76,600,361 parameters and Cell 5b `L=8  dt=1`, with batch 16 × 2.
 
-**Resume.** The resume Cell 0 is the launch Cell 0 unchanged; SR2-NP-L8's second session failed once because its resume Cell 0 turned checkpointing off.
+**Resume.** The resume Cell 0 is the launch Cell 0 unchanged (session 2 on the G4, session 3 on an A100 80 GB); SR2-NP-L8's second session failed once because its resume Cell 0 turned checkpointing off.
 
 **CPU checks after the run.** The causality check and the conservativity test take the options `pm16 sr2 nophi pmx16 L8`; `mechanism_ablations.py` takes the run as `tag folder=<run folder>`, which rebuilds it from its tag, layers included.
 
@@ -316,3 +409,14 @@ Download the run folder of L8-PMX-K16-NP into `~/Downloads` (its `checkpoints/` 
 4. PR1: `THREADS=6 python3 solve_precision.py OUT $F variants=wells32,vt32,osc32,vtchol,vtcholr,fast`
 
 Each has run on at least one finished arm (§8.4, §4); the peak memory at eight layers is about 13 GB.
+
+### 8.9 Is something wrong with the arm? The checkpoints answer
+
+Read on this arm's checkpoints at steps 1,500, 3,000, 5,000 and 25,500 and on SR2-NP-L8's at 1,500, 3,000 and 5,000; the readings, tables and figures are in [Wells_at_Eight_Layers_Over_Training.md](Wells_at_Eight_Layers_Over_Training.md), with what the logs and the code showed before the checkpoints arrived (its §1.1).
+
+- **No defect.** The wells reach every token at every layer (the LayerNorm after each layer puts every state on the same sphere), their force is several times the bank's, they are the same fixed landscape plus start-of-window clock as at two layers, and at step 25,500 removing them costs +156%, against +150% at two layers.
+- **The depth explanation of §8.2 holds; the step explanation does not.** At step 1,500 the wells act at a step of 1 with a gain four times their two-layer gain at that step (5.8% on the probes' windows, in every position bucket); SR2-NP-L8 has caught up in every bucket by step 3,000. From then on the model routes through the wells what SR2-NP-L8 routes through its bank. The wells arm knows the position better than SR2-NP-L8 at every layer (WD3) and gains at most 1.2% from it.
+- **Training moves the wells.** The same landscape at every layer at step 1,500; the top two layers by step 5,000; at step 25,500 the same centres as hills in layers 1 to 3 and wells in layers 6 and 7, balanced against each other (removing only the hills multiplies the perplexity by 73). One set of centres serves every layer, so a layer can only scale or flip it. The two-layer arm is built the same way, small hills in layer 0 against deep wells in layer 1 (×204 when only the hills go), so this arrangement is how the trained wells work, not what differs at depth. Below the top layers the wells' force along the sphere is nearly the same vector for every token (coherence 0.96 to 0.997): at depth they act mostly as a drift per layer.
+- **The plan of §8.7, depth row:** no fix; the run of §8.6 is not indicated; the wells' use case is the shallow models (§8.5), with the book wording after the calls are scored.
+
+**After the run (agreed with the author, 2026-12-02).** One book batch for the PMX experiments, drafted for the author's review once three things are in: LW1 to LW4 scored at the end of the run; Cells 6b-7 (flow or maps) and 6b-9 (the damped geodesic) read, since they say whether the wells keep the smooth flow at eight layers; and the author's approval of the wording. At the level of design principles: the substitution of depth for the wells in §29 (*Competing Mechanisms*); the wells' use case, *a better shallow model at a fixed number of tokens, about level in compute*, where the book states what the wells are worth; an L8-PMX-K16-NP row in §23's table of arms and in the experiment index. The detail (the arrangement across layers, the removals, the coherence) stays in the note. The FO-b-PMX-K16-NP batch, drafted but not yet written, joins it. The diagnostic cells after Cell 6, in this order: 7, 6b-13, 6b-7, 6b-9, 6b-15, 6b-10, 6b-12. Read on 2026-12-02: [L8_PMX_K16_NP_Standard_Cells.md](L8_PMX_K16_NP_Standard_Cells.md).

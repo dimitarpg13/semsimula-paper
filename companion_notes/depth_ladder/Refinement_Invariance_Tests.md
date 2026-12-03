@@ -196,6 +196,7 @@ TL2 itself is scored only when three of its four arms have run.
 
 ## Where to read the full record
 
+- The method of FLOW-C and FLOW-R, with every later reading on other models: [The_Per_Layer_Flow_Test.md](The_Per_Layer_Flow_Test.md) and [The_Per_Layer_Flow_Test_on_Fresh_Batches.md](The_Per_Layer_Flow_Test_on_Fresh_Batches.md).
 - §5.19, its scope caveat and the RT registration, followed by the SR2 result, the fine-step diagnostic, FLOW-C and FLOW-R: [protocol, `p-sr2`](https://github.com/dimitarpg13/semsimula-paper/blob/0e3e3f22199a5595d86c15c39a27319746b55ae2/companion_notes/Depth_Ladder_and_Matched_Baseline_Protocol.md#p-sr2) (the §5.19 heading sits just above this anchor).
 - RT1 scored, PMX full run: [protocol, `p-pmx`](https://github.com/dimitarpg13/semsimula-paper/blob/0e3e3f22199a5595d86c15c39a27319746b55ae2/companion_notes/Depth_Ladder_and_Matched_Baseline_Protocol.md#p-pmx).
 - RT3 set-up and result, SR2-2B: [protocol, `p-sr2-2b-setup`](https://github.com/dimitarpg13/semsimula-paper/blob/0e3e3f22199a5595d86c15c39a27319746b55ae2/companion_notes/Depth_Ladder_and_Matched_Baseline_Protocol.md#p-sr2-2b-setup) and [protocol, `p-sr2-2b-result`](https://github.com/dimitarpg13/semsimula-paper/blob/0e3e3f22199a5595d86c15c39a27319746b55ae2/companion_notes/Depth_Ladder_and_Matched_Baseline_Protocol.md#p-sr2-2b-result).

@@ -1,11 +1,11 @@
 # Flow Retention along Training (SR2-NP-L8 at 0.53B Tokens)
 
-**Status 2026-12-02: measured on SR2-NP-L8's checkpoints at steps 1,500, 3,000, 5,000, 22,500 and 32,500. No calls were registered; this is a reading for the flow-retention calls of the 2B plan ([Conservative_Parity_at_2B_Plan.md](Conservative_Parity_at_2B_Plan.md), §4.3), which are still to be proposed.** Each layer's trained step stays close to its own flow at the median layer. The stack of the per-layer flows does not hold its distance from the trained model: it moves away at a steady rate while the learning rate is at its peak, and further in the decay. The two-layer SR2 run at 2.13B tokens had a steep rise early in its stable phase, at 4.6 times this rate, and SR2-NP-L8 shows no such rise. After that rise, SR2's stable-phase rate was about the same as SR2-NP-L8's.
+**Status 2026-12-02: measured on SR2-NP-L8's checkpoints at steps 1,500, 3,000, 5,000, 22,500 and 31,000. No calls were registered; this is a reading for the flow-retention calls of the 2B plan ([Conservative_Parity_at_2B_Plan.md](Conservative_Parity_at_2B_Plan.md), §4.3), which are still to be proposed.** Each layer's trained step stays close to its own flow at the median layer. The stack of the per-layer flows does not hold its distance from the trained model: it moves away at a steady rate while the learning rate is at its peak, and further in the decay. The two-layer SR2 run at 2.13B tokens had a steep rise early in its stable phase, at 4.6 times this rate, and SR2-NP-L8 shows no such rise. After that rise, SR2's stable-phase rate was about the same as SR2-NP-L8's.
 
 **In brief.**
 - **The whole-stack penalty keeps rising at peak learning rate.** The per-layer flow at eight substeps per layer sits 0.003 nats from the trained model at step 1,500, 0.010 at 3,000, 0.027 at 5,000, 0.123 at 22,500 and 0.200 at the end (§4.1). From step 5,000 to 22,500 it grows in proportion to the steps: the penalty multiplies by 4.5 while the step count multiplies by 4.5.
 - **The median per-layer gap is flat over the same stretch, and that was the wrong signal to read alone.** The median flow gap of layers 1 to 7 reads 0.043 at step 5,000 and 0.046 at 22,500. Over the same stretch layer 0's gap goes from 0.020 to 0.266 and the top three layers' from 0.08–0.11 to 0.11–0.19 (§4.2). The median of layers 1 to 7 leaves out layer 0 and sits on the quiet middle layers.
-- **Layer 0 carries most of the rise.** With only some layers on their flow and the others as trained, the penalties add to within 4 per cent. Layer 0 accounts for three quarters of the growth from step 5,000 to the end, and the stack from layer 1 on is 0.061 nats from the trained model at step 32,500 (§8).
+- **Layer 0 carries most of the rise.** With only some layers on their flow and the others as trained, the penalties add to within 4 per cent. Layer 0 accounts for three quarters of the growth from step 5,000 to the end, and the stack from layer 1 on is 0.061 nats from the trained model at step 31,000 (§8).
 - **Against SR2 at two layers.** SR2-2B jumped from 0.079 to 0.486 nats between steps 16,500 and 32,500 (0.025 nats per 1,000 steps), all at peak learning rate. SR2-NP-L8 rose at 0.0055 per 1,000 steps over the matching part of its stable phase. Over the rest of its stable phase, SR2-2B rose at 0.004 to 0.008 per 1,000 steps, the same as SR2-NP-L8 (§4.3).
 - **What it predicts for SR2-NP-L8-2B.** If the stable-phase rate holds to step 84,500 the penalty reaches about 0.46 nats, and the decay would add 0.08 to 0.13: about 0.55 to 0.6 nats at 2.13B tokens, against SR2-2B's 0.92 and 0.20 at 0.53B (§5). That is an extrapolation from two points of one run.
 - **What it means for the calls.** The per-layer criterion (each layer close to its own flow) is the likelier of the two to hold at 2B. The whole-stack criterion (the flows' limit stays near the trained model) is unlikely to hold at a bound near its 0.53B value. The variable-step arm of the test, which trains against exactly this departure, carries more of the question than it did (§6).
@@ -50,7 +50,7 @@ in nats, on the same tokens. $P_{N}$ at $n = 8$ (here $N = 64$) is the like-for-
 
 ## 3. The test
 
-**Checkpoints.** SR2-NP-L8 (untied, $L = 8$, 76.6M parameters, the model the book's smooth-flow claim was measured on): the best checkpoints at steps 1,500, 3,000 and 5,000, the periodic checkpoint at step 22,500, and the final best (step 32,500, read on 2026-12-01).
+**Checkpoints.** SR2-NP-L8 (untied, $L = 8$, 76.6M parameters, the model the book's smooth-flow claim was measured on): the best checkpoints at steps 1,500, 3,000 and 5,000, the periodic checkpoint at step 22,500, and the best checkpoint of the run (step 31,000, the lowest validation perplexity, 47.43, in the decay; read on 2026-12-01).
 
 **Readings, per checkpoint, one at a time on the CPU.**
 
@@ -73,7 +73,7 @@ Penalty of the per-layer flow, in nats, against the trained model at the same st
 | 3,000 | 128.11 | 0.008 | 0.010 | 0.010 | 129.43 |
 | 5,000 | 94.90 | 0.022 | 0.027 | 0.027 | 97.52 |
 | 22,500 | 57.30 | 0.158 | 0.124 | 0.123 | 64.81 |
-| 32,500 | 47.81 | 0.312 | 0.202 | 0.200 | 58.41 |
+| 31,000 | 47.81 | 0.312 | 0.202 | 0.200 | 58.41 |
 
 The flow converges at every checkpoint: from four to eight substeps per layer the penalty moves by at most 0.002 nats. From step 22,500 on, two substeps per layer cost more than the limit (0.158 against 0.123); before that they cost slightly less.
 
@@ -89,7 +89,7 @@ Flow gap of the trained step, $g_{1}$, per layer:
 | 3,000 | 0.014 | 0.016 | 0.030 | 0.034 | 0.030 | 0.057 | 0.064 | 0.061 | 0.034 |
 | 5,000 | 0.020 | 0.015 | 0.022 | 0.043 | 0.039 | 0.080 | 0.109 | 0.112 | 0.043 |
 | 22,500 | 0.266 | 0.017 | 0.031 | 0.037 | 0.046 | 0.106 | 0.177 | 0.188 | 0.046 |
-| 32,500 | 0.346 | 0.018 | 0.036 | 0.092 | 0.060 | 0.112 | 0.176 | 0.255 | 0.092 |
+| 31,000 | 0.346 | 0.018 | 0.036 | 0.092 | 0.060 | 0.112 | 0.176 | 0.255 | 0.092 |
 
 Kick share (position, median over tokens), per layer:
 
@@ -99,7 +99,7 @@ Kick share (position, median over tokens), per layer:
 | 3,000 | 0.037 | 0.051 | 0.085 | 0.093 | 0.083 | 0.148 | 0.144 | 0.114 |
 | 5,000 | 0.100 | 0.119 | 0.081 | 0.125 | 0.108 | 0.193 | 0.205 | 0.188 |
 | 22,500 | 0.213 | 0.134 | 0.124 | 0.187 | 0.186 | 0.237 | 0.296 | 0.263 |
-| 32,500 | 0.238 | 0.143 | 0.145 | 0.231 | 0.214 | 0.253 | 0.301 | 0.307 |
+| 31,000 | 0.238 | 0.143 | 0.145 | 0.231 | 0.214 | 0.253 | 0.301 | 0.307 |
 
 The median map change of layers 1 to 6 reads 0.05, 0.18, 0.27, 0.25 and 0.30 at the five steps, and the smallest cosine of successive displacements 0.92, 0.89, 0.88, 0.83 and 0.79.
 
@@ -116,7 +116,7 @@ Rate of rise of the whole-stack penalty at eight substeps per layer, in nats per
 | SR2-NP-L8 | 1,500 to 3,000 | stable | 0.0045 |
 | SR2-NP-L8 | 3,000 to 5,000 | stable | 0.0085 |
 | SR2-NP-L8 | 5,000 to 22,500 | stable (to 21,125), then 1,375 steps of decay | 0.0055 |
-| SR2-NP-L8 | 22,500 to 32,500 | decay | 0.0077 |
+| SR2-NP-L8 | 22,500 to 31,000 | decay | 0.0091 |
 | SR2-2B | 6,500 to 16,500 | stable | 0.0071 |
 | SR2-2B | 16,500 to 32,500 | stable | 0.0254 |
 | SR2-2B | 32,500 to 48,500 | stable | 0.0083 |
@@ -128,11 +128,11 @@ At the end of the 0.53B runs, after the same schedule, SR2 at two layers sat 0.1
 
 ## 5. Analysis
 
-**Growth in proportion to the steps.** Between two checkpoints the log-log slope $\ln(P_{b}/P_{a}) / \ln(s_{b}/s_{a})$ reads 1.55 from step 1,500 to 3,000, 1.91 from 3,000 to 5,000, 1.00 from 5,000 to 22,500, and 1.32 over the decay. A slope of 1 is a penalty proportional to the step count. Fitting the straight line through steps 5,000 and 22,500,
+**Growth in proportion to the steps.** Between two checkpoints the log-log slope $\ln(P_{b}/P_{a}) / \ln(s_{b}/s_{a})$ reads 1.55 from step 1,500 to 3,000, 1.91 from 3,000 to 5,000, 1.00 from 5,000 to 22,500, and 1.52 over the decay. A slope of 1 is a penalty proportional to the step count. Fitting the straight line through steps 5,000 and 22,500,
 
 $$P_{64}(s) \approx 0.123 + r (s - 22500), \qquad r = \frac{0.1231 - 0.0273}{17500} = 5.5 \times 10^{-6} \text{ nats per step}.$$
 
-**The extrapolation to 2B.** On the 2B schedule the stable phase runs to step 84,500. Held to there, the line gives $0.123 + 62000 \cdot r = 0.46$ nats. The decay added 0.077 at 0.53B (step 22,500 to 32,500) and 0.125 for SR2-2B, so the end of SR2-NP-L8-2B would read about 0.55 to 0.6 nats. A flow model 0.55 nats above the trained one has 1.73 times its perplexity; at 0.53B the factor is 1.22. SR2-2B's rate after its jump (0.006 nats per 1,000 steps on average from 32,500 to 84,500) supports a straight line once the fast phase is over. Three things would make the number wrong: SR2-NP-L8 may still have a jump of its own later in a longer stable phase, its rate may slow as SR2-2B's did in the decay, and the 2B schedule's longer warm-up (6,500 steps against 1,625) changes the early steps.
+**The extrapolation to 2B.** On the 2B schedule the stable phase runs to step 84,500. Held to there, the line gives $0.123 + 62000 \cdot r = 0.46$ nats. The decay added 0.077 at 0.53B (step 22,500 to 31,000) and 0.125 for SR2-2B, so the end of SR2-NP-L8-2B would read about 0.55 to 0.6 nats. A flow model 0.55 nats above the trained one has 1.73 times its perplexity; at 0.53B the factor is 1.22. SR2-2B's rate after its jump (0.006 nats per 1,000 steps on average from 32,500 to 84,500) supports a straight line once the fast phase is over. Three things would make the number wrong: SR2-NP-L8 may still have a jump of its own later in a longer stable phase, its rate may slow as SR2-2B's did in the decay, and the 2B schedule's longer warm-up (6,500 steps against 1,625) changes the early steps.
 
 **Why the median and the whole stack disagree.** The median gap of layers 1 to 7 stayed at 0.043 to 0.046 while the whole-stack penalty multiplied by 4.5. Three readings fit the tables:
 
@@ -168,7 +168,7 @@ The criteria themselves, and the analysis of why the median gap and the whole-st
 | ---: | ---: | ---: | ---: | ---: |
 | 5,000 | 0.027 | 0.0005 | 0.0015 | 0.026 |
 | 22,500 | 0.123 | 0.069 | 0.0046 | 0.046 |
-| 32,500 | 0.200 | 0.131 | 0.0097 | 0.055 |
+| 31,000 | 0.200 | 0.131 | 0.0097 | 0.055 |
 
 The three groups add to 0.97 to 1.02 of the penalty with every layer on its flow. Layer 0 accounts for three quarters of the growth from step 5,000 to the end, layers 5 to 7 for 17 per cent, layers 1 to 4 for 5 per cent. Of the three readings in §5, layer 0 is most of the answer. The top layers are a smaller share: layers 5 and 6 cost 0.03 to 0.04 nats each at the end, layer 7 only 0.005 despite its long step. The sensitivity of layers 1 to 7 fell over the stretch (0.25 to 0.15 nats per unit of absolute defect), so a sharper model did not make their departures cost more. With layer 0 as trained, the stack from layer 1 on is 0.050 nats from the trained model at step 22,500 and 0.061 at the end; on the same straight line as §5 it reaches about 0.15 nats at the end of the 2B run.
 
@@ -176,7 +176,9 @@ Each checkpoint took about 95 minutes on the CPU at a peak of 32 GB, for eleven 
 
 ## 9. Files and how to rerun
 
-Outputs in `notebooks/conservative_arch/scaleup/results/depth_smoothness/sr2np_l8_along_training/`: `flow_l8_step{1500,3000,5000,22500}.json` and `_output.txt` (per-layer readings), `refine_l8_step{1500,3000,5000,22500}.json` and `_output.txt` (whole-stack penalty and kick shares), `flowlayers_l8_step{5000,22500,32500}.json` and `_output.txt` (the penalty with only some layers on their flow, §8). The final checkpoint's readings are in `../sr2np_l8/`. Figures: `companion_notes/figures/_make_flow_retention_figs.py` into `figures/flow_retention/`.
+The whole-stack penalty here is the FLOW-C reading; its method is in [The_Per_Layer_Flow_Test.md](The_Per_Layer_Flow_Test.md).
+
+Outputs in `notebooks/conservative_arch/scaleup/results/depth_smoothness/sr2np_l8_along_training/`: `flow_l8_step{1500,3000,5000,22500}.json` and `_output.txt` (per-layer readings), `refine_l8_step{1500,3000,5000,22500}.json` and `_output.txt` (whole-stack penalty and kick shares), `flowlayers_l8_step{5000,22500,31000}.json` and `_output.txt` (the penalty with only some layers on their flow, §8). The final checkpoint's readings are in `../sr2np_l8/`. Figures: `companion_notes/figures/_make_flow_retention_figs.py` into `figures/flow_retention/`.
 
 From `notebooks/conservative_arch/scaleup/debug`, one at a time, with `F` SR2-NP-L8's run folder in `~/Downloads` and `C` a checkpoint file in its `checkpoints/` (or `stepS` for the best checkpoint at step S in `template_depth_test.py`):
 

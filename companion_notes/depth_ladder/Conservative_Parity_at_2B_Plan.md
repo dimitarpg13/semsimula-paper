@@ -1,6 +1,6 @@
 # A Conservative Model at Parity with GPT-2 at 2B Tokens: Plan
 
-**Status.** Draft plan, 2026-11-28. On 2026-11-29 the author decided to run SR2-NP-L8 at 2B tokens twice, once with untied embeddings and once with tied embeddings (§4.1), and named FF14, a GPT-2 at eight layers and width 384 whose feed-forward layers are 14 times the width instead of 4, as the transformer the L8 runs are compared against: it matches the untied L8 in width, depth, embeddings and total parameters, and therefore also in the parameters between the embedding and the head (§4.1, Appendix A). FF14 at 0.53B tokens ran on 2026-11-29 and settled at 44.07: SR2-NP-L8 is 1.118 times it, so CP16 misses. Before the learning-rate decay SR2-NP-L8 was 7 to 10% below FF14; the transformer gains twice as much from the decay (0.381 nats against 0.184; [FF14_Parameter_Matched_GPT2.md](FF14_Parameter_Matched_GPT2.md), §6). It replaces W512 (width 512, untied), named earlier the same day and dropped before it ran: the author ruled that the comparison keeps the semantic space at 384. The calls written against W512 (CP11 to CP13) were confirmed and are withdrawn unscored with it; the same predictions against FF14 (CP14 to CP16, §6) are proposed and not yet confirmed, as are CP1 to CP10. The runs reverse the decision of 2026-11-25 (no 2B-token runs in the depth series) for these arms only. That decision was taken for the template readings; this plan is about the language model.
+**Status.** Draft plan, 2026-11-28. On 2026-11-29 the author decided to run SR2-NP-L8 at 2B tokens twice, once with untied embeddings and once with tied embeddings (§4.1), and named FF14, a GPT-2 at eight layers and width 384 whose feed-forward layers are 14 times the width instead of 4, as the transformer the L8 runs are compared against: it matches the untied L8 in width, depth, embeddings and total parameters, and therefore also in the parameters between the embedding and the head (§4.1, Appendix A). FF14 at 0.53B tokens ran on 2026-11-29 and settled at 44.07: SR2-NP-L8 is 1.118 times it, so CP16 misses. Before the learning-rate decay SR2-NP-L8 was 7 to 10% below FF14; the transformer gains twice as much from the decay (0.381 nats against 0.184; [FF14_Parameter_Matched_GPT2.md](FF14_Parameter_Matched_GPT2.md), §6). It replaces W512 (width 512, untied), named earlier the same day and dropped before it ran: the author ruled that the comparison keeps the semantic space at 384. The calls written against W512 (CP11 to CP13) were confirmed and are withdrawn unscored with it; the same predictions against FF14 (CP14 to CP16, §6) are proposed and not yet confirmed, as are CP1 to CP10. The runs reverse the decision of 2026-11-25 (no 2B-token runs in the depth series) for these arms only. That decision was taken for the template readings; this plan is about the language model. On 2026-12-01 the author added the flow-retention test (§4.3): two eight-layer runs at 2.13B tokens, one at a single step count and one at several, to decide whether the eight-layer model keeps its near-flow layers with more training.
 
 **The question.** Is a truly conservative language model, at the same depth and width as the matched GPT-2, at least as good as it after 2B training tokens on OpenWebText, and as good as a GPT-2 of the same width, depth and number of parameters (FF14, §4.1)? And if it overtakes GPT-2 there, does the evidence support that it stays ahead at 4B, 6B or 8B tokens?
 
@@ -143,6 +143,28 @@ Every branch point has to fall before step 84,500, where the trunk's decay begin
 
 Each model gets the same branches, with the same decay fraction. For GPT-2-2B, the saved checkpoints (steps 25,000, 75,000, 100,000, 125,000) do not include 40,000 and 59,500, and its warmup has to be checked against these step numbers; if they do not fit, its trunk is rerun with snapshots (about 11 hours).
 
+
+### 4.3 The flow-retention test (decided 2026-12-01)
+
+**The question.** At 0.53B tokens each layer of SR2-NP-L8 lies close to its own flow, and the stack of those flows is a language model $0.20$ nats above the trained one ([../transformer/Depth_Smoothness_GPT2_vs_Conservative.md](../transformer/Depth_Smoothness_GPT2_vs_Conservative.md), §6). Trained four times longer, the two-layer SR2-2B moved away from its flow: its per-layer flow penalty rose from $0.104$ nats at 0.53B to $0.922$ at 2.13B ([Two_Billion_Token_Runs.md](Two_Billion_Token_Runs.md)). Does the eight-layer model keep its near-flow layers with more training, or does a near-flow step belong to early training at every depth?
+
+**The arms.** Two eight-layer runs at 2.13B tokens:
+
+- one trained at a single step count: SR2-NP-L8-2B (§4.1), or the Poisson-mode variant L8-PMX-K16-NP at the same budget;
+- one trained at several step counts, the number of steps drawn at every optimiser step from $\lbrace 8, 12, 16 \rbrace$ as in K2-L8-R6-VS-CODE, whose refinement penalties fell during training at the smaller budget (book §9.9, paragraph "Variable-step training at eight layers").
+
+**What keeping the flow means.** At the end of each run, and at snapshots along it, every one of the eight layer steps should behave smoothly and consistently with the layers before and after it:
+
+1. each layer's trained step lies close to its own flow (flow gap $0.02$ to $0.26$ from layer 1 on at 0.53B);
+2. the stack of the per-layer flows converges, and its limit stays near the trained model ($0.200$ nats at 0.53B);
+3. consecutive layers stay consistent: successive steps keep their direction (cosine $0.79$ to $0.96$ at 0.53B) and each layer's map differs from the next one's by a fraction of a step ($0.20$ to $0.37$ at 0.53B).
+
+**These two runs gate the next book release** (decided 2026-12-01): the book is not released again until they have run and been scored. The calls, with numbers and probabilities, are to be proposed before launch. Until the test is scored the book prints this qualification in red wherever it states the smooth-flow claim (abstract, Summary of Results, introduction, §2, §9.9, §24, conclusion).
+
+**What decides a 4B run (the author, 2026-12-02).** SR2-NP-L8 at 4B tokens runs only if the 2B trunk both keeps its near-flow layers (the flow-retention calls) and settles with a good perplexity, around 43; proposed as a number, the plan's parity tolerance, settled at most 1.02 times GPT-2-2B's 42.69, so at most 43.54 (to be confirmed with the calls). At two layers the step from 0.5B to 2B took SR2 from 58.32 to 48.58 (−16.7%); the same relative gain would take SR2-NP-L8 from 49.27 to about 41. A 4B run at 260,000 steps takes about 175 hours on an A100 80 GB (8 sessions) and about 290 on a G4.
+
+**What SR2-NP-L8's own checkpoints predict (2026-12-02; [Flow_Retention_Along_Training.md](Flow_Retention_Along_Training.md)).** Read on the 0.5B run's checkpoints at steps 1,500, 3,000, 5,000, 22,500 (1,375 steps into the decay, at 97% of the peak rate) and 31,000 (the best checkpoint). The median flow gap of the trained step over layers 1 to 7 reads 0.018, 0.034, 0.043, 0.046 and 0.092: flat from step 5,000 to 22,500. The whole stack is not: the per-layer flow at eight substeps per layer sits 0.003, 0.010, 0.027, 0.123 and 0.200 nats from the trained model, growing in proportion to the steps at peak learning rate (0.0055 nats per 1,000 steps), while layer 0's gap goes from 0.020 to 0.266 and the top three layers' rise by a third to two thirds. SR2-NP-L8 has no counterpart of SR2-2B's early jump (0.079 to 0.486 between steps 16,500 and 32,500, 0.025 per 1,000 steps), but its rate matches SR2-2B's for the rest of that stable phase. Held to step 84,500 and followed by a decay like either run's, the line gives about 0.55 to 0.6 nats at 2.13B tokens, against SR2-2B's 0.92 and 0.20 at 0.53B. So the per-layer criterion (item 1) is the likelier to hold, the whole-stack criterion (item 2) is unlikely to hold at a bound near 0.20, and the variable-step arm carries more of the question. The two criteria are defined exactly, with the analysis of why they part, in [Near_Flow_Criteria.md](Near_Flow_Criteria.md). Its §4.5 splits the penalty between layers: the parts add to within 4 per cent, layer 0 carries 0.131 of the 0.200 nats at the end and three quarters of the growth from step 5,000, and the stack from layer 1 on, the layers item 1 covers, is 0.061 nats from the trained model (about 0.15 on the same trend at 2.13B tokens). Item 2 read on layers 1 on, with layer 0 reported beside it, is the form that note proposes.
+
 ## 5. What the claim needs
 
 1. **A tolerance written before the run.** "No worse" means settled at most 1.02 times the reference's: at most 43.54 against GPT-2-2B, and at most 1.02 times FF14-2B's settled number once it exists. For the $L = 4$ live arm the book called 1.006 parity within eval noise, and the ladder's eval scatter is about 2%.
@@ -199,7 +221,7 @@ CP1 to CP10 proposed 2026-11-28 and 2026-11-29, **not confirmed**; each is confi
 | L8-T branches at 0.53B, 1.01B and 1.50B | about 44 h (80 GB) | 2 |
 | GPT-2-2B branches, and its trunk if it is rerun | about 11 h plus a few hours | 1 |
 | FF14 at 0.5B | 3.9 h (ran 2026-11-29) | 1 |
-| L8-PMX-K16-NP at 0.5B, before the trunks (proposed) | 42 to 50 h (estimated, layer checkpointing on) | 2 to 3 |
+| L8-PMX-K16-NP at 0.5B, before the trunks (done 2026-12-02: 48.55, LW1 misses) | about 55 h on a G4 and 7 h on an A100 80 GB | 3 |
 | FF14-2B with branches | about 18 h for the trunk, and a day in all (estimated) | 1 to 2 |
 | FF14-T-2B with branches, if run | about the same as FF14-2B | 1 to 2 |
 
@@ -217,7 +239,7 @@ CP1 to CP10 proposed 2026-11-28 and 2026-11-29, **not confirmed**; each is confi
 
 The GPU is serial. These arms queue behind, or between, the arms already queued (the SR2-L8 pair-force twin, SR2-NP-L4, N-live). The order is the author's decision when the plan is started.
 
-**Wells at depth before the trunks (proposed 2026-11-29).** L8-PMX-K16-NP, SR2-NP-L8 with the 16 exact wells, asks whether the wells' 7.3% at two layers survives at eight ([L8_PMX_K16_NP_Wells_at_Depth.md](L8_PMX_K16_NP_Wells_at_Depth.md), calls LW1 to LW4 confirmed by the author on 2026-11-29). If it does, the trunk recipe is weighed between the two before the trunks take their hours.
+**Wells at depth before the trunks (proposed 2026-11-29).** L8-PMX-K16-NP, SR2-NP-L8 with the 16 exact wells, asks whether the wells' 7.3% at two layers survives at eight ([L8_PMX_K16_NP_Wells_at_Depth.md](L8_PMX_K16_NP_Wells_at_Depth.md), calls LW1 to LW4 confirmed by the author on 2026-11-29). If it does, the trunk recipe is weighed between the two before the trunks take their hours. **Result (2026-12-02):** settled 48.55, 1.46% below SR2-NP-L8, LW1 misses; the trunks stay SR2-NP-L8 without wells.
 
 ## 8. Before launch
 
