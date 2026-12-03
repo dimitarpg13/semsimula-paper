@@ -1,0 +1,14 @@
+checkpoint: fock_cfc_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_nophi_xilive_sr2_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn_best.pt  (OpenWebText validation tokens)
+sr2np: perplexity 58.60  (fock_cfc_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_nophi_xilive_sr2_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn_best.pt)
+checkpoint: fock_cfc_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_nophi_xilive_pm16_pmx16_sr2_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn_best.pt  (OpenWebText validation tokens)
+pmx16np: perplexity 55.24  (fock_cfc_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_nophi_xilive_pm16_pmx16_sr2_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn_best.pt)
+checkpoint: fock_cfc_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_nophi_xilive_sr2_L8probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_lr0p0012_noattn_best.pt  (OpenWebText validation tokens)
+sr2npl8: perplexity 50.20  (fock_cfc_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_nophi_xilive_sr2_L8probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_lr0p0012_noattn_best.pt)
+perplexity change of b against a by position bucket (4 x 4 x 512 tokens, paired by sequence; spread over sequences in brackets)
+   b / a                                      all           t 0-15          t 16-63         t 64-127        t 128-255        t 256-511
+   pmx16np / sr2np                 -5.72% ( 4.39)    +1.05% (16.43)    -6.98% (10.00)    -1.89% (11.25)    -5.67% ( 7.30)    -6.85% ( 5.41)
+   sr2npl8 / sr2np                -14.34% ( 4.73)    -0.34% (16.31)   -11.46% (13.26)   -10.42% (10.28)   -16.24% (10.26)   -15.67% ( 5.67)
+   sr2npl8 / pmx16np               -9.14% ( 3.93)    -1.38% (19.69)    -4.82% ( 9.03)    -8.69% (11.38)   -11.21% ( 8.01)    -9.46% ( 4.27)
+   perplexity by bucket: sr2np 113.3, 71.8, 68.6, 60.5, 51.2; pmx16np 114.5, 66.8, 67.3, 57.1, 47.7; sr2npl8 112.9, 63.6, 61.4, 50.7, 43.2
+      132.64 real       730.62 user        97.24 sys
+         13448286208  maximum resident set size

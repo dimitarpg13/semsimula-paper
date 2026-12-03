@@ -1,0 +1,11 @@
+checkpoint: fock_cfc_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_nophi_xilive_pm16_pmx16_sr2_L8probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_lr0p0012_noattn_step25500_best.pt  (OpenWebText validation tokens)
+   [base done]
+   [wells_swap done]
+   [xi_ctx_swap done]
+MECHANISM ABLATIONS: tag  K = -  (pm16_pmx16_sr2_L8probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_lr0p0012_noattn, fock_cfc_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_nophi_xilive_pm16_pmx16_sr2_L8probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_lr0p0012_noattn_step25500_best.pt; 4 x 4 x 512 tokens, batch seed 20261009)
+   base perplexity 56.54   xi channel alphas [0.324, 0.511, 0.885, 0.994, 0.989]
+   wells_swap    perplexity     56.60   change    +0.10%  (per-sequence spread 0.21%, n = 16)
+   xi_ctx_swap   perplexity    240.99   change  +326.23%  (per-sequence spread 40.02%, n = 16)
+      354.89 real      2006.21 user       333.98 sys
+         17240358912  maximum resident set size
+          6058188800  peak memory footprint

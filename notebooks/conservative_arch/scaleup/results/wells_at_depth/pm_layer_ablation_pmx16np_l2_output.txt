@@ -1,0 +1,12 @@
+checkpoint: fock_cfc_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_nophi_xilive_pm16_pmx16_sr2_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn_best.pt  (OpenWebText validation tokens)
+
+== fock_cfc_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_nophi_xilive_pm16_pmx16_sr2_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn_best.pt
+   base perplexity 55.24 (4 x 4 x 512 tokens); perplexity change with the wells removed in the layers named (paired by sequence; per-sequence spread in brackets)
+   layers                       all           t 0-15          t 16-63         t 64-127        t 128-255        t 256-511
+   all (0-1)       +150.43% (24.06)   +15.92% (10.94)   +75.83% (20.66)  +114.60% (18.77)  +157.86% (18.31)  +187.61% (44.96)
+   l0 (0)         +20271.77% (60.35)   +68.75% (21.60) +3443.85% (58.07) +19441.27% (106.95) +25413.54% (54.30) +34351.18% (98.49)
+   l1 (1)          +175.10% (23.34)   +32.60% (14.81)  +111.19% (16.43)  +148.62% (23.75)  +180.98% (20.36)  +207.05% (39.94)
+wrote pm_layer_ablation.json
+      128.87 real       752.81 user        80.72 sys
+          7238402048  maximum resident set size
+          2029215744  peak memory footprint

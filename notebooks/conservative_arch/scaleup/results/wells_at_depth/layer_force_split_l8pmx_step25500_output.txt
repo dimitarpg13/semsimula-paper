@@ -1,0 +1,13 @@
+checkpoint: fock_cfc_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_nophi_xilive_pm16_pmx16_sr2_L8probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_lr0p0012_noattn_step25500_best.pt  (OpenWebText validation tokens)
+nophi_xilive_pm16_pmx16_sr2  L=8
+  layer 0 theta=0.2746 wells=0.08494 cos_tw=0.4616 theta_at_input=0.2671 wells_at_input=0.08372
+  layer 1 theta=0.09017 wells=0.3109 cos_tw=0.1672 theta_at_input=0.07496 wells_at_input=0.496
+  layer 2 theta=0.09846 wells=0.1251 cos_tw=-0.3169 theta_at_input=0.0971 wells_at_input=0.3092
+  layer 3 theta=0.09336 wells=0.07317 cos_tw=0.05807 theta_at_input=0.06345 wells_at_input=0.214
+  layer 4 theta=0.1187 wells=0.016 cos_tw=0.1869 theta_at_input=0.07049 wells_at_input=0.09319
+  layer 5 theta=0.1137 wells=0.0197 cos_tw=-0.1415 theta_at_input=0.112 wells_at_input=0.1158
+  layer 6 theta=0.1864 wells=0.5133 cos_tw=0.07306 theta_at_input=0.1502 wells_at_input=0.7357
+  layer 7 theta=0.1953 wells=1.146 cos_tw=0.05175 theta_at_input=0.04981 wells_at_input=0.9246
+      107.28 real       579.13 user        99.15 sys
+         23726297088  maximum resident set size
+          6845292544  peak memory footprint

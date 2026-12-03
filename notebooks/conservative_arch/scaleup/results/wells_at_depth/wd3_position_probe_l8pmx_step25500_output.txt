@@ -1,0 +1,14 @@
+checkpoint: fock_cfc_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_nophi_xilive_pm16_pmx16_sr2_L8probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_lr0p0012_noattn_step25500_best.pt  (OpenWebText validation tokens)
+WD3 POSITION PROBE: pm16_pmx16_sr2_L8probe  (fock_cfc_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_nophi_xilive_pm16_pmx16_sr2_L8probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_lr0p0012_noattn_step25500_best.pt; 4 x 4 x 512 tokens, batch seed 20261009; target log(1 + t))
+   input of layer 0    R^2 0.5100  (spread over the held-out batches 0.0237)
+   output of layer 0   R^2 0.6392  (spread over the held-out batches 0.0290)
+   output of layer 1   R^2 0.6821  (spread over the held-out batches 0.0250)
+   output of layer 2   R^2 0.6853  (spread over the held-out batches 0.0273)
+   output of layer 3   R^2 0.6983  (spread over the held-out batches 0.0267)
+   output of layer 4   R^2 0.7113  (spread over the held-out batches 0.0275)
+   output of layer 5   R^2 0.7078  (spread over the held-out batches 0.0352)
+   output of layer 6   R^2 0.6489  (spread over the held-out batches 0.0228)
+   output of layer 7   R^2 0.1798  (spread over the held-out batches 0.0441)
+      139.56 real       733.94 user       158.26 sys
+         17024864256  maximum resident set size
+          6088466432  peak memory footprint

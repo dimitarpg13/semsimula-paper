@@ -1,0 +1,18 @@
+checkpoint: fock_cfc_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_nophi_xilive_pm16_pmx16_sr2_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn_step500_best.pt  (OpenWebText validation tokens)
+
+== fock_cfc_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_nophi_xilive_pm16_pmx16_sr2_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn_step500_best.pt
+   perplexity 396.09 on 1 x 4 x 512 tokens;  half-life p05/p50/p95 4.8/22.9/108.5 tokens;  kappa^2 d 0.98/0.98/0.99;  median |mu| 19.5
+   layer  depth mean  max|a|  active  median|h|  mean overlap  tokens reached  median|F_w|  pm_share  coherence  tangent
+       0      +0.006   0.009   16/16        0.6         0.379          100.0%        0.014     0.123      0.987    0.991
+       1      +0.064   0.073   16/16       19.5         0.142          100.0%        0.101     0.476      0.431    0.990
+checkpoint: fock_cfc_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_nophi_xilive_pm16_pmx16_sr2_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn_best.pt  (OpenWebText validation tokens)
+
+== fock_cfc_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_nophi_xilive_pm16_pmx16_sr2_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn_best.pt
+   perplexity 54.42 on 1 x 4 x 512 tokens;  half-life p05/p50/p95 4.6/7.7/15.9 tokens;  kappa^2 d 0.24/0.57/0.99;  median |mu| 15.0
+   layer  depth mean  max|a|  active  median|h|  mean overlap  tokens reached  median|F_w|  pm_share  coherence  tangent
+       0      -0.021   0.219   11/16        3.0         0.687          100.0%        0.087     0.560      0.958    0.996
+       1      +0.391   0.929   16/16       19.6         0.348          100.0%        0.585     3.623      0.903    0.815
+wrote pm_depth_readout.json
+       37.37 real       149.77 user        23.93 sys
+          7294328832  maximum resident set size
+          2038575104  peak memory footprint

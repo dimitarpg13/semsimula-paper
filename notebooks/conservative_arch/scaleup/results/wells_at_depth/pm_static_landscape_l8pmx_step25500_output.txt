@@ -1,0 +1,12 @@
+checkpoint: fock_cfc_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_nophi_xilive_pm16_pmx16_sr2_L8probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_lr0p0012_noattn_step25500_best.pt  (OpenWebText validation tokens)
+WELLS: CLOCK OR FIXED LANDSCAPE? tag  K = 16  (fock_cfc_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_nophi_xilive_pm16_pmx16_sr2_L8probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_lr0p0012_noattn_step25500_best.pt; 4 x 4 x 512 tokens, batch seed 20261009)
+   base perplexity 56.54
+   perplexity change by position bucket (paired by sequence; per-sequence spread in brackets)
+   variant                   all           t 0-15          t 16-63         t 64-127        t 128-255        t 256-511
+   static         +0.77% ( 0.59)   +11.96% (13.89)    +1.10% ( 3.38)    +1.24% ( 2.20)    +0.25% ( 0.49)    +0.20% ( 0.36)
+   static_128     +0.10% ( 0.18)    -0.00% ( 0.00)    -0.00% ( 0.00)    +0.00% ( 0.00)    +0.14% ( 0.24)    +0.13% ( 0.30)
+   off          +156.38% (13.26)   +21.72% (13.56)   +91.49% (27.81)  +151.13% (23.23)  +168.31% (13.99)  +178.76% (20.83)
+   base perplexity by bucket: t 0-15: 127.4, t 16-63: 71.0, t 64-127: 68.1, t 128-255: 58.8, t 256-511: 48.2
+      359.96 real      2079.58 user       349.09 sys
+         17258561536  maximum resident set size
+          6175092736  peak memory footprint
