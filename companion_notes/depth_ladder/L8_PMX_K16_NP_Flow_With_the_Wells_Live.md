@@ -230,7 +230,7 @@ What the readings do not exclude: a term of the definition that grows only as tr
 Two readings would sharpen this, each about two hours at 11 to 13 GB on the CPU:
 
 - **This model at step 25,500 with the wells live,** the best checkpoint of session 2, already on disk. It would show where between steps 5,000 and 31,000 the 67-fold growth happens; SR2-NP-L8 has a reading at step 22,500.
-- **SR2-NP-L8 on FLOW-R's batches.** It has no FLOW-R reading; with `detach` it now fits in memory. It would compare like for like with this model's 0.400.
+- **SR2-NP-L8 on FLOW-R's batches.** Read on 2026-12-04: 0.191 nats, converged, so this model's 0.400 is about twice it on the same batches ([The_Per_Layer_Flow_Test_on_Fresh_Batches.md](The_Per_Layer_Flow_Test_on_Fresh_Batches.md), §7).
 
 ## 7. Limits
 
