@@ -1,0 +1,28 @@
+{
+ "kick_share": {
+  "0": {
+   "h_share_median": 0.3039834797382355,
+   "h_share_p90": 0.3498196601867676,
+   "v_share_median": 0.0,
+   "replay_max_abs_diff": 0.0
+  },
+  "1": {
+   "h_share_median": 0.40167236328125,
+   "h_share_p90": 0.5338482856750488,
+   "v_share_median": 0.0,
+   "replay_max_abs_diff": 0.0
+  }
+ },
+ "gate3": {
+  "per-layer flow": {
+   "2": 3.9297293623288474,
+   "16": 4.3571269909540815,
+   "24": 4.353922327359517,
+   "32": 4.3554303248723345
+  }
+ },
+ "options": {
+  "wells": "live",
+  "detach": true
+ }
+}

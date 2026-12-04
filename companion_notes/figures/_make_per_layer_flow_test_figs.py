@@ -10,6 +10,8 @@ live replaces the frozen run of the same batch set (FLOW-C note, section 3.7). W
   plf_flowc.png       the FLOW-C readings: penalty against substeps per layer, per-layer flow and as-trained walk
   plf_flowr_gaps.png  every FLOW-R reading: the gap at eight substeps per layer, filled when the convergence criterion holds
   plf_cauchy.png      the order-2 geometry of the convergence criterion: penalty against 1/k^2, and |P8 - P6| against |P6 - P4|
+  plf_fine.png        the two-layer models with exact wells, wells live, from 4 to 16 substeps per layer: the penalty, and
+                      the change between successive step counts against the criterion's tolerances
 """
 import glob
 import json
@@ -64,7 +66,8 @@ def load():
         seed = re.search(r"_seed(\d+)", stem)
         stem = re.sub(r"_seed\d+.*$", "", stem)
         folder = f.parent.name if "/results/" in str(f) else str(f)
-        stem = re.sub(r"-wellslive$", "", stem)
+        fine = stem.endswith("-wellslive-fine")
+        stem = re.sub(r"-wellslive(-fine)?$", "", stem)
         d = json.load(open(f))
         # the exactly integrated wells (a pmx16 tag): the outputs before 2026-12-02 froze them and record no options
         wells = d.get("options", {}).get("wells", "frozen") if "_pmx16_" in folder or stem == "pm1" else None
@@ -85,7 +88,12 @@ def load():
         kick = [v["h_share_median"] for _, v in sorted(d.get("kick_share", {}).items(), key=lambda x: int(x[0]))]
         # PM1's registered reading (C5) stays; its reading with the occupation live is a row of its own beside it
         rows.append(dict(label=label(stem, folder) + (", occupation live" if stem == "pm1" and wells == "live" else ""), test="FLOW-R" if seed else "FLOW-C", L=L, corpus=corpus, pen=pen,
-                         tpen=tpen, ppl=float(np.exp(base)), kick=kick, wells=wells, file=str(f.relative_to(NB.parent))))
+                         tpen=tpen, ppl=float(np.exp(base)), kick=kick, wells=wells, fine=fine,
+                         file=str(f.relative_to(NB.parent))))
+    # the finer refinements of the two-layer models with exact wells (factors=1,8,12,16: 8, 12 and 16 substeps per
+    # layer, FLOW-R note section 6.1) extend the live reading of the same model and batch set below
+    fine = [r for r in rows if r["fine"]]
+    rows = [r for r in rows if not r["fine"]]
     # for the exact wells the per-layer flow takes them live (FLOW-C note, section 3.7): a live reading replaces the
     # frozen one of the same model and batch set; the as-trained walk does not depend on it and is kept from the
     # frozen run when the live run did not walk it
@@ -94,6 +102,10 @@ def load():
         lr = live.get((r["label"], r["test"]))
         if r["wells"] == "frozen" and lr is not None and not lr["tpen"]:
             lr["tpen"] = r["tpen"]
+    for r in fine:
+        lr = live[(r["label"], r["test"])]
+        assert abs(r["pen"][8] - lr["pen"][8]) < 1e-4, r["file"]     # the shared step count reproduces the live run
+        lr["pen"].update({k: v for k, v in r["pen"].items() if k > 8}); lr["fine"] = True
     return [r for r in rows if not (r["wells"] == "frozen" and (r["label"], r["test"]) in live)]
 
 
@@ -101,9 +113,19 @@ def converged(p):
     return abs(p[8] - p[6]) <= 0.01 and abs(p[6] - p[4]) <= 0.02
 
 
+def converged_fine(p):
+    """The same tolerances one refinement further: 8, 12 and 16 substeps per layer in place of 4, 6 and 8."""
+    return abs(p[16] - p[12]) <= 0.01 and abs(p[12] - p[8]) <= 0.02
+
+
 ROWS = load()
 for r in ROWS:
     print(f"{r['test']} {r['label']:22s} L={r['L']} {r['corpus']:11s} gap8={r['pen'][8]:.3f} conv={converged(r['pen'])}")
+for r in ROWS:
+    if r["fine"]:
+        p = r["pen"]
+        print(f"fine {r['label']:18s} " + " ".join(f"k={k:g}:{p[k]:.4f}" for k in (4, 6, 8, 12, 16)) +
+              f"  d(8,12)={p[12] - p[8]:+.4f} d(12,16)={p[16] - p[12]:+.4f} conv_fine={converged_fine(p)}")
 
 # ---- the walks within one layer, and the hold policy's depth time ----
 fig, axs = plt.subplots(1, 2, figsize=(15, 4.6), gridspec_kw={"width_ratios": [1.5, 1], "wspace": 0.18})
@@ -219,3 +241,46 @@ for corpus, c in ccol.items():
 ax.plot([], [], "s", color=MUTED, ms=7, label="FLOW-C (squares)")
 ax.legend(frameon=False, fontsize=8.5, loc="lower right")
 save(fig, "plf_cauchy.png")
+
+# ---- the two-layer models with exact wells at finer substeps ----
+KS = (4, 6, 8, 12, 16)
+PAIRS = list(zip(KS[:-1], KS[1:]))
+groups = [("Second order", [("PMX-K16", BLUE), ("PMX", PURPLE), ("PM2-PMX16", RED), ("PM2-CODE", ORANGE)]),
+          ("First order", [("FO-b-PMX-K16", BLUE), ("FO-b-PMX", PURPLE), ("FO-b-PM2-PMX16", RED), ("FO-b-PM2-CODE", ORANGE),
+                           ("FO-b-PMX-K16-NP", GREEN)])]
+fig, axs = plt.subplots(2, 2, figsize=(14, 9.8), gridspec_kw={"wspace": 0.22, "hspace": 0.55})
+for j, (title, members) in enumerate(groups):
+    ends = []
+    for name, c in members:
+        r = next(r for r in ROWS if r["test"] == "FLOW-R" and r["label"] == name and r["fine"])
+        p = r["pen"]
+        ax = axs[0, j]
+        ax.plot(KS, [p[k] for k in KS], color=c, lw=2, marker="o", ms=7, mec="white", mew=1.5, zorder=3, label=name)
+        ends.append([p[16], f"{name}  {p[16]:.3f}"])
+        ax = axs[1, j]
+        d = [max(abs(p[b] - p[a]), 1e-4) for a, b in PAIRS]
+        ax.plot(range(len(PAIRS)), d, color=c, lw=2, marker="o", ms=7, mec="white", mew=1.5, zorder=3, label=name)
+    ax = axs[0, j]
+    lo, hi = ax.get_ylim(); ax.set_ylim(lo, hi + 0.1 * (hi - lo)); gap = 0.045 * (hi - lo)   # headroom; end labels this far apart
+    ends.sort()
+    for i in range(1, len(ends)):
+        ends[i][0] = max(ends[i][0], ends[i - 1][0] + gap)
+    for y, text in ends:
+        ax.text(17.2, y, text, va="center", fontsize=9, color=INK)
+    ax.axvspan(4, 8, color=GRID, alpha=0.6, zorder=0)
+    ax.text(5.66, 0.97, "the criterion reads 4, 6, 8", ha="center", va="top", fontsize=9, color=MUTED, transform=ax.get_xaxis_transform())
+    ax.set_xscale("log", base=2); ax.set_xlim(3.6, 34); ax.set_xticks(KS); ax.set_xticklabels([str(k) for k in KS])
+    ax.set_xlabel("substeps per layer, k"); ax.set_ylabel("penalty against the trained model, nats")
+    ax.set_title(f"{title}: penalty of the per-layer flow, wells live"); style(ax)
+    ax = axs[1, j]
+    ax.axhspan(1e-4, 0.01, color=GREEN, alpha=0.10, zorder=0)
+    ax.axhline(0.02, color=MUTED, lw=1, ls=(0, (4, 3))); ax.axhline(0.01, color=MUTED, lw=1, ls=(0, (4, 3)))
+    ax.text(3.15, 0.021, "0.02", fontsize=8.5, color=MUTED, va="bottom", ha="right")
+    ax.text(3.15, 0.0105, "0.01", fontsize=8.5, color=MUTED, va="bottom", ha="right")
+    ax.set_yscale("log"); ax.set_ylim(8e-5, 0.3); ax.set_xlim(-0.2, 3.2)
+    ax.set_xticks(range(len(PAIRS))); ax.set_xticklabels([f"{a} to {b}" for a, b in PAIRS])
+    ax.set_xlabel("change between successive step counts, substeps per layer")
+    ax.set_ylabel("absolute change of the penalty, nats (floor 1e-4)")
+    ax.set_title(f"{title}: how much each refinement still moves it"); style(ax)
+    ax.legend(frameon=False, fontsize=9, loc="upper center", bbox_to_anchor=(0.5, -0.2), ncol=3)
+save(fig, "plf_fine.png")
