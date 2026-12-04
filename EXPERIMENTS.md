@@ -773,7 +773,7 @@ from the same hyperparameter sweep as SPLM and PARFLM experiments.
 
 ### FockPARF v2 debug (D1–D9)
 
-<a name="d1d9"></a>**D1–D9** — Book: Table 100 (`tab:expidx-fock`)
+<a name="d1d9"></a>**D1–D9** — Book: Table 97 (`tab:expidx-fock`)
 
 Debug and tune FockPARF v2 on TinyStories before full P10g scale. Tests
 six bottleneck hypotheses.
@@ -794,7 +794,7 @@ six bottleneck hypotheses.
 
 ### QFT v2.1 experimental ladder (Q0–Q8)
 
-<a name="q0"></a>**Q0** · <a name="q1fock"></a>**Q1** · <a name="q2fock"></a>**Q2** · <a name="q3fock"></a>**Q3** · <a name="q4fock"></a>**Q4** · <a name="q5fock"></a>**Q5** · <a name="q6fock"></a>**Q6** · <a name="q7fock"></a>**Q7** · <a name="q8fock"></a>**Q8** — Book: Table 100 (`tab:expidx-fock`)
+<a name="q0"></a>**Q0** · <a name="q1fock"></a>**Q1** · <a name="q2fock"></a>**Q2** · <a name="q3fock"></a>**Q3** · <a name="q4fock"></a>**Q4** · <a name="q5fock"></a>**Q5** · <a name="q6fock"></a>**Q6** · <a name="q7fock"></a>**Q7** · <a name="q8fock"></a>**Q8** — Book: Table 97 (`tab:expidx-fock`)
 
 Controlled 9-arm experiment testing four QFT-motivated creation-gate
 improvements.
@@ -817,7 +817,7 @@ improvements.
 
 ### QFT v2.1 planned series (D6–D10)
 
-<a name="d6d10"></a>**D6–D10** — Book: Table 100 (`tab:expidx-fock`)
+<a name="d6d10"></a>**D6–D10** — Book: Table 97 (`tab:expidx-fock`)
 
 Planned incremental tests isolating each QFT-motivated change.
 
@@ -833,7 +833,7 @@ Planned incremental tests isolating each QFT-motivated change.
 
 ### Dyck-2 falsifier (F2)
 
-<a name="f2baseline"></a>**F2-baseline** · <a name="f2fockv2"></a>**F2-fock-v2** — Book: Table 100 (`tab:expidx-fock`)
+<a name="f2baseline"></a>**F2-baseline** · <a name="f2fockv2"></a>**F2-fock-v2** — Book: Table 97 (`tab:expidx-fock`)
 
 Three-arm controlled comparison on synthetic bracket-matching.
 
@@ -849,7 +849,7 @@ Three-arm controlled comparison on synthetic bracket-matching.
 
 ### FockPARF improvement sweep (P1–P5 Fock, G1–G3)
 
-<a name="p1p5fock"></a>**P1–P5** — Book: Table 100 (`tab:expidx-fock`)
+<a name="p1p5fock"></a>**P1–P5** — Book: Table 97 (`tab:expidx-fock`)
 
 Eight cells targeting the ~40 PPL gap between FockPARF+λ_V=1 (~190 PPL)
 and attention (~150) on TinyShakespeare.
@@ -872,7 +872,7 @@ and attention (~150) on TinyShakespeare.
 
 ### Architecture comparison (S1–S4)
 
-<a name="s1s4"></a>**S1–S4** — Book: Table 101 (`tab:expidx-nonconservative`)
+<a name="s1s4"></a>**S1–S4** — Book: Table 98 (`tab:expidx-nonconservative`)
 
 TinyStories v3 scale-up: replaces MLP V_theta with structured SQ3
 (K=4) across four architectures at d=256.
@@ -889,7 +889,7 @@ TinyStories v3 scale-up: replaces MLP V_theta with structured SQ3
 
 ### Architecture comparison Phase 2 (L1–L3)
 
-<a name="l1l3"></a>**L1–L3** — Book: Table 101 (`tab:expidx-nonconservative`)
+<a name="l1l3"></a>**L1–L3** — Book: Table 98 (`tab:expidx-nonconservative`)
 
 TinyStories Phase 2 large-scale comparison.
 
@@ -908,7 +908,7 @@ TinyStories Phase 2 large-scale comparison.
 
 ### SP-HSPLM Stage 1 (e0–e5)
 
-<a name="e0e5"></a>**e0–e5** — Book: Table 101 (`tab:expidx-nonconservative`)
+<a name="e0e5"></a>**e0–e5** — Book: Table 98 (`tab:expidx-nonconservative`)
 
 Per-token non-conservative terms (gyroscopic and solenoidal forces)
 testing whether they close the SPLM-vs-attention gap.
@@ -927,7 +927,7 @@ testing whether they close the SPLM-vs-attention gap.
 
 ### SP-HSPLM Stage 2 (q9e_a–q9e_n)
 
-<a name="q9e"></a>**q9e** — Book: Table 101 (`tab:expidx-nonconservative`)
+<a name="q9e"></a>**q9e** — Book: Table 98 (`tab:expidx-nonconservative`)
 
 Q9(e) pair-skew cell ladder covering mechanism-2 autonomous force law,
 mechanism-1 extensions, additivity tests, and full Class F.
@@ -946,7 +946,7 @@ mechanism-1 extensions, additivity tests, and full Class F.
 
 ### Inference efficiency benchmark (E8)
 
-<a name="e8"></a>**E8** — Book: Table 88 (`tab:e8-phase2-verdict`)
+<a name="e8"></a>**E8** — Book: Table 85 (`tab:e8-phase2-verdict`)
 
 Pre-registered three-phase inference benchmark.
 
@@ -1026,7 +1026,7 @@ CfC/BAOAB integrator, a joint V_θ bank. **Gen 2** arms were trained with
 detached V_φ and ξ sources, **Gen 3** arms with live source gradients and
 the same forward pass. Registered and scored in the protocol, §5.
 
-- **Book:** Table 103 (`tab:expidx-ladder`) lists the arms; they are
+- **Book:** Table 100 (`tab:expidx-ladder`) lists the arms; they are
   discussed from §27 on.
 - **Notebook (every CfC/BAOAB arm):**
   [`colab_fock_cfc_baoab_lowrank_depth_ladder_openwebtext_d384.ipynb`](notebooks/conservative_arch/scaleup/colab_fock_cfc_baoab_lowrank_depth_ladder_openwebtext_d384.ipynb);
@@ -1091,15 +1091,15 @@ each arm's results folder (see [the ladder](#ladder)). SR2 and SR3 ran as
 | <a name="cg6"></a>**CG6** | Per-token forcing: is the non-conservative deflection sparse? Uniform on every arm (note label F1) — Book: §28.14 (`par:forcing-is-uniform`) | done (2026-09-26/27) | [`colab_fock_cfc_baoab_lowrank_depth_ladder_openwebtext_d384.ipynb`](notebooks/conservative_arch/scaleup/colab_fock_cfc_baoab_lowrank_depth_ladder_openwebtext_d384.ipynb), Cell 6b-12 | [Gen 2 conservative-only](notebooks/conservative_arch/scaleup/results/cfc_baoab_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn/F1_6b12_per_token_deflection.txt); `Cell-6b-12_sparse_forcing_output.txt` in later arms' folders | evaluation only | [forced-Lagrangian note §3.1](companion_notes/Forced_Lagrangian_Reformulation.md#n-cg6) |
 | <a name="cg7"></a>**CG7** | ω·Δt at the end of training on fixed tokens, compared across arms (note label D2) — Book: Proposition 119 (`prop:cfp-no-wall`) | done (scored 2026-09-29; run on later arms) | [`colab_fock_cfc_baoab_lowrank_depth_ladder_openwebtext_d384.ipynb`](notebooks/conservative_arch/scaleup/colab_fock_cfc_baoab_lowrank_depth_ladder_openwebtext_d384.ipynb), Cell 6b-13 | [Gen 2 L = 2](notebooks/conservative_arch/scaleup/results/cfc_baoab_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn/D2_6b13_omega_dt_endpoint.txt); `Cell-6b-13_*_output.txt` in later arms' folders | evaluation only | [diagnostic note §18.3](companion_notes/training_instabilities/Diagnostic_Programme_in_CfC_BAOAB_Integrator.md#n-cg7); [protocol](companion_notes/depth_ladder/Ladder_Early_Arms_Results.md) |
 | <a name="cg8"></a>**CG8** | Does the geometry predict the model's own next-token errors beyond its confidence? — Book: §39.2 (`subsec:geom-energy-signal`) | done (scored 2026-12-04) on SR2-NP-L8 and L8-PMX-K16-NP: no energy or geometry signal adds 0.01 to the entropy (CG8a–CG8d hit); the registered Cell 6b-14 arms were never run | [`cg8_geometry_errors.py`](notebooks/conservative_arch/scaleup/debug/cg8_geometry_errors.py) (CPU) | [scores](notebooks/conservative_arch/scaleup/results/cg8/cg8_scores.json), [readings alone](notebooks/conservative_arch/scaleup/results/cg8/cg8_describe.json) | evaluation only (SR2-NP-L8, L8-PMX-K16-NP) | [protocol §5.12](companion_notes/depth_ladder/Side_Probes_CG8_DP_F0_RF_MT_BF.md); [energy-signal note §7](companion_notes/capabilities/Energy_Signal_and_Model_Errors.md#n-cg8-result) |
-| <a name="sr1"></a>**SR1** | Palindromic step order, the friction split around the kick (A·O½·B·O½·A); F3.1 base — Book: Table 105 (`tab:expidx-sr`) | planned | ladder notebook (to be added) | — | — | [protocol §5.9](companion_notes/depth_ladder/SR_Series_Settling_and_Refinement.md) |
-| <a name="sr4"></a>**SR4** | Variable-step training: (a) N ~ U{2, 3, 4} at fixed T (refinement axis), (b) N ~ U{2, 3} at Δt = 4 (extension axis) — Book: Table 105 (`tab:expidx-sr`) | planned | ladder notebook (to be added) | — | — | [protocol §5.9](companion_notes/depth_ladder/SR_Series_Settling_and_Refinement.md) |
-| <a name="sr5"></a>**SR5** | Thermal training: an O-step thermostat in training only, `LANGEVIN_T` ∈ {0.00025, 0.0022}; annealed variant only if SR4(b) passes — Book: Table 105 (`tab:expidx-sr`) | planned (temperatures calibrated 2026-10-03) | [`colab_fock_cfc_baoab_lowrank_depth_ladder_openwebtext_d384.ipynb`](notebooks/conservative_arch/scaleup/colab_fock_cfc_baoab_lowrank_depth_ladder_openwebtext_d384.ipynb), Cell 0 `LANGEVIN_T`; [`calibrate_langevin_T.py`](notebooks/conservative_arch/scaleup/debug/calibrate_langevin_T.py) | [calibration](notebooks/conservative_arch/scaleup/debug/calibrate_langevin_T_output.txt) | — | [protocol §5.9](companion_notes/depth_ladder/SR_Series_Settling_and_Refinement.md) |
-| <a name="cb1"></a>**CB1** | Register path ramped in late: `REVERSE_CHANNEL_WARMUP_STEPS = 20000` (tag `rcw20000`) instead of 4,000 — Book: Table 106 (`tab:expidx-cb`) | planned (switch verified) | [`colab_fock_cfc_baoab_lowrank_depth_ladder_openwebtext_d384.ipynb`](notebooks/conservative_arch/scaleup/colab_fock_cfc_baoab_lowrank_depth_ladder_openwebtext_d384.ipynb), Cell 0; [`verify_cb_switches.py`](notebooks/conservative_arch/scaleup/debug/verify_cb_switches.py) | — | — | [protocol §5.11](companion_notes/depth_ladder/Abstract_Gating_Runs.md) |
-| <a name="cb2"></a>**CB2** | Per-token cap on the register increment at ρ times the conservative step: `FOCK_BUDGET` = 1.0 (CB2a) or 0.3 (CB2b) — Book: Table 106 (`tab:expidx-cb`) | planned (switch verified) | [`colab_fock_cfc_baoab_lowrank_depth_ladder_openwebtext_d384.ipynb`](notebooks/conservative_arch/scaleup/colab_fock_cfc_baoab_lowrank_depth_ladder_openwebtext_d384.ipynb), Cell 0; [`verify_cb_switches.py`](notebooks/conservative_arch/scaleup/debug/verify_cb_switches.py) | — | — | [protocol §5.11](companion_notes/depth_ladder/Abstract_Gating_Runs.md) |
-| <a name="cb3"></a>**CB3** | Learned per-token gate on the register increment, L1-penalised: `FOCK_GATE_L1 = 0.02` (tag `fg0p02`) — Book: Table 106 (`tab:expidx-cb`) | planned (switch verified) | [`colab_fock_cfc_baoab_lowrank_depth_ladder_openwebtext_d384.ipynb`](notebooks/conservative_arch/scaleup/colab_fock_cfc_baoab_lowrank_depth_ladder_openwebtext_d384.ipynb), Cell 0; [`verify_cb_switches.py`](notebooks/conservative_arch/scaleup/debug/verify_cb_switches.py) | — | — | [protocol §5.11](companion_notes/depth_ladder/Abstract_Gating_Runs.md) |
-| <a name="dp1"></a>**DP1** | Is particle number dynamic? Active fraction of the registers from layer 1 on — Book: Table 107 (`tab:expidx-dp`) | done (2026-10-05): 0.9995–1.000, no number dynamics | [`dp_register_statistics.py`](notebooks/conservative_arch/scaleup/debug/dp_register_statistics.py) (CPU) | [output](notebooks/conservative_arch/scaleup/debug/dp_register_statistics_output.txt), [JSON](notebooks/conservative_arch/scaleup/debug/dp_register_statistics.json) | evaluation only (G2, L = 4 live, G3) | [protocol §5.14](companion_notes/depth_ladder/Side_Probes_CG8_DP_F0_RF_MT_BF.md); [Doi–Peliti note §7](companion_notes/Doi_Peliti_Dynamics_of_Semantic_Particles_and_Registers.md#n-dp) |
-| <a name="dp2"></a>**DP2** | Do registers share content? Near-duplicate pairs (cosine > 0.9) among active registers — Book: Table 107 (`tab:expidx-dp`) | done: at most 1.3%, distinct slots | [`dp_register_statistics.py`](notebooks/conservative_arch/scaleup/debug/dp_register_statistics.py) | [output](notebooks/conservative_arch/scaleup/debug/dp_register_statistics_output.txt) | evaluation only | [protocol §5.14](companion_notes/depth_ladder/Side_Probes_CG8_DP_F0_RF_MT_BF.md) |
-| <a name="dp3"></a>**DP3** | Does salience act as intensity? Spearman correlation of salience with the register's own leave-one-out force — Book: Table 107 (`tab:expidx-dp`) | done: −0.41 to 0.0, retention not intensity | [`dp_register_statistics.py`](notebooks/conservative_arch/scaleup/debug/dp_register_statistics.py) | [output](notebooks/conservative_arch/scaleup/debug/dp_register_statistics_output.txt) | evaluation only | [protocol §5.14](companion_notes/depth_ladder/Side_Probes_CG8_DP_F0_RF_MT_BF.md) |
+| <a name="sr1"></a>**SR1** | Palindromic step order, the friction split around the kick (A·O½·B·O½·A); F3.1 base — Book: Table 102 (`tab:expidx-sr`) | planned | ladder notebook (to be added) | — | — | [protocol §5.9](companion_notes/depth_ladder/SR_Series_Settling_and_Refinement.md) |
+| <a name="sr4"></a>**SR4** | Variable-step training: (a) N ~ U{2, 3, 4} at fixed T (refinement axis), (b) N ~ U{2, 3} at Δt = 4 (extension axis) — Book: Table 102 (`tab:expidx-sr`) | planned | ladder notebook (to be added) | — | — | [protocol §5.9](companion_notes/depth_ladder/SR_Series_Settling_and_Refinement.md) |
+| <a name="sr5"></a>**SR5** | Thermal training: an O-step thermostat in training only, `LANGEVIN_T` ∈ {0.00025, 0.0022}; annealed variant only if SR4(b) passes — Book: Table 102 (`tab:expidx-sr`) | planned (temperatures calibrated 2026-10-03) | [`colab_fock_cfc_baoab_lowrank_depth_ladder_openwebtext_d384.ipynb`](notebooks/conservative_arch/scaleup/colab_fock_cfc_baoab_lowrank_depth_ladder_openwebtext_d384.ipynb), Cell 0 `LANGEVIN_T`; [`calibrate_langevin_T.py`](notebooks/conservative_arch/scaleup/debug/calibrate_langevin_T.py) | [calibration](notebooks/conservative_arch/scaleup/debug/calibrate_langevin_T_output.txt) | — | [protocol §5.9](companion_notes/depth_ladder/SR_Series_Settling_and_Refinement.md) |
+| <a name="cb1"></a>**CB1** | Register path ramped in late: `REVERSE_CHANNEL_WARMUP_STEPS = 20000` (tag `rcw20000`) instead of 4,000 — Book: Table 103 (`tab:expidx-cb`) | planned (switch verified) | [`colab_fock_cfc_baoab_lowrank_depth_ladder_openwebtext_d384.ipynb`](notebooks/conservative_arch/scaleup/colab_fock_cfc_baoab_lowrank_depth_ladder_openwebtext_d384.ipynb), Cell 0; [`verify_cb_switches.py`](notebooks/conservative_arch/scaleup/debug/verify_cb_switches.py) | — | — | [protocol §5.11](companion_notes/depth_ladder/Abstract_Gating_Runs.md) |
+| <a name="cb2"></a>**CB2** | Per-token cap on the register increment at ρ times the conservative step: `FOCK_BUDGET` = 1.0 (CB2a) or 0.3 (CB2b) — Book: Table 103 (`tab:expidx-cb`) | planned (switch verified) | [`colab_fock_cfc_baoab_lowrank_depth_ladder_openwebtext_d384.ipynb`](notebooks/conservative_arch/scaleup/colab_fock_cfc_baoab_lowrank_depth_ladder_openwebtext_d384.ipynb), Cell 0; [`verify_cb_switches.py`](notebooks/conservative_arch/scaleup/debug/verify_cb_switches.py) | — | — | [protocol §5.11](companion_notes/depth_ladder/Abstract_Gating_Runs.md) |
+| <a name="cb3"></a>**CB3** | Learned per-token gate on the register increment, L1-penalised: `FOCK_GATE_L1 = 0.02` (tag `fg0p02`) — Book: Table 103 (`tab:expidx-cb`) | planned (switch verified) | [`colab_fock_cfc_baoab_lowrank_depth_ladder_openwebtext_d384.ipynb`](notebooks/conservative_arch/scaleup/colab_fock_cfc_baoab_lowrank_depth_ladder_openwebtext_d384.ipynb), Cell 0; [`verify_cb_switches.py`](notebooks/conservative_arch/scaleup/debug/verify_cb_switches.py) | — | — | [protocol §5.11](companion_notes/depth_ladder/Abstract_Gating_Runs.md) |
+| <a name="dp1"></a>**DP1** | Is particle number dynamic? Active fraction of the registers from layer 1 on — Book: Table 104 (`tab:expidx-dp`) | done (2026-10-05): 0.9995–1.000, no number dynamics | [`dp_register_statistics.py`](notebooks/conservative_arch/scaleup/debug/dp_register_statistics.py) (CPU) | [output](notebooks/conservative_arch/scaleup/debug/dp_register_statistics_output.txt), [JSON](notebooks/conservative_arch/scaleup/debug/dp_register_statistics.json) | evaluation only (G2, L = 4 live, G3) | [protocol §5.14](companion_notes/depth_ladder/Side_Probes_CG8_DP_F0_RF_MT_BF.md); [Doi–Peliti note §7](companion_notes/Doi_Peliti_Dynamics_of_Semantic_Particles_and_Registers.md#n-dp) |
+| <a name="dp2"></a>**DP2** | Do registers share content? Near-duplicate pairs (cosine > 0.9) among active registers — Book: Table 104 (`tab:expidx-dp`) | done: at most 1.3%, distinct slots | [`dp_register_statistics.py`](notebooks/conservative_arch/scaleup/debug/dp_register_statistics.py) | [output](notebooks/conservative_arch/scaleup/debug/dp_register_statistics_output.txt) | evaluation only | [protocol §5.14](companion_notes/depth_ladder/Side_Probes_CG8_DP_F0_RF_MT_BF.md) |
+| <a name="dp3"></a>**DP3** | Does salience act as intensity? Spearman correlation of salience with the register's own leave-one-out force — Book: Table 104 (`tab:expidx-dp`) | done: −0.41 to 0.0, retention not intensity | [`dp_register_statistics.py`](notebooks/conservative_arch/scaleup/debug/dp_register_statistics.py) | [output](notebooks/conservative_arch/scaleup/debug/dp_register_statistics_output.txt) | evaluation only | [protocol §5.14](companion_notes/depth_ladder/Side_Probes_CG8_DP_F0_RF_MT_BF.md) |
 | <a name="vtp"></a>**VTP** | What SR2's V_θ precision takes from the context, and whether the wells can share one core: fixed, shared and truncated replacements for the wells' rank-4 factors B_k and diagonal precisions a_k, a shared-subspace oracle, and a fitted shared-subspace head, all on SR2's best checkpoint without retraining; not in the book | done (2026-11-13/14): B_k carries the context and the wells' orientations differ per token at layer 0 (one shared B +1,021%, fitted head at s = 8 +731%); a_k is nearly context-free (+1.2%); no shared-core twin; twins PA and PB proposed, not run | [`vtheta_precision_ablation.py`](notebooks/conservative_arch/scaleup/debug/vtheta_precision_ablation.py), [`vtheta_projection_svd.py`](notebooks/conservative_arch/scaleup/debug/vtheta_projection_svd.py), [`vtheta_shared_subspace_fit.py`](notebooks/conservative_arch/scaleup/debug/vtheta_shared_subspace_fit.py) (CPU) | [precision_ablation/](notebooks/conservative_arch/scaleup/results/precision_ablation/) (five outputs) | evaluation only (SR2) | [protocol, setup](companion_notes/depth_ladder/Well_Screen_and_Precision.md); [protocol, result](companion_notes/depth_ladder/Well_Screen_and_Precision.md); [well-count note §8](companion_notes/Minimum_Well_Count_for_Conservative_Models.md#n-shared-core) |
 | <a name="dgn"></a>**DGN** | Does the decay gain follow the gradient noise the optimizer carries at the peak rate? AdamW's second moment summed over every coordinate, eta/4 times the sum of sqrt(v), against the measured decay gain, and by parameter block between SR2-L1 and SR2; eleven checkpoints, no training; not yet in the book | done (2026-11-15): at the peak rate just before the decay, measured over predicted is 0.72 (SR2-L1), 0.73 (SR2-2B) and 0.74 (GPT-2 2B) for gains from 0.142 to 0.368; L = 2 adds noise only in the parameters both layers share (bank ×1.5 to ×2.2, ξ routing ×3.5, embeddings ×1.00) | [`adam_noise_decay_gain.py`](notebooks/conservative_arch/scaleup/debug/adam_noise_decay_gain.py) (CPU) | [decay_noise/](notebooks/conservative_arch/scaleup/results/decay_noise/) | evaluation only (SR2-L1, SR2, SR2-2B, GPT-2 2B) | [protocol](companion_notes/depth_ladder/SR2_L1_and_Decay_Noise.md) |
 | <a name="dsm"></a>**DSM1–DSM6** | Does the depth trajectory follow a smooth flow? SR2-NP-L8 against the parameter-matched GPT-2 FF14, measured the same way: the cosine of successive displacements, each trained step's distance from its own flow, the change of the layer map from one layer to the next, and whole-stack refinement (both GPT-2 walks; SR2-NP-L8 as trained and per-layer flow); GPT-2 small as a reference without calls — Book: §2.2 (`subsec:td-depth-time`), §9.9 (`ssec:settling-refinement`) | done (2026-12-01): DSM1–DSM4 and DSM6 hit, DSM5 missed (SR2-NP-L8's per-layer flow settles at 0.200 nats, called at most 0.15) | [`depth_smoothness.py`](notebooks/conservative_arch/scaleup/debug/depth_smoothness.py) (CPU, FF14 and GPT-2 small), [`template_depth_test.py`](notebooks/conservative_arch/scaleup/debug/template_depth_test.py) `flowonly=1 mapchange=1`, [`refinement_flow_confirmation.py`](notebooks/conservative_arch/scaleup/debug/refinement_flow_confirmation.py) kind `owt` (SR2-NP-L8) | [results](notebooks/conservative_arch/scaleup/results/depth_smoothness/) | best checkpoints of [SR2-NP-L8](#sr2-np-l8) and [FF14](#ff14) | [note](companion_notes/transformer/Depth_Smoothness_GPT2_vs_Conservative.md) |
