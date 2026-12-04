@@ -10,7 +10,7 @@
 - [transformer/](transformer/README.md): the attention-based transformer read as a dynamical system (depth as time, layers as steps of a discrete-time flow, tokens as interacting particles): the literature and what it means for the conservative models.
 - [semantic_templates/](semantic_templates/README.md): building semantic templates into the models: where and when a template search may start, and the measurements that test it.
 - [training_instabilities/](training_instabilities/README.md): the training instabilities of Fock-PARFLM with a structured $V_\theta$, and the CfC+BAOAB integrator with its mitigations.
-- [deep_dives/](deep_dives/): long-form Word documents (with PDFs): the SPLM model and code, the structured scalar potential, the Poisson-mode registers and semantic templates, and the Jacobi metric.
+- [deep_dives/](deep_dives/): long-form Word documents (with PDFs): the SPLM model and code, the structured scalar potential, the Poisson-mode registers and semantic templates, and the Jacobi metric; and [layer_step_and_micro_batching/](deep_dives/layer_step_and_micro_batching/README.md), a code-level deep dive into the training step of SR2-NP-L8.
 - [figures/](figures/): the figures of the notes and the scripts that make them (`_make_<topic>_figs.py`).
 
 ---
@@ -386,6 +386,7 @@
 - [CUDA_Memory_Errors_with_SPLM_Designs](CUDA_Memory_Errors_with_SPLM_Designs.md): a catalogue of the out-of-memory events in the PARF arms of the May 2026 pilot
 - [Structured_VTheta_Memory_Anatomy](Structured_VTheta_Memory_Anatomy.md): why fewer $V_\theta$ parameters do not prevent out-of-memory errors
 - [Gradient_Checkpointing_for_PARF](Gradient_Checkpointing_for_PARF.md): per-layer-step gradient checkpointing for the PARF stack
+- [deep_dives/layer_step_and_micro_batching/README](deep_dives/layer_step_and_micro_batching/README.md): how SR2-NP-L8 trains, at the level of the code: one optimizer step, micro-batches and gradient accumulation, per-group and per-micro-batch clipping, what autograd saves, layer checkpointing and precision, the stack walk and the layer step, with PyTorch's internals and measured memory and time; the register path's cost and the 35 GB held during evaluations
 
 
 ## The book: planning and audits

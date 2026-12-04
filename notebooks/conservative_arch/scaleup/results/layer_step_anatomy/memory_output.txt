@@ -1,0 +1,25 @@
+checkpoint: fock_cfc_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_nophi_xilive_sr2_L8probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_lr0p0012_noattn_best.pt  (OpenWebText validation tokens)
+MEMORY  one window of 512 tokens, training loss, 76,594,057 parameters
+  checkpointing off: 3,178 saved storages reachable from the loss, 2487.1 MiB (38.86 GiB at 16 windows); all saved in the forward 2569.8 MiB; forward 3.4 s, backward 14.8 s
+    by layer (MiB): outside:193.0  0:266.2  1:294.3  2:294.3  3:294.3  4:294.3  5:294.3  6:294.3  7:261.8
+    fock_and_glue           587.1 MiB   23.6%
+    curvature_G             385.7 MiB   15.5%
+    registers               357.8 MiB   14.4%
+    well_parameters         318.8 MiB   12.8%
+    layer_step_other        206.0 MiB    8.3%
+    forces                  144.8 MiB    5.8%
+    context_channels        109.7 MiB    4.4%
+    exact_substeps           99.7 MiB    4.0%
+    head_and_loss            98.9 MiB    4.0%
+    osc_coeffs               90.8 MiB    3.6%
+    v_regulariser            81.9 MiB    3.3%
+    layernorm_project         6.0 MiB    0.2%
+    other                     0.0 MiB    0.0%
+    o_step                    0.0 MiB    0.0%
+    largest saved tensors: head_and_loss@outside (512, 50257) float32 98.2 MiB; registers@0 (1, 32, 512, 384) float32 24.0 MiB; well_parameters@0 (1, 512, 8, 1536) float32 24.0 MiB; curvature_G@0 (4096, 384, 4) float32 24.0 MiB; layer_step_other@0 (512, 384, 32) float32 24.0 MiB; fock_and_glue@0 (1, 32, 384) float32 24.0 MiB; fock_and_glue@0 (16384, 384) float32 24.0 MiB; registers@1 (1, 32, 512, 384) float32 24.0 MiB; fock_and_glue@1 (1, 512, 32, 384) float32 24.0 MiB; well_parameters@1 (1, 512, 8, 1536) float32 24.0 MiB; curvature_G@1 (4096, 384, 4) float32 24.0 MiB; layer_step_other@1 (512, 384, 32) float32 24.0 MiB
+  checkpointing on: 8 segments; kept 372.7 MiB (5.82 GiB at 16 windows), of it the segment inputs 180.5 MiB (storages counted per segment); forward 5.4 s, backward 18.0 s; gradients vs off: max rel diff 0.0e+00
+    segment inputs (layer 1): (1, 512, 384) float32 0.75 MiB; (1, 512, 384) float32 0.75 MiB; (1, 512, 32, 384) float32 24.00 MiB; (1, 512, 32) float32 0.06 MiB; (1, 512, 1) float32 0.00 MiB; () float32 0.00 MiB
+  evaluate()'s forward (model.eval(), model(x, y)), checkpointing off: reachable from the loss 1454.1 MiB (22.72 GiB at 16 windows), all saved in the forward 2451.3 MiB; reachable by component: curvature_G:386  well_parameters:319  layer_step_other:206  forces:145  exact_substeps:100  eval_forward:99  context_channels:98  osc_coeffs:91  layernorm_project:6  registers:6  o_step:0
+  after a training-mode forward with no backward and no pop_repulsion_loss() (the resonance check): 8 repulsion terms left on the model, 8,865 graph nodes, 4,669 saved storages kept alive, 2125.4 MiB (33.21 GiB, 35.7 GB at 16 windows)
+  after a training step with checkpointing on: 1 repulsion term(s) appended by the recompute left on the model, 65.1 MiB kept (1.09 GB at 16 windows)
+  evaluate()'s logits bound to `_`: 1355.9 MiB of saved tensors reachable before the weight-inert backward (21.19 GiB at 16 windows), 0.0 MiB after it
