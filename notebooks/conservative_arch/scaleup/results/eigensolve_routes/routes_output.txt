@@ -1,0 +1,69 @@
+checkpoint: fock_cfc_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_nophi_xilive_sr2_L8probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_lr0p0012_noattn_best.pt  (OpenWebText validation tokens)
+ROUTES  sr2_L8probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0  (fock_cfc_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_nophi_xilive_sr2_L8probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_lr0p0012_noattn_best.pt); wells K = 8, rank 4, P = 32, layer step dt = 1, mode cap 16
+   [batch 1 of 4 done; layers read 8]
+   [batch 2 of 4 done; layers read 8]
+   [batch 3 of 4 done; layers read 8]
+   [batch 4 of 4 done; layers read 8]
+f64 perplexity 50.1953 on 4 x 4 x 512 tokens (batch seed 20261009)
+(1) stiff modes per token (mean; 99th percentile; max), omega dt above 0.25 / 0.5 / 1 / 2; top omega dt median, p99, max
+   layer 0: 27.09;32;32  13.91;21;23  5.20;7;8  2.00;2;3   top omega dt 3.149 3.693 3.980
+   layer 1: 9.31;12;12  5.35;9;12  2.06;4;6  0.10;1;2   top omega dt 1.551 2.436 3.050
+   layer 2: 9.40;13;15  5.01;9;12  1.84;5;6  0.06;1;2   top omega dt 1.401 2.380 2.958
+   layer 3: 10.44;13;16  7.13;11;13  2.93;6;8  0.24;1;2   top omega dt 1.688 2.775 3.424
+   layer 4: 11.00;13;16  8.09;12;13  3.48;7;10  0.32;2;3   top omega dt 1.738 3.003 3.654
+   layer 5: 11.35;13;15  8.83;13;13  4.38;8;11  0.50;2;3   top omega dt 1.910 2.949 3.572
+   layer 6: 9.62;12;13  6.30;12;12  2.39;6;8  0.17;2;3   top omega dt 1.441 2.559 3.411
+   layer 7: 4.18;10;12  2.01;6;9  0.47;3;5  0.05;2;3   top omega dt 0.700 2.446 3.595
+(2) strongest well share of tr(M) median (p10 via mean); rest omega dt p99 and share over 2 after m = 1..4 wells
+   layer 0: share1 median 0.461, share2 median 0.592;  m1: 2.688 (92.749% >2, 100.00% >1)  m2: 2.534 (74.438% >2, 100.00% >1)  m3: 2.398 (46.704% >2, 99.98% >1)  m4: 2.175 (10.840% >2, 99.76% >1)
+   layer 1: share1 median 0.631, share2 median 0.901;  m1: 1.680 (0.024% >2, 48.94% >1)  m2: 1.279 (0.000% >2, 11.04% >1)  m3: 0.013 (0.000% >2, 0.00% >1)  m4: 0.001 (0.000% >2, 0.00% >1)
+   layer 2: share1 median 0.526, share2 median 0.805;  m1: 1.661 (0.049% >2, 49.69% >1)  m2: 1.385 (0.000% >2, 17.80% >1)  m3: 1.095 (0.000% >2, 2.50% >1)  m4: 0.064 (0.000% >2, 0.00% >1)
+   layer 3: share1 median 0.561, share2 median 0.877;  m1: 1.952 (0.732% >2, 68.36% >1)  m2: 1.561 (0.000% >2, 23.93% >1)  m3: 0.856 (0.000% >2, 0.34% >1)  m4: 0.021 (0.000% >2, 0.00% >1)
+   layer 4: share1 median 0.559, share2 median 0.880;  m1: 2.137 (2.222% >2, 71.36% >1)  m2: 1.586 (0.024% >2, 23.44% >1)  m3: 0.963 (0.000% >2, 0.65% >1)  m4: 0.022 (0.000% >2, 0.00% >1)
+   layer 5: share1 median 0.575, share2 median 0.894;  m1: 2.197 (3.882% >2, 76.54% >1)  m2: 1.661 (0.073% >2, 22.80% >1)  m3: 0.882 (0.000% >2, 0.28% >1)  m4: 0.026 (0.000% >2, 0.00% >1)
+   layer 6: share1 median 0.599, share2 median 0.897;  m1: 1.818 (0.195% >2, 43.01% >1)  m2: 1.347 (0.000% >2, 9.17% >1)  m3: 0.457 (0.000% >2, 0.00% >1)  m4: 0.069 (0.000% >2, 0.00% >1)
+   layer 7: share1 median 0.832, share2 median 0.983;  m1: 1.109 (0.000% >2, 2.00% >1)  m2: 0.710 (0.000% >2, 0.09% >1)  m3: 0.136 (0.000% >2, 0.00% >1)  m4: 0.035 (0.000% >2, 0.00% >1)
+(3) warm start: drift of M (median, p99); sin of the largest angle of the top-4 eigenspace (median, p99); eigenvalue and operator error after 1 and 2 corrections (p99, max)
+   layer 1: drift 3.31 14.6; angle 0.97 1; warm1 eig 5.55e-01 6.16e-01 op 1.15e-01 1.67e-01; warm2 eig 5.55e-01 6.16e-01 op 1.15e-01 1.67e-01
+   layer 2: drift 0.675 2.36; angle 0.878 1; warm1 eig 4.35e-01 6.67e-01 op 3.81e-02 1.04e-01; warm2 eig 4.35e-01 6.67e-01 op 3.81e-02 1.04e-01
+   layer 3: drift 0.539 3.31; angle 0.723 1; warm1 eig 3.48e-01 4.54e-01 op 2.13e-02 7.60e-02; warm2 eig 3.48e-01 4.54e-01 op 8.52e-03 6.43e-02
+   layer 4: drift 0.328 0.951; angle 0.481 1; warm1 eig 3.19e-01 4.93e-01 op 2.25e-02 1.20e-01; warm2 eig 3.19e-01 4.93e-01 op 2.10e-02 8.67e-02
+   layer 5: drift 0.423 2.35; angle 0.628 1; warm1 eig 2.98e-01 5.20e-01 op 2.45e-02 7.25e-02; warm2 eig 2.98e-01 5.20e-01 op 1.99e-02 9.36e-02
+   layer 6: drift 1.06 13; angle 0.78 1; warm1 eig 4.57e-01 6.91e-01 op 1.89e-02 5.72e-02; warm2 eig 4.57e-01 6.91e-01 op 1.57e-02 9.96e-02
+   layer 7: drift 3.46 75.3; angle 0.976 1; warm1 eig 5.06e-01 6.63e-01 op 2.28e-02 8.69e-02; warm2 eig 5.06e-01 6.63e-01 op 1.75e-02 8.54e-02
+(4) Taylor-in-time flow, float32, relative error of the displacement and the velocity (p99, max) at 12/20/30/40 terms
+   layer 0: top omega t/2 max 1.990;  12: 1.4e-07/2.1e-07 6.8e-07/1.5e-06  20: 1.2e-07/1.6e-07 1.6e-07/2.8e-07  30: 1.2e-07/1.6e-07 1.6e-07/2.8e-07  40: 1.2e-07/1.6e-07 1.6e-07/2.8e-07
+   layer 1: top omega t/2 max 1.525;  12: 1.0e-07/1.5e-07 1.1e-07/1.6e-07  20: 1.0e-07/1.5e-07 1.1e-07/1.6e-07  30: 1.0e-07/1.5e-07 1.1e-07/1.6e-07  40: 1.0e-07/1.5e-07 1.1e-07/1.6e-07
+   layer 2: top omega t/2 max 1.479;  12: 1.0e-07/1.6e-07 1.2e-07/1.9e-07  20: 1.0e-07/1.6e-07 1.2e-07/1.9e-07  30: 1.0e-07/1.6e-07 1.2e-07/1.9e-07  40: 1.0e-07/1.6e-07 1.2e-07/1.9e-07
+   layer 3: top omega t/2 max 1.712;  12: 8.9e-08/1.5e-07 1.1e-07/2.1e-07  20: 8.9e-08/1.5e-07 1.1e-07/1.8e-07  30: 8.9e-08/1.5e-07 1.1e-07/1.8e-07  40: 8.9e-08/1.5e-07 1.1e-07/1.8e-07
+   layer 4: top omega t/2 max 1.827;  12: 9.6e-08/1.4e-07 1.1e-07/3.2e-07  20: 9.6e-08/1.4e-07 1.1e-07/2.1e-07  30: 9.6e-08/1.4e-07 1.1e-07/2.1e-07  40: 9.6e-08/1.4e-07 1.1e-07/2.1e-07
+   layer 5: top omega t/2 max 1.786;  12: 8.4e-08/1.2e-07 1.0e-07/1.3e-06  20: 8.4e-08/1.2e-07 9.7e-08/2.8e-07  30: 8.4e-08/1.2e-07 9.7e-08/2.8e-07  40: 8.4e-08/1.2e-07 9.7e-08/2.8e-07
+   layer 6: top omega t/2 max 1.705;  12: 7.4e-08/1.4e-07 8.6e-08/4.2e-07  20: 7.4e-08/1.4e-07 8.5e-08/1.4e-07  30: 7.4e-08/1.4e-07 8.5e-08/1.4e-07  40: 7.4e-08/1.4e-07 8.5e-08/1.4e-07
+   layer 7: top omega t/2 max 1.797;  12: 7.6e-08/1.2e-07 8.4e-08/8.8e-07  20: 7.6e-08/1.2e-07 8.3e-08/1.6e-07  30: 7.6e-08/1.2e-07 8.3e-08/1.6e-07  40: 7.6e-08/1.2e-07 8.3e-08/1.6e-07
+(5) end to end against the trained solve
+   k8     perplexity change +0.00428% (largest per sequence 0.19131%)  logits max rel diff 2.30e-02  non-finite 0  failures 0  CPU forward 0.47 x f64
+   k4     perplexity change +0.17281% (largest per sequence 0.49748%)  logits max rel diff 1.02e-01  non-finite 0  failures 0  CPU forward 0.51 x f64
+   dom1   perplexity change +39.60185% (largest per sequence 41.60757%)  logits max rel diff 8.07e-01  non-finite 0  failures 0  CPU forward 0.42 x f64
+   dom2   perplexity change +21.11483% (largest per sequence 24.00713%)  logits max rel diff 6.45e-01  non-finite 0  failures 0  CPU forward 0.42 x f64
+   dom3   perplexity change +12.45309% (largest per sequence 15.08765%)  logits max rel diff 5.16e-01  non-finite 0  failures 0  CPU forward 0.41 x f64
+   dom4   perplexity change +6.72116% (largest per sequence 10.14879%)  logits max rel diff 3.29e-01  non-finite 0  failures 0  CPU forward 0.43 x f64
+   warm1  perplexity change +310.20255% (largest per sequence 169.35878%)  logits max rel diff 1.33e+00  non-finite 0  failures 0  CPU forward 0.43 x f64
+   warm2  perplexity change +310.13451% (largest per sequence 169.35697%)  logits max rel diff 1.33e+00  non-finite 0  failures 0  CPU forward 0.43 x f64
+      653.85 real      3733.84 user       648.80 sys
+         14521065472  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+            90376609  page reclaims
+                  36  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   1  voluntary context switches
+            10779130  involuntary context switches
+      10753526497096  instructions retired
+      11892122018393  cycles elapsed
+          5326258176  peak memory footprint

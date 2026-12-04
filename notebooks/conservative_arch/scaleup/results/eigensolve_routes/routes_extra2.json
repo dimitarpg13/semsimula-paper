@@ -1,0 +1,44 @@
+{
+ "folder": "semsimula_fock_cfc_baoab_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_nophi_xilive_sr2_L8probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_lr0p0012_noattn",
+ "ckpt": "fock_cfc_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_nophi_xilive_sr2_L8probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_lr0p0012_noattn_best.pt",
+ "K": 8,
+ "rank": 4,
+ "dt": 1.0,
+ "batches": 4,
+ "thresholds": [
+  0.25,
+  0.5,
+  1.0,
+  2.0
+ ],
+ "nterms": [
+  12,
+  20,
+  30,
+  40
+ ],
+ "quantiles": [
+  0.5,
+  0.9,
+  0.99,
+  1.0
+ ],
+ "f64_ppl": 50.195335388183594,
+ "layers": {},
+ "end_to_end": {
+  "dom1x0": {
+   "ppl_change_pct": 0.5928931757807732,
+   "max_seq_pct": 1.4946460723876953,
+   "logit_rel": 0.3981958329677582,
+   "nonfinite": 0,
+   "failures": 0
+  },
+  "dom4x0": {
+   "ppl_change_pct": -0.0011965560588578228,
+   "max_seq_pct": 0.005626678466796875,
+   "logit_rel": 0.004070099908858538,
+   "nonfinite": 0,
+   "failures": 0
+  }
+ }
+}

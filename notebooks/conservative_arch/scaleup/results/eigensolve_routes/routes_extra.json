@@ -1,0 +1,65 @@
+{
+ "folder": "semsimula_fock_cfc_baoab_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_nophi_xilive_sr2_L8probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_lr0p0012_noattn",
+ "ckpt": "fock_cfc_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_nophi_xilive_sr2_L8probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_lr0p0012_noattn_best.pt",
+ "K": 8,
+ "rank": 4,
+ "dt": 1.0,
+ "batches": 4,
+ "thresholds": [
+  0.25,
+  0.5,
+  1.0,
+  2.0
+ ],
+ "nterms": [
+  12,
+  20,
+  30,
+  40
+ ],
+ "quantiles": [
+  0.5,
+  0.9,
+  0.99,
+  1.0
+ ],
+ "f64_ppl": 50.195335388183594,
+ "layers": {},
+ "end_to_end": {
+  "m32": {
+   "ppl_change_pct": 0.04095528565812856,
+   "max_seq_pct": 0.228118896484375,
+   "logit_rel": 0.01841861568391323,
+   "nonfinite": 0,
+   "failures": 0
+  },
+  "iso32": {
+   "ppl_change_pct": 0.0855916237924248,
+   "max_seq_pct": 0.37665367126464844,
+   "logit_rel": 0.02919197268784046,
+   "nonfinite": 0,
+   "failures": 0
+  },
+  "r3": {
+   "ppl_change_pct": 0.08558118715882301,
+   "max_seq_pct": 0.37665367126464844,
+   "logit_rel": 0.029191618785262108,
+   "nonfinite": 0,
+   "failures": 0
+  },
+  "dom2x0": {
+   "ppl_change_pct": 0.06268945289775729,
+   "max_seq_pct": 0.4738807678222656,
+   "logit_rel": 0.1442115157842636,
+   "nonfinite": 0,
+   "failures": 0
+  },
+  "dom3x0": {
+   "ppl_change_pct": 0.020169265917502344,
+   "max_seq_pct": 0.19392967224121094,
+   "logit_rel": 0.12488427758216858,
+   "nonfinite": 0,
+   "failures": 0
+  }
+ }
+}

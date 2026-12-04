@@ -1,0 +1,35 @@
+checkpoint: fock_cfc_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_nophi_xilive_sr2_L8probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_lr0p0012_noattn_best.pt  (OpenWebText validation tokens)
+ROUTES  sr2_L8probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0  (fock_cfc_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_nophi_xilive_sr2_L8probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_lr0p0012_noattn_best.pt); wells K = 8, rank 4, P = 32, layer step dt = 1, mode cap 16
+   [batch 1 of 4 done; layers read 0]
+   [batch 2 of 4 done; layers read 0]
+   [batch 3 of 4 done; layers read 0]
+   [batch 4 of 4 done; layers read 0]
+f64 perplexity 50.1953 on 4 x 4 x 512 tokens (batch seed 20261009)
+(1) stiff modes per token (mean; 99th percentile; max), omega dt above 0.25 / 0.5 / 1 / 2; top omega dt median, p99, max
+(2) strongest well share of tr(M) median (p10 via mean); rest omega dt p99 and share over 2 after m = 1..4 wells
+(3) warm start: drift of M (median, p99); sin of the largest angle of the top-4 eigenspace (median, p99); eigenvalue and operator error after 1 and 2 corrections (p99, max)
+(4) Taylor-in-time flow, float32, relative error of the displacement and the velocity (p99, max) at 12/20/30/40 terms
+(5) end to end against the trained solve
+   m32    perplexity change +0.04096% (largest per sequence 0.22812%)  logits max rel diff 1.84e-02  non-finite 0  failures 0  CPU forward 0.97 x f64
+   iso32  perplexity change +0.08559% (largest per sequence 0.37665%)  logits max rel diff 2.92e-02  non-finite 0  failures 0  CPU forward 0.98 x f64
+   r3     perplexity change +0.08558% (largest per sequence 0.37665%)  logits max rel diff 2.92e-02  non-finite 0  failures 0  CPU forward 1.06 x f64
+   dom2x0 perplexity change +0.06269% (largest per sequence 0.47388%)  logits max rel diff 1.44e-01  non-finite 0  failures 0  CPU forward 0.92 x f64
+   dom3x0 perplexity change +0.02017% (largest per sequence 0.19393%)  logits max rel diff 1.25e-01  non-finite 0  failures 0  CPU forward 0.92 x f64
+      389.57 real      2268.91 user       400.24 sys
+         14268538880  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+            60071670  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   1  voluntary context switches
+             5065037  involuntary context switches
+       7188595655615  instructions retired
+       7604047028762  cycles elapsed
+          6240948224  peak memory footprint
