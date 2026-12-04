@@ -2,7 +2,7 @@
 
 **What this note is.** A readable summary of six small pre-registered programmes in §5 of the depth-ladder [protocol](https://github.com/dimitarpg13/semsimula-paper/blob/0e3e3f22199a5595d86c15c39a27319746b55ae2/companion_notes/Depth_Ladder_and_Matched_Baseline_Protocol.md), written 2026-11-17. Each asks one narrow question beside the main ladder runs: §5.12 CG8, §5.14 the DP series, §5.16 F0, §5.23 RF, §5.24 MT and §5.26 BF. For each, the note gives the question, the method, the calls with their stated probabilities, the result and verdict as recorded, and the status. Every number, verdict and date is copied from the protocol, which stays the record of truth.
 
-**Status in one line.** DP, F0, RF and MT were run and scored (2026-10-05, 2026-10-06, 2026-10-12, 2026-10-12); CG8 has no recorded result; BF is a draft that was deferred on 2026-10-18 and never run.
+**Status in one line.** DP, F0, RF and MT were run and scored (2026-10-05, 2026-10-06, 2026-10-12, 2026-10-12); CG8 has no recorded result on its registered arms, and was run and scored on the two Gen 3 eight-layer models on 2026-12-04 (all four calls hit: no energy or geometry signal adds 0.01 to the entropy); BF is a draft that was deferred on 2026-10-18 and never run.
 
 **Contents**
 
@@ -58,9 +58,37 @@
 
 **Caveat recorded in advance.** Next-token top-1 errors on OpenWebText are mostly ambiguity, not hallucination. CG8 tests whether geometry tracks error at all, not factuality. Factuality needs the QA protocol of §18d Experiment G2.
 
-**Result.** No result is recorded. The protocol contains no 6b-14 run and no scoring of any CG8 call.
+**Result.** No result is recorded for the arms above. The protocol contains no 6b-14 run and no scoring of any CG8 call.
 
-**Status.** Pre-registered, not run (as far as the protocol records).
+**Status.** The registered arms were not run; the Fock and SR arms they name are no longer the ladder's core. CG8 was run and scored on the two Gen 3 eight-layer models, below.
+
+**The Gen 3 arms: SR2-NP-L8 and L8-PMX-K16-NP.** Both take an exactly conservative step per token (every force a gradient), so the property CG8 asks about is present. Method as registered, with three adaptations, fixed before any signal was read:
+
+- **Where the energy is read.** Within each layer step, with the layer's landscape held at its entry: $V_\theta$ from the layer's context, plus, on L8-PMX-K16-NP, the exactly integrated Poisson-mode wells with their occupations taken from the layer's input states. The position after the step is taken before the LayerNorm projection, which moves the position only and lies outside the step's energy balance, as does the landscape the next layer rebuilds.
+- **The deflection signal.** On SR2-NP-L8, which has no pair potential and no wells, the full step is the damped $V_\theta$ step itself, so the registered deflection is identically zero and has no call. On L8-PMX-K16-NP the step is replayed with the wells' depths set to zero, and the deflection is the wells'.
+- **Tokens.** 32 sequences of 512 OpenWebText validation tokens drawn with seed 20261003, the same for both models.
+
+Calls, confirmed by the author on 2026-12-04 before any signal was read (gain in AUROC over the softmax entropy, for predicting a top-1 error):
+
+| call | model | signal | prediction | called |
+| --- | --- | --- | --- | --- |
+| CG8a | SR2-NP-L8 | energy anomaly, registered form | gain below 0.01 | 60% |
+| CG8b | L8-PMX-K16-NP | energy anomaly, registered form | gain below 0.01 | 60% |
+| CG8c | L8-PMX-K16-NP | the wells' deflection | gain below 0.01 | 60% |
+| CG8d | both | any of the three above | none reaches 0.02 with an interval excluding 0 | 80% |
+
+Reported without a call: the energy anomaly with the mass in its expected dissipation (the registered form leaves the mass out), the stiffest mode's squared frequency, the change of potential across layer boundaries, and the top probability. The registered decision rule applies unchanged. Code: `notebooks/conservative_arch/scaleup/debug/cg8_geometry_errors.py`, whose `signals` mode writes the per-token signals without a score and whose `score` mode computes the scores; outputs in `notebooks/conservative_arch/scaleup/results/cg8/`. The problem statement, the energy balance of the step and what each signal measures on these models: [../capabilities/Energy_Signal_and_Model_Errors.md](../capabilities/Energy_Signal_and_Model_Errors.md).
+
+**Result on the Gen 3 arms (scored 2026-12-04).** The entropy alone separates top-1 errors with an AUROC of 0.806 on both models. Gains over it, with the 95% bootstrap interval over sequences:
+
+| call | result | verdict |
+| --- | --- | --- |
+| CG8a | −0.0001 (−0.0002 to −0.0000) | **hit** |
+| CG8b | −0.0001 (−0.0005 to 0.0003) | **hit** |
+| CG8c | −0.0001 (−0.0002 to 0.0000) | **hit** |
+| CG8d | none of the three reaches 0.02; the largest is −0.0001 | **hit** |
+
+Of the readings without a call, the largest gain is the mass-consistent energy anomaly's on SR2-NP-L8, +0.0015 (0.0004 to 0.0026); the stiffest mode and the boundary work stay within 0.0005 of zero on both models. On its own the mass-consistent anomaly separates errors with an AUROC of 0.656 on SR2-NP-L8, but it rises with the entropy, and given the entropy almost nothing of it is left. The top probability, a second reading of the output, adds 0.024 on both models, so the test sees a gain of 0.02 when there is one. Verdict under the registered decision rule: no signal reaches 0.01, so the capability claims of book §18d are unshown on this family at the trained step. The full tables, the figure and the reading: [../capabilities/Energy_Signal_and_Model_Errors.md](../capabilities/Energy_Signal_and_Model_Errors.md), §7.
 
 <a name="dp"></a>
 ## §5.14 DP series: what Doi–Peliti process do the trained registers implement?
@@ -385,7 +413,8 @@ A mode $v$ **fires** on token $t$ if its overlap $E_v(t) = \exp(-\kappa_v^2 \lVe
 
 | programme | date scored | calls | hits | misses | verdict as recorded |
 | --- | --- | ---: | ---: | ---: | --- |
-| CG8 (§5.12) | not scored | 6 (+1 on SR5) | — | — | no result recorded |
+| CG8 (§5.12), registered arms | not scored | 6 (+1 on SR5) | — | — | no result recorded |
+| CG8 (§5.12), Gen 3 arms | 2026-12-04 | 4 | 4 (CG8a–CG8d) | 0 | no energy or geometry signal adds 0.01 to the entropy; the capability is unshown on Gen 3 |
 | DP (§5.14) | 2026-10-05 | 5 | 3 (both DP1 calls, DP3) | 2 (both DP2 calls, on G2) | no number dynamics; salience is retention, not a Poisson mean |
 | F0 (§5.16) | 2026-10-06 | 4 | 1 (P4) | 3 | inconclusive; F1 is the test |
 | RF (§5.23) | 2026-10-12 | 4 per arm | PMX 1 (RF-c), PM1 0 | PMX 3, PM1 4 | weak forward signal in PMX only; G2 probe invalid |

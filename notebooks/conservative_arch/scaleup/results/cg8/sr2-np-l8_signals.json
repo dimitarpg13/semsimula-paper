@@ -1,0 +1,15 @@
+{
+ "folder": "semsimula_fock_cfc_baoab_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_nophi_xilive_sr2_L8probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_lr0p0012_noattn",
+ "ckpt": "fock_cfc_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_nophi_xilive_sr2_L8probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_lr0p0012_noattn_best.pt",
+ "name": "sr2-np-l8",
+ "L": 8,
+ "dt": 1.0,
+ "exact_wells": false,
+ "batches": 8,
+ "batch_seed": 20261003,
+ "tokens": 16384,
+ "checks": {
+  "logit_change": 0.0,
+  "potential_vs_force_rel": 2.186956749028468e-07
+ }
+}
