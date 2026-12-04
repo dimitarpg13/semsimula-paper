@@ -36,10 +36,11 @@
 17. [Attention](#attention)
 18. [Hybrids: SPLM with attention, Helmholtz architectures](#hybrids-splm-with-attention-helmholtz-architectures)
 19. [Synchronization, clustering and mean-field limits](#synchronization-clustering-and-mean-field-limits)
-20. [Causal leaks and auditing](#causal-leaks-and-auditing)
-21. [Training: gradients, memory, tuning](#training-gradients-memory-tuning)
-22. [The book: planning and audits](#the-book-planning-and-audits)
-23. [Writing the notes](#writing-the-notes)
+20. [Capabilities beyond perplexity](#capabilities-beyond-perplexity)
+21. [Causal leaks and auditing](#causal-leaks-and-auditing)
+22. [Training: gradients, memory, tuning](#training-gradients-memory-tuning)
+23. [The book: planning and audits](#the-book-planning-and-audits)
+24. [Writing the notes](#writing-the-notes)
 
 ---
 
@@ -342,6 +343,15 @@
 - [mean_field/Pair_Force_By_Layer_L8_CODE](mean_field/Pair_Force_By_Layer_L8_CODE.md): the pair force layer by layer at eight layers: shared redundantly across depth, not field-like there
 - [depth_ladder/Depth_Code_Correction](depth_ladder/Depth_Code_Correction.md): correction record (2026-11-25): five scripts read layer 0 with layer 1's depth code; what was affected and the corrected numbers
 - [depth_ladder/Pair_Force_in_the_First_Order_Step](depth_ladder/Pair_Force_in_the_First_Order_Step.md): why FO-b-PMX-K16 is better trained without the pair force: in first order the pair force grows into a push along the landscape and crowds out the wells and the layer-1 landscape
+
+
+## Capabilities beyond perplexity
+
+- [capabilities/README](capabilities/README.md): what conservativity, near-flow and the local well bank could offer that a transformer cannot easily offer; status of each candidate
+- [capabilities/Energy_Signal_and_Model_Errors](capabilities/Energy_Signal_and_Model_Errors.md): CG8, the energy signal: the per-token energy at fixed context, the step's energy balance, what the registered anomaly measures on Gen 3, and the test against the softmax entropy; result: no signal adds 0.01 to the entropy on either model
+- [capabilities/Elastic_Depth_with_an_Error_Estimate](capabilities/Elastic_Depth_with_an_Error_Estimate.md): choosing the number of steps at inference, with an error law and a per-token error estimate; needs weights continuous in depth and training at coarse step counts
+- [capabilities/Steering_by_Added_Potentials](capabilities/Steering_by_Added_Potentials.md): steering by an added potential, bounded and composable, against activation steering on GPT-2 W2
+- [capabilities/Local_Edits_by_Inserting_Wells](capabilities/Local_Edits_by_Inserting_Wells.md): edits by an inserted well whose effect decays with distance; after the bank-as-memory test
 
 
 ## Causal leaks and auditing
