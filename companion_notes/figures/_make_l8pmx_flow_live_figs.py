@@ -29,6 +29,7 @@ ARM = RES / ("cfc_baoab_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cg
 PMX_FILES = {1500: DS / "l8pmx_along_training/refine_l8pmx_step1500.json",
              3000: DS / "l8pmx_along_training/refine_l8pmx_step3000.json",
              5000: DS / "l8pmx_along_training/refine_l8pmx_step5000.json",
+             25500: DS / "l8pmx_along_training/refine_l8pmx_step25500.json",
              31000: ARM / "refinement_flow_confirmation_l8-pmx-k16-np-wellslive.json"}
 NP_FILES = {s: DS / f"sr2np_l8_along_training/refine_l8_step{s}.json" for s in (1500, 3000, 5000, 22500)}
 NP_FILES[31000] = DS / "sr2np_l8/refinement_flow_confirmation_sr2-np-l8.json"
@@ -79,9 +80,7 @@ ax.text(26.8, 1.3e-4, "decay", ha="center", va="bottom", color=MUTED, fontsize=9
 for m in ("np", "pmx"):
     ss = sorted(RD[m])
     xs, ys = [s / 1e3 for s in ss], [RD[m][s][0] for s in ss]
-    solid = len(ss) if m == "np" else 3                 # L8-PMX: no checkpoint read between steps 5,000 and 31,000
-    ax.plot(xs[:solid], ys[:solid], color=COL[m], lw=2, zorder=3)
-    ax.plot(xs[solid - 1:], ys[solid - 1:], color=COL[m], lw=1.5, ls=(0, (3, 2)), zorder=3)
+    ax.plot(xs, ys, color=COL[m], lw=2, zorder=3)
     ax.plot(xs, ys, "o", color=COL[m], ms=8, mec="white", mew=2, zorder=4, label=NAMES[m])
     s = ss[-1]
     ax.annotate(f"{RD[m][s][0]:.3f}", (s / 1e3, RD[m][s][0]), xytext=(-8, 6 if m == "pmx" else -14), textcoords="offset points",
@@ -99,7 +98,7 @@ for m in ("np", "pmx"):
     ax.plot(xs, ys, color=COL[m], lw=1.5, zorder=3)
     ax.plot(xs, ys, "o", color=COL[m], ms=8, mec="white", mew=2, zorder=4, label=NAMES[m])
     for s, x, y in zip(ss, xs, ys):
-        off = (7, -4) if m == "np" else ((6, -13) if s == 5000 else (-7, 5))
+        off = (7, -4) if m == "np" else {5000: (6, -13), 25500: (2, -16)}.get(s, (-7, 5))
         ax.annotate(f"{s:,}", (x, y), xytext=off, ha="right" if off[0] < 0 else "left",
                     textcoords="offset points", color=INK, fontsize=8)
 ax.set_xscale("log"); ax.set_yscale("log"); ax.set_ylim(1e-4, 2); style(ax)
