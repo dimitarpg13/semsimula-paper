@@ -5,13 +5,17 @@
 ## 5.1 The idea
 
 Well $k$'s weight at the token state $h$ is Gaussian in the distance,
+
 $$
 g_k = w_k \exp\left(-\tfrac{1}{2} q_k\right),
 $$
+
 with $q_k$ the squared distance of $h$ from the well's centre in the well's own precision ([file 3, §3.2](03_The_Mode_Solve_in_the_Layer_Step.md)). In 384 dimensions these distances are large and spread out, so a token is weighed mostly by the few wells whose basin holds it. The Gram matrix inherits the structure. In blocks of the factor's columns,
+
 $$
 M = G^{\top} G, \qquad M_{jk} = \sqrt{g_j g_k} B_j^{\top} B_k \in \mathbb{R}^{r \times r},
 $$
+
 every block that involves a weak well, on the diagonal or off it, is scaled by that well's small $\sqrt{g}$. The eigenvalues of $M$, the stiffnesses, are then those of the strong wells' block up to corrections of the size of the weak wells' weights, and the weak wells' modes are soft. Solving only the strong block and leaving the rest to the explicit kick is exact in the limit and stable as long as the rest stays under the kick's wall, $\omega \Delta t = 2$.
 
 ## 5.2 The algorithm

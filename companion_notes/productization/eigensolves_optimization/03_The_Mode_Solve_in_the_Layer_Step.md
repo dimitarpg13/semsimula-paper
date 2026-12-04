@@ -28,13 +28,17 @@ In the code ([`model_parf_multixi.py`](../../../notebooks/conservative_arch/parf
 ## 3.2 The curvature factor G
 
 The well bank is a mixture of anisotropic Gaussians. Well $k$ has a centre $\mu_k$, a diagonal precision $a_k$, a factor $B_k \in \mathbb{R}^{d \times r}$ and a weight $w_k$, all generated per token from the concatenated context (§3.7 of this file). Its precision is $\mathrm{diag}(a_k) + B_k B_k^{\top}$, and its weight at the token state $h$ is
+
 $$
 g_k = w_k \exp\left(-\tfrac{1}{2} q_k\right), \qquad q_k = (h - \mu_k)^{\top} \mathrm{diag}(a_k) (h - \mu_k) + \lVert B_k^{\top} (h - \mu_k) \rVert^{2}.
 $$
+
 `harmonic_terms_lowrank` ([`model_aniso_gaussian_vtheta.py`](../../../notebooks/conservative_arch/parf/model_aniso_gaussian_vtheta.py), line 357) splits the frozen force at $h$ into a diagonal spring and a low-rank part with the operator
+
 $$
 L = G G^{\top}, \qquad G = \left[ \sqrt{g_1} B_1, \dots, \sqrt{g_K} B_K \right] \in \mathbb{R}^{d \times P}.
 $$
+
 Column $k r + j$ of $G$ is column $j$ of well $k$'s factor scaled by $\sqrt{g_k}$ (the reshape at the end of the function, `Gk.movedim(-3, -2).reshape(..., d, K * rank)`). The low-rank force at a point $h'$ near $h$ is $f_L(h') = s_L - L h'$ with $s_L = G \mu_G$, where $\mu_G \in \mathbb{R}^{P}$ (returned as `Gmu`) holds, for each well $k$, the entries of $B_k^{\top} \mu_k$ scaled by $\sqrt{g_k}$. The model never forms the $d \times d$ operator: every product with $L$ is two thin products, $G (G^{\top} x)$ (`_lowrank_matvec`, line 2263).
 
 PyTorch: `proj_wells` (an `einsum`, `'...kd,...kdr->...kr'`) for $B_k^{\top}(h - \mu_k)$, elementwise `exp`, `mul` and `sum` for $g_k$ and the diagonal spring, and a view plus one copy for the reshape of $G$. One detail matters for gradients: $\sqrt{g_k}$ is computed as $\sqrt{w_k} \exp(-q_k / 4)$, not as `g.sqrt()`, because a well far from $h$ underflows to $g_k = 0$, where the derivative of the square root is infinite and autograd would form $\infty \times 0$. All of this is float32, under autograd, with $8{,}192 \times 8 \times 384$ elements per tensor: memory-bound elementwise work, about 81 ms per micro-batch in the accounting of [file 2](02_Where_the_Training_Step_Goes.md).
@@ -42,9 +46,11 @@ PyTorch: `proj_wells` (an `einsum`, `'...kd,...kdr->...kr'`) for $B_k^{\top}(h -
 ## 3.3 The solve: lowrank_modes and _gram_eigh
 
 `lowrank_modes` ([`cfc_baoab.py`](../../../notebooks/conservative_arch/parf/cfc_baoab.py), line 476) returns the eigenvectors $u_i$ and eigenvalues $\kappa_i$ of $L$, the 16 largest. With the `'gram'` driver it calls `_gram_eigh` (line 401), which works on the $P \times P$ Gram matrix instead of the $d \times P$ factor. The nonzero eigenvalues of $L = G G^{\top}$ and of $M = G^{\top} G$ coincide, and if $v_i$ is an eigenvector of $M$ with eigenvalue $\lambda_i$, then
+
 $$
 u_i = \frac{G v_i}{\sqrt{\lambda_i}}
 $$
+
 is the unit eigenvector of $L$ with the same eigenvalue. The steps, each with what PyTorch does:
 
 ```mermaid
@@ -89,13 +95,17 @@ sequenceDiagram
 ## 3.4 The oscillator coefficients
 
 With the modes in hand, each retained mode $i$ follows, over the half step $\tau$, the forced damped oscillator
+
 $$
 \ddot{z} + \gamma \dot{z} + \omega_i^{2} z = \alpha_i, \qquad \omega_i^{2} = \kappa_i / m,
 $$
+
 with $z(0) = 0$ (coordinates relative to the substep's start), $\dot{z}(0)$ the mode's velocity and $\alpha_i$ the mode's component of the frozen low-rank force divided by the mass. Its exact solution is linear in the two inputs, $z(\tau) = E_{12} \dot{z}(0) + Q \alpha_i$ and $\dot{z}(\tau) = E_{22} \dot{z}(0) + P \alpha_i$, and `damped_mode_coefficients` (line 712) evaluates the four coefficients per mode, in float64, for every damping regime: under-damped (cosine and sine of the damped frequency), over-damped (hyperbolic functions) and the limit $\omega_i \to 0$, without dividing by a vanishing $\omega_i^{2}$. The position response to the forcing, $Q = (1 - E_{11}) / \omega_i^{2}$, cancels catastrophically when $\omega_i \tau$ is small, so there it is summed from its Taylor recurrence in time,
+
 $$
 T_{n+2} = -\frac{\gamma \tau (n+1) T_{n+1} + \omega_i^{2} \tau^{2} T_n}{(n+2)(n+1)}, \qquad T_1 = 0, \quad T_2 = \tau^{2}/2,
 $$
+
 with 40 terms.
 
 PyTorch: the recurrence is a Python `for` loop of 40 iterations, each a handful of elementwise float64 kernels (`mul`, `add`, `div`, `neg`) on a tensor of $8{,}192 \times 16$ elements, 1 MB. In training both switches that would shorten it are off (`SERIES_TERMS_AUTO = False`, `SERIES_ONLY_WHERE_USED = False`), so all 40 terms are computed for every mode, and `torch.where` then discards them wherever the closed form is used. The coefficients are evaluated twice per layer step (once per A substep). And they are **in the autograd graph**: $\omega_i^{2} = \kappa_i / m$, and the mass $m$ is learned (`compute_mass`, [`model_parf.py`](../../../notebooks/conservative_arch/parf/model_parf.py) line 1043: a global mass or a softplus of the token's log-frequency surprisal with learned parameters), so the backward pass runs the derivative of every term with respect to $m$. The result is 14,939 kernels per micro-batch, 74% of all kernels the step launches, each moving about a megabyte: launch-bound work, about 60 ms per micro-batch at a floor of 4 µs per kernel.
@@ -118,9 +128,11 @@ v_new = v + lift_modes(U, wz_new - wz)
 ## 3.6 How the kick and the O-step stay consistent with the flow
 
 The split is exact only if the force the A substeps integrate is removed from the kick, and only that force. The kick at the midpoint subtracts the projection of the low-rank force on the retained modes (line 2177),
+
 $$
 f_{\mathrm{kick}} = f_{\theta}(h_{\mathrm{mid}}) - U U^{\top} f_L(h_{\mathrm{mid}}),
 $$
+
 so the 16 soft modes that were not retained stay in the explicit kick, where they are stable only while their $\omega \Delta t$ stays under 2 (the stability wall of an explicit step). Friction: the O-step applies $e^{-\gamma \Delta t}$ to the whole velocity (`ou_step`, line 1131), and since the A substeps already integrate friction on the span of $U$, the code undoes the O-step there (line 2195): `v_mid + lift_modes(lr_U, proj_modes(lr_U, _v_pre_o - v_mid))`. Both lines need $U$ itself, not only functions of $L$, which matters for route 3 ([file 6](06_Route_3_The_Flow_Without_Eigenvectors.md)).
 
 ## 3.7 The well generator, for scale

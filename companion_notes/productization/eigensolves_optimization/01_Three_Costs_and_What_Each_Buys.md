@@ -11,9 +11,11 @@ The GPU is not idle: during training it runs a kernel 94 to 100% of the time at 
 The well bank (the well generator, the curvature factor, the mode solve, the oscillator coefficients, the exact substeps and the forces) is 78% of it. The parts a transformer also has are 6%.
 
 **How the speed-ups below are computed.** If a lever removes a fraction $f$ of the step's time, or makes that fraction $s$ times faster, the step becomes
+
 $$
 S = \frac{1}{1 - f + f / s}
 $$
+
 times faster (Amdahl's law). The fractions are taken from the budget, with the range that the unmeasured SVD cost gives (10 to 30 ms per call).
 
 ## 1.2 (a) Float64 arithmetic

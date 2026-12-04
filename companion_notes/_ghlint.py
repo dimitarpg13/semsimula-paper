@@ -95,16 +95,33 @@ def lint(path):
         if in_fence:
             continue
         stripped = l.strip()
+        # R32 a tab or control character outside a fenced code block (cheatsheet §32, 2026-12-04): a non-raw
+        # script string turned the backslash of \times into a tab ("32 imes 32"), \frac into a form feed, ...
+        if re.search(r'[\x00-\x08\x09\x0b\x0c\x0e-\x1f]', l):
+            hits.append((i, 'R32', 'tab or control character outside a code fence (a script ate a backslash?)', l))
+        # R31 a one-line $$...$$ display glued to paragraph text (cheatsheet §31)
+        if (not in_display and stripped.startswith('$$') and stripped.endswith('$$') and stripped.count('$$') == 2
+                and len(stripped) > 4 and not _in_list_item(lines, i - 2)):
+            if (i >= 2 and lines[i - 2].strip() != '') or (i < len(lines) and lines[i].strip() != ''):
+                hits.append((i, 'R31', 'one-line $$ display glued to paragraph text: blank line before and after', l))
         if stripped.startswith('$$') and stripped.count('$$') == 1:
             # R30 a display block glued to a list item's text (no blank line before or after):
             # the $$ lines become lazy continuation lines of the bullet and render as raw LaTeX
+            # R31 the same outside lists (cheatsheet §31, 2026-12-04): the $$ lines join the paragraph and the
+            # Markdown pass runs over the formula with the text around it
             if not in_display:
                 open_in_list = _in_list_item(lines, i - 2)
-                if open_in_list and i >= 2 and lines[i - 2].strip() != '':
-                    hits.append((i, 'R30', 'display $$ block glued to a list item: no blank line before', l))
+                if i >= 2 and lines[i - 2].strip() != '':
+                    if open_in_list:
+                        hits.append((i, 'R30', 'display $$ block glued to a list item: no blank line before', l))
+                    else:
+                        hits.append((i, 'R31', 'display $$ block glued to paragraph text: no blank line before', l))
             else:
-                if open_in_list and i < len(lines) and lines[i].strip() != '':
-                    hits.append((i, 'R30', 'display $$ block glued to a list item: no blank line after', l))
+                if i < len(lines) and lines[i].strip() != '':
+                    if open_in_list:
+                        hits.append((i, 'R30', 'display $$ block glued to a list item: no blank line after', l))
+                    else:
+                        hits.append((i, 'R31', 'display $$ block glued to paragraph text: no blank line after', l))
             in_display = not in_display
             continue
 

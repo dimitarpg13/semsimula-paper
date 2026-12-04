@@ -698,7 +698,37 @@ $$
   positive when the pair attracts.
 ```
 
-**Rule:** inside a list item, always put a blank line before the opening `$$` and after the closing `$$`, and indent the text that continues the item to the item's content column (two spaces for `- `). Outside lists the blank lines are not confirmed to be required, but they cost nothing and are the robust default. `_ghlint.py` reports violations inside list items as **R30**.
+**Rule:** inside a list item, always put a blank line before the opening `$$` and after the closing `$$`, and indent the text that continues the item to the item's content column (two spaces for `- `). Outside lists the blank lines are required as well (§31). `_ghlint.py` reports violations inside list items as **R30**.
+
+## 31. A `$$...$$` block glued to paragraph text — set it off with blank lines everywhere
+
+Observed 2026-12-04 in `productization/eigensolves_optimization/02_Where_the_Training_Step_Goes.md` §2.2. A display block written between two lines of a paragraph, with no blank line before the opening `$$` or after the closing one, rendered as raw LaTeX in the middle of the paragraph: `$$ t = \max\left( \frac{F}{R}, \frac{b}{W}, t_{0} \right), $$` appeared verbatim. Without the blank lines the `$$` lines are part of the paragraph, so GitHub's Markdown pass runs over the formula together with the text around it. Here the subscript `t_{0}` in the display and `$t_0 = 4$` in the next line gave two underscores in one paragraph, and the parser paired them as an italic span before KaTeX saw the math (the mechanism of §5 and §12, across lines). A glued block renders only as long as nothing in the joined paragraph trips the Markdown pass, which is why the failure is intermittent.
+
+```markdown
+<!-- Broken: the $$ lines join the paragraph; t_{0} pairs with the _ in $t_0$ -->
+Each kernel's time is the largest of three bounds,
+$$
+t = \max\left( \frac{F}{R}, \frac{b}{W}, t_{0} \right),
+$$
+with $t_0 = 4$ µs a floor per kernel.
+
+<!-- Safe: blank line before and after -->
+Each kernel's time is the largest of three bounds,
+
+$$
+t = \max\left( \frac{F}{R}, \frac{b}{W}, t_{0} \right),
+$$
+
+with $t_0 = 4$ µs a floor per kernel.
+```
+
+**Rule:** always put a blank line before the opening `$$` and after the closing `$$`, inside lists (§30) and outside them, for multi-line blocks and for one-line `$$...$$` displays alike. The sentence may run on after the block; starting the next line with a lowercase "with" or "so" is fine. `_ghlint.py` reports violations outside list items as **R31**.
+
+## 32. A tab or control character in the text — a script ate a backslash
+
+Observed 2026-12-04 in `productization/eigensolves_optimization/README.md`: `$32 \times 32$` rendered as "32 imes 32". The line had been written from a Python string that was not raw, so `\t` in `\times` became a tab character. The same happens to `\f` (`\frac`, `\forall`), `\b` (`\beta`, `\bar`), `\r` (`\rho`, `\right`), `\a` (`\alpha`) and `\v` (`\vec`), each turning into an invisible control character.
+
+**Rule:** write Markdown from a script only through raw strings (`r"..."`) or with every backslash doubled, and never leave a tab or control character outside a fenced code block. `_ghlint.py` reports them as **R32**.
 
 ---
 
@@ -1152,6 +1182,8 @@ failure inside that span, not a delimiter-pairing problem.
 | `\\[Npt]` row spacing in a matrix/array | stray `[Npt]` text leaks into a cell; row break lost | use plain `\\` for row breaks, drop the bracketed argument |
 | `\\` row break in a **multiline** `$$` matrix | KaTeX fails; raw `\begin{pmatrix}...` dumps as large bold text | collapse the display to one source line and write every row break as `\cr` |
 | `$$...$$` block directly under a bullet's text, no blank lines around it | raw LaTeX shows inside the bullet | blank line before the opening `$$` and after the closing one; indent the continuation two spaces (§30) |
+| `$$...$$` block glued to paragraph text, no blank lines around it | raw LaTeX in the paragraph, often only when an underscore pairs across it | blank line before the opening `$$` and after the closing one, everywhere (§31) |
+| tab or control character from a non-raw script string (`\t` in `\times`, `\f` in `\frac`) | "32 imes 32", missing commands | write Markdown through raw strings; no tab or control character outside code fences (§32) |
 
 ### Mermaid (Part II)
 

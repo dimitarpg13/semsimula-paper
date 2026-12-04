@@ -5,13 +5,17 @@
 ## 4.1 The idea
 
 The conservative models are built to move each token along a smooth trajectory, and the eight layer steps are eight steps of that trajectory. If the token moves little from one layer to the next, so does its curvature: $M_{\ell+1} = M_{\ell} + \delta M$ with $\delta M$ small, in the same 32 coordinates (column $k r + j$ of $G$ is always the factor column $j$ of well slot $k$). First-order perturbation theory then gives the new eigenpairs from the old ones,
+
 $$
 \lambda_i' = \lambda_i + v_i^{\top} \delta M v_i, \qquad v_i' = v_i + \sum_{j \neq i} \frac{v_j^{\top} \delta M v_i}{\lambda_i - \lambda_j} v_j,
 $$
+
 valid while $\lVert \delta M \rVert$ is small against the gaps $\lvert \lambda_i - \lambda_j \rvert$. A refinement step does the same without forming the sum, and squares the error instead of leaving it first order: the Ogita–Aishima step already in the repository (`_oa_refine` in [`debug/solve_precision.py`](../../../notebooks/conservative_arch/scaleup/debug/solve_precision.py), defined in [Mode_Solves_Without_Float64.md §3](../Mode_Solves_Without_Float64.md)). Given an approximate basis $V$ and $M$, with $N = I - V^{\top} V$ and $S = V^{\top} M V$, it sets the eigenvalues to $S_{ii} / (1 - N_{ii})$ and corrects $V \leftarrow V (I + E)$, where
+
 $$
 E_{ij} = \frac{S_{ij} + \lambda_j N_{ij}}{\lambda_j - \lambda_i}
 $$
+
 for pairs whose eigenvalues are farther apart than a threshold $\delta$, and $E_{ij} = N_{ij} / 2$ inside a cluster. The threshold is $\delta = 2 \left( \lVert S - \mathrm{diag}(\lambda) \rVert + \lVert M \rVert \lVert N \rVert \right)$.
 
 **The scheme.** Layer 0: the exact solve, as now. Layers 1 to 7: one or two refinement steps from the previous layer's basis, then the eigenvectors of $L$ from those of $M$ as now ([file 3, §3.3](03_The_Mode_Solve_in_the_Layer_Step.md)).
@@ -28,6 +32,7 @@ On the SR2-NP-L8 best checkpoint, 16 validation windows, every token at every la
 - **end to end**: the model with the warm start in place of the solve at layers 1 to 7, against the trained solve on the same tokens.
 
 The drift is the Frobenius norm of the change, relative to the new matrix:
+
 $$
 \frac{\lVert M_{\ell} - M_{\ell-1} \rVert_F}{\lVert M_{\ell} \rVert_F}.
 $$

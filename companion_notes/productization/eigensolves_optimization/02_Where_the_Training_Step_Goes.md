@@ -22,9 +22,11 @@ SR2-NP-L8-2B trains at 2.42 s per optimizer step on an A100 80 GB, evaluations a
 **Scaling to the training batch.** A micro-batch is 16 windows. Every activation scales with the number of windows, and the parameter reads do not, so the counts at one window are scaled by 16, the parameter bytes by 1. The kernel count does not scale.
 
 **The roofline estimate.** Each kernel's time on the A100 is taken as the largest of three bounds,
+
 $$
 t = \max\left( \frac{F}{R}, \frac{b}{W}, t_{0} \right),
 $$
+
 with $F$ its FLOPs, $b$ its bytes, $R$ the rate of its kind of arithmetic, $W$ the memory bandwidth and $t_0 = 4$ µs a floor per kernel for its launch and tail (NVIDIA's CUDA Graphs article measures 3.8 µs per kernel for a 2.9 µs kernel launched back to back). The A100 80 GB SXM4 datasheet gives 2,039 GB/s, 156 TFLOPS for TF32 on the tensor cores (the notebook enables TF32 for every float32 matrix product) and 19.5 TFLOPS for float64 on the tensor cores. The estimate assumes three quarters of the bandwidth ($W = 1.53$ TB/s), half the TF32 peak ($R = 78$ TFLOPS for float32 products) and three quarters of the float64 peak ($R = 14.6$ TFLOPS). The float64 SVD has no measurement of its own (see §2.4), so it enters as 10, 20 or 30 ms per call at 8,192 tokens, and the totals are given for all three.
 
 **Why this way.** Counting on the CPU gives the exact work at the exact shapes, without taking the A100 away from the 2B run; the roofline turns work into time under stated assumptions, so the estimate can be checked against the measured step (§2.4) and replaced by the GPU profile (§2.5) where they disagree.

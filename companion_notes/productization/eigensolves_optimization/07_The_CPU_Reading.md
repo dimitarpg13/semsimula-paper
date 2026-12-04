@@ -20,15 +20,19 @@
 ## 7.2 The readings
 
 **Reading 1, stiffness.** For every token at every layer, the eigenvalues $\lambda_i$ of $M = G^{\top} G$ (float64, `torch.linalg.eigh`, LAPACK on the CPU) and the token's mass $m$ give each mode's phase per layer step,
+
 $$
 \omega_i \Delta t = \sqrt{\lambda_i / m} \Delta t, \qquad \Delta t = 1.
 $$
+
 Counted: the modes above 0.25, 0.5, 1 and 2, and the largest $\omega \Delta t$ of each token. Why: an explicit step is unstable above $\omega \Delta t = 2$ and inaccurate well before; the count says how many modes need the exact flow, against the 16 the solve keeps.
 
 **Reading 2, the dominant wells.** Well $k$'s share of the curvature is the sum of the squared entries of its four columns of $G$,
+
 $$
 t_k = g_k \lVert B_k \rVert_F^{2}, \qquad \sum_k t_k = \mathrm{tr}(M),
 $$
+
 and the wells are ranked by it per token. For $m = 1$ to 4: the largest $\omega \Delta t$ of the remaining wells' factor $G_R$ (largest eigenvalue of $G_R^{\top} G_R$), which the explicit kick would have to carry, and the error of the strongest wells' own eigenvalues against the exact largest $4m$ (relative to the largest eigenvalue). Why: route 2 solves only the strongest wells and leaves the rest to the kick ([file 5](05_Route_2_Dominant_Wells.md)).
 
 **Reading 3, layer-to-layer continuity.** From the previous layer's $M$ and eigenbasis: the drift of $M$, the rotation of its four stiffest eigenvectors, and the error of one and two Ogita–Aishima refinement steps against the exact eigenbasis ([file 4](04_Route_1_Warm_Start_Along_the_Flow.md), with the definitions and the table).

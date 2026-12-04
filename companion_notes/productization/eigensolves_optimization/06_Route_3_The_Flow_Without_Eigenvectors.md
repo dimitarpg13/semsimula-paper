@@ -5,34 +5,45 @@
 ## 6.1 The idea
 
 Over a half step $\tau$ the A substep integrates, from the token's state $h$ and velocity $v$, the frozen low-rank force and its friction:
+
 $$
 \ddot{x} = a - \gamma \dot{x} - \frac{L}{m} x, \qquad x(0) = 0, \quad \dot{x}(0) = v, \qquad L = G G^{\top},
 $$
+
 with $x$ the displacement from $h$ and $a = f_L(h) / m$ the frozen force per unit mass. The solution is linear in $v$ and $a$, $x(\tau) = E_{12}(L/m) v + Q(L/m) a$, where $E_{12}$ and $Q$ are the same coefficient functions `damped_mode_coefficients` evaluates per mode, now applied to the operator. Both are entire functions of $L/m$: the propagator of a linear differential equation with constant coefficients is a convergent power series in its coefficient matrix. The eigendecomposition is one way to apply them: diagonalise $L$, apply the scalar function to each eigenvalue, transform back. It is not the only way. Nothing in the substep needs the modes themselves; it needs $x(\tau)$ and $\dot{x}(\tau)$.
 
 ## 6.2 The algorithm
 
 Write the solution as its Taylor series in time, $x(\tau) = \sum_{n \ge 0} T_n$ with $T_n$ the term of order $n$ in $\tau$. Inserting it into the equation gives the recurrence
+
 $$
 T_{n+2} = \frac{a \tau^{2} \delta_{n0} - \gamma \tau (n+1) T_{n+1} - \tau^{2} (L/m) T_n}{(n+2)(n+1)}, \qquad T_0 = 0, \quad T_1 = \tau v,
 $$
+
 the vector form of the recurrence the code already sums elementwise for $Q$ ([file 3, §3.4](03_The_Mode_Solve_in_the_Layer_Step.md)). The velocity is $\dot{x}(\tau) = \sum_n n T_n / \tau$.
 
 **Keeping it in 32 dimensions.** $L$ applied to anything lands in the column space of $G$, so every term is a combination of $v$, $a$ and the columns of $G$:
+
 $$
 T_n = \alpha_n v + \beta_n a + G c_n, \qquad c_n \in \mathbb{R}^{P}.
 $$
+
 Since $L T_n = G \left( \alpha_n G^{\top} v + \beta_n G^{\top} a + M c_n \right)$ with $M = G^{\top} G$, the recurrence splits into two scalar recurrences and one in $\mathbb{R}^{32}$:
+
 $$
 \alpha_{n+2} = -\frac{\gamma \tau (n+1) \alpha_{n+1}}{(n+2)(n+1)}, \qquad \beta_{n+2} = \frac{\tau^{2} \delta_{n0} - \gamma \tau (n+1) \beta_{n+1}}{(n+2)(n+1)},
 $$
+
 $$
 c_{n+2} = -\frac{\gamma \tau (n+1) c_{n+1} + (\tau^{2} / m) \left( \alpha_n s_v + \beta_n s_a + M c_n \right)}{(n+2)(n+1)},
 $$
+
 with $s_v = G^{\top} v$ and $s_a = G^{\top} a$, and the start values $\alpha_1 = \tau$, all others of order 0 and 1 zero. The scalars $\alpha_n$ and $\beta_n$ are the series of the damped free particle; they are the same for every token (up to the mass) and could be replaced by their closed forms. Summing,
+
 $$
 x(\tau) = A v + B a + G C, \qquad \dot{x}(\tau) = A' v + B' a + G C',
 $$
+
 with $A = \sum_n \alpha_n$, $A' = \sum_n n \alpha_n / \tau$ and likewise for $B$, $B'$, $C$ and $C'$.
 
 **Per token and substep** this costs two projections on $G$ ($s_v$, $s_a$: $d \times P$ each), one $P \times P$ matrix-vector product per term, and two lifts by $G$ at the end. At $P = 32$ and 20 terms, about 70,000 floating-point operations against the roughly $10^{6}$ of an iterative $32 \times 32$ decomposition, and all of it in float32: $M$ is formed and multiplied, never inverted or decomposed, so forming it does not square any condition number that matters.
