@@ -365,6 +365,7 @@
 
 ## Training: gradients, memory, tuning
 
+- [Training_Step_Optimization_Roadmap](productization/Training_Step_Optimization_Roadmap.md): making the eight-layer training step cheaper in time and memory: the levers in order, the evaluation-memory drain (checked bit-identical) and route 3 in the model
 - [Gradient_Spikes_as_Routing_Conjunctions](Gradient_Spikes_as_Routing_Conjunctions.md): gradient spikes are coincidences of a microbatch and a routing draw, not structural defects
 - [Resonance_Hypothesis_for_Gradient_Spikes_in_the_LowRank_Kick](Resonance_Hypothesis_for_Gradient_Spikes_in_the_LowRank_Kick.md): a resonance hypothesis for gradient spikes (falsified 2026-09-13)
 - [Gradient_Starvation_Investigation](Gradient_Starvation_Investigation.md): gradient starvation across the ladder: the investigation and the gradient paths it opened
