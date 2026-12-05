@@ -11,6 +11,8 @@
 - **On the G4** ([file 8](08_The_GPU_Reading.md)). The solve's Gram matrices and float64 SVDs take 65% of a micro-batch's forward and backward pass, 1.07 of 1.65 s, 133 ms per layer call against the budget's 10 to 30 ms on the A100. Route 3 is 6.9 times faster than the current solve and substeps and would save 1.94 s per optimizer step, about half the step; route 2 with layer 0 exact 1.36 s. The A100 is not measured; one timing on both cards puts its float64 cost at about a seventh of the G4's, so there the budget's 23% and about 1.33 times should hold.
 - **Next.** The same two cells, `ER.gpu_profile(model)` and `ER.gpu_route_timing(model)`, at the start of the next SR2-NP-L8-2B session on an A100. Route 3 is now in the model behind a switch, off by default and checked on the CPU; its GPU timing and a twin arm follow ([Training_Step_Optimization_Roadmap.md](../Training_Step_Optimization_Roadmap.md), §4).
 
+Route 3 as implemented is designed and documented in [route3_design/](../route3_design/README.md).
+
 ## Files
 
 | file | what it answers |
