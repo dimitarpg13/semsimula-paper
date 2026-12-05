@@ -72,7 +72,7 @@ from cfc_baoab import (  # noqa: E402
     lowrank_cfc_substep, lowrank_damped_substep, lowrank_overdamped_substep,
     lowrank_iso_overdamped_substep,
     indefinite_lowrank_modes, indefinite_lowrank_modes_split, indefinite_lowrank_modes_chol,
-    lowrank_iso_damped_substep, series_terms_for, proj_modes, lift_modes,
+    lowrank_iso_damped_substep, lowrank_series_damped_substep, series_terms_for, proj_modes, lift_modes,
     lowrank_modes,
     ou_step,
 )
@@ -244,6 +244,26 @@ class MultiXiPARFConfig(SparsePARFConfig):
     # span(U) only. Needs integrator='baoab_cfc_lowrank' and a constant scalar
     # gamma. Off by default: bit-identical to the split scheme.
     lowrank_damped_flow: bool = False
+    # Route 3 (companion_notes/productization/eigensolves_optimization/, files 6 to 8,
+    # 2026-12-05): SR2's exact damped flow WITHOUT the modes. The A substeps sum
+    # the flow of the whole low-rank part L = G G^T as a Taylor series in time in
+    # the P-dimensional factor space (cfc_baoab.lowrank_series_damped_substep), so
+    # the per-token SVD, its float64 work and its host synchronisations go away.
+    # The scheme changes with it: all P modes are exact (not the
+    # lowrank_max_modes stiffest), the kick subtracts the whole low-rank force,
+    # and friction is exact on all of R^d inside the flow, with no O-step (PMX's
+    # arrangement). A new integrator, so a new arm. Needs lowrank_damped_flow,
+    # fixed_gamma and langevin_T = 0; not with PMX, FO-b or per-mode damping.
+    # lowrank_series_terms terms per piece, lowrank_series_pieces pieces per half
+    # step. False = off (bit-identical).
+    lowrank_series_flow: bool = False
+    lowrank_series_terms: int = 20
+    lowrank_series_pieces: int = 1
+    # With lowrank_series_flow: keep the operator G G^T live inside the flow, so
+    # the backward pass differentiates the flow with respect to the bank (the
+    # current scheme detaches its stiff modes; the series makes this cheap).
+    # False = the operator detached, as the modes are (the CPU prototype).
+    lowrank_series_live_operator: bool = False
     # Analytic V_phi force (2026-10-18; Eliminating_the_Autograd_Dependency_in_VPhi.md):
     # f_phi = -grad_h U_pair in closed form instead of torch.autograd.grad, so no
     # forward pass needs an autograd graph (no_grad inference) and training needs
@@ -667,6 +687,11 @@ class MultiXiPARFLM(SparsePARFLM):
         # getattr, not cfg.pair_potential: a checkpoint or notebook built
         # against an older config still loads and still takes the sparse
         # path, which is the whole point of the default.
+
+        # Route 3: per layer, the series' relative tail of the last training forward (0-d device tensors, read
+        # by the training loop at its logging step). A plain dict, not a buffer, so the state_dict is unchanged.
+        self.series_tail = {}
+
         # ── Learned damping ratio zeta(h) of the stiff modes (2026-10-20) ──
         self.damping_head = None
         if getattr(cfg, "learned_damping_ratio", False):
@@ -856,6 +881,18 @@ class MultiXiPARFLM(SparsePARFLM):
             raise ValueError("lowrank_damped_flow (SR2) needs integrator='baoab_cfc_lowrank'")
         if getattr(cfg, "lowrank_damped_flow", False) and getattr(cfg, "fixed_gamma", None) is None:
             raise ValueError("lowrank_damped_flow (SR2) needs a constant gamma (fixed_gamma)")
+        if getattr(cfg, "lowrank_series_flow", False):
+            _bad = [n for n, on in (
+                ("lowrank_damped_flow=False", not getattr(cfg, "lowrank_damped_flow", False)),
+                ("fixed_gamma=None", getattr(cfg, "fixed_gamma", None) is None),
+                ("langevin_T != 0", getattr(cfg, "langevin_T", 0.0) != 0.0),
+                ("poisson_wells_exact", getattr(cfg, "poisson_wells_exact", False)),
+                ("first_order_overdamped", getattr(cfg, "first_order_overdamped", False)),
+                ("stiff_mode_damping_ratio", getattr(cfg, "stiff_mode_damping_ratio", None) is not None),
+                ("learned_damping_ratio", getattr(cfg, "learned_damping_ratio", False))) if on]
+            if _bad:
+                raise ValueError("lowrank_series_flow (route 3) needs SR2's damped flow with a constant gamma at "
+                                 f"T = 0, without PMX, FO-b or per-mode damping; got {', '.join(_bad)}")
         if getattr(cfg, "poisson_wells_exact", False):
             if not getattr(cfg, "poisson_modes", 0):
                 raise ValueError("poisson_wells_exact (PMX) needs poisson_modes > 0")
@@ -2009,6 +2046,12 @@ class MultiXiPARFLM(SparsePARFLM):
         k_diag = s_lin = None
         lr_U = lr_kappa = lr_sL = lr_G = None
         pmx = use_lowrank and getattr(cfg, "poisson_wells_exact", False)
+        series = use_lowrank and getattr(cfg, "lowrank_series_flow", False)
+        if series:
+            _ser = dict(n_terms=int(getattr(cfg, "lowrank_series_terms", 20)),
+                        pieces=int(getattr(cfg, "lowrank_series_pieces", 1)),
+                        live_operator=bool(getattr(cfg, "lowrank_series_live_operator", False)))
+            _gam = float(cfg.fixed_gamma)
         if use_cfc or use_lowrank:
             if use_lowrank and not hasattr(self.V_theta, "harmonic_terms_lowrank"):
                 raise RuntimeError(
@@ -2081,6 +2124,11 @@ class MultiXiPARFLM(SparsePARFLM):
                     Hdh = pm_alpha * dh - (pm_dW.unsqueeze(-1) * pm_r
                                            * (pm_r * dh.unsqueeze(-2)).sum(-1, keepdim=True)).sum(-2)
                     return (pm_F0 - Hdh).to(hh.dtype)
+            elif series:
+                # route 3: no modes; the factor-space operator M = G^T G (detached, as the modes are, unless
+                # lowrank_series_live_operator) serves both A substeps
+                _Gd = lr_G if _ser["live_operator"] else lr_G.detach()
+                lr_M = _Gd.transpose(-1, -2) @ _Gd
             else:
                 lr_U, lr_kappa = lowrank_modes(
                     lr_G, max_modes=getattr(cfg, "lowrank_max_modes", None),
@@ -2111,6 +2159,10 @@ class MultiXiPARFLM(SparsePARFLM):
                     h_in, v, lr_U, lr_kappa, pm_alpha_s, _th_proj(f_L) + _pm_quad_force(h_in),
                     m_b, gamma, half, pm_nterms,
                 )
+            elif series:
+                _st1 = {} if (self.training and getattr(self, "_in_stack_forward", True)) else None
+                h_mid, v_mid = lowrank_series_damped_substep(
+                    h_in, v, lr_G, f_L, m_b, _gam, half, M=lr_M, stats=_st1, **_ser)
             elif getattr(cfg, "lowrank_damped_flow", False):
                 # SR3-crit: per-mode damping on span(U); None leaves the scalar gamma
                 _zeta = getattr(cfg, "stiff_mode_damping_ratio", None)
@@ -2173,6 +2225,9 @@ class MultiXiPARFLM(SparsePARFLM):
                 # the exact flow carries Vtheta's retained-mode force and the
                 # wells' quadratic in full; the soft modes stay in the kick
                 f_kick = f_kick - (_th_proj(f_L_mid) + _pm_quad_force(h_mid))
+            elif series:
+                # route 3: the flow carries the whole low-rank force
+                f_kick = f_kick - f_L_mid
             else:
                 f_L_mid = lift_modes(lr_U, proj_modes(lr_U, f_L_mid))
                 f_kick = f_kick - f_L_mid
@@ -2182,14 +2237,14 @@ class MultiXiPARFLM(SparsePARFLM):
 
         # ── O: exact friction, optionally FDT-thermostatted ──
         _v_pre_o = v_mid
-        if not pmx:     # PMX: friction is inside the exact flow on all of R^d
+        if not (pmx or series):     # PMX, route 3: friction is inside the exact flow on all of R^d
             v_mid = ou_step(
                 v_mid, gamma, dt, m=m_b,
                 T=getattr(cfg, "langevin_T", 0.0),
                 training=self.training,
                 noise_eval=getattr(cfg, "langevin_noise_eval", False),
             )
-        if use_lowrank and getattr(cfg, "lowrank_damped_flow", False) and not pmx:
+        if use_lowrank and getattr(cfg, "lowrank_damped_flow", False) and not (pmx or series):
             # SR2: span(U) gets its friction inside the exact damped flow of
             # the A substeps, so undo the O-step there (complement unchanged).
             v_mid = v_mid + lift_modes(lr_U, proj_modes(lr_U, _v_pre_o - v_mid))
@@ -2202,6 +2257,12 @@ class MultiXiPARFLM(SparsePARFLM):
                     h_mid, v_mid, lr_U, lr_kappa, pm_alpha_s, _th_proj(f_L) + _pm_quad_force(h_mid),
                     m_b, gamma, half, pm_nterms,
                 )
+            elif series:
+                _st2 = {} if _st1 is not None else None
+                h_new, v_new = lowrank_series_damped_substep(
+                    h_mid, v_mid, lr_G, f_L, m_b, _gam, half, M=lr_M, stats=_st2, **_ser)
+                if _st1 is not None and "tail" in _st1 and "tail" in _st2:
+                    self.series_tail[int(layer_idx)] = torch.maximum(_st1["tail"], _st2["tail"])
             elif getattr(cfg, "lowrank_damped_flow", False):
                 h_new, v_new = lowrank_damped_substep(
                     h_mid, v_mid, lr_U, lr_kappa, f_L, m_b, gamma_U, half,

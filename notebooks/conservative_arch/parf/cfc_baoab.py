@@ -1125,6 +1125,92 @@ def lowrank_iso_damped_substep(
     return h_new, v_new
 
 
+def lowrank_series_damped_substep(
+    h: torch.Tensor,
+    v: torch.Tensor,
+    G: torch.Tensor,
+    f: torch.Tensor,
+    m: torch.Tensor,
+    gamma: float,
+    dt: float,
+    n_terms: int = 20,
+    pieces: int = 1,
+    M: Optional[torch.Tensor] = None,
+    live_operator: bool = False,
+    stats: Optional[dict] = None,
+) -> Tuple[torch.Tensor, torch.Tensor]:
+    """Exact flow over ``dt`` of  m x'' = f - G G^T (x - h) - gamma m x',  x(0) = h, x'(0) = v,
+
+    with friction on ALL of R^d, WITHOUT the modes of ``L = G G^T`` (route 3 of
+    companion_notes/productization/eigensolves_optimization/06_Route_3_The_Flow_Without_Eigenvectors.md).
+    The flow of a linear system with constant coefficients is an entire function of its operator, so it is summed
+    as a Taylor series in time. With ``a = f / m`` and the displacement ``x``, every term has the form
+    ``alpha_n v + beta_n a + G c_n``: the scalars alpha_n, beta_n are the damped free particle's series (Python
+    floats, the same for every token), and ``c_n`` lives in the P-dimensional factor space, where ``L`` acts as
+    ``M = G^T G``. One P x P matrix-vector product per term, no eigensolve, no float64, no host synchronisation.
+
+    ``G`` is detached (as the modes are in :func:`lowrank_modes`); the gradient reaches ``h``, ``v``, ``f`` and
+    ``m``. With ``live_operator`` the operator keeps its graph too, so the backward pass differentiates the flow
+    itself with respect to ``G`` (an ``M`` passed in must then be built from the live ``G``). With a dict as
+    ``stats``, ``stats['tail']`` is set to the largest ratio, over tokens, of the last term of the factor-space
+    series to its sum, in the last piece: a conservative estimate of the relative truncation error (the remainder
+    is about the next term, smaller by omega dt / (pieces * n_terms)). It is a 0-d device tensor, computed under
+    ``no_grad`` (no host synchronisation, nothing saved for the backward pass, so a checkpoint recompute that
+    skips it stays exact). ``f`` is the force at ``h``, as in :func:`lowrank_damped_substep`; ``gamma`` must be a Python float
+    (the constant friction of the SR2 arms), so that no device scalar is read on the host. ``M`` may be passed
+    when the caller has it (it depends on ``G`` only). The terms behave as ``(omega dt / pieces)^n / n!`` for the
+    stiffest mode: 20 terms reach float32 rounding up to ``omega dt / pieces`` of about 2 (checked against the
+    eigendecomposition on SR2-NP-L8, whose largest omega times the half step was 1.99); ``pieces > 1`` applies
+    the series that many times over ``dt / pieces``. The caller must apply no O-step: friction is inside this
+    flow on the whole space, and the whole of ``f``'s low-rank part is integrated here, so the kick must subtract
+    all of it.
+    """
+    Gd = (G if live_operator else G.detach()).to(h.dtype)
+    if M is None:
+        M = Gd.transpose(-1, -2) @ Gd
+    a = f / m
+    sv = torch.einsum('...dp,...d->...p', Gd, v)
+    sa = torch.einsum('...dp,...d->...p', Gd, a)
+    tau = dt / pieces
+    k2 = (tau * tau) / m                                       # (..., 1): broadcasts over the P factors
+    g = float(gamma)
+    # displacement and velocity at the start of each piece, as (coefficient of v, of a, factor-space vector)
+    xa, xb, xc = 0.0, 0.0, None
+    va, vb, vc = 1.0, 0.0, None
+    for _ in range(pieces):
+        al_m, al_n = xa, tau * va                              # T_0 = x, T_1 = tau * x'
+        be_m, be_n = xb, tau * vb
+        c_m = xc
+        c_n = None if vc is None else tau * vc
+        A, B = al_m + al_n, be_m + be_n                        # sums of T_n
+        Ad, Bd = al_n, be_n                                    # sums of n T_n (times tau)
+        C = c_m if c_n is None else (c_n if c_m is None else c_m + c_n)
+        Cd = c_n
+        for n in range(n_terms - 1):
+            den = (n + 2) * (n + 1)
+            al_new = -g * tau * (n + 1) * al_n / den
+            be_new = ((tau * tau) if n == 0 else 0.0) / den - g * tau * (n + 1) * be_n / den
+            src = al_m * sv + be_m * sa                       # L T_n = G (alpha_n G^T v + beta_n G^T a + M c_n)
+            if c_m is not None:
+                src = src + (M @ c_m.unsqueeze(-1)).squeeze(-1)
+            c_new = -k2 * src / den
+            if c_n is not None:
+                c_new = c_new - (g * tau * (n + 1) / den) * c_n
+            al_m, al_n, be_m, be_n, c_m, c_n = al_n, al_new, be_n, be_new, c_n, c_new
+            A, B = A + al_new, B + be_new
+            Ad, Bd = Ad + (n + 2) * al_new, Bd + (n + 2) * be_new
+            C = c_new if C is None else C + c_new
+            Cd = (n + 2) * c_new if Cd is None else Cd + (n + 2) * c_new
+        xa, xb, xc = A, B, C
+        va, vb, vc = Ad / tau, Bd / tau, Cd / tau
+    if stats is not None and c_n is not None:
+        with torch.no_grad():
+            stats['tail'] = (c_n.detach().norm(dim=-1) / C.detach().norm(dim=-1).clamp(min=1e-30)).max()
+    x = xa * v + xb * a + torch.einsum('...dp,...p->...d', Gd, xc)
+    v_new = va * v + vb * a + torch.einsum('...dp,...p->...d', Gd, vc)
+    return h + x, v_new
+
+
 # ---------------------------------------------------------------------------
 # O-step: exact Ornstein-Uhlenbeck friction (+ optional FDT-locked noise)
 # ---------------------------------------------------------------------------

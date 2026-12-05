@@ -1,0 +1,7 @@
+checkpoint: fock_cfc_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_nophi_xilive_sr2_L8probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_lr0p0012_noattn_best.pt  (OpenWebText validation tokens)
+(1) default vs HEAD {"loss_a": 3.6501502990722656, "loss_b": 3.6501502990722656, "logits_rel": 0.0, "logits_equal": true, "grad_sets_equal": true, "grads_equal": true, "grad_rel_max": 0.0, "grad_rel_max_at": "P", "grad_rel_median": 0.0}
+(2) switch vs prototype {"loss_a": 3.6505866050720215, "loss_b": 3.6505870819091797, "logits_rel": 3.567670546544832e-06, "logits_equal": false, "grad_sets_equal": true, "grads_equal": false, "grad_rel_max": 0.5305570865380966, "grad_rel_max_at": "V_theta.bank.banks.0.w_proj.bias", "grad_rel_median": 1.2146633541172291e-05}
+    switch vs trained   {"loss_a": 3.6501502990722656, "loss_b": 3.6505870819091797, "logits_rel": 0.02308792807161808, "logits_equal": false, "grad_sets_equal": true, "grads_equal": false, "grad_rel_max": 1.6975541776410743, "grad_rel_max_at": "V_theta.bank.banks.0.B_proj.bias", "grad_rel_median": 0.18766395088879664}
+(3) {"40x1": [0.0, 0.0], "20x2": [1.2177081316622207e-06, 4.088728375774928e-05], "12x1": [1.2604347148226225e-06, 5.1084004955646286e-05]}
+(4) checkpoint on vs off, series {"loss_a": 3.6505870819091797, "loss_b": 3.6505870819091797, "logits_rel": 0.0, "logits_equal": true, "grad_sets_equal": true, "grads_equal": true, "grad_rel_max": 0.0, "grad_rel_max_at": "P", "grad_rel_median": 0.0}
+ALL PASS
