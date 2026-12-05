@@ -1,0 +1,32 @@
+# ER.gpu_profile(model) and ER.gpu_route_timing(model), Colab, SR2-NP-L8-2B session 2 (2026-12-04),
+# after Cell 5b and before Cell 6, model resumed at step 34,886; LAYER_CHECKPOINT = False.
+GPU PROFILE (NVIDIA RTX PRO 6000 Blackwell Server Edition; batch 16 x 512; layer checkpoint False): plain forward + backward 1.628 s; instrumented 1.648 s (forward 1.291, backward 0.358)
+   component               forward s  backward s   share
+   mode_solve:gram_svd        1.0680      0.0000   64.8%
+   well_parameters            0.0362      0.0855    7.4%
+   unlabelled                 0.0094      0.1070    7.1%
+   fock_and_glue              0.0695      0.0000    4.2%
+   curvature_G                0.0233      0.0368    3.6%
+   layer_step_other           0.0218      0.0371    3.6%
+   osc_coeffs                 0.0181      0.0268    2.7%
+   forces                     0.0171      0.0266    2.7%
+   exact_substeps             0.0132      0.0142    1.7%
+   context_channels           0.0056      0.0100    1.0%
+   mod:lm_head                0.0024      0.0051    0.5%
+   loss                       0.0000      0.0067    0.4%
+   mode_solve                 0.0056      0.0000    0.3%
+   forward_rest               0.0000      0.0013    0.1%
+   o_step                     0.0002      0.0001    0.0%
+   layernorm_project          0.0001      0.0001    0.0%
+   mod:E                      0.0001      0.0001    0.0%
+   layer_glue                 0.0000      0.0000    0.0%
+GPU ROUTE TIMING (NVIDIA RTX PRO 6000 Blackwell Server Edition; 8,192 tokens, layer 3; median of 10):
+   gram_svd    132.57 ms per layer call     1060.5 ms per micro-batch (8 layers)
+   current     141.83 ms per layer call     1134.6 ms per micro-batch (8 layers)
+   dom3         44.36 ms per layer call      354.9 ms per micro-batch (8 layers)
+   r3           20.54 ms per layer call      164.3 ms per micro-batch (8 layers)
+   route 3 against the current solve and substeps: 6.91 times faster on this part; saving 970 ms per micro-batch
+{'gram_svd': 0.13256561279296875,
+ 'current': 0.14182664489746094,
+ 'dom3': 0.044359169006347655,
+ 'r3': 0.020536319732666015}
