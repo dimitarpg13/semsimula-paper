@@ -77,4 +77,4 @@ import sys; sys.path.insert(0, str(CA_DIR / 'scaleup' / 'debug')); import eigens
 ER.gpu_profile(model)
 ```
 
-It prints the plain and instrumented forward-and-backward times and a table of forward and backward seconds and share per component. The instrumented total is a little higher than the plain one (the events add CPU work); the shares are what the budget above needs.
+It prints the plain and instrumented forward-and-backward times and a table of forward and backward seconds and share per component. The instrumented total is a little higher than the plain one (the events add CPU work); the shares are what the budget above needs. The first reading, on the G4, is in [file 8](08_The_GPU_Reading.md).
