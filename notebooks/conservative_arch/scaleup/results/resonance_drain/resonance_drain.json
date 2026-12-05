@@ -1,0 +1,51 @@
+{
+ "folder": "semsimula_fock_cfc_baoab_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_nophi_xilive_sr2_L8probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_lr0p0012_noattn",
+ "ckpt": "fock_cfc_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_nophi_xilive_sr2_L8probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_lr0p0012_noattn_best.pt",
+ "windows": 2,
+ "eval_iters": 2,
+ "grad_accum": 2,
+ "as_now": {
+  "step1_losses": [
+   3.649848461151123,
+   4.08644437789917
+  ],
+  "terms_before_eval": 8,
+  "held_bytes_before_eval": 4441315522,
+  "eval_losses": [
+   4.130171775817871,
+   4.2007856369018555
+  ],
+  "terms_after_eval": 8,
+  "step2_losses": [
+   4.022480487823486,
+   3.8436081409454346
+  ],
+  "seconds": 200.0173717001453
+ },
+ "drained": {
+  "step1_losses": [
+   3.649848461151123,
+   4.08644437789917
+  ],
+  "terms_before_eval": 0,
+  "held_bytes_before_eval": 0,
+  "eval_losses": [
+   4.130171775817871,
+   4.2007856369018555
+  ],
+  "terms_after_eval": 0,
+  "step2_losses": [
+   4.022480487823486,
+   3.8436081409454346
+  ],
+  "seconds": 202.29882456641644
+ },
+ "step1_losses_equal": true,
+ "eval_losses_equal": true,
+ "step2_losses_equal": true,
+ "step2_grads_same_set": true,
+ "step2_grads_bit_identical": true,
+ "step2_grad_tensors": 51,
+ "step2_grad_diffs": {},
+ "held_mib_per_window_as_now": 2117.7842721939087
+}

@@ -1,0 +1,9 @@
+checkpoint: fock_cfc_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_nophi_xilive_sr2_L8probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_lr0p0012_noattn_best.pt  (OpenWebText validation tokens)
+as now : {"step1_losses": [3.649848461151123, 4.08644437789917], "terms_before_eval": 8, "held_bytes_before_eval": 4441315522, "eval_losses": [4.130171775817871, 4.2007856369018555], "terms_after_eval": 8, "step2_losses": [4.022480487823486, 3.8436081409454346], "seconds": 200.0173717001453}
+drained: {"step1_losses": [3.649848461151123, 4.08644437789917], "terms_before_eval": 0, "held_bytes_before_eval": 0, "eval_losses": [4.130171775817871, 4.2007856369018555], "terms_after_eval": 0, "step2_losses": [4.022480487823486, 3.8436081409454346], "seconds": 202.29882456641644}
+step1_losses_equal           True
+eval_losses_equal            True
+step2_losses_equal           True
+step2_grads_bit_identical    True
+repulsion terms before the evaluation: 8 as now, 0 drained
+held by them: 4,235.6 MiB as now (2,117.8 MiB per window), 0.0 drained
