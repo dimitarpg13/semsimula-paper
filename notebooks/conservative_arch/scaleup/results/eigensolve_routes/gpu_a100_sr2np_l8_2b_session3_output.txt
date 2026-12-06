@@ -1,0 +1,63 @@
+# ER.gpu_profile(model) and ER.gpu_route_timing(model), Colab, SR2-NP-L8-2B session 3 (2026-12-06),
+# after Cell 5b and before Cell 6, model resumed at step 56,344; LAYER_CHECKPOINT = False.
+GPU PROFILE (NVIDIA A100-SXM4-80GB; batch 16 x 512; layer checkpoint False): plain forward + backward 0.971 s; instrumented 1.512 s (forward 0.755, backward 0.757)
+   component               forward s  backward s   share
+   osc_coeffs                 0.2116      0.1675   25.1%
+   unlabelled                 0.0092      0.2763   18.9%
+   mode_solve:gram_svd        0.2557      0.0000   16.9%
+   well_parameters            0.0460      0.1064   10.1%
+   fock_and_glue              0.1001      0.0000    6.6%
+   layer_step_other           0.0303      0.0547    5.6%
+   curvature_G                0.0231      0.0524    5.0%
+   exact_substeps             0.0309      0.0321    4.2%
+   forces                     0.0267      0.0344    4.0%
+   context_channels           0.0086      0.0146    1.5%
+   mod:lm_head                0.0044      0.0105    1.0%
+   mode_solve                 0.0063      0.0000    0.4%
+   loss                       0.0000      0.0060    0.4%
+   layernorm_project          0.0010      0.0003    0.1%
+   forward_rest               0.0000      0.0012    0.1%
+   o_step                     0.0005      0.0001    0.0%
+   mod:E                      0.0003      0.0002    0.0%
+   layer_glue                 0.0003      0.0000    0.0%
+{('mod:E', 'fwd'): 0.00029286399483680726,
+ ('fock_and_glue', 'fwd'): 0.10012979125976561,
+ ('layer_glue', 'fwd'): 0.00028159093856812423,
+ ('context_channels', 'fwd'): 0.008597504138946534,
+ ('well_parameters', 'fwd'): 0.04600217628479004,
+ ('layer_step_other', 'fwd'): 0.030279678437858795,
+ ('curvature_G', 'fwd'): 0.023132160425186156,
+ ('mode_solve', 'fwd'): 0.006298624038696278,
+ ('mode_solve:gram_svd', 'fwd'): 0.2556815357208252,
+ ('exact_substeps', 'fwd'): 0.030939137458801273,
+ ('osc_coeffs', 'fwd'): 0.2116188163757324,
+ ('forces', 'fwd'): 0.026663935899734502,
+ ('o_step', 'fwd'): 0.0004669439978897571,
+ ('layernorm_project', 'fwd'): 0.0009553920105099678,
+ ('mod:lm_head', 'fwd'): 0.004448256015777588,
+ ('loss', 'bwd'): 0.0060221440247260035,
+ ('forward_rest', 'bwd'): 0.001184767941944301,
+ ('mod:lm_head', 'bwd'): 0.010523647676222025,
+ ('layernorm_project', 'bwd'): 0.0002631680015474558,
+ ('exact_substeps', 'bwd'): 0.03213721608882778,
+ ('osc_coeffs', 'bwd'): 0.16748339274432222,
+ ('layer_step_other', 'bwd'): 0.054685695805586236,
+ ('o_step', 'bwd'): 0.00013721600174903872,
+ ('forces', 'bwd'): 0.034352128036785834,
+ ('curvature_G', 'bwd'): 0.052356096356175524,
+ ('well_parameters', 'bwd'): 0.10642022352805315,
+ ('context_channels', 'bwd'): 0.014616576076485267,
+ ('mod:E', 'bwd'): 0.00018841599579900504,
+ ('unlabelled', 'fwd'): 0.009153548568487158,
+ ('unlabelled', 'bwd'): 0.2762967311553699}
+
+GPU ROUTE TIMING (NVIDIA A100-SXM4-80GB; 8,192 tokens, layer 3; median of 10):
+   gram_svd     31.81 ms per layer call      254.5 ms per micro-batch (8 layers)
+   current      65.31 ms per layer call      522.5 ms per micro-batch (8 layers)
+   dom3         50.65 ms per layer call      405.2 ms per micro-batch (8 layers)
+   r3           35.27 ms per layer call      282.1 ms per micro-batch (8 layers)
+   route 3 against the current solve and substeps: 1.85 times faster on this part; saving 240 ms per micro-batch
+{'gram_svd': 0.031812095642089845,
+ 'current': 0.06530815887451172,
+ 'dom3': 0.0506506233215332,
+ 'r3': 0.035268096923828124}

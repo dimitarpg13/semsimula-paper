@@ -1,0 +1,10 @@
+# R3.gpu_switch_timing(model) (debug/route3_switch_check.py), Colab, SR2-NP-L8-2B session 3 (2026-12-06),
+# after Cell 5b and before Cell 6, model resumed at step 56,344; LAYER_CHECKPOINT = False.
+# off: the current solve; series: route 3 with the operator detached (tag r3d); series_live: route 3 with it live (tag r3).
+ROUTE 3 SWITCH TIMING (NVIDIA A100-SXM4-80GB; batch 16 x 512; layer checkpoint False; median of 3):
+   off            0.950 s per forward + backward    1.00 times the current solve
+   series         0.662 s per forward + backward    1.43 times the current solve
+   series_live    0.775 s per forward + backward    1.23 times the current solve
+{'off': 0.9496225789998789,
+ 'series': 0.6622331460000623,
+ 'series_live': 0.7747367780000332}

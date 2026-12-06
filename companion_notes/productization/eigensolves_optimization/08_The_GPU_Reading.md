@@ -1,6 +1,6 @@
 # 8. The GPU Reading
 
-**What this file is.** The first GPU measurement of the step's budget ([file 2](02_Where_the_Training_Step_Goes.md)) and of the routes' cost ([file 7](07_The_CPU_Reading.md), §7.5), taken on the G4 at the start of SR2-NP-L8-2B's second session. The A100 reading is still to come; §8.4 sets out what is known for that card meanwhile.
+**What this file is.** The first GPU measurement of the step's budget ([file 2](02_Where_the_Training_Step_Goes.md)) and of the routes' cost ([file 7](07_The_CPU_Reading.md), §7.5), taken on the G4 at the start of SR2-NP-L8-2B's second session. The A100 reading, taken at the start of the third session, is in [file 9](09_The_A100_Reading.md); §8.4 sets out what was expected for that card from the G4 reading.
 
 ## 8.1 Data and run
 
@@ -51,15 +51,15 @@ What the step itself takes on the G4 comes from Cell 6's log: two forward and ba
 
 ## 8.4 Against the A100
 
-**Not measured.** The profile has run on the G4 only. What is known for the A100:
+**What was expected before the A100 was measured** ([file 9](09_The_A100_Reading.md) has the measurement):
 
 - **The budget's estimate** ([file 2](02_Where_the_Training_Step_Goes.md), §2.4): the solve 205 ms per micro-batch (125 to 285), 23% of the estimated compute, at least 12% of the measured step; route 3 about 1.33 times on the step.
 - **One measurement on both cards.** On L8-PMX-K16-NP, whose $V_{\theta}$ solve is the same, moving $V_{\theta}$'s solve and the oscillator coefficients from float64 to float32 saved 1.05 s per forward and backward on the G4 and 0.15 s on the A100 80 GB ([L8_PMX_K16_NP_Wells_at_Depth.md §4](../../depth_ladder/L8_PMX_K16_NP_Wells_at_Depth.md#4-memory-and-time)). The G4's float64 cost for the same arithmetic is about seven times the A100's. The 1.05 s on the G4 matches the 1.07 s of §8.2.
 
-With the A100's float64 cost about a seventh of the G4's, the solve's share there should stay near the budget's 23%, not 65%, and route 3 should give about 1.2 to 1.33 times on the step, not 2. The same two cells at the start of the next session on an A100 measure it.
+With the A100's float64 cost about a seventh of the G4's, the solve's share there should stay near the budget's 23%, not 65%, and route 3 should give about 1.2 to 1.33 times on the step, not 2. Measured on the A100 ([file 9](09_The_A100_Reading.md)): the solve takes 26% of the pass, and route 3 gives 1.33 times on the step with the operator detached, 1.18 times with it live.
 
 ## 8.5 What changes
 
 - **Route 3 is worth more than the CPU reading said**, by a factor that depends on the card: about 1.33 times on the A100 by the estimate, about 2 times on the G4 by measurement. The G4 is one of the cards Colab assigns (this session, and two of L8-PMX-K16-NP's three), and the larger saving applies to every session that lands on it.
 - **The decision of [file 7](07_The_CPU_Reading.md), §7.5, stands.** Route 3 goes into the model behind a switch that defaults to the current solve, and a twin of a trained SR2 arm with the same Cell 0 and seed tests it in training. The switch changes the model's arithmetic (the scheme change of [file 6](06_Route_3_The_Flow_Without_Eigenvectors.md), §6.3, +0.086% perplexity), so SR2-NP-L8-2B keeps the current solve to its end.
-- **Next.** The A100 profile at the next A100 session. The switch is now in the model, off by default, and checked on the CPU ([Training_Step_Optimization_Roadmap.md](../Training_Step_Optimization_Roadmap.md), §4); its GPU timing, `route3_switch_check.gpu_switch_timing(model)`, can run in the same slot once the code is on GitHub.
+- **Next.** The A100 profile and the switch's GPU timing ran at the start of SR2-NP-L8-2B's third session ([file 9](09_The_A100_Reading.md)). The switch's timing on the G4 is still to run.

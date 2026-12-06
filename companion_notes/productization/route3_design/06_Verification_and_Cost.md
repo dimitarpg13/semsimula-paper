@@ -71,28 +71,28 @@ All of it is the scheme change of [file 4](04_The_Scheme_and_the_Gradient.md), �
 
 ## 6.5 Cost
 
-**On the G4, measured** (`ER.gpu_route_timing`, SR2-NP-L8-2B's second session, before Cell 6; [eigensolves_optimization/08](../eigensolves_optimization/08_The_GPU_Reading.md)): the part of one layer step each route replaces, forward and backward, at 8,192 tokens, median of 10.
+**The part each route replaces** (`ER.gpu_route_timing`, forward and backward, at 8,192 tokens, median of 10), on the G4 at SR2-NP-L8-2B's second session and on the A100 80 GB at its third ([eigensolves_optimization/08](../eigensolves_optimization/08_The_GPU_Reading.md) and [09](../eigensolves_optimization/09_The_A100_Reading.md)), and **the whole pass with the switch** on the A100 (`R3.gpu_switch_timing`, 16 windows of 512 tokens, median of 3):
 
-![The G4 timing of the part of the layer step each route replaces](../../figures/route3_design/rd_gpu_timing.png)
+![The G4 and A100 timing of the part of the layer step each route replaces, and the A100 whole pass with the switch](../../figures/route3_design/rd_gpu_timing.png)
 
-**Figure 3.** Milliseconds per micro-batch (8 layers) for the current solve and A substeps, the Gram matrix and SVD alone, route 2, and route 3's two A substeps.
+**Figure 3.** Left: milliseconds per micro-batch (8 layers) for the current solve and A substeps, the Gram matrix and SVD alone, route 2, and route 3's two A substeps, on both cards. Right: the A100's whole forward and backward pass with the switch off, and on with the operator detached and live.
 
-Route 3's part takes 164 ms per micro-batch against 1,135 ms, 6.9 times less, saving 970 ms per micro-batch and 1.94 s per optimizer step: about half of the G4's step. The timing was of the CPU prototype's substep at one layer; it leaves out the O-step and the projection in the kick, which route 3 also removes.
+- **On the G4** route 3's part takes 164 ms per micro-batch against 1,135 ms, 6.9 times less, saving 970 ms per micro-batch and 1.94 s per optimizer step: about half the G4's step.
+- **On the A100** it takes 282.1 ms against 522.5 ms, 1.85 times less, saving 240 ms per micro-batch. The SVD is half of the current part there; the other half is the oscillator series, whose small float64 kernels cost about 17 µs each on the A100's machine against about 4.6 µs on the G4's ([eigensolves_optimization/09](../eigensolves_optimization/09_The_A100_Reading.md), §9.5).
+- **The whole pass on the A100**: 0.950 s with the switch off, 0.662 s with route 3 and the operator detached (1.43 times), 0.775 s with it live (1.23 times). The switch saves more than the route timing shows, since it also removes the O-step, the kick's projection and the solve's host waits. On the training step, with the optimizer and the rest unchanged, it gives about 1.33 times detached and 1.18 times live (2.32 s per step to about 1.74 and 1.97 s). The live operator's backward pass through the series and the Gram matrix costs 113 ms per micro-batch.
 
-**On the A100, estimated**: the solve is about 23% of the step's compute, and route 3 should give about 1.33 times on the step ([eigensolves_optimization/02](../eigensolves_optimization/02_Where_the_Training_Step_Goes.md), [06](../eigensolves_optimization/06_Route_3_The_Flow_Without_Eigenvectors.md)). One measurement on both cards, of the float64 work alone, puts the A100's float64 cost at about a seventh of the G4's, which is why the gain is card-dependent.
-
-**The measurement to run**, before Cell 6 of a session on any card, now that the switch is on GitHub: the whole forward and backward pass with the switch off, on, and on with the live operator.
+**Still to measure: the whole pass on the G4**, before Cell 6 of a G4 session:
 
 ```python
 import sys; sys.path.insert(0, str(CA_DIR / 'scaleup' / 'debug')); import route3_switch_check as R3
 R3.gpu_switch_timing(model)
 ```
 
-It restores the switch, the gradients, the random states, the repulsion terms and the model's mode (checked on the CPU). On an A100, the two profile cells of the eigensolve study belong in the same slot.
+It restores the switch, the gradients, the random states, the repulsion terms, the model's mode and the convergence statistic that Cell 6 prints (checked on the CPU).
 
 ## 6.6 Open
 
-1. **The GPU timing of the switch** itself, on the G4 and on an A100, live and detached operator (§6.5).
+1. **The GPU timing of the switch on the G4**, live and detached operator (§6.5); on the A100 it is measured.
 2. **The twin**: SR2-NP-L8 at 0.53B tokens with route 3, same Cell 0 and seed, judged against the seed-to-seed spread; route 3 has been checked only at a step length of 1, so the twin is at eight layers. It waits for the GPU, which SR2-NP-L8-2B holds.
 3. **The resonance monitor's hook** must be pushed to `semsimula-diag` before any route-3 run, since Colab clones that repository fresh each session.
 4. **The variable-step flow-retention arm**: the current solve, which keeps it comparable with the fixed-step trunk, or route 3, which makes it cheaper; to be decided before it launches.

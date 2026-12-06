@@ -9,7 +9,7 @@
 - **The scheme it implies.** Without modes, all 32 modes are integrated exactly, the kick subtracts the whole low-rank force, and friction moves inside the flow, with no O-step. It is a consistent second-order splitting of the same equation, at least as stable as the current one, and it moves a model trained with the current scheme by 0.086% in perplexity ([file 4](04_The_Scheme_and_the_Gradient.md)).
 - **The gradient.** With the operator live, autograd differentiates the series and gives the exact gradient of the route-3 forward pass. It is also the variant closest to the current scheme's gradient (cosine 0.969, against 0.935 detached and 0.866 for the CPU prototype, whose detached projection leaves an uncancelled term) ([file 4](04_The_Scheme_and_the_Gradient.md)).
 - **In the code.** `cfc_baoab.lowrank_series_damped_substep`, the switch `lowrank_series_flow` (off by default, bit-identical), Cell 0's `LOWRANK_SERIES_FLOW` with tag `r3` (live operator) or `r3d`, a per-layer convergence statistic on Cell 6's log line, and a resonance-monitor hook ([file 5](05_Implementation.md)).
-- **Checked and measured.** Exact against the float64 eigendecomposition to float32 rounding; bit-identical with layer checkpointing; on the G4, 6.9 times faster than the current solve and substeps on the part it replaces, about half the step ([file 6](06_Verification_and_Cost.md)).
+- **Checked and measured.** Exact against the float64 eigendecomposition to float32 rounding; bit-identical with layer checkpointing; on the G4, 6.9 times faster than the current solve and substeps on the part it replaces, about half the step; on the A100, 1.43 times faster on the whole forward and backward pass with the operator detached and 1.23 times with it live, about 1.33 and 1.18 times on the step ([file 6](06_Verification_and_Cost.md)).
 
 ## Files
 
@@ -34,7 +34,7 @@ THREADS=6 python3 route3_switch_check.py ../results/route3_switch $F windows=1  
 python3 ../../../../companion_notes/figures/_make_route3_design_figs.py             # the figures and the check of file 6 section 6.3
 ```
 
-Outputs: [`results/route3_switch/`](../../../notebooks/conservative_arch/scaleup/results/route3_switch/) (`route3_switch.json`, `route3_switch_output.txt`). The readings of file 6, §6.2 and §6.4 are the eigensolve study's (`eigensolve_routes.py`, mode `routes`), and the G4 timing is in `results/eigensolve_routes/gpu_g4_sr2np_l8_2b_session2_output.txt`. On Colab, before Cell 6: `R3.gpu_switch_timing(model)` (file 6, §6.5).
+Outputs: [`results/route3_switch/`](../../../notebooks/conservative_arch/scaleup/results/route3_switch/) (`route3_switch.json`, `route3_switch_output.txt`). The readings of file 6, §6.2 and §6.4 are the eigensolve study's (`eigensolve_routes.py`, mode `routes`), the G4 and A100 timings are in `results/eigensolve_routes/gpu_g4_sr2np_l8_2b_session2_output.txt` and `gpu_a100_sr2np_l8_2b_session3_output.txt`, and the A100 switch timing in `results/route3_switch/gpu_a100_sr2np_l8_2b_session3_output.txt`. On Colab, before Cell 6: `R3.gpu_switch_timing(model)` (file 6, §6.5).
 
 ## Related notes
 

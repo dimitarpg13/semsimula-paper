@@ -132,12 +132,13 @@ def gpu_switch_timing(model, batch=16, block=512, reps=3, variants=('off', 'seri
     Random tokens (the cost does not depend on the text), training mode, the session's layer checkpointing; one
     warm-up and `reps` timed passes per variant, median. 'series_live' keeps the operator's graph
     (cfg.lowrank_series_live_operator). Restores the switch, the gradients, the RNG states, the drained repulsion
-    terms and the mode; nothing in the training state changes."""
+    terms, the mode and model.series_tail (which Cell 6 prints as r3tail); nothing in the training state changes."""
     dev = next(model.parameters()).device
     cuda = dev.type == 'cuda'
     cfg = model.cfg
     keys = ('lowrank_series_flow', 'lowrank_series_live_operator')
     saved = {k: getattr(cfg, k, False) for k in keys}
+    tails = dict(getattr(model, 'series_tail', {}))     # the series variants write here; Cell 6 prints whatever is left
     states = (torch.get_rng_state(), torch.cuda.get_rng_state_all() if cuda else None)
     was_training = model.training
     vocab = int(getattr(cfg, 'vocab_size', 50257))
@@ -172,6 +173,9 @@ def gpu_switch_timing(model, batch=16, block=512, reps=3, variants=('off', 'seri
     finally:
         for k, val in saved.items():
             setattr(cfg, k, val)
+        if hasattr(model, 'series_tail'):
+            model.series_tail.clear()
+            model.series_tail.update(tails)
         model.zero_grad(set_to_none=True)
         torch.set_rng_state(states[0])
         if cuda:

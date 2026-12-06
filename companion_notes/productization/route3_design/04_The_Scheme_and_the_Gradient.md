@@ -89,4 +89,4 @@ The exact derivative would supply this part through the motion of $U$, which a d
 - **The exact gradient of route 3 is the closest** to the current scheme's: cosine 0.969, norm within 4%. Detaching the operator removes a dependence the current scheme keeps for its 16 soft modes, which sit in its kick with a live $G$; the live operator restores it, for all 32.
 - **The groups that differ** are the ones upstream of the bank: the layer codes, the bank's own maps, the embedding and the positions. The output head and its bias are unchanged.
 
-These are cosines at one point, the trained weights; what they mean for training is what a twin measures. The design's recommendation for the twin is the live operator, tag `r3`, provided its GPU time is close to the detached one's (file 6, §6.5).
+These are cosines at one point, the trained weights; what they mean for training is what a twin measures. The design's recommendation for the twin is the live operator, tag `r3`, provided its GPU time is close to the detached one's; on the A100 it costs about 13% per step more (file 6, §6.5).

@@ -1,8 +1,9 @@
 """Figures for productization/route3_design/ (2026-12-05).
 
 Reads notebooks/conservative_arch/scaleup/results/eigensolve_routes/ (routes.json: the per-layer omega dt of SR2-NP-L8's
-best checkpoint; gpu_g4_sr2np_l8_2b_session2_output.txt: the G4 route timing) and results/route3_switch/route3_switch.json
-(the gradient cosines). Computes the rest. Writes into figures/route3_design/:
+best checkpoint; gpu_g4_sr2np_l8_2b_session2_output.txt and gpu_a100_sr2np_l8_2b_session3_output.txt: the G4 and A100
+route timings) and results/route3_switch/ (route3_switch.json: the gradient cosines; gpu_a100_sr2np_l8_2b_session3_output.txt:
+the A100 switch timing). Computes the rest. Writes into figures/route3_design/:
   rd_series_bound.png     left, the majorant rho^n / n! of the series' terms for five values of rho, with float32's
                           unit roundoff and the 20-term mark; right, the number of terms the bound needs for float32,
                           against rho, for one piece and for two
@@ -12,7 +13,8 @@ best checkpoint; gpu_g4_sr2np_l8_2b_session2_output.txt: the G4 route timing) an
                           factor G (d = 384, P = 32) scaled to four stiffnesses: the error in the stiffest mode,
                           relative to the size of its first terms, largest over 64 tokens, against the number of
                           terms, and with four pieces at the stiffest
-  rd_gpu_timing.png       the G4 timing of the part of one layer step each route replaces, per micro-batch
+  rd_gpu_timing.png       left, the G4 and A100 timing of the part of one layer step each route replaces, per
+                          micro-batch; right, the A100 whole forward and backward pass with route 3's switch off and on
   rd_grad_cosines.png     cosine between each variant's gradient and the current scheme's, by clip group
 """
 import json
@@ -221,23 +223,46 @@ def fig_toy_check():
 
 # ----------------------------------------------------------------------------------------------------------------
 def fig_gpu_timing():
-    txt = (SC / "eigensolve_routes/gpu_g4_sr2np_l8_2b_session2_output.txt").read_text()
-    ms = {k: float(v) for k, v in re.findall(r"^\s+(gram_svd|current|dom3|r3)\s+[\d.]+ ms per layer call\s+([\d.]+) ms",
-                                             txt, re.M)}
-    rows = [("current: SVD solve and the two A substeps", ms["current"], ORANGE),
-            ("of which the Gram matrix and SVD alone", ms["gram_svd"], LIGHT),
-            ("route 2: the 3 strongest wells' block", ms["dom3"], LIGHT),
-            ("route 3: the two A substeps by the series", ms["r3"], BLUE)]
-    fig, ax = plt.subplots(figsize=(9.0, 3.2))
-    y = np.arange(len(rows))[::-1]
-    ax.barh(y, [r[1] for r in rows], color=[r[2] for r in rows], height=0.6, edgecolor="white", linewidth=2)
-    for yi, (lab, val, _) in zip(y, rows):
-        ax.text(val + 15, yi, f"{val:,.0f} ms", va="center", color=INK)
+    def routes(name):
+        txt = (SC / "eigensolve_routes" / name).read_text()
+        return {k: float(v) for k, v in re.findall(
+            r"^\s+(gram_svd|current|dom3|r3)\s+[\d.]+ ms per layer call\s+([\d.]+) ms", txt, re.M)}
+    g4 = routes("gpu_g4_sr2np_l8_2b_session2_output.txt")
+    a100 = routes("gpu_a100_sr2np_l8_2b_session3_output.txt")
+    sw_txt = (SC / "route3_switch/gpu_a100_sr2np_l8_2b_session3_output.txt").read_text()
+    sw = {k: (float(t), float(x)) for k, t, x in re.findall(
+        r"^\s+(off|series|series_live)\s+([\d.]+) s per forward \+ backward\s+([\d.]+) times", sw_txt, re.M)}
+    rows = [("current: SVD solve and the two A substeps", "current"),
+            ("of which the Gram matrix and SVD alone", "gram_svd"),
+            ("route 2: the 3 strongest wells' block", "dom3"),
+            ("route 3: the two A substeps by the series", "r3")]
+    fig, (ax, bx) = plt.subplots(1, 2, figsize=(13.0, 3.8), gridspec_kw={"width_ratios": [1.9, 1.0]})
+    y = np.arange(len(rows))[::-1].astype(float)
+    h = 0.36
+    for off, (card, ms, col) in zip((h / 2, -h / 2), (("A100 80 GB", a100, BLUE), ("G4 (RTX PRO 6000)", g4, ORANGE))):
+        vals = [ms[k] for _, k in rows]
+        ax.barh(y + off, vals, color=col, height=h, edgecolor="white", linewidth=2, label=card)
+        for yi, v in zip(y + off, vals):
+            ax.text(v + 15, yi, f"{v:,.1f}", va="center", color=INK, fontsize=9.5)
     ax.set_yticks(y); ax.set_yticklabels([r[0] for r in rows])
     ax.set_xlabel("ms per micro-batch (8 layers, 8,192 tokens), forward and backward")
     ax.set_xlim(0, 1350)
-    ax.set_title("G4 (RTX PRO 6000 Blackwell): the part of the layer step each route replaces")
+    ax.set_title("The part of the layer step each route replaces")
+    ax.legend(loc="lower right", frameon=False)
     style(ax, axis="x")
+    labels = [("switch off (current solve)", "off"), ("route 3, operator detached", "series"),
+              ("route 3, operator live", "series_live")]
+    yb = np.arange(len(labels))[::-1].astype(float)
+    vals = [sw[k][0] for _, k in labels]
+    bx.barh(yb, vals, color=BLUE, height=0.55, edgecolor="white", linewidth=2)
+    for yi, (_, k) in zip(yb, labels):
+        bx.text(sw[k][0] + 0.015, yi, f"{sw[k][0]:.3f} s  ({sw[k][1]:.2f}x)", va="center", color=INK, fontsize=9.5)
+    bx.set_yticks(yb); bx.set_yticklabels([l[0] for l in labels])
+    bx.set_xlabel("s per forward and backward pass")
+    bx.set_xlim(0, 1.35)
+    bx.set_title("A100 80 GB: the whole pass, 16 x 512 tokens")
+    style(bx, axis="x")
+    fig.tight_layout()
     save(fig, "rd_gpu_timing.png")
 
 
