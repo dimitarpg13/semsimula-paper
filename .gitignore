@@ -49,6 +49,9 @@ notebooks/conservative_arch/scaleup/xr/**/*.npz
 notebooks/conservative_arch/scaleup/results/well_gap/*.npz
 # Per-token losses cached by debug/nll_by_position.py
 notebooks/conservative_arch/scaleup/results/wells_at_depth/*.npy
+# Build caches of the debug/ scripts (the harness directory each one runs in; it holds only
+# logfreq_surprisal_openwebtext.npy, rewritten at each run). Copies committed before this line stay tracked.
+notebooks/conservative_arch/scaleup/**/harness/
 
 # Office lock files (created while a document is open)
 ~$*
