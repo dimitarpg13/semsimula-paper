@@ -1,0 +1,18 @@
+{
+ "dtype": "float32",
+ "ckpt": "fock_cfc_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_nophi_xilive_sr2_st130000_L8probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_lr0p0012_noattn_step88843_manual.pt",
+ "tau_leak": 4.76837158203125e-07,
+ "verdict": "CLEAN",
+ "n_rows": 64,
+ "tau_from_rows": 2.2593303583562374e-07,
+ "gap_abs_max": 9.5367431640625e-06,
+ "gap_sd": 3.4776832976687597e-06,
+ "logit_diff_max": 8.7738037109375e-05,
+ "logit_diff_median": 3.337860107421875e-05,
+ "linf": 0.0,
+ "max_cos_dev": 0.0,
+ "basin_crossing_rate": 0.0,
+ "determinism_floor": 0.0,
+ "positive_control": 53.75440216064453,
+ "max_rss_gb": 13.56
+}

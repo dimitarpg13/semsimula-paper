@@ -1,0 +1,25 @@
+checkpoint: fock_cfc_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_nophi_xilive_sr2_st130000_L8probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_lr0p0012_noattn_step88843_manual.pt  (OpenWebText validation tokens)
+model: L=8 d=384  param dtype torch.float32  BLOCK_SIZE 512  val tokens 2,000,000  threads 6
+record (537s, max RSS 22.84 GB): {"event": "scaf_leak_monitor", "step": 88843, "verdict": "CLEAN", "linf": 0.0, "aile": 0.0, "linf_threshold": 0.0, "n_forwards": 56, "seq_len": 512, "n_seqs": 4, "determinism_floor": 0.0, "placebo": 0.0, "positive_control": 53.75439453125, "controls_ok": true, "max_cos_dev": 0.0, "peak_layer": 0, "per_layer_delta_cos": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "latent_leak": false, "basin_crossing_rate": 0.0, "basin_worst_layer": 0, "per_layer_crossing_rate": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "tau_leak": -8.881784197001252e-16, "nll_standard": 3.9198738230272285, "nll_honest": 3.9198738230272276, "ppl_standard": 50.39408580370356, "ppl_honest": 50.39408580370351, "ppl_inflation": 0.9999999999999991, "ppl_saturated": false, "elapsed_s": 536.656, "aile_delta": null}
+CHECK  tau from the recorded rows -5.048e-16  vs  monitor tau -8.882e-16
+RESULT float64: tau -8.882e-16  verdict CLEAN  |gap| max 1.954e-14  gap sd 6.752e-15  max |logit diff| 3.091e-13 (median 6.395e-14)
+ALLDONE
+      545.70 real      3376.26 user       556.31 sys
+         22837190656  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+            98175538  page reclaims
+                  72  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   9  voluntary context switches
+             2529877  involuntary context switches
+      12420224422746  instructions retired
+      10686920319868  cycles elapsed
+         13026287616  peak memory footprint
+GUARD_EXIT
