@@ -11,6 +11,8 @@ Writes into figures/energy_signal/:
                         (signals only, no errors): friction, anomaly and the work across layer boundaries
   es_cg8_gains.png      the CG8 result: each signal's gain in AUROC over the entropy for predicting a top-1 error,
                         with its 95% interval, on both models, beside the top probability as a reference
+  es_cg8_room.png       the room the event leaves (2026-12-07, Energy_Signal_Sensitivity_Checks.md): the energy readings
+                        beside the top probability and two readings from outside the model, GPT-2 small on the same tokens
 """
 import json
 from pathlib import Path
@@ -221,3 +223,31 @@ axs[0].set_yticks(range(len(ROWS))); axs[0].set_yticklabels([lab for _, lab, _ i
 for t, (_, _, c) in zip(axs[0].get_yticklabels(), ROWS[::-1]):
     t.set_color(INK if c != GREY else MUTED)
 save(fig, "es_cg8_gains.png")
+
+# ---- the room the event leaves: CG8's energy readings beside the output's own and an outside reading ----
+SENS = CG8 / "sensitivity"
+if (SENS / "cg8_headroom.json").exists():
+    HR = json.loads((SENS / "cg8_headroom.json").read_text())
+    CK = json.loads((SENS / "cg8_sensitivity_checks.json").read_text())
+    ROWS = (("registered energy anomaly", BLUE), ("mass-consistent anomaly", GREY),
+            ("every per-layer reading at once", GREY), ("top probability (the output)", ORANGE),
+            ("GPT-2's entropy (outside)", PURPLE), ("GPT-2's probability of the model's top-1 token (outside)", PURPLE))
+    fig, axs = plt.subplots(1, 2, figsize=(13.5, 4.6), sharey=True, gridspec_kw={"wspace": 0.08})
+    for ax, (stem, title) in zip(axs, (("sr2-np-l8", "SR2-NP-L8"), ("l8-pmx-k16-np", "L8-PMX-K16-NP"))):
+        sc, hr, ck = SC[stem]["top1_wrong"], HR[stem]["all"], CK[stem]
+        vals = ((sc["s_E"]["gain"], *sc["s_E"]["ci95"]), (sc["s_Em"]["gain"], *sc["s_Em"]["ci95"]),
+                tuple(ck["layers_lr_over_H"]), tuple(hr["pmax"]["over_H"]), tuple(hr["ref_H"]["over_H"]),
+                tuple(hr["ref_p_top"]["over_H"]))
+        for j, ((lab, c), (g, lo, hi)) in enumerate(zip(ROWS, vals)):
+            y = len(ROWS) - 1 - j
+            ax.plot([lo, hi], [y, y], color=c, lw=3, solid_capstyle="round")
+            ax.plot(g, y, "o", color=c, ms=8, mec="white", mew=1.5)
+            ax.text(max(hi, g) + 0.0015, y, f"{g:+.4f}", va="center", fontsize=9, color=INK)
+        for x, lab in ((0.01, "0.01"), (0.02, "0.02")):
+            ax.axvline(x, color=MUTED, lw=1, ls=(0, (4, 3))); ax.text(x, len(ROWS) - 0.35, lab, ha="center", fontsize=9, color=MUTED)
+        ax.axvline(0, color=INK, lw=0.8)
+        ax.set_xlim(-0.004, 0.085); ax.set_ylim(-0.6, len(ROWS) - 0.1)
+        ax.set_xlabel("gain in AUROC over the entropy (top-1 error), 95% interval")
+        ax.set_title(f"{title}: entropy alone {sc['base_auroc']:.3f}"); style(ax)
+    axs[0].set_yticks(range(len(ROWS))); axs[0].set_yticklabels([lab for lab, _ in ROWS][::-1])
+    save(fig, "es_cg8_room.png")
