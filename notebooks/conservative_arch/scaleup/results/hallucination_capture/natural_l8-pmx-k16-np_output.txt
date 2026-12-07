@@ -1,0 +1,36 @@
+checkpoint: fock_cfc_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_nophi_xilive_pm16_pmx16_sr2_L8probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_lr0p0012_noattn_best.pt  (OpenWebText validation tokens)
+   [windows 4 of 64]
+   [windows 8 of 64]
+   [windows 12 of 64]
+   [windows 16 of 64]
+   [windows 20 of 64]
+   [windows 24 of 64]
+   [windows 28 of 64]
+   [windows 32 of 64]
+   [windows 36 of 64]
+   [windows 40 of 64]
+   [windows 44 of 64]
+   [windows 48 of 64]
+   [windows 52 of 64]
+   [windows 56 of 64]
+   [windows 60 of 64]
+   [windows 64 of 64]
+wrote l8-pmx-k16-np_natural.npz
+      298.55 real      2139.14 user        92.39 sys
+          4974702592  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+             1568649  page reclaims
+                  22  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                 445  voluntary context switches
+             1244341  involuntary context switches
+       5589042248886  instructions retired
+       6351276469169  cycles elapsed
+          1121693696  peak memory footprint

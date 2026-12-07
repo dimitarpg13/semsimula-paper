@@ -1,0 +1,36 @@
+FF14 gpt2_baseline_best.pt (step 32500, val 43.825)
+   [windows 4 of 64]
+   [windows 8 of 64]
+   [windows 12 of 64]
+   [windows 16 of 64]
+   [windows 20 of 64]
+   [windows 24 of 64]
+   [windows 28 of 64]
+   [windows 32 of 64]
+   [windows 36 of 64]
+   [windows 40 of 64]
+   [windows 44 of 64]
+   [windows 48 of 64]
+   [windows 52 of 64]
+   [windows 56 of 64]
+   [windows 60 of 64]
+   [windows 64 of 64]
+wrote ff14_natural.npz
+       17.78 real        86.81 user         4.39 sys
+          2038202368  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              511336  page reclaims
+                   1  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                  13  voluntary context switches
+               37513  involuntary context switches
+        570508561898  instructions retired
+        283313846190  cycles elapsed
+          1379909632  peak memory footprint

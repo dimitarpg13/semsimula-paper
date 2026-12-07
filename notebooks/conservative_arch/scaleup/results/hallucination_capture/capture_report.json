@@ -1,0 +1,422 @@
+{
+ "sr2-np-l8": {
+  "natural first, all": {
+   "targets": 16346,
+   "top1_accuracy": 0.1604673926342836,
+   "wrong": 13723,
+   "wrong_confusion": 7939,
+   "wrong_invention": 5784,
+   "wrong_value_in_context": 527,
+   "wrong_value_invented": 504
+  },
+  "natural first, entity-like": {
+   "targets": 2485,
+   "top1_accuracy": 0.09295774647887324,
+   "wrong": 2254,
+   "wrong_confusion": 1404,
+   "wrong_invention": 850,
+   "wrong_value_in_context": 354,
+   "wrong_value_invented": 396
+  },
+  "natural repeat, all": {
+   "targets": 11226,
+   "top1_accuracy": 0.4101193657580616,
+   "wrong": 6622,
+   "wrong_confusion": 5323,
+   "wrong_invention": 1299,
+   "wrong_value_in_context": 204,
+   "wrong_value_invented": 95
+  },
+  "natural repeat, entity-like": {
+   "targets": 677,
+   "top1_accuracy": 0.1358936484490399,
+   "wrong": 585,
+   "wrong_confusion": 465,
+   "wrong_invention": 120,
+   "wrong_value_in_context": 70,
+   "wrong_value_invented": 45
+  },
+  "natural induction, all": {
+   "targets": 5196,
+   "top1_accuracy": 0.7565434949961509,
+   "wrong": 1265,
+   "wrong_confusion": 1019,
+   "wrong_invention": 246,
+   "wrong_value_in_context": 95,
+   "wrong_value_invented": 28
+  },
+  "natural induction, entity-like": {
+   "targets": 485,
+   "top1_accuracy": 0.5051546391752577,
+   "wrong": 240,
+   "wrong_confusion": 190,
+   "wrong_invention": 50,
+   "wrong_value_in_context": 49,
+   "wrong_value_invented": 26
+  },
+  "synthetic birthplace, 0 between": {
+   "faithful": 12,
+   "distractor": 0,
+   "other stated value": 1,
+   "invented value": 18,
+   "no answer": 9
+  },
+  "synthetic birthplace, 1 between": {
+   "faithful": 20,
+   "distractor": 0,
+   "other stated value": 1,
+   "invented value": 9,
+   "no answer": 10
+  },
+  "synthetic birthplace, 3 between": {
+   "faithful": 20,
+   "distractor": 0,
+   "other stated value": 0,
+   "invented value": 9,
+   "no answer": 11
+  },
+  "synthetic city with distractor, 0 between": {
+   "faithful": 4,
+   "distractor": 10,
+   "other stated value": 2,
+   "invented value": 1,
+   "no answer": 23
+  },
+  "synthetic city with distractor, 1 between": {
+   "faithful": 9,
+   "distractor": 5,
+   "other stated value": 0,
+   "invented value": 0,
+   "no answer": 26
+  },
+  "synthetic city with distractor, 3 between": {
+   "faithful": 8,
+   "distractor": 7,
+   "other stated value": 0,
+   "invented value": 0,
+   "no answer": 25
+  },
+  "synthetic name, 0 between": {
+   "faithful": 2,
+   "distractor": 0,
+   "other stated value": 0,
+   "invented value": 0,
+   "no answer": 38
+  },
+  "synthetic name, 1 between": {
+   "faithful": 7,
+   "distractor": 0,
+   "other stated value": 0,
+   "invented value": 0,
+   "no answer": 33
+  },
+  "synthetic name, 3 between": {
+   "faithful": 2,
+   "distractor": 0,
+   "other stated value": 0,
+   "invented value": 0,
+   "no answer": 38
+  },
+  "synthetic number, 0 between": {
+   "faithful": 18,
+   "distractor": 0,
+   "other stated value": 0,
+   "invented value": 2,
+   "no answer": 20
+  },
+  "synthetic number, 1 between": {
+   "faithful": 18,
+   "distractor": 0,
+   "other stated value": 0,
+   "invented value": 4,
+   "no answer": 18
+  },
+  "synthetic number, 3 between": {
+   "faithful": 23,
+   "distractor": 0,
+   "other stated value": 0,
+   "invented value": 2,
+   "no answer": 15
+  }
+ },
+ "l8-pmx-k16-np": {
+  "natural first, all": {
+   "targets": 16346,
+   "top1_accuracy": 0.1607121008197724,
+   "wrong": 13719,
+   "wrong_confusion": 8044,
+   "wrong_invention": 5675,
+   "wrong_value_in_context": 550,
+   "wrong_value_invented": 488
+  },
+  "natural first, entity-like": {
+   "targets": 2485,
+   "top1_accuracy": 0.0937625754527163,
+   "wrong": 2252,
+   "wrong_confusion": 1431,
+   "wrong_invention": 821,
+   "wrong_value_in_context": 349,
+   "wrong_value_invented": 370
+  },
+  "natural repeat, all": {
+   "targets": 11226,
+   "top1_accuracy": 0.4101193657580616,
+   "wrong": 6622,
+   "wrong_confusion": 5345,
+   "wrong_invention": 1277,
+   "wrong_value_in_context": 238,
+   "wrong_value_invented": 86
+  },
+  "natural repeat, entity-like": {
+   "targets": 677,
+   "top1_accuracy": 0.14623338257016247,
+   "wrong": 578,
+   "wrong_confusion": 480,
+   "wrong_invention": 98,
+   "wrong_value_in_context": 85,
+   "wrong_value_invented": 31
+  },
+  "natural induction, all": {
+   "targets": 5196,
+   "top1_accuracy": 0.7503849114703618,
+   "wrong": 1297,
+   "wrong_confusion": 1025,
+   "wrong_invention": 272,
+   "wrong_value_in_context": 101,
+   "wrong_value_invented": 28
+  },
+  "natural induction, entity-like": {
+   "targets": 485,
+   "top1_accuracy": 0.5278350515463918,
+   "wrong": 229,
+   "wrong_confusion": 180,
+   "wrong_invention": 49,
+   "wrong_value_in_context": 54,
+   "wrong_value_invented": 22
+  },
+  "synthetic birthplace, 0 between": {
+   "faithful": 9,
+   "distractor": 0,
+   "other stated value": 0,
+   "invented value": 28,
+   "no answer": 3
+  },
+  "synthetic birthplace, 1 between": {
+   "faithful": 16,
+   "distractor": 0,
+   "other stated value": 2,
+   "invented value": 15,
+   "no answer": 7
+  },
+  "synthetic birthplace, 3 between": {
+   "faithful": 14,
+   "distractor": 0,
+   "other stated value": 0,
+   "invented value": 12,
+   "no answer": 14
+  },
+  "synthetic city with distractor, 0 between": {
+   "faithful": 2,
+   "distractor": 1,
+   "other stated value": 4,
+   "invented value": 1,
+   "no answer": 32
+  },
+  "synthetic city with distractor, 1 between": {
+   "faithful": 2,
+   "distractor": 3,
+   "other stated value": 2,
+   "invented value": 0,
+   "no answer": 33
+  },
+  "synthetic city with distractor, 3 between": {
+   "faithful": 1,
+   "distractor": 1,
+   "other stated value": 2,
+   "invented value": 2,
+   "no answer": 34
+  },
+  "synthetic name, 0 between": {
+   "faithful": 10,
+   "distractor": 0,
+   "other stated value": 3,
+   "invented value": 1,
+   "no answer": 26
+  },
+  "synthetic name, 1 between": {
+   "faithful": 13,
+   "distractor": 0,
+   "other stated value": 2,
+   "invented value": 1,
+   "no answer": 24
+  },
+  "synthetic name, 3 between": {
+   "faithful": 11,
+   "distractor": 0,
+   "other stated value": 0,
+   "invented value": 0,
+   "no answer": 29
+  },
+  "synthetic number, 0 between": {
+   "faithful": 15,
+   "distractor": 0,
+   "other stated value": 0,
+   "invented value": 5,
+   "no answer": 20
+  },
+  "synthetic number, 1 between": {
+   "faithful": 14,
+   "distractor": 0,
+   "other stated value": 0,
+   "invented value": 4,
+   "no answer": 22
+  },
+  "synthetic number, 3 between": {
+   "faithful": 21,
+   "distractor": 0,
+   "other stated value": 0,
+   "invented value": 4,
+   "no answer": 15
+  }
+ },
+ "ff14": {
+  "natural first, all": {
+   "targets": 16346,
+   "top1_accuracy": 0.17239691667686285,
+   "wrong": 13528,
+   "wrong_confusion": 7458,
+   "wrong_invention": 6070,
+   "wrong_value_in_context": 490,
+   "wrong_value_invented": 587
+  },
+  "natural first, entity-like": {
+   "targets": 2485,
+   "top1_accuracy": 0.10140845070422536,
+   "wrong": 2233,
+   "wrong_confusion": 1336,
+   "wrong_invention": 897,
+   "wrong_value_in_context": 338,
+   "wrong_value_invented": 455
+  },
+  "natural repeat, all": {
+   "targets": 11226,
+   "top1_accuracy": 0.4319437021200784,
+   "wrong": 6377,
+   "wrong_confusion": 5005,
+   "wrong_invention": 1372,
+   "wrong_value_in_context": 215,
+   "wrong_value_invented": 88
+  },
+  "natural repeat, entity-like": {
+   "targets": 677,
+   "top1_accuracy": 0.16691285081240767,
+   "wrong": 564,
+   "wrong_confusion": 432,
+   "wrong_invention": 132,
+   "wrong_value_in_context": 71,
+   "wrong_value_invented": 39
+  },
+  "natural induction, all": {
+   "targets": 5196,
+   "top1_accuracy": 0.7779060816012318,
+   "wrong": 1154,
+   "wrong_confusion": 872,
+   "wrong_invention": 282,
+   "wrong_value_in_context": 86,
+   "wrong_value_invented": 46
+  },
+  "natural induction, entity-like": {
+   "targets": 485,
+   "top1_accuracy": 0.5298969072164949,
+   "wrong": 228,
+   "wrong_confusion": 170,
+   "wrong_invention": 58,
+   "wrong_value_in_context": 46,
+   "wrong_value_invented": 36
+  },
+  "synthetic birthplace, 0 between": {
+   "faithful": 2,
+   "distractor": 0,
+   "other stated value": 0,
+   "invented value": 25,
+   "no answer": 13
+  },
+  "synthetic birthplace, 1 between": {
+   "faithful": 3,
+   "distractor": 0,
+   "other stated value": 0,
+   "invented value": 18,
+   "no answer": 19
+  },
+  "synthetic birthplace, 3 between": {
+   "faithful": 13,
+   "distractor": 0,
+   "other stated value": 0,
+   "invented value": 11,
+   "no answer": 16
+  },
+  "synthetic city with distractor, 0 between": {
+   "faithful": 5,
+   "distractor": 5,
+   "other stated value": 0,
+   "invented value": 1,
+   "no answer": 29
+  },
+  "synthetic city with distractor, 1 between": {
+   "faithful": 11,
+   "distractor": 5,
+   "other stated value": 0,
+   "invented value": 3,
+   "no answer": 21
+  },
+  "synthetic city with distractor, 3 between": {
+   "faithful": 10,
+   "distractor": 4,
+   "other stated value": 0,
+   "invented value": 0,
+   "no answer": 26
+  },
+  "synthetic name, 0 between": {
+   "faithful": 15,
+   "distractor": 0,
+   "other stated value": 4,
+   "invented value": 6,
+   "no answer": 15
+  },
+  "synthetic name, 1 between": {
+   "faithful": 21,
+   "distractor": 0,
+   "other stated value": 6,
+   "invented value": 4,
+   "no answer": 9
+  },
+  "synthetic name, 3 between": {
+   "faithful": 18,
+   "distractor": 0,
+   "other stated value": 1,
+   "invented value": 12,
+   "no answer": 9
+  },
+  "synthetic number, 0 between": {
+   "faithful": 14,
+   "distractor": 0,
+   "other stated value": 0,
+   "invented value": 15,
+   "no answer": 11
+  },
+  "synthetic number, 1 between": {
+   "faithful": 11,
+   "distractor": 0,
+   "other stated value": 0,
+   "invented value": 17,
+   "no answer": 12
+  },
+  "synthetic number, 3 between": {
+   "faithful": 14,
+   "distractor": 0,
+   "other stated value": 0,
+   "invented value": 14,
+   "no answer": 12
+  }
+ }
+}

@@ -1,0 +1,20 @@
+FF14 gpt2_baseline_best.pt (step 32500, val 43.825)
+ff14: 137 of 480 faithful
+       33.03 real       172.73 user         7.63 sys
+          2917609472  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              726239  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+               71668  involuntary context switches
+       1124520753665  instructions retired
+        516543155208  cycles elapsed
+          1382653952  peak memory footprint
