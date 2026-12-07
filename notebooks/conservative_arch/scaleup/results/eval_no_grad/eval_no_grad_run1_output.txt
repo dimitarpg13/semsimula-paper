@@ -1,0 +1,27 @@
+checkpoint: fock_cfc_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_nophi_xilive_sr2_L8probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_lr0p0012_noattn_best.pt  (OpenWebText validation tokens)
+graph-free forward: True
+    [evaluate] iter 0/2  mem_alloc=0.00GB  mem_resv=0.00GB
+    [evaluate] iter 1/2  mem_alloc=0.00GB  mem_resv=0.00GB
+    [evaluate] mem before=0.00GB  after=0.00GB  peak_during=0.00GB  trend(every 10 iters)=[0.00, 0.00]GB
+HEAD     : {"step1_losses": [3.649848461151123, 4.08644437789917], "eval_loss": 4.165478706359863, "checkpoint_flag_after_eval": false, "training_mode_after_eval": true, "step2_losses": [4.022480487823486, 3.8436081409454346]}
+    [evaluate] no-grad forward: batch 0 loss 4.1301718, old path 4.1301718, difference 0.0e+00
+    [evaluate] iter 0/2  mem_alloc=0.00GB  mem_resv=0.00GB
+    [evaluate] iter 1/2  mem_alloc=0.00GB  mem_resv=0.00GB
+    [evaluate] mem before=0.00GB  after=0.00GB  peak_during=0.00GB  trend(every 10 iters)=[0.00, 0.00]GB
+no_grad  : {"step1_losses": [3.649848461151123, 4.08644437789917], "eval_loss": 4.165478706359863, "checkpoint_flag_after_eval": false, "training_mode_after_eval": true, "step2_losses": [4.022480487823486, 3.8436081409454346]}
+    [evaluate] iter 0/3  mem_alloc=0.00GB  mem_resv=0.00GB
+    [evaluate] iter 2/3  mem_alloc=0.00GB  mem_resv=0.00GB
+    [evaluate] mem before=0.00GB  after=0.00GB  peak_during=0.00GB  trend(every 10 iters)=[0.00, 0.00]GB
+    [evaluate] iter 0/3  mem_alloc=0.00GB  mem_resv=0.00GB
+    [evaluate] iter 2/3  mem_alloc=0.00GB  mem_resv=0.00GB
+    [evaluate] mem before=0.00GB  after=0.00GB  peak_during=0.00GB  trend(every 10 iters)=[0.00, 0.00]GB
+graph_free                   True
+step1_losses_equal           True
+eval_loss_equal              True
+step2_losses_equal           True
+step2_grads_bit_identical    True
+train_microbatch     seconds_per_microbatch 41.093  peak_rss_above_start_gb 3.489
+evaluate_head        seconds_per_batch 28.790  peak_rss_above_start_gb 1.051
+evaluate_no_grad     seconds_per_batch 7.956  peak_rss_above_start_gb 0.000
+checkpoint: fock_cfc_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_vplive_xilive_sr2_st130000_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn_best.pt  (OpenWebText validation tokens)
+pair arm : {"folder": "semsimula_fock_cfc_baoab_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_vplive_xilive_sr2_st130000_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn", "ckpt": "fock_cfc_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_vplive_xilive_sr2_st130000_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn_best.pt", "graph_free": false, "no_grad_forward": "refused: The V_phi pair force is an autograd gradient here, and autograd is disabled (torch.no_grad / inference_mode): the force would silently be zero. Evaluate under t"}

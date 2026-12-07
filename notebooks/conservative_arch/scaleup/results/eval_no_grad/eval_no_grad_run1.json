@@ -1,0 +1,60 @@
+{
+ "folder": "semsimula_fock_cfc_baoab_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_nophi_xilive_sr2_L8probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_lr0p0012_noattn",
+ "ckpt": "fock_cfc_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_nophi_xilive_sr2_L8probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_lr0p0012_noattn_best.pt",
+ "windows": 2,
+ "eval_iters": 2,
+ "time_iters": 3,
+ "graph_free": true,
+ "head": {
+  "step1_losses": [
+   3.649848461151123,
+   4.08644437789917
+  ],
+  "eval_loss": 4.165478706359863,
+  "checkpoint_flag_after_eval": false,
+  "training_mode_after_eval": true,
+  "step2_losses": [
+   4.022480487823486,
+   3.8436081409454346
+  ]
+ },
+ "no_grad": {
+  "step1_losses": [
+   3.649848461151123,
+   4.08644437789917
+  ],
+  "eval_loss": 4.165478706359863,
+  "checkpoint_flag_after_eval": false,
+  "training_mode_after_eval": true,
+  "step2_losses": [
+   4.022480487823486,
+   3.8436081409454346
+  ]
+ },
+ "step1_losses_equal": true,
+ "eval_loss_equal": true,
+ "step2_losses_equal": true,
+ "step2_grads_bit_identical": true,
+ "step2_grad_tensors": 51,
+ "step2_grad_diffs": {},
+ "timing": {
+  "train_microbatch": {
+   "seconds_per_microbatch": 41.09291335102171,
+   "peak_rss_above_start_gb": 3.48864512
+  },
+  "evaluate_head": {
+   "seconds_per_batch": 28.789978994367022,
+   "peak_rss_above_start_gb": 1.050673152
+  },
+  "evaluate_no_grad": {
+   "seconds_per_batch": 7.955919556630154,
+   "peak_rss_above_start_gb": 1.2288e-05
+  }
+ },
+ "pair_arm": {
+  "folder": "semsimula_fock_cfc_baoab_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_vplive_xilive_sr2_st130000_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn",
+  "ckpt": "fock_cfc_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_vplive_xilive_sr2_st130000_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn_best.pt",
+  "graph_free": false,
+  "no_grad_forward": "refused: The V_phi pair force is an autograd gradient here, and autograd is disabled (torch.no_grad / inference_mode): the force would silently be zero. Evaluate under t"
+ }
+}
