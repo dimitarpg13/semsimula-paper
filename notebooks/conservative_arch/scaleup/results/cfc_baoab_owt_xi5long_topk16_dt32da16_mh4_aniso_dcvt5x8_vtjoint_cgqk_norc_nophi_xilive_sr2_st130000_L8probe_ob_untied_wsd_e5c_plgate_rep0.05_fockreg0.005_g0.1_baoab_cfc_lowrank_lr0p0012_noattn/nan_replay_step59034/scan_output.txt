@@ -1,0 +1,58 @@
+bundle: {"step": 59034, "pre_clip_grad_norm": NaN, "ntp": 3.8043, "v_reg": 0.0004, "fock_reg": 0.005, "top_groups": {"P": NaN, "out_bias": 0.01, "raw_m_bias": NaN, "raw_logfreq_alpha": NaN, "override:register": NaN, "E": NaN, "lm_head": 0.15, "override:depth_code": NaN}, "grad_accum": 2}
+checkpoint: fock_cfc_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_nophi_xilive_sr2_st130000_L8probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_lr0p0012_noattn_step59034_spikebatch.pt  (OpenWebText validation tokens)
+CHECK  model weights == bundle weights: 0 tensors differ (0 expected)
+model: L=8 d=384  train mode  layer checkpoint off  threads 6  LAMBDA_V=0.01 LAMBDA_FOCK_REG=0.005 REGISTER_REPULSION=True
+  mb 0 seq  0: ntp 3.7662  loss 3.7712  logits finite True  non-finite params 0  (15.8s, max RSS 4.52 GB)
+  mb 0 seq  1: ntp 4.5499  loss 4.5549  logits finite True  non-finite params 0  (14.8s, max RSS 5.13 GB)
+  mb 0 seq  2: ntp 4.1757  loss 4.1807  logits finite True  non-finite params 0  (15.7s, max RSS 5.26 GB)
+  mb 0 seq  3: ntp 1.0064  loss 1.0114  logits finite True  non-finite params 33  (21.9s, max RSS 5.3 GB)
+  mb 0 seq  4: ntp 3.7898  loss 3.7947  logits finite True  non-finite params 0  (15.6s, max RSS 5.35 GB)
+  mb 0 seq  5: ntp 3.8660  loss 3.8710  logits finite True  non-finite params 0  (16.0s, max RSS 5.37 GB)
+  mb 0 seq  6: ntp 4.0746  loss 4.0796  logits finite True  non-finite params 0  (14.9s, max RSS 5.39 GB)
+  mb 0 seq  7: ntp 3.7433  loss 3.7483  logits finite True  non-finite params 0  (15.7s, max RSS 5.4 GB)
+  mb 0 seq  8: ntp 4.4537  loss 4.4587  logits finite True  non-finite params 0  (15.1s, max RSS 5.4 GB)
+  mb 0 seq  9: ntp 4.1471  loss 4.1520  logits finite True  non-finite params 0  (15.0s, max RSS 5.42 GB)
+  mb 0 seq 10: ntp 3.8849  loss 3.8899  logits finite True  non-finite params 0  (15.0s, max RSS 5.44 GB)
+  mb 0 seq 11: ntp 4.0581  loss 4.0631  logits finite True  non-finite params 0  (15.6s, max RSS 5.44 GB)
+  mb 0 seq 12: ntp 4.3942  loss 4.3992  logits finite True  non-finite params 0  (16.2s, max RSS 5.45 GB)
+  mb 0 seq 13: ntp 3.8051  loss 3.8100  logits finite True  non-finite params 0  (15.1s, max RSS 5.45 GB)
+  mb 0 seq 14: ntp 4.0374  loss 4.0423  logits finite True  non-finite params 0  (15.2s, max RSS 5.45 GB)
+  mb 0 seq 15: ntp 3.6270  loss 3.6319  logits finite True  non-finite params 0  (14.8s, max RSS 5.46 GB)
+  mb 1 seq  0: ntp 3.9302  loss 3.9352  logits finite True  non-finite params 0  (15.0s, max RSS 5.46 GB)
+  mb 1 seq  1: ntp 3.2987  loss 3.3037  logits finite True  non-finite params 0  (15.1s, max RSS 5.46 GB)
+  mb 1 seq  2: ntp 3.9243  loss 3.9292  logits finite True  non-finite params 0  (14.2s, max RSS 5.46 GB)
+  mb 1 seq  3: ntp 3.8151  loss 3.8201  logits finite True  non-finite params 0  (15.2s, max RSS 5.47 GB)
+  mb 1 seq  4: ntp 4.4998  loss 4.5048  logits finite True  non-finite params 0  (15.7s, max RSS 5.56 GB)
+  mb 1 seq  5: ntp 3.5226  loss 3.5276  logits finite True  non-finite params 0  (16.0s, max RSS 5.56 GB)
+  mb 1 seq  6: ntp 3.6875  loss 3.6925  logits finite True  non-finite params 0  (16.9s, max RSS 5.56 GB)
+  mb 1 seq  7: ntp 4.5908  loss 4.5958  logits finite True  non-finite params 0  (15.8s, max RSS 5.56 GB)
+  mb 1 seq  8: ntp 3.8232  loss 3.8282  logits finite True  non-finite params 0  (16.1s, max RSS 5.56 GB)
+  mb 1 seq  9: ntp 2.7795  loss 2.7845  logits finite True  non-finite params 0  (16.6s, max RSS 5.58 GB)
+  mb 1 seq 10: ntp 3.5751  loss 3.5800  logits finite True  non-finite params 0  (16.4s, max RSS 5.58 GB)
+  mb 1 seq 11: ntp 3.5354  loss 3.5403  logits finite True  non-finite params 0  (15.7s, max RSS 5.58 GB)
+  mb 1 seq 12: ntp 4.0982  loss 4.1031  logits finite True  non-finite params 0  (14.3s, max RSS 5.59 GB)
+  mb 1 seq 13: ntp 3.4506  loss 3.4556  logits finite True  non-finite params 0  (16.1s, max RSS 5.59 GB)
+  mb 1 seq 14: ntp 3.6576  loss 3.6625  logits finite True  non-finite params 0  (16.6s, max RSS 5.59 GB)
+  mb 1 seq 15: ntp 4.1708  loss 4.1757  logits finite True  non-finite params 0  (17.4s, max RSS 5.59 GB)
+CHECK  mean ntp over 32 sequences 3.8043  vs bundle ntp 3.8043
+RESULT sequences with a non-finite gradient: [(0, 3)]
+ALLDONE
+      516.58 real      3774.70 user       251.53 sys
+          5591576576  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+             6288948  page reclaims
+                2695  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                3602  voluntary context switches
+             5376434  involuntary context switches
+       7503162821133  instructions retired
+      12709421988417  cycles elapsed
+          3215110144  peak memory footprint
+GUARD_EXIT

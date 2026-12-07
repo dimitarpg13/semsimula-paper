@@ -1,0 +1,58 @@
+bundle: {"step": 59034, "pre_clip_grad_norm": NaN, "ntp": 3.8043, "v_reg": 0.0004, "fock_reg": 0.005, "top_groups": {"P": NaN, "out_bias": 0.01, "raw_m_bias": NaN, "raw_logfreq_alpha": NaN, "override:register": NaN, "E": NaN, "lm_head": 0.15, "override:depth_code": NaN}, "grad_accum": 2}
+checkpoint: fock_cfc_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_nophi_xilive_sr2_st130000_L8probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_lr0p0012_noattn_step59034_spikebatch.pt  (OpenWebText validation tokens)
+CHECK  model weights == bundle weights: 0 tensors differ (0 expected)
+model: L=8 d=384  train mode  layer checkpoint off  threads 2  LAMBDA_V=0.01 LAMBDA_FOCK_REG=0.005 REGISTER_REPULSION=True
+/Users/dimitargueorguiev/git/ml/semsimula-paper/notebooks/conservative_arch/scaleup/debug/replay_nonfinite_step.py:171: UserWarning: Anomaly Detection has been enabled. This mode will increase the runtime and should only be enabled for debugging.
+  with torch.autograd.detect_anomaly(check_nan=True):
+/Users/dimitargueorguiev/.pyenv/versions/3.12.11/lib/python3.12/site-packages/torch/autograd/__init__.py:266: UserWarning: Error detected in MulBackward0. Traceback of forward call that caused the error:
+  File "/Users/dimitargueorguiev/git/ml/semsimula-paper/notebooks/conservative_arch/scaleup/debug/replay_nonfinite_step.py", line 182, in <module>
+    main()
+  File "/Users/dimitargueorguiev/git/ml/semsimula-paper/notebooks/conservative_arch/scaleup/debug/replay_nonfinite_step.py", line 172, in main
+    loss, ntp, *_ = seq_loss(model, g, x, y)
+  File "/Users/dimitargueorguiev/git/ml/semsimula-paper/notebooks/conservative_arch/scaleup/debug/replay_nonfinite_step.py", line 61, in seq_loss
+    h_L, _ = model._stack_forward(h0, x, return_trajectory=False)
+  File "/Users/dimitargueorguiev/git/ml/semsimula-paper/notebooks/conservative_arch/parf/model_fock_parf_multixi.py", line 843, in _stack_forward
+    h_new, h_prev_out, r, salience = self._fock_layer_step(
+  File "/Users/dimitargueorguiev/git/ml/semsimula-paper/notebooks/conservative_arch/parf/model_aniso_gaussian_vtheta.py", line 863, in _routed_fock_layer_step
+    return _orig(self, h, h_prev, r, salience, m_b, gamma, dt,
+  File "/Users/dimitargueorguiev/git/ml/semsimula-paper/notebooks/conservative_arch/parf/model_fock_parf_multixi.py", line 504, in _fock_layer_step
+    readout, alpha_max = self.creation_gate_qkv.forward_prefix(h, r)
+  File "/Users/dimitargueorguiev/git/ml/semsimula-paper/notebooks/conservative_arch/parf/model_fock_parf_v2.py", line 595, in forward_prefix
+    return _prefix_causal_creation_readout(scores, V)
+  File "/Users/dimitargueorguiev/git/ml/semsimula-paper/notebooks/conservative_arch/parf/model_fock_parf_v2.py", line 142, in _prefix_causal_creation_readout
+    weighted_V = exp_s.unsqueeze(-1) * V.float().unsqueeze(1)  # (B, M, T, d)
+ (Triggered internally at /Users/runner/work/pytorch/pytorch/pytorch/torch/csrc/autograd/python_anomaly_mode.cpp:118.)
+  Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+RESULT anomaly mode: Function 'MulBackward0' returned nan values in its 0th output.
+Traceback (most recent call last):
+  File "/Users/dimitargueorguiev/git/ml/semsimula-paper/notebooks/conservative_arch/scaleup/debug/replay_nonfinite_step.py", line 173, in main
+    loss.backward()
+  File "/Users/dimitargueorguiev/.pyenv/versions/3.12.11/lib/python3.12/site-packages/torch/_tensor.py", line 522, in backward
+    torch.autograd.backward(
+  File "/Users/dimitargueorguiev/.pyenv/versions/3.12.11/lib/python3.12/site-packages/torch/autograd/__init__.py", line 266, in backward
+    Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+RuntimeError: Function 'MulBackward0' returned nan values in its 0th output.
+ALLDONE
+Fatal Python error: gilstate_tss_set: failed to set current tstate (TSS)
+Python runtime state: finalizing (tstate=0x000000010e821538)
+
+time: command terminated abnormally
+       40.69 real       210.60 user        35.00 sys
+          4590632960  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+             1241112  page reclaims
+                  12  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                  20  voluntary context switches
+             2802873  involuntary context switches
+        300950877524  instructions retired
+        606219223397  cycles elapsed
+          3131498496  peak memory footprint
+GUARD_EXIT

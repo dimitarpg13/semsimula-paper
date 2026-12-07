@@ -1,0 +1,25 @@
+checkpoint: fock_cfc_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_nophi_xilive_sr2_st130000_L8probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_lr0p0012_noattn_step59034_spikebatch.pt  (OpenWebText validation tokens)
+{"mb": 0, "i": 3, "original": {"ntp": 1.006351351737976, "rep": 9.92860077531077e-05, "loss": 1.0114352703094482, "n_bad_params": 33, "grad_norm_finite": 0.5797536662557172, "Q_norm_min_per_layer": [6.13, 6.13, 4.837, 1.553e-05, 2.467e-12, 8.371e-16, 1.771e-10, 3.791e-14]}, "fixed": {"ntp": 1.006351351737976, "rep": 0.00010140066297026351, "loss": 1.0114374160766602, "n_bad_params": 0, "grad_norm_finite": 2.5205766661717552, "Q_norm_min_per_layer": [6.13, 6.13, 6.642, 6.637, 6.635, 6.633, 6.632, 6.631]}, "ntp_bit_identical": true, "loss_bit_identical": false}
+{"mb": 0, "i": 0, "original": {"ntp": 3.7662086486816406, "rep": 1.0884433550018002e-06, "loss": 3.771174192428589, "n_bad_params": 0, "grad_norm_finite": 1.9057579063984584, "Q_norm_min_per_layer": [6.13, 6.13, 4.837, 0.04161, 0.02668, 0.005816, 0.0001545, 4.304e-05]}, "fixed": {"ntp": 3.7662086486816406, "rep": 2.024489958785125e-06, "loss": 3.771174907684326, "n_bad_params": 0, "grad_norm_finite": 1.9057841143186536, "Q_norm_min_per_layer": [6.13, 6.13, 6.642, 6.637, 6.635, 6.633, 6.632, 6.631]}, "ntp_bit_identical": true, "loss_bit_identical": false, "grad_rel_change": 0.00016069433555181487, "n_params_bit_identical_grad": "2/51", "largest_rel_change_params": [["destruction_gates.3.net.0.bias", 294.8], ["destruction_gates.3.net.2.bias", 292.7], ["destruction_gates.3.net.2.weight", 276.0], ["destruction_gates.3.net.0.weight", 97.74], ["destruction_gates.2.net.0.weight", 55.16], ["destruction_gates.2.net.2.bias", 42.06]]}
+{"mb": 0, "i": 1, "original": {"ntp": 4.549936771392822, "rep": 6.400607048817619e-07, "loss": 4.554901599884033, "n_bad_params": 0, "grad_norm_finite": 1.869690228244897, "Q_norm_min_per_layer": [6.13, 6.13, 4.857, 0.2997, 0.09994, 0.005439, 0.002755, 4.304e-05]}, "fixed": {"ntp": 4.549936771392822, "rep": 3.826477495749714e-06, "loss": 4.554904937744141, "n_bad_params": 0, "grad_norm_finite": 1.869663433480785, "Q_norm_min_per_layer": [6.13, 6.13, 6.642, 6.637, 6.634, 6.633, 6.632, 6.631]}, "ntp_bit_identical": true, "loss_bit_identical": false, "grad_rel_change": 0.0002817968363551394, "n_params_bit_identical_grad": "2/51", "largest_rel_change_params": [["destruction_gates.3.net.2.bias", 3731.0], ["destruction_gates.3.net.0.bias", 3456.0], ["destruction_gates.3.net.2.weight", 1157.0], ["destruction_gates.2.net.0.bias", 816.5], ["destruction_gates.2.net.2.bias", 779.5], ["destruction_gates.2.net.2.weight", 732.4]]}
+{"mb": 1, "i": 0, "original": {"ntp": 3.930220127105713, "rep": 6.753431307515712e-07, "loss": 3.935187578201294, "n_bad_params": 0, "grad_norm_finite": 1.8290097990938434, "Q_norm_min_per_layer": [6.13, 6.13, 4.837, 0.1298, 0.09656, 0.005626, 0.002755, 4.304e-05]}, "fixed": {"ntp": 3.930220127105713, "rep": 3.775347749979119e-06, "loss": 3.9351906776428223, "n_bad_params": 0, "grad_norm_finite": 1.8290260371716882, "Q_norm_min_per_layer": [6.13, 6.13, 6.642, 6.636, 6.633, 6.632, 6.631, 6.104]}, "ntp_bit_identical": true, "loss_bit_identical": false, "grad_rel_change": 0.00030462562590399843, "n_params_bit_identical_grad": "2/51", "largest_rel_change_params": [["destruction_gates.2.net.2.bias", 92.95], ["destruction_gates.2.net.0.bias", 77.33], ["creation_gate_qkv.logit_scale", 65.23], ["destruction_gates.2.net.2.weight", 44.45], ["destruction_gates.0.net.0.weight", 39.71], ["destruction_gates.6.net.2.weight", 31.54]]}
+ALLDONE
+      150.47 real      1075.60 user        84.78 sys
+          7561490432  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+             5170186  page reclaims
+                  25  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                  42  voluntary context switches
+              739723  involuntary context switches
+       2191487034962  instructions retired
+       3737356038080  cycles elapsed
+          3146735616  peak memory footprint
+GUARD_EXIT
