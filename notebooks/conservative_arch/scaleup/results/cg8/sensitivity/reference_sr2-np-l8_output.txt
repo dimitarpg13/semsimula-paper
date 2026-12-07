@@ -1,0 +1,11 @@
+checkpoint: fock_cfc_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_nophi_xilive_sr2_L8probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_lr0p0012_noattn_best.pt  (OpenWebText validation tokens)
+   [batch 1 of 8 done]
+   [batch 2 of 8 done]
+   [batch 3 of 8 done]
+   [batch 4 of 8 done]
+   [batch 5 of 8 done]
+   [batch 6 of 8 done]
+   [batch 7 of 8 done]
+   [batch 8 of 8 done]
+CHECK  the tokens reproduce the CG8 run: max |d entropy| 0.0e+00, correctness mismatch 0.0e+00
+GPT-2 loss on these tokens 3.170 nats, the model 3.903

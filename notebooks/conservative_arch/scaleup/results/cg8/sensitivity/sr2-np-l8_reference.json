@@ -1,0 +1,11 @@
+{
+ "stem": "sr2-np-l8",
+ "ckpt": "fock_cfc_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_nophi_xilive_sr2_L8probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_lr0p0012_noattn_best.pt",
+ "reference": "gpt2 (124M)",
+ "ref_loss": 3.1704742908477783,
+ "model_loss": 3.902892827987671,
+ "checks": {
+  "entropy": 0.0,
+  "correctness": 0.0
+ }
+}
