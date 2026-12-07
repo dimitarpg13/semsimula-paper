@@ -1,0 +1,14 @@
+{
+ "name": "ff14",
+ "model": "FF14 (step 32500, val 43.825)",
+ "L": 8,
+ "d": 384,
+ "states": "/Users/dimitargueorguiev/Downloads/semsimula_structure_geometry/ff14_states.npy",
+ "n_sequences": 200,
+ "tokens": 102400,
+ "stiff_tokens": null,
+ "multi_word_tokens": {
+  "chunk": 41241,
+  "entity": 13590
+ }
+}

@@ -1,0 +1,54 @@
+ff14 layer 0 chunk: AUROC 0.513, k* 48 [24, 64]
+ff14 layer 0 entity: AUROC 0.516, k* 64 [11, 64]
+ff14 layer 0 clause: AUROC 0.511, k* 24 [16, 24]
+ff14 layer 0 coref: AUROC 0.504, k* 3 [3, 6]
+ff14 layer 1 chunk: AUROC 0.541, k* 48 [24, 64]
+ff14 layer 1 entity: AUROC 0.551, k* 16 [16, 32]
+ff14 layer 1 clause: AUROC 0.516, k* 24 [24, 24]
+ff14 layer 1 coref: AUROC 0.519, k* 3 [2, 3]
+ff14 layer 2 chunk: AUROC 0.537, k* 32 [16, 48]
+ff14 layer 2 entity: AUROC 0.548, k* 16 [16, 24]
+ff14 layer 2 clause: AUROC 0.517, k* 1 [1, 1]
+ff14 layer 2 coref: AUROC 0.520, k* 3 [3, 4]
+ff14 layer 3 chunk: AUROC 0.537, k* 24 [12, 24]
+ff14 layer 3 entity: AUROC 0.543, k* 12 [12, 24]
+ff14 layer 3 clause: AUROC 0.519, k* 3 [1, 3]
+ff14 layer 3 coref: AUROC 0.523, k* 4 [3, 4]
+ff14 layer 4 chunk: AUROC 0.549, k* 24 [24, 24]
+ff14 layer 4 entity: AUROC 0.559, k* 12 [8, 24]
+ff14 layer 4 clause: AUROC 0.536, k* 1 [1, 4]
+ff14 layer 4 coref: AUROC 0.544, k* 4 [3, 8]
+ff14 layer 5 chunk: AUROC 0.554, k* 16 [12, 32]
+ff14 layer 5 entity: AUROC 0.578, k* 12 [12, 16]
+ff14 layer 5 clause: AUROC 0.553, k* 1 [1, 16]
+ff14 layer 5 coref: AUROC 0.561, k* 4 [3, 6]
+ff14 layer 6 chunk: AUROC 0.555, k* 16 [12, 24]
+ff14 layer 6 entity: AUROC 0.557, k* 16 [12, 16]
+ff14 layer 6 clause: AUROC 0.538, k* 16 [16, 24]
+ff14 layer 6 coref: AUROC 0.539, k* 6 [4, 8]
+ff14 layer 7 chunk: AUROC 0.551, k* 24 [24, 48]
+ff14 layer 7 entity: AUROC 0.545, k* 16 [12, 24]
+ff14 layer 7 clause: AUROC 0.526, k* 24 [16, 24]
+ff14 layer 7 coref: AUROC 0.552, k* 8 [6, 12]
+ff14 layer 8 chunk: AUROC 0.552, k* 24 [24, 32]
+ff14 layer 8 entity: AUROC 0.541, k* 16 [8, 24]
+ff14 layer 8 clause: AUROC 0.522, k* 16 [12, 24]
+ff14 layer 8 coref: AUROC 0.549, k* 6 [6, 12]
+      627.26 real      3013.89 user       968.54 sys
+          3552378880  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+             2082224  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   3  voluntary context switches
+            12383984  involuntary context switches
+       7106776601015  instructions retired
+      10004917100007  cycles elapsed
+          1069879296  peak memory footprint

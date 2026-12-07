@@ -1,6 +1,6 @@
 # Semantic Structure Identification: Membership, Shape and Subspace
 
-**What this note is.** The design of step 0 of [Hallucination_at_the_Scale_of_Semantic_Structures.md](Hallucination_at_the_Scale_of_Semantic_Structures.md). The question is which semantic particles belong to the same semantic structure in a trained conservative model, and what geometry the structure has there: how close its particles are, what shape they form, and the smallest subspace of the state space in which the structure still holds together. It defines the measurements, the data, the controls and what each answer would decide. Status 2026-12-07: design; no calls set, nothing run.
+**What this note is.** The design of step 0 of [Hallucination_at_the_Scale_of_Semantic_Structures.md](Hallucination_at_the_Scale_of_Semantic_Structures.md). The question is which semantic particles belong to the same semantic structure in a trained conservative model, and what geometry the structure has there: how close its particles are, what shape they form, and the smallest subspace of the state space in which the structure still holds together. It defines the measurements, the data, the controls and what each answer would decide. Status 2026-12-07: calls SI1 to SI6 confirmed and scored on SR2-NP-L8, L8-PMX-K16-NP and FF14 (SI2, SI3, SI5 hit; SI1, SI4, SI6 miss); the results, with a part-of-speech control added after scoring, are in [Semantic_Structure_Identification_Results.md](Semantic_Structure_Identification_Results.md).
 
 **In brief.**
 - **Three questions, in order.** Membership: are the particles of one linguistic structure (noun chunk, entity, clause) closer in the model's state than distance-matched particles of different structures? Subspace: what is the smallest number of directions that keeps them apart? Shape: inside that subspace, does a structure form a ball, a line or a hub around its head, and how does that change along depth (§2 to §4)?
@@ -108,7 +108,7 @@ The shapes are descriptive in every case. They are what the semantic templates p
 
 ## 8. Calls
 
-Proposed 2026-12-07, before any score was computed; not yet confirmed. The states and pairs are written by the `states` and `pairs` modes of `debug/structure_geometry.py` without a score; the `score` mode runs only after confirmation. "The last layer" is layer 8 of the Gen 3 models and the input of FF14's final LayerNorm. An interval is the 95% bootstrap interval over sequences.
+Proposed and confirmed 2026-12-07, before any score was computed. The states and pairs are written by the `states` and `pairs` modes of `debug/structure_geometry.py` without a score; the `score` mode runs only after confirmation. "The last layer" is layer 8 of the Gen 3 models and the input of FF14's final LayerNorm. An interval is the 95% bootstrap interval over sequences.
 
 | call | models | prediction | called |
 | --- | --- | --- | --- |
@@ -118,6 +118,8 @@ Proposed 2026-12-07, before any score was computed; not yet confirmed. The state
 | SI4 | SR2-NP-L8 | at layers 1 to 7 the noun-chunk subspace is closer to the wells' stiff span than to the read-out (higher mean squared cosine), and closer than random | 40% |
 | SI5 | FF14 against SR2-NP-L8 | noun-chunk membership at the last layer within 0.02 of each other | 55% |
 | SI6 | SR2-NP-L8, L8-PMX-K16-NP | noun-chunk membership rises by at least 0.02 from layer 0 to the last layer | 60% |
+
+Scored 2026-12-07 ([Semantic_Structure_Identification_Results.md](Semantic_Structure_Identification_Results.md), §2): SI2, SI3 and SI5 hit; SI1, SI4 and SI6 miss.
 
 The priors come from the synchronization programme (noun-chunk grouping in every two-layer arm and in GPT-2, no coreference binding) and from the smoke run's spectra (the pooled stiff span occupies about 35 to 45 directions), which say nothing about membership. The shapes are descriptive and carry no call.
 

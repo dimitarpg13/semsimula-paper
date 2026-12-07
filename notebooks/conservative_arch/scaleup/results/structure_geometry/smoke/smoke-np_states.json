@@ -1,0 +1,14 @@
+{
+ "name": "smoke-np",
+ "model": "semsimula_fock_cfc_baoab_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_nophi_xilive_sr2_L8probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_lr0p0012_noattn (fock_cfc_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_nophi_xilive_sr2_L8probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_lr0p0012_noattn_best.pt)",
+ "L": 8,
+ "d": 384,
+ "states": "/Users/dimitargueorguiev/Downloads/semsimula_structure_geometry/smoke-np_states.npy",
+ "n_sequences": 8,
+ "tokens": 4096,
+ "stiff_tokens": 4096,
+ "multi_word_tokens": {
+  "chunk": 1611,
+  "entity": 765
+ }
+}

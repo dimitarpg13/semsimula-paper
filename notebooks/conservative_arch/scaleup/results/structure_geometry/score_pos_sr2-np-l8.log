@@ -1,0 +1,54 @@
+sr2-np-l8 layer 0 chunk: AUROC 0.513, k* 48 [32, 48]
+sr2-np-l8 layer 0 entity: AUROC 0.510, k* 16 [8, 48]
+sr2-np-l8 layer 0 clause: AUROC 0.513, k* 24 [23, 32]
+sr2-np-l8 layer 0 coref: AUROC 0.510, k* 4 [3, 6]
+sr2-np-l8 layer 1 chunk: AUROC 0.529, k* 24 [12, 32]
+sr2-np-l8 layer 1 entity: AUROC 0.542, k* 16 [6, 24]
+sr2-np-l8 layer 1 clause: AUROC 0.520, k* 12 [12, 16]
+sr2-np-l8 layer 1 coref: AUROC 0.527, k* 3 [2, 4]
+sr2-np-l8 layer 2 chunk: AUROC 0.531, k* 24 [16, 24]
+sr2-np-l8 layer 2 entity: AUROC 0.546, k* 16 [6, 24]
+sr2-np-l8 layer 2 clause: AUROC 0.520, k* 12 [12, 12]
+sr2-np-l8 layer 2 coref: AUROC 0.532, k* 3 [3, 4]
+sr2-np-l8 layer 3 chunk: AUROC 0.534, k* 24 [12, 24]
+sr2-np-l8 layer 3 entity: AUROC 0.553, k* 12 [4, 24]
+sr2-np-l8 layer 3 clause: AUROC 0.521, k* 12 [12, 12]
+sr2-np-l8 layer 3 coref: AUROC 0.540, k* 4 [3, 6]
+sr2-np-l8 layer 4 chunk: AUROC 0.536, k* 16 [15, 24]
+sr2-np-l8 layer 4 entity: AUROC 0.557, k* 8 [8, 32]
+sr2-np-l8 layer 4 clause: AUROC 0.518, k* 12 [12, 12]
+sr2-np-l8 layer 4 coref: AUROC 0.547, k* 6 [4, 6]
+sr2-np-l8 layer 5 chunk: AUROC 0.530, k* 24 [16, 24]
+sr2-np-l8 layer 5 entity: AUROC 0.552, k* 16 [8, 16]
+sr2-np-l8 layer 5 clause: AUROC 0.509, k* 2 [2, 12]
+sr2-np-l8 layer 5 coref: AUROC 0.549, k* 6 [4, 8]
+sr2-np-l8 layer 6 chunk: AUROC 0.529, k* 16 [16, 24]
+sr2-np-l8 layer 6 entity: AUROC 0.546, k* 16 [12, 16]
+sr2-np-l8 layer 6 clause: AUROC 0.503, k* 12 [8, 16]
+sr2-np-l8 layer 6 coref: AUROC 0.549, k* 8 [6, 8]
+sr2-np-l8 layer 7 chunk: AUROC 0.548, k* 24 [24, 24]
+sr2-np-l8 layer 7 entity: AUROC 0.550, k* 24 [12, 24]
+sr2-np-l8 layer 7 clause: AUROC 0.513, k* 16 [16, 16]
+sr2-np-l8 layer 7 coref: AUROC 0.553, k* 8 [8, 12]
+sr2-np-l8 layer 8 chunk: AUROC 0.554, k* 24 [24, 32]
+sr2-np-l8 layer 8 entity: AUROC 0.557, k* 16 [16, 24]
+sr2-np-l8 layer 8 clause: AUROC 0.523, k* 16 [12, 24]
+sr2-np-l8 layer 8 coref: AUROC 0.555, k* 12 [8, 12]
+      498.69 real      2540.49 user       666.46 sys
+          3568885760  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+             2072768  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   3  voluntary context switches
+             8229960  involuntary context switches
+       7290535996199  instructions retired
+       9517636968722  cycles elapsed
+          1067823104  peak memory footprint

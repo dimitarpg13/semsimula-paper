@@ -1,0 +1,22 @@
+{
+ "chunk": {
+  "related_pairs_kept": 22534,
+  "related_pairs_dropped": 16714,
+  "candidates": 192888
+ },
+ "entity": {
+  "related_pairs_kept": 5183,
+  "related_pairs_dropped": 3408,
+  "candidates": 21460
+ },
+ "clause": {
+  "related_pairs_kept": 38428,
+  "related_pairs_dropped": 1572,
+  "candidates": 1579514
+ },
+ "coref": {
+  "related_pairs_kept": 37582,
+  "related_pairs_dropped": 2418,
+  "candidates": 902946
+ }
+}

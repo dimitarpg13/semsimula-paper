@@ -1,0 +1,54 @@
+ff14 layer 0 chunk: AUROC 0.493, k* 64 [48, 64]
+ff14 layer 0 entity: AUROC 0.553, k* 6 [2, 64]
+ff14 layer 0 clause: AUROC 0.484, k* 16 [16, 24]
+ff14 layer 0 coref: AUROC 0.525, k* 16 [6, 24]
+ff14 layer 1 chunk: AUROC 0.500, k* 64 [48, 96]
+ff14 layer 1 entity: AUROC 0.559, k* 12 [6, 32]
+ff14 layer 1 clause: AUROC 0.493, k* 16 [12, 16]
+ff14 layer 1 coref: AUROC 0.531, k* 6 [6, 8]
+ff14 layer 2 chunk: AUROC 0.495, k* 1 [1, 64]
+ff14 layer 2 entity: AUROC 0.563, k* 12 [6, 16]
+ff14 layer 2 clause: AUROC 0.490, k* 12 [8, 12]
+ff14 layer 2 coref: AUROC 0.533, k* 8 [6, 8]
+ff14 layer 3 chunk: AUROC 0.494, k* 1 [1, 6]
+ff14 layer 3 entity: AUROC 0.561, k* 12 [12, 16]
+ff14 layer 3 clause: AUROC 0.492, k* 4 [4, 4]
+ff14 layer 3 coref: AUROC 0.536, k* 6 [4, 6]
+ff14 layer 4 chunk: AUROC 0.528, k* 12 [12, 16]
+ff14 layer 4 entity: AUROC 0.580, k* 16 [12, 16]
+ff14 layer 4 clause: AUROC 0.508, k* 6 [6, 6]
+ff14 layer 4 coref: AUROC 0.551, k* 8 [6, 8]
+ff14 layer 5 chunk: AUROC 0.527, k* 8 [6, 12]
+ff14 layer 5 entity: AUROC 0.582, k* 16 [12, 16]
+ff14 layer 5 clause: AUROC 0.522, k* 8 [1, 8]
+ff14 layer 5 coref: AUROC 0.561, k* 8 [4, 8]
+ff14 layer 6 chunk: AUROC 0.535, k* 12 [8, 12]
+ff14 layer 6 entity: AUROC 0.578, k* 12 [8, 24]
+ff14 layer 6 clause: AUROC 0.506, k* 12 [12, 12]
+ff14 layer 6 coref: AUROC 0.541, k* 8 [6, 12]
+ff14 layer 7 chunk: AUROC 0.525, k* 12 [8, 16]
+ff14 layer 7 entity: AUROC 0.543, k* 8 [6, 16]
+ff14 layer 7 clause: AUROC 0.480, k* 12 [8, 16]
+ff14 layer 7 coref: AUROC 0.551, k* 8 [6, 12]
+ff14 layer 8 chunk: AUROC 0.512, k* 8 [8, 12]
+ff14 layer 8 entity: AUROC 0.520, k* 4 [3, 16]
+ff14 layer 8 clause: AUROC 0.470, k* 8 [6, 12]
+ff14 layer 8 coref: AUROC 0.542, k* 8 [6, 12]
+      516.84 real      2560.14 user       690.63 sys
+          3909353472  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+             2367698  page reclaims
+               95998  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   8  voluntary context switches
+             6964250  involuntary context switches
+       7775010315383  instructions retired
+       9975883437902  cycles elapsed
+          1248825344  peak memory footprint

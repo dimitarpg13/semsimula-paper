@@ -31,9 +31,17 @@ Data: the 200 SY sequences of 512 OpenWebText tokens (sync/sy_cache/sy_tokens.np
   nearest ancestor-or-self that is a verb or auxiliary (or the root) is the same word. Coreference: different
   mentions of one chain. At most 40,000 related pairs per type (uniform subsample, seed 20261207). Also the structures
   themselves (token positions and the head word's first token) for the shape readings. Writes pairs.npz.
-'score' computes, per type and layer, the membership AUROC, the minimum subspace k*, the participation ratio, the
-  shape readings against shuffled structures, and the principal angles to the stiff, context and read-out subspaces;
-  five folds by sequence, bootstrap over sequences. Writes <name>_structure_scores.json.
+'pairs_pos' (a control, added after the calls SI1-SI6 were scored): the same related pairs, each matched by an
+  unrelated pair at the same token distance whose two tokens also carry the same parts of speech as the related pair's
+  (spaCy's universal tags), drawn from any sequence of the same fold; related pairs with no such partner are dropped.
+  Within a noun chunk most pairs join a determiner or adjective to a noun, across chunks most join two nouns or a noun
+  to the next determiner, so either membership reading can follow the tags rather than the grouping. Writes
+  pairs_pos.npz; score it with pairs=pairs_pos.npz, which writes <name>_structure_scores_pos.json.
+'score' computes, per type and layer, the membership AUROC (whitened, and unwhitened as a descriptive reading), the
+  minimum subspace k*, the participation ratio, the shape readings on structures of three or more words against
+  random spans of the same length, the contraction of each structure's spread from layer 0, and the principal angles
+  to the stiff, context and read-out subspaces (random baseline k*/d); five folds by sequence, 200 bootstrap resamples
+  over sequences. Writes <name>_structure_scores.json.
 """
 import json
 import sys
@@ -299,10 +307,69 @@ def pairs(out):
     (Path(out) / 'pairs.json').write_text(json.dumps(meta, indent=1))
 
 
+def pairs_pos(out):
+    """The related pairs of pairs.npz, each with an unrelated partner of the same distance, parts of speech and fold."""
+    ann = np.load(SY / 'sy_annotation.npz')
+    x = np.load(SY / 'sy_tokens.npz')['x']
+    pos_tags = [str(p) for p in ann['pos_tags']]
+    P = dict(np.load(Path(out) / 'pairs.npz'))
+    rng = np.random.default_rng(SEED + 1)
+    N, T = x.shape
+    tag = np.where(ann['pos'] >= 0, ann['pos'], len(pos_tags))                    # (N, T); no tag is its own class
+    nt = len(pos_tags) + 1
+
+    def key(i, s, t):
+        return (((t - s) * nt + tag[i, s]) * nt + tag[i, t]) * 5 + i % 5
+
+    res, meta = {k: v for k, v in P.items() if '_struct_' in k}, {}
+    for typ in TYPES:
+        ci, cs, ct = [], [], []                                                  # every unrelated candidate
+        for i in range(N):
+            sid = -np.ones(T, np.int64)
+            for j, (ts, _) in enumerate(structures_of(ann, i, typ, pos_tags)):
+                sid[ts] = j
+            word, ment = ann['word'][i], ann['mention'][i]
+            for dd in range(1, min(DMAX[typ], T - 1) + 1):
+                s = np.arange(T - dd); t = s + dd
+                ok = (sid[s] >= 0) & (sid[t] >= 0) & (word[s] != word[t]) & (x[i, s] != x[i, t]) & (sid[s] != sid[t])
+                if typ == 'coref':
+                    ok &= ment[s] != ment[t]
+                ci.append(np.full(ok.sum(), i)); cs.append(s[ok]); ct.append(t[ok])
+        ci, cs, ct = np.concatenate(ci), np.concatenate(cs), np.concatenate(ct)
+        ck = key(ci, cs, ct)
+        order = np.argsort(ck, kind='stable'); ck, ci, cs, ct = ck[order], ci[order], cs[order], ct[order]
+        rel = P[f'{typ}_rel']
+        rk = key(rel[:, 0], rel[:, 1], rel[:, 2])
+        lo, hi = np.searchsorted(ck, rk, 'left'), np.searchsorted(ck, rk, 'right')
+        has = hi > lo
+        pick = lo[has] + (rng.random(has.sum()) * (hi[has] - lo[has])).astype(np.int64)
+        res[f'{typ}_rel'] = rel[has]
+        res[f'{typ}_unr'] = np.stack([ci[pick], cs[pick], ct[pick]], 1)
+        meta[typ] = {'related_pairs_kept': int(has.sum()), 'related_pairs_dropped': int((~has).sum()),
+                     'candidates': int(len(ck))}
+        print(typ, meta[typ], flush=True)
+    np.savez_compressed(Path(out) / 'pairs_pos.npz', **res)
+    (Path(out) / 'pairs_pos.json').write_text(json.dumps(meta, indent=1))
+
+
 # ----------------------------------------------------------------------------------------------------- score
 def auroc(pos, neg):
     from sklearn.metrics import roc_auc_score
     return float(roc_auc_score(np.r_[np.ones(len(pos)), np.zeros(len(neg))], np.r_[pos, neg]))
+
+
+class WeightedAUROC:
+    """AUROC of fixed scores under resampling weights (a bootstrap over sequences gives each pair a count): the scores
+    are ranked once, each resample is two weighted bincounts and a cumulative sum. Ties count one half, as in sklearn."""
+    def __init__(self, pos, neg):
+        _, g = np.unique(np.r_[pos, neg], return_inverse=True)
+        self.gp, self.gn, self.m = g[:len(pos)], g[len(pos):], int(g.max()) + 1
+
+    def __call__(self, wp, wn):
+        bp = np.bincount(self.gp, weights=wp, minlength=self.m)
+        bn = np.bincount(self.gn, weights=wn, minlength=self.m)
+        below = np.cumsum(bn) - bn
+        return float((bp * (below + 0.5 * bn)).sum() / (bp.sum() * bn.sum()))
 
 
 def orth(V):
@@ -310,10 +377,11 @@ def orth(V):
     return q
 
 
-def score(out, names):
+def score(out, names, pairs_file='pairs.npz', tag=''):
     from scipy.linalg import eigh
     from scipy.stats import spearmanr
-    P = np.load(Path(out) / 'pairs.npz')
+    P = np.load(Path(out) / pairs_file)
+    words = np.load(SY / 'sy_annotation.npz')['word']
     rng0 = np.random.default_rng(SEED)
     res = {}
     for name in names:
@@ -322,7 +390,7 @@ def score(out, names):
         sub = np.load(Path(out) / f'{name}_subspaces.npz')
         L, d, N = meta['L'], meta['d'], meta['n_sequences']
         fold = np.arange(N) % 5
-        r = {}
+        r, spreads = {}, {}
         for li in range(L + 1):
             H = np.asarray(S[li], dtype=np.float32)                                  # (N, T, d), unit norm
             X = H - H.mean(1, keepdims=True)                                         # centred per sequence
@@ -362,13 +430,13 @@ def score(out, names):
                 kstar = min(k for k in KGRID if aucs[k] >= best - 0.01)
                 # bootstrap over sequences: interval of the full-width AUROC and of k*
                 seqR, seqU = rel[:, 0], unr[:, 0]
+                wa = {k: WeightedAUROC(sR[k], sU[k]) for k in KGRID + ('full',)}
                 bs_full, bs_k = [], []
                 for _ in range(200):
-                    pick = rng0.choice(N, N)
-                    cR = np.bincount(pick, minlength=N)[seqR]; cU = np.bincount(pick, minlength=N)[seqU]
-                    iR, iU = np.repeat(np.arange(len(rel)), cR), np.repeat(np.arange(len(unr)), cU)
-                    bs_full.append(auroc(sR['full'][iR], sU['full'][iU]))
-                    a_k = {k: auroc(sR[k][iR], sU[k][iU]) for k in KGRID}
+                    cnt = np.bincount(rng0.choice(N, N), minlength=N)
+                    cR, cU = cnt[seqR].astype(float), cnt[seqU].astype(float)
+                    bs_full.append(wa['full'](cR, cU))
+                    a_k = {k: wa[k](cR, cU) for k in KGRID}
                     bmax = max(a_k.values())
                     bs_k.append(min(k for k in KGRID if a_k[k] >= bmax - 0.01))
                 # random directions at k*
@@ -376,6 +444,7 @@ def score(out, names):
                 Wm0 = kbases[0][0]
                 rand_auc = auroc(-np.linalg.norm(dR @ Wm0 @ Q, axis=1), -np.linalg.norm(dU @ Wm0 @ Q, axis=1))
                 row = {'pairs': int(len(rel)), 'auroc_full': auroc(sR['full'], sU['full']),
+                       'auroc_full_unwhitened': auroc(-np.linalg.norm(dR, axis=1), -np.linalg.norm(dU, axis=1)),
                        'auroc_full_ci': [float(np.percentile(bs_full, 2.5)), float(np.percentile(bs_full, 97.5))],
                        'auroc_by_k': aucs, 'k_star': int(kstar),
                        'k_star_ci': [int(np.percentile(bs_k, 2.5)), int(np.percentile(bs_k, 97.5))],
@@ -384,13 +453,15 @@ def score(out, names):
                 Qk_f = [(Wf, orth(Vf[:, :max(kstar, 2)])) for Wf, Vf in kbases]
                 ptr, toks, seqs, heads = (P[f'{typ}_struct_ptr'], P[f'{typ}_struct_tok'], P[f'{typ}_struct_seq'],
                                           P[f'{typ}_struct_head'])
-                lin, order, hub, lin_s = [], [], [], []
+                lin, order, hub, lin_s, spread, spread_s = [], [], [], [], [], []
                 for j in range(len(seqs)):
                     ts = toks[ptr[j]:ptr[j + 1]]
-                    if len(ts) < 3:
+                    if len(set(words[seqs[j], ts].tolist())) < 3:
                         continue
                     Wm, Qk = Qk_f[fold[seqs[j]]]
-                    Z = (X[seqs[j], ts] @ Wm) @ Qk
+                    Zf = X[seqs[j], ts] @ Wm
+                    spread.append(float(np.linalg.norm(Zf - Zf.mean(0), axis=1).mean()))
+                    Z = Zf @ Qk
                     Zc = Z - Z.mean(0)
                     sv = np.linalg.svd(Zc, compute_uv=False) ** 2
                     lin.append(sv[0] / sv.sum())
@@ -402,14 +473,19 @@ def score(out, names):
                         others = np.delete(dist, hi)
                         hub.append(dist[hi] / max(others.mean(), 1e-12))
                     st0 = int(rng0.integers(0, X.shape[1] - len(ts)))
-                    Zs = (X[seqs[j], st0:st0 + len(ts)] @ Wm) @ Qk
+                    Zsf = X[seqs[j], st0:st0 + len(ts)] @ Wm
+                    spread_s.append(float(np.linalg.norm(Zsf - Zsf.mean(0), axis=1).mean()))
+                    Zs = Zsf @ Qk
                     Zs = Zs - Zs.mean(0)
                     svs = np.linalg.svd(Zs, compute_uv=False) ** 2
                     lin_s.append(svs[0] / svs.sum())
                 row['shape'] = {'structures_3plus': len(lin), 'linearity_median': float(np.median(lin)) if lin else None,
                                 'linearity_shuffled_median': float(np.median(lin_s)) if lin_s else None,
                                 'order_abs_spearman_median': float(np.nanmedian(order)) if order else None,
-                                'head_to_others_ratio_median': float(np.median(hub)) if hub else None}
+                                'head_to_others_ratio_median': float(np.median(hub)) if hub else None,
+                                'spread_median': float(np.median(spread)) if spread else None,
+                                'spread_shuffled_median': float(np.median(spread_s)) if spread_s else None}
+                spreads.setdefault(typ, {})[li] = np.array(spread)
                 # alignment: principal angles between the k*-dim structure subspace and the model's own subspaces, in z
                 Wm, V = kbases[0]
                 Qs = orth(V[:, :kstar])
@@ -426,13 +502,16 @@ def score(out, names):
                     cos2 = np.linalg.svd(Qs.T @ B, compute_uv=False) ** 2
                     Rb = orth(rng0.standard_normal((d, kstar)))
                     cos2r = np.linalg.svd(Qs.T @ Rb, compute_uv=False) ** 2
-                    al[kname] = {'mean_cos2': float(cos2.mean()), 'random_mean_cos2': float(cos2r.mean())}
+                    al[kname] = {'mean_cos2': float(cos2.mean()), 'random_expected_cos2': kstar / d,
+                                 'random_draw_cos2': float(cos2r.mean())}
                 row['alignment'] = al
                 r[f'layer {li}, {typ}'] = row
                 print(f'{name} layer {li} {typ}: AUROC {row["auroc_full"]:.3f}, k* {kstar} {row["k_star_ci"]}', flush=True)
             del H, X
+        for typ, by_layer in spreads.items():                # contraction D_l(S) / D_0(S), per structure, median
+            r[f'contraction, {typ}'] = {f'layer {li}': float(np.median(by_layer[li] / by_layer[0])) for li in by_layer}
         res[name] = r
-        (Path(out) / f'{name}_structure_scores.json').write_text(json.dumps(r, indent=1, default=float))
+        (Path(out) / f'{name}_structure_scores{tag}.json').write_text(json.dumps(r, indent=1, default=float))
 
 
 if __name__ == '__main__':
@@ -442,7 +521,12 @@ if __name__ == '__main__':
         states(OUT, sys.argv[3], sys.argv[4])
     elif MODE == 'pairs':
         pairs(OUT)
+    elif MODE == 'pairs_pos':
+        pairs_pos(OUT)
     elif MODE == 'score':
-        score(OUT, sys.argv[3:])
+        opt = [a for a in sys.argv[3:] if a.startswith('pairs=')]
+        pf = opt[0].split('=', 1)[1] if opt else 'pairs.npz'
+        score(OUT, [a for a in sys.argv[3:] if not a.startswith('pairs=')], pf,
+              '' if pf == 'pairs.npz' else '_' + Path(pf).stem.split('_', 1)[1])
     else:
         raise SystemExit(f'unknown mode {MODE}')

@@ -1,0 +1,26 @@
+{
+ "chunk": {
+  "structures": 12157,
+  "related_pairs": 39248,
+  "median_distance": 2.0,
+  "structures_3plus": 6300
+ },
+ "entity": {
+  "structures": 2891,
+  "related_pairs": 8591,
+  "median_distance": 3.0,
+  "structures_3plus": 1924
+ },
+ "clause": {
+  "structures": 10346,
+  "related_pairs": 40000,
+  "median_distance": 6.0,
+  "structures_3plus": 9299
+ },
+ "coref": {
+  "structures": 2159,
+  "related_pairs": 40000,
+  "median_distance": 86.0,
+  "structures_3plus": 1843
+ }
+}

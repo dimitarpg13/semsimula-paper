@@ -1,0 +1,72 @@
+checkpoint: fock_cfc_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_nophi_xilive_sr2_L8probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_lr0p0012_noattn_best.pt  (OpenWebText validation tokens)
+CHECK  hooks leave the logits unchanged: max |d logit| 0.0e+00
+CHECK  the head on the captured last state reproduces the logits: max |d logit| 0.0e+00
+   [sequences 4 of 200]
+   [sequences 8 of 200]
+   [sequences 12 of 200]
+   [sequences 16 of 200]
+   [sequences 20 of 200]
+   [sequences 24 of 200]
+   [sequences 28 of 200]
+   [sequences 32 of 200]
+   [sequences 36 of 200]
+   [sequences 40 of 200]
+   [sequences 44 of 200]
+   [sequences 48 of 200]
+   [sequences 52 of 200]
+   [sequences 56 of 200]
+   [sequences 60 of 200]
+   [sequences 64 of 200]
+   [sequences 68 of 200]
+   [sequences 72 of 200]
+   [sequences 76 of 200]
+   [sequences 80 of 200]
+   [sequences 84 of 200]
+   [sequences 88 of 200]
+   [sequences 92 of 200]
+   [sequences 96 of 200]
+   [sequences 100 of 200]
+   [sequences 104 of 200]
+   [sequences 108 of 200]
+   [sequences 112 of 200]
+   [sequences 116 of 200]
+   [sequences 120 of 200]
+   [sequences 124 of 200]
+   [sequences 128 of 200]
+   [sequences 132 of 200]
+   [sequences 136 of 200]
+   [sequences 140 of 200]
+   [sequences 144 of 200]
+   [sequences 148 of 200]
+   [sequences 152 of 200]
+   [sequences 156 of 200]
+   [sequences 160 of 200]
+   [sequences 164 of 200]
+   [sequences 168 of 200]
+   [sequences 172 of 200]
+   [sequences 176 of 200]
+   [sequences 180 of 200]
+   [sequences 184 of 200]
+   [sequences 188 of 200]
+   [sequences 192 of 200]
+   [sequences 196 of 200]
+   [sequences 200 of 200]
+wrote sr2-np-l8_states.npy and sr2-np-l8_subspaces.npz; no score computed
+      814.39 real      5758.36 user       197.85 sys
+          5950111744  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+             1629106  page reclaims
+              172551  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                 362  voluntary context switches
+             3640143  involuntary context switches
+      14648256349091  instructions retired
+      13649339715161  cycles elapsed
+          1150955520  peak memory footprint

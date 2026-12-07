@@ -1,0 +1,70 @@
+CHECK  hooks leave the logits unchanged: max |d logit| 0.0e+00
+   [sequences 4 of 200]
+   [sequences 8 of 200]
+   [sequences 12 of 200]
+   [sequences 16 of 200]
+   [sequences 20 of 200]
+   [sequences 24 of 200]
+   [sequences 28 of 200]
+   [sequences 32 of 200]
+   [sequences 36 of 200]
+   [sequences 40 of 200]
+   [sequences 44 of 200]
+   [sequences 48 of 200]
+   [sequences 52 of 200]
+   [sequences 56 of 200]
+   [sequences 60 of 200]
+   [sequences 64 of 200]
+   [sequences 68 of 200]
+   [sequences 72 of 200]
+   [sequences 76 of 200]
+   [sequences 80 of 200]
+   [sequences 84 of 200]
+   [sequences 88 of 200]
+   [sequences 92 of 200]
+   [sequences 96 of 200]
+   [sequences 100 of 200]
+   [sequences 104 of 200]
+   [sequences 108 of 200]
+   [sequences 112 of 200]
+   [sequences 116 of 200]
+   [sequences 120 of 200]
+   [sequences 124 of 200]
+   [sequences 128 of 200]
+   [sequences 132 of 200]
+   [sequences 136 of 200]
+   [sequences 140 of 200]
+   [sequences 144 of 200]
+   [sequences 148 of 200]
+   [sequences 152 of 200]
+   [sequences 156 of 200]
+   [sequences 160 of 200]
+   [sequences 164 of 200]
+   [sequences 168 of 200]
+   [sequences 172 of 200]
+   [sequences 176 of 200]
+   [sequences 180 of 200]
+   [sequences 184 of 200]
+   [sequences 188 of 200]
+   [sequences 192 of 200]
+   [sequences 196 of 200]
+   [sequences 200 of 200]
+wrote ff14_states.npy and ff14_subspaces.npz; no score computed
+       64.96 real       355.93 user        13.43 sys
+          4364288000  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              904500  page reclaims
+              172799  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                  87  voluntary context switches
+              158557  involuntary context switches
+       1714493604656  instructions retired
+        848503046739  cycles elapsed
+          2838384640  peak memory footprint
