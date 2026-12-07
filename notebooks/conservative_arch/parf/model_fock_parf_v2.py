@@ -106,20 +106,38 @@ def _prefix_causal_creation_readout(
     scores: torch.Tensor,
     V: torch.Tensor,
     clamp: float = 40.0,
+    low_shift: float = -35.0,
 ) -> Tuple[torch.Tensor, torch.Tensor]:
     """Prefix-causal cumulative-softmax readout with per-position salience.
 
     Differs from ``_causal_creation_readout`` in two load-bearing ways:
 
-      1. Numerical stabilisation uses a CONSTANT shift (``clamp``) instead of
-         the full-sequence max.  The full-sequence max cancels analytically,
-         but in floating point it makes outputs at position t depend on the
-         rounding induced by future scores.  A constant shift makes every
-         output at position t a bit-exact function of positions <= t, so the
-         causality probe returns literal 0.0.
+      1. Numerical stabilisation uses a shift that is CONSTANT along the
+         sequence instead of the full-sequence max.  The full-sequence max
+         cancels analytically, but in floating point it makes outputs at
+         position t depend on the rounding induced by future scores.  A shift
+         constant in t makes every output at position t a bit-exact function
+         of positions <= t, so the causality probe returns literal 0.0.
       2. ``alpha_max`` is returned PER POSITION via a prefix cummax
          (``alpha_max[t]`` = peak prefix attention weight at t), so salience
          and the active mask can be maintained causally per position.
+
+    The shift is chosen once per (b, m) row, at t = 0 (so it stays causal):
+    ``clamp`` when the row's first score is above clamp + ln(1e-30) (about
+    -29), ``low_shift`` when it is below.  A single shift ``clamp`` is not
+    enough when scores reach -100 (QK-norm with the creation logit scale at
+    its cap): exp(s - clamp) underflows wherever every score of a prefix is
+    below about -29, the prefix sum is clamped at 1e-30, and the readout and
+    ``alpha_max`` come out near 0 instead of the softmax mean (V_0 at t = 0)
+    and the peak weight (1 at t = 0).  The register state at such a position
+    then shrinks layer after layer through the salience blend, the next
+    layer's QK normalisation divides by a near-zero query (backward gain up to
+    1e12), and the clamped 1/Z overflows float32 -- the non-finite gradient of
+    step 59,034 of the SR2-NP-L8 2B trunk (debug/creation_readout_diag.py,
+    debug/creation_readout_fix_test.py).  ``low_shift`` = -35 maps every score
+    in [-104, clamp] into [-69, 75], where float32 exp neither falls below the
+    1e-30 floor nor overflows; rows above the threshold keep the shift
+    ``clamp`` and are bit for bit what a single shift gives.
 
     Internals run in float32 regardless of autocast (exp/cumsum of tiny
     values lose too much precision in bf16); the readout is cast back to
@@ -135,8 +153,10 @@ def _prefix_causal_creation_readout(
         alpha_max: (B, T, M)    — per-position peak prefix attention weight.
     """
     in_dtype = V.dtype
-    s32 = scores.float().clamp(max=clamp) - clamp             # <= 0
-    exp_s = torch.exp(s32)                                    # (B, M, T), <= 1
+    s = scores.float().clamp(max=clamp)                       # <= clamp
+    low = (s[..., :1] - clamp) < math.log(1e-30)               # (B, M, 1), decided at t = 0
+    shift = torch.where(low, s.new_tensor(low_shift), s.new_tensor(clamp))
+    exp_s = torch.exp(s - shift)                               # (B, M, T)
     Z = torch.cumsum(exp_s, dim=-1).clamp(min=1e-30)          # (B, M, T)
 
     weighted_V = exp_s.unsqueeze(-1) * V.float().unsqueeze(1)  # (B, M, T, d)
