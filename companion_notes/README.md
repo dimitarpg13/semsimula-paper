@@ -367,6 +367,7 @@
 
 - [route3_design/](productization/route3_design/README.md): the design of route 3, the layer step's low-rank flow as a series on the 32-dimensional factor space instead of a per-token SVD: definitions, proofs, scheme, gradient, code, checks
 - [Training_Step_Optimization_Roadmap](productization/Training_Step_Optimization_Roadmap.md): making the eight-layer training step cheaper in time and memory: the levers in order, the evaluation-memory drain (checked bit-identical) and route 3 in the model
+- [Evaluation_Without_the_Graph](productization/Evaluation_Without_the_Graph.md): the evaluation of the arms without a pair force under `torch.no_grad` instead of a weight-inert backward pass per batch: the same losses bit for bit, 3.7 times faster per batch on the CPU
 - [Gradient_Spikes_as_Routing_Conjunctions](Gradient_Spikes_as_Routing_Conjunctions.md): gradient spikes are coincidences of a microbatch and a routing draw, not structural defects
 - [Resonance_Hypothesis_for_Gradient_Spikes_in_the_LowRank_Kick](Resonance_Hypothesis_for_Gradient_Spikes_in_the_LowRank_Kick.md): a resonance hypothesis for gradient spikes (falsified 2026-09-13)
 - [Gradient_Starvation_Investigation](Gradient_Starvation_Investigation.md): gradient starvation across the ladder: the investigation and the gradient paths it opened
