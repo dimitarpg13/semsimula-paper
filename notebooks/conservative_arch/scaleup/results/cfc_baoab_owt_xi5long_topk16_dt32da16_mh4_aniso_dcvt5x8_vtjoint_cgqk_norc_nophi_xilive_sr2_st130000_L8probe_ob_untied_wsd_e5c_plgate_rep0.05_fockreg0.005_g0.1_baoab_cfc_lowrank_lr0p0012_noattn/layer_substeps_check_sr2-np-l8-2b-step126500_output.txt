@@ -1,0 +1,9 @@
+checkpoint: fock_cfc_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_nophi_xilive_sr2_st130000_L8probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_lr0p0012_noattn_best.pt  (OpenWebText validation tokens)
+(1) default vs HEAD {"loss_a": 3.469071626663208, "loss_b": 3.469071626663208, "logits_equal": true, "grads_equal": true}
+(2) k = 1 everywhere vs default {"logits_equal": true, "grads_equal": true}
+(3) every layer at k vs substeps_per_layer {"2": {"logits_equal": true, "max_abs_diff": 0.0, "penalty_all_layers": 3.404559850692749}, "4": {"logits_equal": true, "max_abs_diff": 0.0, "penalty_all_layers": 2.3737289905548096}}
+(4) penalty with layers (0,) at k {"2": 3.216254472732544, "4": 2.29682993888855}
+(5) training, layers (0,) at k = 4 {"loss": 5.76597785949707, "finite": true, "grad_sets_equal_to_trained": true, "train_logits_equal_eval_logits": true, "train_vs_eval_logits_max_abs": 0.0}
+(6) checkpoint on vs off, targeted {"logits_equal": true, "grads_equal": true, "grad_rel_max": 0.0}
+(7) CPU seconds per forward + backward {"1": 15.776278461999027, "2": 21.544166137988213, "4": 20.706643782003084}
+ALL PASS

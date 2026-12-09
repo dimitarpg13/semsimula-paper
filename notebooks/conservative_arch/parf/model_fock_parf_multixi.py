@@ -32,7 +32,7 @@ from __future__ import annotations
 import sys
 from dataclasses import dataclass
 from pathlib import Path
-from typing import List, Optional, Tuple
+from typing import Dict, List, Optional, Tuple
 
 import torch
 import torch.nn as nn
@@ -370,6 +370,16 @@ class FockMultiXiPARFLM(MultiXiPARFLM):
         # it. The per-forward resets below key on the first step, since under
         # 'hold' layer 0 can take several steps.
         self._stack_j: Optional[int] = None
+        # Targeted per-layer substeps (2026-12-08): None, or a dict {layer index: k}. A listed layer
+        # runs its share of the walk as the per-layer flow at k substeps of dt/k (context and V_theta's
+        # quadratic from its first substep, one LayerNorm projection at the end), as
+        # cfg.substeps_per_layer does for every layer at inference; the other layers take their one
+        # trained step. Unlike substeps_per_layer it is allowed in training. Set by the training loop
+        # per optimizer step; not part of cfg, so checkpoints are unchanged. None = off (bit-identical).
+        self.layer_substeps: Optional[Dict[int, int]] = None
+        # Index of the current substep inside a per-layer flow, None outside one: the per-forward
+        # resets in _fock_layer_step fire on the first substep only.
+        self._substep_j: Optional[int] = None
 
     # ------------------------------------------------------------------
     def _validate_salience_init(self) -> float:
@@ -472,6 +482,8 @@ class FockMultiXiPARFLM(MultiXiPARFLM):
         # Outside the loop (a checkpoint recompute) _stack_j is None and the
         # test is layer 0, as before.
         _first = layer_idx == 0 if self._stack_j is None else self._stack_j == 0
+        # Inside a per-layer flow only its first substep is the walk's first step.
+        _first = _first and not self._substep_j
         if _first and self.training and getattr(cfg, "register_repulsion", False):
             self._repulsion_terms = []
         _record = self._in_stack_forward
@@ -786,6 +798,20 @@ class FockMultiXiPARFLM(MultiXiPARFLM):
                 raise NotImplementedError("stack_steps with a particle store: not defined yet")
             dt = cfg.dt * cfg.L / n_walk
 
+        # Targeted per-layer substeps (self.layer_substeps, 2026-12-08): the listed layers run the
+        # per-layer flow at k substeps, the others their trained step; allowed in training.
+        ls = self.layer_substeps
+        if ls:
+            if k_sub != 1 or n_walk != cfg.L:
+                raise ValueError("layer_substeps, substeps_per_layer > 1 and stack_steps are separate modes: set one")
+            if getattr(self, "pstore_mu", None) is not None:
+                raise NotImplementedError("layer_substeps with a particle store: not defined yet")
+            if self.reverse_ch is not None or getattr(cfg, "integrator", "verlet") != "baoab_cfc_lowrank":
+                raise ValueError("layer_substeps is defined for integrator='baoab_cfc_lowrank' "
+                                 "with no reverse channel (the per-layer flow of protocol SS5.19)")
+            if not all(0 <= int(l_) < cfg.L and int(k_) >= 1 for l_, k_ in ls.items()):
+                raise ValueError(f"layer_substeps: layers in 0..{cfg.L - 1}, counts >= 1; got {ls}")
+
         h = h0
         h_prev = h0
 
@@ -807,6 +833,7 @@ class FockMultiXiPARFLM(MultiXiPARFLM):
                 # needs autograd.grad at every layer regardless of train/eval),
                 # so gating on self.training silently disables checkpointing
                 # during evaluation.
+                k_ell = int(ls.get(ell, 1)) if ls else 1
                 if k_sub != 1:
                     # No layer checkpointing here (inference only). The
                     # per-layer context lives in self._flow_ctx for the
@@ -822,6 +849,23 @@ class FockMultiXiPARFLM(MultiXiPARFLM):
                                 h, h_prev = h_new, h_prev_out
                     finally:
                         self._flow_ctx = None
+                elif k_ell != 1:
+                    # Targeted per-layer flow (layer_substeps); checkpointed as one segment when
+                    # layer checkpointing is on.
+                    if cfg.use_layer_checkpoint and torch.is_grad_enabled():
+                        def _ckpt_flow(
+                            _h, _h_prev, _r, _sal, _m_b, _gamma,
+                            _dt=dt, _ell=ell, _k=k_ell,
+                        ):
+                            return self._flow_layer(_h, _h_prev, _r, _sal, _m_b, _gamma, _dt, _ell, _k)
+
+                        h_new, h_prev_out, r, salience = torch.utils.checkpoint.checkpoint(
+                            _ckpt_flow, h, h_prev, r, salience, m_b, gamma, use_reentrant=False,
+                        )
+                    else:
+                        h_new, h_prev_out, r, salience = self._flow_layer(
+                            h, h_prev, r, salience, m_b, gamma, dt, ell, k_ell,
+                        )
                 elif cfg.use_layer_checkpoint and torch.is_grad_enabled():
                     def _ckpt_step(
                         _h, _h_prev, _r, _sal, _m_b, _gamma,
@@ -854,6 +898,27 @@ class FockMultiXiPARFLM(MultiXiPARFLM):
             self._stack_j = None
 
         return h, traj
+
+    def _flow_layer(self, h, h_prev, r, salience, m_b, gamma, dt, layer_idx, k):
+        """Layer layer_idx's share dt as the per-layer flow at k substeps of dt/k (layer_substeps):
+        the context and V_theta's quadratic from the first substep (self._flow_ctx), the kick at the
+        real force at every substep, registers evolving per substep, and the LayerNorm projection at
+        the last substep only. The same loop as the substeps_per_layer branch of _stack_forward,
+        plus self._substep_j so that the per-forward resets fire once."""
+        self._flow_ctx = {}
+        try:
+            for j in range(k):
+                self._substep_j = j
+                self._flow_ctx["project"] = j == k - 1
+                h_new, h_prev_out, r, salience = self._fock_layer_step(
+                    h, h_prev, r, salience, m_b, gamma, dt / k, layer_idx=layer_idx,
+                )
+                if j < k - 1:
+                    h, h_prev = h_new, h_prev_out
+        finally:
+            self._flow_ctx = None
+            self._substep_j = None
+        return h_new, h_prev_out, r, salience
 
     # ------------------------------------------------------------------
     @torch.no_grad()

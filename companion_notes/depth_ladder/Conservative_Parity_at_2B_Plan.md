@@ -220,6 +220,49 @@ Cell 6's own refinement probe, Gate 3 on Cell 6b-7's batches at $N = 8, 12, 16, 
 
 **Cost, estimated.** A mean step count of 12 costs about 1.5 times a step at $N = 8$ (K2-L8-R6-VS-CODE: 5.5 s per step against its parent's 3.65; [Code_Depth_Runs.md](Code_Depth_Runs.md), §8). Layer checkpointing adds roughly a quarter to a third. That gives about 4.5 to 5 s per step against the trunk's 2.4, or 12 to 13 hours with the evaluations: one A100 80 GB session. To be timed at launch.
 
+
+### 4.5 The targeted-substep branch probe (agreed 2026-12-08; runs after §4.4)
+
+**Why.** On SR2-NP-L8-2B's best checkpoint the whole stack's departure from its per-layer flow sits in layer 0. With one layer on its flow at 8 substeps and the others as trained, layer 0 alone costs 1.277 nats, and layers 1 to 7 cost 0.008 to 0.047 each and 0.182 together. Layer 0 is different by construction: its input is the embedding, inside the LayerNorm sphere, and it starts at rest ([The_Flow_Gap_Bound.md](The_Flow_Gap_Bound.md), §8; [Near_Flow_Criteria.md](Near_Flow_Criteria.md), §4.5). The variable-step probe of §4.4 trains every layer at several step sizes. This probe trains only layer 0 that way, at about a third of the extra cost, and the two together say whether the repair has to be global. The author's order: let §4.4 finish, then run this one and compare the two.
+
+**What runs.**
+
+- **Start, stop, schedule, batches.** As §4.4: the trunk's full checkpoint at step 75,000, steps 75,000 to 84,500 (`PROBE_MAX_STEPS = 84_500`, `SNAPSHOT_STEPS = [80_000]`), `LADDER_STEPS = 130_000`, the restored batch sampler. Every training and evaluation batch is the trunk's and §4.4's, so the three runs pair step by step.
+- **Training.** Cell 0's `LAYER_SUBSTEP_LAYERS = (0,)`, `LAYER_SUBSTEP_COUNTS = (1, 2, 4)`. Every optimizer step draws $k$ from $\lbrace 1, 2, 4 \rbrace$, and layer 0 takes its step as its per-layer flow at $k$ substeps of $\Delta t / k$. The context and the low-rank quadratic come from its first substep, the kick is evaluated at every substep, and one projection comes at the end: the model's `substeps_per_layer`, on layer 0 only. Layers 1 to 7 take their one trained step. The draw has its own generator (seed `SEED + 5_000_000`, saved in checkpoints). Evaluation runs at $k = 1$, the trained model.
+- **Cell 6's probe** (`LAYER_SUBSTEP_PROBE_EVERY = 2_000`, `LAYER_SUBSTEP_PROBE_K = (2, 4, 8)`). On Cell 6b-7's batches it reads the penalty, the log ratio of the perplexity to the trained model's, with layer 0 at 2, 4 and 8 substeps and with all layers at each. Reported, not scored.
+- **Memory.** Layer 0 at $k = 4$ holds four layer steps' activations, so a step holds about 11/8 of the trunk's. Cell 5's batch probe measures it at launch. `LAYER_CHECKPOINT` stays False if the peak fits, True otherwise; the two give bit-identical gradients (check 6 below).
+- **Integrator.** The trunk's, as in §4.4.
+- **Folder.** The tag gains `ls0k124`. The trunk's step-75,000 file is copied under the new prefix before Cell 2, as for §4.4.
+- **Code.** The model's runtime switch `layer_substeps` (`parf/model_fock_parf_multixi.py`) and the notebook's Cell 0 and Cell 6 options, both off by default. Before launch, `debug/layer_substeps_check.py` must pass on the trunk's checkpoint on the CPU:
+  1. off, it is bit-identical to the current code;
+  2. $k = 1$ on every layer reproduces (1);
+  3. all layers at $k$ match `substeps_per_layer = k` bit for bit;
+  4. training at the largest $k$ gives finite gradients on the same parameters;
+  5. checkpointing on and off give bit-identical gradients.
+
+  **All five pass (2026-12-09)** on SR2-NP-L8-2B's best checkpoint (step 126,500), with layer 0 at $k$ = 2 and 4 on one window of 512 tokens (`results/<2B tag>/layer_substeps_check_sr2-np-l8-2b-step126500.json`). Informative readings from the same run: with layer 0 at 2 and 4 substeps the penalty on that window is 3.22 and 2.30 nats (the trained model was never run that way), and one forward and backward pass on the CPU takes 15.8 s at $k = 1$, 21.5 s at 2 and 20.7 s at 4.
+
+**Readings.** On the probe's step-84,500 checkpoint, with §4.4's five readings and the same commands, so the three checkpoints (trunk, variable-step probe, this probe) are read alike. Two more, on all three:
+
+6. **The flow-gap bound per layer** (`debug/flow_gap_bound_check.py`): the gap $g(1)$, its three terms, and the factors $\kappa_{0}$, $\delta_{r}$, $\sigma_{U}$, $\rho$ and $(\omega_{r} \tau)^{2}$ ([The_Flow_Gap_Bound.md](The_Flow_Gap_Bound.md), §4 to §6).
+7. **The per-step cost.** Seconds per optimizer step over steps 80,000 to 84,500, for the comparison with §4.4.
+
+**Calls, proposed 2026-12-08, not yet confirmed.** All paired with the trunk's step-84,500 snapshot unless stated.
+
+| call | prediction | probability |
+| --- | --- | ---: |
+| LS1 | layer 0 alone on its flow at 8 substeps costs at most half the trunk's | 70% |
+| LS2 | the cost at the trained step is small: paired mean difference over the evaluations at steps 80,000 to 84,500 at most +0.02 nats | 55% |
+| LS3 | the whole stack's per-layer flow comes closer: P8 at most half the trunk's | 45% |
+| LS4 | layers 1 to 7 are not made worse: P8 on layers 1 to 7 at most 1.2 times the trunk's | 75% |
+| LS5 | against §4.4's probe: P8 at most the variable-step probe's, at a lower cost per step | 40% |
+
+The predictions of the bound note (BG1 to BG4, [The_Flow_Gap_Bound.md](The_Flow_Gap_Bound.md), §7) say how the gap should fall on this probe and on §4.4's. They are registered with these calls if the author confirms them.
+
+**What follows.** If LS1 and LS2 hit and LS3 is near, the repair is local. The 2B recipe would then be the targeted scheme on layer 0 (and on any layer whose penalty grows), and a decay branch from step 84,500 is the candidate to score against FL1 to FL5. If LS1 hits and LS3 misses clearly, layers 1 to 7 carry more of the whole stack than their penalties alone suggest (they reinforce, as on L8-PMX-K16-NP), and §4.4's global scheme is needed. If LS1 misses, training a layer at several step sizes does not pull it back to its flow in 9,500 steps. The embedding-on-the-sphere arm (layer 0's input projected to the sphere before the first step) then tests the structural cause.
+
+**Cost, estimated.** The mean substep count of layer 0 is 7/3, so a step walks 9.33 layer steps against 8: about 1.17 times the trunk's compute, 2.8 s per step at the trunk's 2.4 without layer checkpointing, 3.5 to 3.7 s with it. That is 7.5 to 10 hours with the evaluations and probes: one A100 80 GB session, to be timed at launch.
+
 ## 5. What the claim needs
 
 1. **A tolerance written before the run.** "No worse" means settled at most 1.02 times the reference's: at most 43.54 against GPT-2-2B, and at most 1.02 times FF14-2B's settled number once it exists. For the $L = 4$ live arm the book called 1.006 parity within eval noise, and the ladder's eval scatter is about 2%.
