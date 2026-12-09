@@ -135,8 +135,8 @@ def _prefix_causal_creation_readout(
     1e12), and the clamped 1/Z overflows float32 -- the non-finite gradient of
     step 59,034 of the SR2-NP-L8 2B trunk (debug/creation_readout_diag.py,
     debug/creation_readout_fix_test.py).  ``low_shift`` = -35 maps every score
-    in [-104, clamp] into [-69, 75], where float32 exp neither falls below the
-    1e-30 floor nor overflows; rows above the threshold keep the shift
+    in [-100, clamp] (|score| <= the capped logit scale, 100) into [-65, 75],
+    where float32 exp neither falls below the 1e-30 floor nor overflows; rows above the threshold keep the shift
     ``clamp`` and are bit for bit what a single shift gives.
 
     Internals run in float32 regardless of autocast (exp/cumsum of tiny
