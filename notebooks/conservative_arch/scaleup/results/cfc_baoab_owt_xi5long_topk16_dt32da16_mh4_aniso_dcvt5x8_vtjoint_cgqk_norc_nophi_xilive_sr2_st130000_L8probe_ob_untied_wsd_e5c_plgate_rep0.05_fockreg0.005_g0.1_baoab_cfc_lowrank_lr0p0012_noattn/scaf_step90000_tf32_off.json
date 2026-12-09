@@ -1,0 +1,15 @@
+{
+ "source": "Cell 6 output, session 4 of the SR2-NP-L8-2B trunk (A100-SXM4-80GB), semsimula-scaf causal_probe_add_in @ bda41f4 (relocation probe one-sided, TF32 off during the audit); transcribed from the printed [scaf] line, which rounds to 3 significant digits",
+ "step": 90000,
+ "verdict": "CLEAN",
+ "matmul_tf32": false,
+ "future_perturbation": 0.0,
+ "ppl_honest": 46.51,
+ "ppl_standard": 46.51,
+ "tau_leak": -2.38e-07,
+ "controls_ok": true,
+ "elapsed_s": 28.049,
+ "tierA_max_dcos": 0.0,
+ "tierB_crossing_rate": 0.0,
+ "latent_leak": false
+}

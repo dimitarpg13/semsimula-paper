@@ -10,6 +10,7 @@
 - [transformer/](transformer/README.md): the attention-based transformer read as a dynamical system (depth as time, layers as steps of a discrete-time flow, tokens as interacting particles): the literature and what it means for the conservative models.
 - [semantic_templates/](semantic_templates/README.md): building semantic templates into the models: where and when a template search may start, and the measurements that test it.
 - [training_instabilities/](training_instabilities/README.md): the training instabilities of Fock-PARFLM with a structured $V_\theta$, and the CfC+BAOAB integrator with its mitigations.
+- [causal_auditing/](causal_auditing/README.md): auditing the models for causal leaks: what the audits measure, what their verdicts mean, and the cases where a verdict and the model disagreed (from December 2026; the earlier leak notes stay at the top level).
 - [deep_dives/](deep_dives/): long-form Word documents (with PDFs): the SPLM model and code, the structured scalar potential, the Poisson-mode registers and semantic templates, and the Jacobi metric; and [layer_step_and_micro_batching/](deep_dives/layer_step_and_micro_batching/README.md), a code-level deep dive into the training step of SR2-NP-L8.
 - [figures/](figures/): the figures of the notes and the scripts that make them (`_make_<topic>_figs.py`).
 
@@ -366,6 +367,7 @@
 - [Fock-PARFLM_Causal_Leak_Audit_Results](Fock-PARFLM_Causal_Leak_Audit_Results.md): the Fock-PARFLM v2.1 leak: root cause, magnitude and fix
 - [Framework_for_Causal_Analysis_SemSimula_Models](Framework_for_Causal_Analysis_SemSimula_Models.md): SCAF, a reusable framework and library that audits any model of the family for causal leaks
 - [Geometric_Distance_Metrics_for_SCAF](Geometric_Distance_Metrics_for_SCAF.md): a proposed extension of SCAF with geometric distance metrics
+- [causal_auditing/Relocation_Probe_False_Alarm_from_TF32](causal_auditing/Relocation_Probe_False_Alarm_from_TF32.md): the LEAK verdict of the SR2-NP-L8-2B trunk's audit at step 85,000 was TF32 rounding in the relocation probe (float32 and float64 reruns: the gap scales with the unit roundoff); SCAF now audits with TF32 off and a one-sided relocation verdict, and the first such audit reads one float32 step (2026-12-07)
 
 
 ## Training: gradients, memory, tuning
