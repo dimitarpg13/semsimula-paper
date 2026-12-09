@@ -183,6 +183,43 @@ Each model gets the same branches, with the same decay fraction. For GPT-2-2B, t
 
 The same readings on the run's snapshots along training are reported, not scored. The calls were confirmed after session 1's evaluations, which the training log prints, had been seen (best 54.00 at step 31,000, at the peak learning rate), and before any checkpoint of the run was read.
 
+### 4.4 The variable-step branch probe (agreed 2026-12-08)
+
+**Why.** SR2-NP-L8-2B's best checkpoint misses FL1 and FL5. From layer 1 on, three layers' gaps fall at fitted orders 0.9 to 1.2, and layer 7's trained step lies 0.73 of its flow's displacement away from that flow. The whole stack's per-layer flow at four substeps per layer sits about 2 nats from the trained model, against 0.20 at 0.53B. At 0.53B that distance grew in proportion to the steps taken at the peak learning rate (§4.3; [Flow_Retention_Along_Training.md](Flow_Retention_Along_Training.md)). The variable-step arm of §4.3 asks whether training at several step counts keeps the flow from the start, and costs about 130 A100 hours. This probe asks a cheaper question first: does training at several step counts pull an already-drifted trunk back, and what does it cost at the trained step count? It does not replace the arm.
+
+**What runs.**
+
+- **Start.** The trunk's full checkpoint at step 75,000: weights, AdamW state and batch sampler, from Cell 1's grid of one checkpoint every 7,500 steps. The trunk is then in its stable phase, at the peak learning rate $1.2 \times 10^{-3}$.
+- **Training.** Steps 75,000 to 84,500, the end of the stable phase, with Cell 0's `VARIABLE_STEP_COUNTS = (8, 12, 16)`. Every optimizer step draws the step count $N$ from $\lbrace 8, 12, 16 \rbrace$ and walks $N$ steps of $T / N$ over the same time $T = 8$. Step $j$ uses trained layer $\min(\lfloor jL/N \rfloor, L - 1)$ (Cell 6b-7's hold policy). Everything else is the trunk's. `LADDER_STEPS = 130_000` keeps the learning rate at every step equal to the trunk's. The restored batch sampler makes every training and evaluation batch the trunk's, and the draw of $N$ has its own generator. Evaluation runs at $N = 8$, so each evaluation pairs with the trunk's at the same step.
+- **Stop.** `PROBE_MAX_STEPS = 84_500` saves a full checkpoint, `_step84500_probe_stop.pt`; `SNAPSHOT_STEPS = [80_000]` adds a weights snapshot. The trunk has a weights snapshot at step 84,500.
+- **Memory.** `LAYER_CHECKPOINT = True`; the trunk ran with False. Cell 5's batch probe measures a step at $N = 8$. A step at $N = 16$ holds twice the activations, about 86 GB at the trunk's split of 16 sequences times 2. Layer checkpointing recomputes each layer's forward in the backward pass, with the same arithmetic.
+- **Integrator.** The trunk's, with its float64 SVD solve. Route 3 is left out of this run, for two reasons. It changes the gradient: the cosine to the current gradient is 0.969 with the live operator ([Training_Step_Optimization_Roadmap.md](../productization/Training_Step_Optimization_Roadmap.md), §4). And at 2B the stiffest modes reach $\omega \Delta t = 6.55$ ([Cell 6b-13](Ladder_Notebook_Diagnostic_Cells.md#n-cell-6b-13), layer 7), beyond the 3.07 that 20 series terms cover ([route3_design/03](../productization/route3_design/03_The_Flow_as_a_Series_on_the_Factor_Space.md)). More terms or pieces would cost most of its gain.
+- **Folder.** The tag gains `vs8-12-16`, so the run writes to its own folder. The trunk's step-75,000 file is copied there under the new prefix before Cell 2 runs; Cell 1d stages only schedule branches.
+
+**Readings.** On the CPU, on the probe's step-84,500 checkpoint and on the trunk's step-84,500 snapshot, with FL's scripts and Cell 6b-7's batches:
+
+1. **Gate 3 as trained** at 8, 12, 16 and 24 steps: the log ratio of the perplexity at $N$ steps to that at 8. Script: `refinement_flow_confirmation.py OUT FOLDER owt ckpt=… micro=1 factors=1,1.5,2,3 walks=trained detach`.
+2. **The whole stack's per-layer flow**, $P_{k}$ at $k = 2, 4, 8$ substeps per layer: the same script with `factors=1,2,4,8 walks=flow`.
+3. **Per layer:** gaps, fitted orders, successive cosines and map changes (`template_depth_test.py flowonly=1 mapchange=1`), scored as FL1 and FL5 are.
+4. **Where the penalty sits:** layer 0 alone and layers 1 to 7 on their flows at 8 substeps, the others as trained (`walks=none sub=8 flowlayers=0/1-7`). On the trunk's best checkpoint layer 0 alone costs 1.277 nats and layers 1 to 7 together 0.182, so this reading tells whether variable steps repair layer 0, the rest, or both.
+5. **The paired cost:** over the ten evaluations at steps 80,000 to 84,500, the mean of the log ratio of the probe's perplexity to the trunk's at the same step, with its standard deviation. The first 5,000 steps are the adaptation, reported and not scored.
+
+Cell 6's own refinement probe, Gate 3 on Cell 6b-7's batches at $N = 8, 12, 16, 24, 32$ every 2,000 steps, gives the course over the 9,500 steps. It is reported, not scored.
+
+**Calls, proposed 2026-12-08, not yet confirmed.** For reference, the trunk's best checkpoint has Gate 3 penalties 0.44, 0.97 and 2.60 nats at $N = 12$, 16 and 24.
+
+| call | prediction | probability |
+| --- | --- | ---: |
+| VB1 | at step 84,500 the probe refines inside its trained counts: Gate 3 penalty at most 0.05 nats at both N = 12 and N = 16 | 70% |
+| VB2 | it also refines beyond them: Gate 3 penalty at N = 24 at most 0.20 nats | 45% |
+| VB3 | its whole-stack per-layer flow comes closer: P8 at most half the trunk's at step 84,500 | 55% |
+| VB4 | the cost at N = 8 is small: paired mean difference over the evaluations at steps 80,000 to 84,500 at most +0.03 nats | 55% |
+| VB5 | FL1 holds on the probe's step-84,500 checkpoint | 30% |
+
+**What follows.** If VB1 and VB4 hit, variable steps repair the drift cheaply, and a variable-step decay branch from step 84,500 to 130,000 (45,500 steps) gives a 2B variable-step model to score against FL1 to FL5 and CP1, at about half the cost of the arm of §4.3; the author chooses between the two. If VB1 hits and VB4 misses, refinement has a price at this budget; the arm of §4.3 tells whether the price comes from branching late. If VB1 misses, 9,500 steps do not pull the trunk back, and the arm of §4.3 remains the test.
+
+**Cost, estimated.** A mean step count of 12 costs about 1.5 times a step at $N = 8$ (K2-L8-R6-VS-CODE: 5.5 s per step against its parent's 3.65; [Code_Depth_Runs.md](Code_Depth_Runs.md), §8). Layer checkpointing adds roughly a quarter to a third. That gives about 4.5 to 5 s per step against the trunk's 2.4, or 12 to 13 hours with the evaluations: one A100 80 GB session. To be timed at launch.
+
 ## 5. What the claim needs
 
 1. **A tolerance written before the run.** "No worse" means settled at most 1.02 times the reference's: at most 43.54 against GPT-2-2B, and at most 1.02 times FF14-2B's settled number once it exists. For the $L = 4$ live arm the book called 1.006 parity within eval noise, and the ladder's eval scatter is about 2%.
