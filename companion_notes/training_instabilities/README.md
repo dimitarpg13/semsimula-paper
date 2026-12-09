@@ -116,6 +116,14 @@ From the original document's preamble (added July 2026):
 | [Curvature_Diagnostics_and_Rank_Selection_for_Aniso_Gaussian_Vtheta.md](Curvature_Diagnostics_and_Rank_Selection_for_Aniso_Gaussian_Vtheta.md) | §52 | curvature diagnostics and the choice of rank for the anisotropic Gaussian potential |
 | [CfC_BAOAB_Integrator_and_Mitigations_CHANGELOG.md](CfC_BAOAB_Integrator_and_Mitigations_CHANGELOG.md) |  | the revision history of the CfC/BAOAB note, 2026-07 to 2026-09 |
 
+## Later notes
+
+Incidents after the record, one note each.
+
+| note | what it covers |
+| --- | --- |
+| [Creation_Readout_Underflow_and_the_NaN_at_Step_59034.md](Creation_Readout_Underflow_and_the_NaN_at_Step_59034.md) | the one non-finite gradient of the SR2-NP-L8-2B trunk: the creation readout's prefix softmax underflowed, the register state collapsed, and the repulsion term's gradient overflowed float32; the per-row shift that fixes it, its checks, and the slow watchdog's fix (2026-12-07) |
+
 ## Where the code is
 
 - **The Verlet-style models (§1–§23).** The fixes are in `notebooks/conservative_arch/scaleup/colab_fock_structured_vtheta_openwebtext_phase4.ipynb`. SARF anchors: `notebooks/semsim_simulator/estimators/sarf_anchors.py`; SARF-faithful dynamics: `notebooks/conservative_arch/sarf_variant/model_sarf.py`; Gaussian-well and SARF-anchored potentials: `notebooks/conservative_arch/parf/model_gaussian_vtheta.py`. Notebooks: the TinyStories ablation `colab_fock_gaussian_sarf_vtheta.ipynb`, the OpenWebText Phase 5 scale-up `colab_fock_gaussian_sarf_openwebtext_phase5.ipynb`, the multi-head experiment `colab_fock_multihead_openwebtext.ipynb`, the hybrid background `colab_hybrid_gaussian_quad_vtheta.ipynb`, and the depth-conditioned model `colab_fock_depthcond_vtheta_openwebtext.ipynb`, all in `notebooks/conservative_arch/scaleup/`.
