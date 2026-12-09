@@ -1,0 +1,39 @@
+# The Per-Step LayerNorm: Index
+
+**What this folder is.** Notes on the LayerNorm projection that the second-order conservative models apply after every layer step: what it does in a trained model, what removing it costs, what its absence breaks, what can replace it, and at which layers it is needed. One question per note. The investigation started on 2026-12-09 with the question whether SR2 can do without the projection and handle the side effects of its absence. It precedes the remaining experiments of the 2B plan ([Conservative_Parity_at_2B_Plan.md](../depth_ladder/Conservative_Parity_at_2B_Plan.md)), because its answer can change their design.
+
+**The projection.** In SR2 (`parf/model_parf.py`, `_project`, switched by `cfg.ln_after_step`) each layer step ends with a LayerNorm without gain or bias: the state is centred and rescaled to norm $\sqrt{d}$, the sphere on which the wells' widths are calibrated. The velocity the step carries to the next layer is left as it is. Nothing else in the model confines the state: $V_\theta$ is a sum of bounded Gaussian wells.
+
+## Notes in this folder
+
+| note | what it covers |
+| --- | --- |
+| What_the_Projection_Does.md (to be written) | in a trained SR2 model, per layer: how far the step leaves the sphere, how much of the step the projection removes, how much of the velocity is radial; and what the radial velocity does when the projection keeps cancelling its displacement |
+| Removing_the_Projection.md (to be written) | the cost of removing it at inference: per layer, at layers 1 to 7, everywhere, and at subsets of layers; the drift of the state's norm; why non-adjacent removals add and adjacent ones compound |
+| Recovery_and_the_Tangent_Velocity_Candidate.md (to be written) | short fine-tunes without the projection; the candidate with the projection at layer 0 only and the velocity kept tangent; the confinement potential as an alternative |
+| The_Friction_Without_the_Projection.md (to be written) | the friction freed in the fine-tune, with and without the projection: where it goes and why |
+| The_Eigensolve_Off_the_Sphere.md (to be written) | the low-rank modes' eigensolve failure of a fine-tune without the projection, its cause and its fix |
+| Earlier_Readings_Reconciled.md (to be written) | the book's earlier statements about the projection (the effective damping of SPLM, the non-gradient projection) set against these measurements |
+
+## Calls (proposed 2026-12-09, before the runs; not yet confirmed)
+
+Registered before the three fine-tunes below were started. Each fine-tune is `debug/no_layernorm_finetune.py` with the recipe of the earlier ones: 100 steps of 2 windows of 512 OpenWebText validation tokens (the scoring windows excluded), AdamW at $1.2 \times 10^{-4}$ after 10 warmup steps, friction fixed at 0.1, scored on the same 8 windows. The penalty is $\ln(\mathrm{PPL} / \mathrm{PPL}_{\mathrm{trained}})$ in nats; "net" subtracts the same fine-tune of the model with its projection (the control), at the same step.
+
+On SR2-NP-L8-2B's best checkpoint (step 126,500), variant `vtan+off1-7` (projection at layer 0 only, velocity made tangent after every step), with its own control. Its penalty before training is 3.40 nats; on SR2-NP-L8 (0.53B) the same variant went from 0.42 to 0.086 net, 80% recovered.
+
+| call | prediction | probability |
+| --- | --- | ---: |
+| NL1 | the net penalty at step 100 is at most 20% of the starting penalty (at most 0.68 nats) | 50% |
+| NL2 | the median state norm stays at most 1.5 times $\sqrt{d}$ at every layer at every evaluation | 80% |
+
+On SR2-NP-L8 (0.53B best), variant `conf+off1-7`: the projection at layer 0 only, and at layers 1 to 7 a radial confinement in its place. The confinement is the potential $m \phi_c(h)$ with $\phi_c(h) = \tfrac{1}{2} \omega_c^{2} (\lVert h_c \rVert - \sqrt{d})^{2}$, where $h_c$ is the centred state and $m$ the token's mass, applied as two half kicks around each layer step; $\omega_c$ is one learned scalar started at 1 per unit of layer time. The radial velocity is kept.
+
+| call | prediction | probability |
+| --- | --- | ---: |
+| NL3 | before training, the penalty is below that of the projection simply removed at layers 1 to 7 (1.87 nats) | 70% |
+| NL4 | at step 100 the median state norm lies between 0.8 and 1.3 times $\sqrt{d}$ at every layer | 65% |
+| NL5 | at step 100 the net penalty is at most the tangent-velocity candidate's, 0.086 nats | 40% |
+
+## Where the code is
+
+`notebooks/conservative_arch/scaleup/debug/no_layernorm_check.py` (the inference ablations: per layer, subsets, tangent velocity, the separation of the radial velocity's two effects) and `no_layernorm_finetune.py` (the fine-tunes, the freed friction, the diagnostic mode for linear-algebra failures). Both patch a loaded model on the instance and leave the model code unchanged.
