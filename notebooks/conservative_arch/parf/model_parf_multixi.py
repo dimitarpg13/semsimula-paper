@@ -1925,7 +1925,7 @@ class MultiXiPARFLM(SparsePARFLM):
         denom = 1.0 + dt * gamma
         h_new = h_in + delta / denom + (dt * dt / (m_b * denom)) * f
 
-        if cfg.ln_after_step:
+        if self._projects_after_step(layer_idx):
             h_new = self._project(h_new)
         return h_new
 
@@ -2278,7 +2278,7 @@ class MultiXiPARFLM(SparsePARFLM):
         else:
             h_new, v_new = h_mid + half * v_mid, v_mid
 
-        if cfg.ln_after_step and (flow_ctx is None or flow_ctx.get("project", True)):
+        if self._projects_after_step(layer_idx) and (flow_ctx is None or flow_ctx.get("project", True)):
             h_new = self._project(h_new)
         return h_new, encode_velocity(h_new, v_new, dt)
 
@@ -2316,7 +2316,7 @@ class MultiXiPARFLM(SparsePARFLM):
             f_kick = f_kick.clamp(-cfg.force_clamp_max, cfg.force_clamp_max)
         h_mid = h_mid + (mu * dt) * f_kick
         h_new = relax(h_mid)
-        if cfg.ln_after_step and (flow_ctx is None or flow_ctx.get("project", True)):
+        if self._projects_after_step(layer_idx) and (flow_ctx is None or flow_ctx.get("project", True)):
             h_new = self._project(h_new)
         return h_new, h_new
 

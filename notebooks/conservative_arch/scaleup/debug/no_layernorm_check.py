@@ -1,7 +1,7 @@
 """What the per-step LayerNorm does in a trained SR2 model, and what removing it costs, on the CPU (2026-12-09).
 
     THREADS=6 python3 no_layernorm_check.py OUT_DIR FOLDER [ckpt=<file>] [name=<name>] [windows=8] [chunk=2]
-                                            [extra=vtan|throttle]
+                                            [extra=vtan|throttle|subsets]
 
 The second-order core (SR2) ends every layer step with a LayerNorm projection without gain or bias
 (`_project` in parf/model_parf.py, `cfg.ln_after_step`): the state is centred and scaled to norm sqrt(d), and the
@@ -41,6 +41,10 @@ OpenWebText validation split (batch seed 20261009), scored in eval mode without 
             vtan+replay   the same, with the trained r put back at every step: the shrinking restored, the turning not;
             nothrottle    the radial velocity kept, r set to the input's norm at layers 1 to 7: the turning kept, the
                           shrinking removed.
+    (7) With extra=subsets, in place of (2)-(4): the projection kept at some layers and removed at the others, to
+        see whether a projection every few layers resets the drift before it compounds: off at the odd layers
+        (off1357), at the even layers after the first (off246), everywhere but layers 0 and 4 (keep04), at layers
+        1 to 3 (off1-3) and at layers 4 to 7 (off4-7).
 Written to OUT_DIR/no_layernorm_<name>.json (no_layernorm_<name>_<extra>.json with extra).
 """
 import json
@@ -65,7 +69,7 @@ def main():
     opts = dict(a.split('=', 1) for a in sys.argv[3:])
     W, chunk, name = int(opts.get('windows', 8)), int(opts.get('chunk', 2)), opts.get('name', 'run')
     extra = opts.get('extra', '')
-    assert extra in ('', 'vtan', 'throttle'), extra
+    assert extra in ('', 'vtan', 'throttle', 'subsets'), extra
     torch.set_num_threads(int(os.environ.get('THREADS', '6')))
     out_dir.mkdir(parents=True, exist_ok=True)
     model, g, ckpt = ER.build(out_dir, folder, opts.get('ckpt'))
@@ -189,6 +193,10 @@ def main():
     if extra == 'vtan':
         variants = [('vtan', set(), False, True, ''), ('vtan+off1-7', set(range(1, L)), False, True, ''),
                     ('vtan+off_all', set(range(L)), False, True, '')]
+    if extra == 'subsets':
+        variants = [(nm, set(off), False, False, '') for nm, off in
+                    (('off1357', (1, 3, 5, 7)), ('off246', (2, 4, 6)), ('keep04', (1, 2, 3, 5, 6, 7)),
+                     ('off1-3', (1, 2, 3)), ('off4-7', (4, 5, 6, 7)))]
     if extra == 'throttle':
         variants = [('replay', set(), False, False, 'replay'), ('vtan', set(), False, True, ''),
                     ('vtan+replay', set(), False, True, 'replay'), ('nothrottle', set(), False, False, 'flat')]

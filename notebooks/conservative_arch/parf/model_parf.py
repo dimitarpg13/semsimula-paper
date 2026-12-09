@@ -245,6 +245,14 @@ class PARFConfig:
 
     # Stability / parity.
     ln_after_step: bool = True           # LayerNorm after each PARF step
+    # The layers whose step ends with that projection, when ln_after_step is
+    # True; None = every layer. (0,) projects after layer 0 only: the
+    # embedding is normalised once and layers 1..L-1 move off the sphere.
+    ln_after_step_layers: Optional[Tuple[int, ...]] = None
+    # LayerNorm (no affine, ln_eps) on the final state before the read-out
+    # head, in compute_logits. Needed when the last layer's step does not
+    # project; with every step projected it repeats the last projection.
+    ln_readout: bool = False
     ln_eps: float = 1e-5
     causal_force: bool = True            # ξ.detach() AND pair-source.detach()
     tie_embeddings: bool = True
@@ -1055,6 +1063,16 @@ class PARFLM(nn.Module):
     def _project(self, h: torch.Tensor) -> torch.Tensor:
         return F.layer_norm(h, (self.cfg.d,), eps=self.cfg.ln_eps)
 
+    def _projects_after_step(self, layer_idx: int) -> bool:
+        """Whether layer ``layer_idx``'s step ends with :meth:`_project`:
+        ``cfg.ln_after_step``, restricted to ``cfg.ln_after_step_layers`` when
+        that is set."""
+        cfg = self.cfg
+        if not cfg.ln_after_step:
+            return False
+        layers = getattr(cfg, "ln_after_step_layers", None)
+        return layers is None or int(layer_idx) in layers
+
     def _embed(self, x: torch.Tensor, position_offset: int = 0) -> torch.Tensor:
         B, T = x.shape
         pos = self.P[position_offset:position_offset + T].unsqueeze(0)
@@ -1069,6 +1087,8 @@ class PARFLM(nn.Module):
         hand should call this (rather than ``h_L @ E.weight.T``) so the bias /
         untied head are respected.
         """
+        if getattr(self.cfg, "ln_readout", False):
+            h_L = self._project(h_L)
         if self.lm_head is not None:
             logits = self.lm_head(h_L)
         else:
@@ -1236,7 +1256,7 @@ class PARFLM(nn.Module):
         denom = 1.0 + dt * gamma
         h_new = h_in + delta / denom + (dt * dt / (m_b * denom)) * f
 
-        if cfg.ln_after_step:
+        if self._projects_after_step(layer_idx):
             h_new = self._project(h_new)
         return h_new
 

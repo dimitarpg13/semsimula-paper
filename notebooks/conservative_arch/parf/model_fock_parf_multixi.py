@@ -655,7 +655,7 @@ class FockMultiXiPARFLM(MultiXiPARFLM):
                     )
                     _cap_rev_scale = float(scale.reshape(-1)[0])
             h_new = h_new + increment
-            if cfg.ln_after_step:
+            if self._projects_after_step(layer_idx):
                 h_new = self._project(h_new)
 
         # --- Destruction ---

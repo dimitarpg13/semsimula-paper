@@ -1,6 +1,6 @@
 """Does a trained SR2 model recover when its per-step LayerNorm is removed? A short fine-tune on the CPU (2026-12-09).
 
-    THREADS=6 python3 no_layernorm_finetune.py OUT_DIR FOLDER variant=<off_all|input_ln+off_all|vtan+off1-7|control>
+    THREADS=6 python3 no_layernorm_finetune.py OUT_DIR FOLDER variant=<off_all|input_ln+off_all|vtan+off1-7|conf+off1-7|control>
         [ckpt=<file>] [name=<name>] [steps=100] [batch=2] [lr=1.2e-4] [warmup=10] [eval_at=0,10,25,50,75,100]
         [learn_gamma=1] [dyn_lr=1e-2] [diag=1]
 
@@ -13,6 +13,12 @@ cost without training. Here the model is trained further without it, on the CPU,
                                velocity made tangent after every layer step: its all-ones component and its
                                component along the centred state are removed before the next layer decodes it
                                (as extra=vtan in no_layernorm_check.py); one LayerNorm before the head.
+    variant=conf+off1-7        the projection kept at layer 0 only, and at layers 1 to 7 a radial confinement in
+                               its place: the potential m phi_c(h), phi_c = (omega_c^2 / 2) (|h_c| - sqrt(d))^2 with
+                               h_c the centred state, applied as a half kick (velocity += -(dt/2) grad phi_c) before
+                               and after each of those layer steps. omega_c = softplus(raw), one scalar started at
+                               1, trained in its own group at dyn_lr. The radial velocity is kept; one LayerNorm
+                               before the head.
     variant=control            the model as trained, projection on: the same fine-tune, to separate recovery from
                                what a short fine-tune on these batches does to the trained model by itself.
 
@@ -40,7 +46,10 @@ exceeds 1).
 diag=1 reruns a fine-tune that failed to look at the failure. Every step's loss, gradient norm and gamma are printed;
 the low-rank modes' Gram eigensolve (cfc_baoab._gram_eigh) is wrapped to record, per layer, whether its input G is
 finite and how large it is; the layer step is wrapped to record each layer's largest state norm and velocity norm.
-A linear-algebra failure ends the run with these records written (key 'failure'), instead of a traceback.
+A linear-algebra failure ends the run with these records written (key 'failure'), instead of a traceback, and
+the failing call's input G (detached, on the CPU) saved to OUT_DIR/<output name>_gram_failure.pt. Since
+cfc_baoab._gram_svd_desc (2026-12-09) retries a batched SVD that does not converge, each evaluation also records
+the running count of those retries (cfc_baoab.GRAM_SVD_FALLBACKS, key 'gram_retries').
 Written to OUT_DIR/no_layernorm_finetune_<name>_<variant>.json (..._<variant>_learngamma.json with learn_gamma=1;
 ..._diag.json added with diag=1).
 """
@@ -69,7 +78,7 @@ def main():
     out_dir, folder = Path(sys.argv[1]).resolve(), sys.argv[2]
     opts = dict(a.split('=', 1) for a in sys.argv[3:])
     variant = opts['variant']
-    assert variant in ('off_all', 'input_ln+off_all', 'vtan+off1-7', 'control'), variant
+    assert variant in ('off_all', 'input_ln+off_all', 'vtan+off1-7', 'conf+off1-7', 'control'), variant
     name, steps, batch = opts.get('name', 'run'), int(opts.get('steps', 100)), int(opts.get('batch', 2))
     lr, warmup = float(opts.get('lr', 1.2e-4)), int(opts.get('warmup', 10))
     learn_gamma = opts.get('learn_gamma', '0') == '1'
@@ -104,14 +113,31 @@ def main():
         return torch.from_numpy(x), torch.from_numpy(y)
 
     # the variant: patched methods on the instance
-    state = {'layer': None, 'norms': None, 'vtan': False, 'diag': None}
+    state = {'layer': None, 'norms': None, 'vtan': False, 'conf': False, 'diag': None}
     orig_step, orig_proj, orig_logits, orig_embed = (model._layer_step_langevin, model._project,
                                                      model.compute_logits, model._embed)
-    off = {'control': set(), 'vtan+off1-7': set(range(1, L))}.get(variant, set(range(L)))
+    off = {'control': set(), 'vtan+off1-7': set(range(1, L)), 'conf+off1-7': set(range(1, L))}.get(variant, set(range(L)))
+    if variant.startswith('conf'):
+        model.register_parameter('raw_conf_omega', torch.nn.Parameter(torch.tensor(math.log(math.expm1(1.0)))))
+
+    def conf_acc(h):                       # -grad phi_c: back toward norm sqrt(d), along the centred state
+        hc = h - h.mean(-1, keepdim=True)
+        n = hc.norm(dim=-1, keepdim=True)
+        return -F.softplus(model.raw_conf_omega) ** 2 * (n - d ** 0.5) * hc / n.clamp_min(1e-30)
 
     def step(*a, **kw):
         state['layer'] = kw.get('layer_idx')
+        conf_here = state['conf'] and state['layer'] in off
+        if conf_here:                      # half kick before the step, through the encoded velocity
+            dt_ = float(kw.get('dt', a[4] if len(a) > 4 else cfg.dt))
+            h0_ = a[0]
+            v0_ = (h0_ - a[1]) / dt_ + 0.5 * dt_ * conf_acc(h0_)
+            a = (h0_, h0_ - dt_ * v0_) + tuple(a[2:])
         out = orig_step(*a, **kw)
+        if conf_here:                      # and after it
+            h_new = out[0]
+            v_new = (h_new - out[1]) / dt_ + 0.5 * dt_ * conf_acc(h_new)
+            out = (h_new, h_new - dt_ * v_new) + tuple(out[2:])
         if state['vtan']:                  # the velocity made tangent through the centred state
             dt_ = float(kw.get('dt', a[4] if len(a) > 4 else cfg.dt))
             h_new = out[0]
@@ -144,6 +170,7 @@ def main():
 
     def patch(on):
         state['vtan'] = on and variant.startswith('vtan')          # off for the reference score of the trained model
+        state['conf'] = on and variant.startswith('conf')
         if on and variant != 'control':
             model._project, model.compute_logits = proj, logits_ln
             if variant == 'input_ln+off_all':
@@ -166,6 +193,8 @@ def main():
             mb = model.compute_mass(xe).float().reshape(-1)
             dyn = {'gamma': float(model.gamma), 'mass_median': float(mb.median()), 'mass_p10': float(mb.quantile(0.1)),
                    'mass_p90': float(mb.quantile(0.9))}
+            if hasattr(model, 'raw_conf_omega'):
+                dyn['omega_c'] = float(F.softplus(model.raw_conf_omega))
         model.train()
         return nll(lg, ye), bool(torch.isfinite(lg).all()), {'norms': norms, 'dyn': dyn}
 
@@ -182,7 +211,12 @@ def main():
                 rec['G_absmax'] = float(Gd[fin].abs().max()) if bool(fin.any()) else float('nan')
                 cn = Gd.double().norm(dim=-2)                          # column norms, (..., P)
                 rec['G_colnorm_ratio_max'] = float((cn.amax(-1) / cn.amin(-1).clamp_min(1e-300)).max())
-            return orig_gram(Gd)
+            try:
+                return orig_gram(Gd)
+            except torch.linalg.LinAlgError:
+                torch.save({'Gd': Gd.detach().cpu(), 'layer': state['layer']},
+                           out_dir / fname.replace('.json', '_gram_failure.pt'))
+                raise
         CB._gram_eigh = gram_diag
 
     res = {'folder': folder, 'ckpt': ckpt, 'variant': variant, 'steps': steps, 'batch': batch, 'lr': lr,
@@ -205,6 +239,8 @@ def main():
     if learn_gamma:
         dyn = [model.raw_gamma] + [p for p in (getattr(model, 'raw_m_bias', None), getattr(model, 'raw_logfreq_alpha', None))
                                    if p is not None and p.requires_grad]
+    if hasattr(model, 'raw_conf_omega'):
+        dyn.append(model.raw_conf_omega)
     rest = [p for p in params if all(p is not q for q in dyn)]
     groups = [{'params': [p for p in rest if p.dim() >= 2], 'weight_decay': 0.01},
               {'params': [p for p in rest if p.dim() < 2], 'weight_decay': 0.0}]
@@ -218,10 +254,13 @@ def main():
             e, fin, ex = evaluate()
             norms = ex['norms']
             res['evals'].append({'step': it, 'nll': e, 'penalty': e - res['nll_trained'], 'finite': fin,
-                                 'norm_by_layer': norms, **ex['dyn']})
+                                 'norm_by_layer': norms, **ex['dyn'],
+                                 'gram_retries': dict(getattr(sys.modules.get('cfc_baoab'), 'GRAM_SVD_FALLBACKS', {}))})
             print(f'  step {it:4d}: penalty {e - res["nll_trained"]:+.4f}  finite {fin}  |h|/sqrt(d) '
                   + ' '.join(f'{norms[str(k)]:.2f}' for k in range(L))
-                  + f'  gamma {ex["dyn"]["gamma"]:.4f}  mass {ex["dyn"]["mass_median"]:.3f}  ({time.perf_counter() - t0:.0f}s)',
+                  + f'  gamma {ex["dyn"]["gamma"]:.4f}  mass {ex["dyn"]["mass_median"]:.3f}'
+                  + (f'  omega_c {ex["dyn"]["omega_c"]:.3f}' if 'omega_c' in ex['dyn'] else '')
+                  + f'  ({time.perf_counter() - t0:.0f}s)',
                   flush=True)
             (out_dir / fname).write_text(json.dumps(res, indent=1))
         if it == steps:

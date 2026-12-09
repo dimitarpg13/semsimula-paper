@@ -478,7 +478,7 @@ class SparsePARFLM(PARFLM):
         denom = 1.0 + dt * gamma
         h_new = h_in + delta / denom + (dt * dt / (m_b * denom)) * f
 
-        if cfg.ln_after_step:
+        if self._projects_after_step(layer_idx):
             h_new = self._project(h_new)
         return h_new
 

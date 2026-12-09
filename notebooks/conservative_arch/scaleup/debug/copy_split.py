@@ -133,6 +133,13 @@ def tag_repl(folder):
     if vs:                                       # SR4a: training only; needed for the tag check
         ns = vs[2:].split('-') if '-' in vs else list(vs[2:])    # 'vs234' or (2026-11-05) 'vs8-12-16'
         repl += (('VARIABLE_STEP_COUNTS      = None', f"VARIABLE_STEP_COUNTS      = ({', '.join(ns)},)"),)
+    ln = next((t for t in parts if re.fullmatch(r'ln(\d+(-\d+)*|none)', t)), None)
+    if ln:                                       # 2026-12-09: the per-step projection at the listed layers only
+        ls = [] if ln == 'lnnone' else (ln[2:].split('-') if '-' in ln else list(ln[2:]))
+        repl += (('LN_AFTER_STEP_LAYERS      = None',
+                  f"LN_AFTER_STEP_LAYERS      = ({''.join(x + ', ' for x in ls).rstrip(' ')})"),)
+    if 'ro' in parts:                            # 2026-12-09: LayerNorm before the read-out head
+        repl += (('LN_READOUT                = False', 'LN_READOUT                = True'),)
     return repl, tag
 
 

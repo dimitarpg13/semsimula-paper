@@ -146,6 +146,7 @@ training uses ``integrator='baoab_cfc'``.
 from __future__ import annotations
 
 import math
+import warnings
 from typing import Optional, Tuple
 
 import torch
@@ -398,6 +399,61 @@ def _randomised_svd_det(
     return u_full, s
 
 
+# How often _gram_svd_desc needed its fallback: "raised" counts batched SVD
+# calls that raised, "scaled" and "eigh" count which retry then solved the
+# batch.  Read by diagnostics; never reset here.
+GRAM_SVD_FALLBACKS = {"raised": 0, "scaled": 0, "eigh": 0}
+
+
+def _gram_svd_desc(M: torch.Tensor, scale: torch.Tensor
+                   ) -> Tuple[torch.Tensor, torch.Tensor]:
+    """``(U, S)`` of a batch of symmetric PSD Gram matrices, ``S`` descending.
+
+    ``torch.linalg.svd(M)`` runs first and, when it returns, its result is
+    used as it is, so every batch it solves keeps its bits.  Only when it
+    raises does a retry run, on the whole batch:
+
+    1. the SVD of ``M / scale`` (each matrix divided by its largest diagonal
+       entry, ``scale``), with the values multiplied back by ``scale``.  The
+       same decomposition, from different floating-point input;
+    2. if that raises too, the symmetric eigensolve, with the eigenvalues'
+       magnitudes sorted descending.  For a PSD matrix the two coincide up
+       to the signs of the vectors, which ``U diag(S) U^T`` does not see.
+
+    The path depends only on ``M``'s bits, so a gradient-checkpoint recompute
+    takes the same path as the forward it repeats.
+
+    **2026-12-09.** A CPU fine-tune of SR2-NP-L8 without the per-step
+    LayerNorm raised ``_LinAlgError: (Batch element 246): The algorithm
+    failed to converge`` here at its step 41, layer 5.  The failing Gram is
+    finite and PSD up to its float32 forming error, with a spectrum over 13
+    decades (four columns of ``G`` near 3e-14).  The batched float32 matmul
+    forms it 7.5e-9 away from the single-element matmul; LAPACK's
+    divide-and-conquer SVD fails on the first and converges on the second.
+    The retries above, SciPy's gesdd and gesvd and a larger ramp all solve
+    it, with the same operator as the converging neighbour to 5.5e-8
+    relative (the forming noise).  See ``companion_notes/layernorm/``.
+    """
+    try:
+        U, S, _ = torch.linalg.svd(M)
+        return U, S
+    except torch.linalg.LinAlgError:
+        GRAM_SVD_FALLBACKS["raised"] += 1
+    warnings.warn("_gram_eigh: batched SVD did not converge; retrying "
+                  "(cfc_baoab.GRAM_SVD_FALLBACKS counts the retries)")
+    try:
+        U, S, _ = torch.linalg.svd(M / scale[..., None, None])
+        GRAM_SVD_FALLBACKS["scaled"] += 1
+        return U, S * scale.unsqueeze(-1)
+    except torch.linalg.LinAlgError:
+        pass
+    w, Vw = torch.linalg.eigh(M)                        # ascending
+    order = w.abs().argsort(dim=-1, descending=True)
+    GRAM_SVD_FALLBACKS["eigh"] += 1
+    return (Vw.gather(-1, order.unsqueeze(-2).expand_as(Vw)),
+            w.abs().gather(-1, order))
+
+
 def _gram_eigh(Gd: torch.Tensor) -> Tuple[torch.Tensor, torch.Tensor]:
     """Left singular vectors / values of ``G`` via the ``P x P`` Gram matrix.
 
@@ -429,9 +485,11 @@ def _gram_eigh(Gd: torch.Tensor) -> Tuple[torch.Tensor, torch.Tensor]:
     Validate against ``_svd_stable`` on real ``G`` before trusting it on a
     new configuration.
 
-    Branch-free and device-stable (matmul -> svd -> matmul, no try/except,
-    no CPU fallback), so unlike ``_svd_stable`` it is safe to recompute
-    inside a gradient-checkpointed layer step.
+    Device-stable (matmul -> svd -> matmul, no CPU fallback), so unlike
+    ``_svd_stable`` it is safe to recompute inside a gradient-checkpointed
+    layer step.  Its one branch, :func:`_gram_svd_desc`'s retry when the SVD
+    raises, depends only on the Gram's bits, so a recompute takes the same
+    path as the forward it repeats.
 
     **2026-09-17.** A first version used ``eigh`` in fp32 and died on real
     ``G`` with ``_LinAlgError: ... ill-conditioned or has too many repeated
@@ -462,7 +520,7 @@ def _gram_eigh(Gd: torch.Tensor) -> Tuple[torch.Tensor, torch.Tensor]:
     # Jacobi SVD driver is markedly steadier than the symmetric-eigen one on
     # repeated spectra -- and it returns DESCENDING values, which is the
     # order every caller here expects.
-    V, lam, _ = torch.linalg.svd(M)                     # lam desc, = sigma^2(G)
+    V, lam = _gram_svd_desc(M, scale)                   # lam desc, = sigma^2(G)
     lam = lam.clamp(min=0.0)
 
     # u_i = G v_i / sigma_i.  Near-null directions would blow up, so they are
