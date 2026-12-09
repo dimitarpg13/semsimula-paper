@@ -1,0 +1,57 @@
+FOCK   fock_cfc_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_nophi_xilive_sr2_st130000_L8probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_lr0p0012_noattn_best.pt
+       step 126500  ppl 37.91  missing 0  unexpected 0
+       L=8  dt=1  reverse-channel gate 0   (conservative-only arm: no reverse channel)
+GPT-2  matched d=384 L=8 heads=6  step 130000  ppl 42.68
+PPL on these 3x4 batches:  Fock 38.46   GPT-2 40.80   (ladder ~67 / matched ~50; a wrong load shows here)
+
+captured 3 batches x 8 Fock layers, 8 GPT-2 blocks
+
+GATE 0
+   Fock : trajectory path vs spy capture, max|d| = 0.000e+00   PASS
+   GPT-2: block loop vs model(idx) logits,  max|d| = 0.000e+00   PASS
+
+(a) DIRECTION COHERENCE  c_l = cos(s_l, s_{l-1}) per token   [mean / median]
+    null: 0 for unrelated steps; +1 = pure inertia; negative = the stack undoes its last step
+   Fock  raw  l1: +0.095/+0.100   l2: +0.726/+0.761   l3: +0.779/+0.788   l4: +0.854/+0.865   l5: +0.725/+0.740   l6: +0.727/+0.735   l7: +0.762/+0.764
+   Fock  tan  l1: +0.823/+0.844   l2: +0.730/+0.765   l3: +0.783/+0.792   l4: +0.861/+0.871   l5: +0.737/+0.753   l6: +0.766/+0.773   l7: +0.933/+0.941
+   GPT-2 raw  l1: +0.114/+0.119   l2: -0.141/-0.144   l3: +0.311/+0.318   l4: -0.095/-0.101   l5: +0.263/+0.260   l6: +0.156/+0.167   l7: +0.048/+0.064
+   GPT-2 tan  l1: -0.050/-0.053   l2: +0.189/+0.189   l3: +0.375/+0.383   l4: -0.111/-0.111   l5: +0.133/+0.127   l6: +0.194/+0.197   l7: +0.177/+0.178
+   Fock: fraction of |s_{l-1}| that is radial at h_l: l1: 0.82   l2: 0.00   l3: 0.00   l4: 0.00   l5: 0.00   l6: 0.01   l7: 0.02   (l=1 is the embedding-to-sphere step; needs L>=3 for a clean value)
+
+(b) VELOCITY AS FORECAST  e_l = |h_{l+1} - forecast| / |step|   [mean / median]
+    0 = velocity predicts the step; 1 = no better than "stay put"; sqrt(2)=1.414 = the
+    finite-difference null for unrelated equal-norm steps (verified at random init)
+   Fock  true v      l0: 0.934/0.960   l1: 0.271/0.259   l2: 0.514/0.505   l3: 0.587/0.564   l4: 0.495/0.485   l5: 0.633/0.622   l6: 0.603/0.609   l7: 0.581/0.598      (l0 is the null: v_0 = 0; at l1, dt*v_1 = s_0 is the embedding-to-sphere step, so L=2 has no dynamical entry -- needs L>=3)
+   Fock  finite-diff l1: 0.546/0.528   l2: 0.793/0.769   l3: 0.629/0.619   l4: 0.518/0.509   l5: 0.675/0.669   l6: 0.693/0.699   l7: 0.632/0.642
+   GPT-2 finite-diff l1: 1.381/1.368   l2: 1.886/1.887   l3: 1.121/1.114   l4: 1.964/1.498   l5: 1.086/1.075   l6: 1.127/1.075   l7: 1.108/1.096
+   Fock inertial fraction |dt v| / |step| at l>=1: 2.444 / 2.194
+
+(c) PERTURBATION GROWTH  g_l = (|dh_l|/|h_l|) / (|dh_0|/|h_0|), median over tokens
+   eps=0.01
+      Fock  l1: 0.395   l2: 0.321   l3: 0.307   l4: 0.307   l5: 0.323   l6: 0.376   l7: 0.536   l8: 0.797      per-step geo-mean 0.972
+      GPT-2 l1: 0.419   l2: 0.309   l3: 0.459   l4: 0.632   l5: 0.599   l6: 0.588   l7: 0.609   l8: 0.796      per-step geo-mean 0.972
+   eps=0.03
+      Fock  l1: 0.395   l2: 0.321   l3: 0.307   l4: 0.307   l5: 0.323   l6: 0.375   l7: 0.534   l8: 0.796      per-step geo-mean 0.972
+      GPT-2 l1: 0.421   l2: 0.311   l3: 0.460   l4: 0.634   l5: 0.600   l6: 0.591   l7: 0.611   l8: 0.801      per-step geo-mean 0.973
+   eps=0.1
+      Fock  l1: 0.396   l2: 0.321   l3: 0.307   l4: 0.308   l5: 0.323   l6: 0.377   l7: 0.533   l8: 0.791      per-step geo-mean 0.971
+      GPT-2 l1: 0.428   l2: 0.318   l3: 0.469   l4: 0.643   l5: 0.611   l6: 0.605   l7: 0.633   l8: 0.817      per-step geo-mean 0.975
+   (linearity check: the two eps rows should agree; divergence means the perturbation is not small)
+
+SIDE BY SIDE   (Fock L=8, GPT-2 L=8; same batches, same d)
+   metric                                        Fock     GPT-2   pre-registered
+   (a) coherence, tangential, l>=1             +0.805    +0.130   Fock higher
+   (a) coherence, raw, l>=1                    +0.667    +0.094   (geometry-contaminated on the sphere)
+   (b) forecast err, finite-diff, mean          0.641     1.382   Fock lower
+   (b) forecast err, TRUE v (Fock only)         0.526         -   beats its own FD row?
+   (c) growth per step, eps=0.01                0.972     0.972   Fock at or below
+   (c) growth per step, eps=0.03                0.972     0.973   Fock at or below
+   (c) growth per step, eps=0.1                 0.971     0.975   Fock at or below
+
+   Depth is NOT matched (L=8 vs 8): (a),(b) are per-step and comparable as
+   distributions; (c) is compared per step, never as a total. See SS6.5.
+   A win on all three gives "semantic simulation" measurable content; on
+   none, the second-order state is real (gate 1) but confers no forecast
+   advantage at this depth.
+
+   live training state restored; GPT-2 released
