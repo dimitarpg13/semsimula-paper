@@ -75,7 +75,9 @@ Usage: python3 refinement_flow_confirmation.py OUT_DIR FOLDER {f31|sr2|pm1|pmx|s
   n = L-1 is the trained model bit for bit; the code at an integer position is that layer's code; the layer
   checkpoint's recompute takes the same code (loss and gradients); Cell 6's two-walk loss (forward_with_vreg,
   knob_coarse_loss, taken from the notebook) has KL 0 at the fine count, a positive KL below it, and finite
-  gradients. walks=none skips the other walks' Gate 3.
+  gradients; its KL ramp (knob_kl_weight, Cell 0 KNOB_KL_RAMP_STEPS, 2026-12-11) is 0 at the branch step, half
+  the weight half way, the full weight after it and at every step when off, and the weight it gives is the one
+  the coarse loss applies. walks=none skips the other walks' Gate 3.
   seed=<int> (FLOW-R, 2026-10-09): draw the 12 batches with this seed instead
   of Cell 6b-7's 20260920, and run 'as trained' at N = 2 and 8 only.
 """
@@ -457,8 +459,8 @@ if __name__ == '__main__':
         # Cell 6's two-walk loss, taken from the notebook: KL 0 at the fine count, positive below, gradients finite
         src6 = [''.join(c_['source']) for c_ in nb['cells'] if ''.join(c_['source']).startswith('# == Cell 6: Training loop')][0]
         defs6 = [n_ for n_ in ast.parse(src6).body if isinstance(n_, ast.FunctionDef)
-                 and n_.name in ('fock_coupling_reg', 'forward_with_vreg', 'knob_coarse_loss')]
-        assert len(defs6) == 3, [n_.name for n_ in defs6]
+                 and n_.name in ('fock_coupling_reg', 'forward_with_vreg', 'knob_coarse_loss', 'knob_kl_weight')]
+        assert len(defs6) == 4, [n_.name for n_ in defs6]
         import torch.nn.functional as F
         g.update(model=model, model_cfg=model.cfg, F=F, torch=torch)
         exec(compile(ast.Module(body=defs6, type_ignores=[]), 'Cell6_knob_defs', 'exec'), g)
@@ -483,6 +485,24 @@ if __name__ == '__main__':
         ok &= abs(float(kl21)) < 1e-6 and float(kl4) > 0 and fin and bool(torch.isfinite(ke))
         say(f'CHECK  Cell 6 two-walk loss (train mode, 2 x 64 tokens): fine N=21 LM {float(fw[1]):.4f}, KE {float(ke):.4g}; '
             f'coarse at N=21: KL {float(kl21):.1e}; coarse N=4: LM {float(ce4):.4f}, KL {float(kl4):.4f}; gradients finite: {fin}')
+        # Cell 6's KL ramp, on Cell 0's own namespace with the screen's settings put in and restored after
+        _sv = {k_: g.get(k_) for k_ in ('KNOB_KL_WEIGHT', 'KNOB_KL_RAMP_STEPS', 'KNOB_BRANCH_STEP')}
+        try:
+            g.update(KNOB_KL_WEIGHT=1.0, KNOB_KL_RAMP_STEPS=1000, KNOB_BRANCH_STEP=22500)
+            w_ramp = [g['knob_kl_weight'](s_) for s_ in (22500, 22501, 23000, 23500, 30000)]
+            g.update(KNOB_KL_RAMP_STEPS=0)
+            w_off = g['knob_kl_weight'](22501)
+            g.update(KNOB_KL_WEIGHT=_sv['KNOB_KL_WEIGHT'])
+            with torch.no_grad():
+                lh, ceh, klh = g['knob_coarse_loss'](xs, ys, 4, t, kl_weight=0.5)
+            same = float(lh) == float(g['KNOB_COARSE_WEIGHT'] * ceh + 0.5 * klh)
+        finally:
+            g.update(_sv)
+            model.depth_walk, model.depth_walk_kinetic = None, False
+            model.zero_grad(set_to_none=True)
+        ok &= w_ramp == [0.0, 0.001, 0.5, 1.0, 1.0] and w_off == 1.0 and same
+        say(f'CHECK  Cell 6 KL ramp (1,000 steps from 22,500): weight at steps 22,500 / 22,501 / 23,000 / 23,500 / 30,000 = '
+            f'{" / ".join(f"{w:g}" for w in w_ramp)}; ramp off: {w_off:g}; coarse loss applies the weight given: {same}')
     say(f'-> checks {"PASS" if ok else "FAIL"}')
     if not ok:
         raise SystemExit(1)

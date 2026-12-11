@@ -40,8 +40,8 @@ At $N = 7$ every midpoint is a layer midpoint, so each step takes its own layer'
 
 **The two walks per optimizer step.** Each microbatch is walked twice.
 
-1. The **fine walk**, at a count drawn from the fine counts (21 by default, three steps per layer), takes the model's full training loss: the language-model loss plus the terms SR2-NP-L8-LN0 trains with (the $V$ regulariser, the context-channel term, the register repulsion). It defines the model: evaluation runs it.
-2. The **coarse walk**, at a count drawn from the coarse counts (4 and 5 by default, below the trained 7), takes the loss below, where $\mathrm{CE}_{\mathrm{c}}$ is the coarse walk's language-model loss. The KL term is the per-token divergence of the coarse walk's next-token distribution from the fine walk's, averaged over tokens. The fine distribution is detached, so no gradient flows into the teacher. Defaults $w = 0.3$, $\beta = 1$.
+1. The **fine walk**, at a count drawn from the fine counts (14 in the screen, two steps per layer; §5.2), takes the model's full training loss: the language-model loss plus the terms SR2-NP-L8-LN0 trains with (the $V$ regulariser, the context-channel term, the register repulsion). It defines the model: evaluation runs it.
+2. The **coarse walk**, at a count drawn from the coarse counts (4 and 5 by default, below the trained 7), takes the loss below, where $\mathrm{CE}_{\mathrm{c}}$ is the coarse walk's language-model loss. The KL term is the per-token divergence of the coarse walk's next-token distribution from the fine walk's, averaged over tokens. The fine distribution is detached, so no gradient flows into the teacher. Defaults $w = 0.3$, $\beta = 1$. In the screen $\beta$ rises linearly from 0 to 1 over the first 1,000 steps after the branch (`KNOB_KL_RAMP_STEPS`, §5.2).
 
 $$
 w \cdot \mathrm{CE}_{\mathrm{c}} + \beta \cdot \mathrm{KL}(p_{\mathrm{f}} \Vert p_{\mathrm{c}})
@@ -63,10 +63,10 @@ Both arms branch from SR2-NP-L8-LN0's full checkpoint at step 22,500 (model, opt
 
 | arm | objective | Cell 0, added to SR2-NP-L8-LN0's | tag token |
 | --- | --- | --- | --- |
-| KB | fine walk at 21, coarse walk at 4 or 5 | `KNOB_FINE_COUNTS = (21,)`, `KNOB_BRANCH_STEP = 22_500` | `kb21c45w0p3b1` |
-| KB-KE | KB plus the fine walk's kinetic energy | as KB, and `KNOB_KINETIC_WEIGHT` = the calibrated value | `kb21c45w0p3b1ke...` |
+| KB | fine walk at 14, coarse walk at 4 or 5, the KL weight ramped over 1,000 steps | `KNOB_FINE_COUNTS = (14,)`, `KNOB_BRANCH_STEP = 22_500`, `KNOB_KL_RAMP_STEPS = 1_000` | `kb14c4-5w0p3b1r1000` |
+| KB-KE | KB plus the fine walk's kinetic energy | as KB, and `KNOB_KINETIC_WEIGHT = 0.03` | `kb14c4-5w0p3b1r1000ke0p03` |
 
-Both need `LAYER_CHECKPOINT = True`. SR2-NP-L8-LN0 ran without it at a peak of 44 GB for 8 layer steps, and the fine walk takes 22. Layer checkpointing is not in the tag. The two arms differ only in the kinetic term, so their difference is that term's effect.
+Both need `LAYER_CHECKPOINT = True`. SR2-NP-L8-LN0 ran without it at a peak of 44 GB for 8 layer steps, and the fine walk takes 15. Layer checkpointing is not in the tag. The two arms differ only in the kinetic term, so their difference is that term's effect.
 
 ## 4. The code and its checks
 
@@ -81,19 +81,23 @@ The code, all of it off unless set, so every existing arm is unchanged:
   - the kinetic record (`depth_walk_kinetic`, `pop_kinetic_energy`);
   - the layer checkpoint's closure, which carries the position, so the recompute in backward takes the same code.
 - The ladder notebook.
-  - Cell 0: the `KNOB_*` options, their checks and the tag token.
+  - Cell 0: the `KNOB_*` options, their checks and the tag token. In the token, several counts are joined by `-` (`c4-5`), so that it reads back unambiguously: without the dash, `14` could be one count or two.
   - Cell 1d: the branch staging. It copies SR2-NP-L8-LN0's checkpoint at the branch step into the arm's folder as `_step22500_manual.pt`, which Cell 2 resumes from.
-  - Cell 6: the two walks per microbatch (`forward_with_vreg(..., keep_logits=True)`, `knob_coarse_loss`), evaluation at the fine count, the probe (`knob_probe`), the draw's own generator saved in checkpoints, and the log fields `kb_by_nc`.
+  - Cell 6: the two walks per microbatch (`forward_with_vreg(..., keep_logits=True)`, `knob_coarse_loss`), the KL ramp (`knob_kl_weight`), evaluation at the fine count, the probe (`knob_probe`), the draw's own generator saved in checkpoints, and the log fields `kb_by_nc` and `kb_kl_weight`.
 - `scaleup/debug/refinement_flow_confirmation.py`: the option `knob=<counts>`, Gate 3 on the new walk with the kinetic energy, under `torch.no_grad`.
+- `scaleup/debug/copy_split.py`, `tag_repl`: the knob token read back into Cell 0's options, so that the CPU scripts rebuild an arm from its folder name.
 
 The checks, run by that script before its reading:
 
 1. the walk at $N = 7$ equals the trained model, bit for bit;
 2. the interpolated code at position 3.0 is code 3, bit for bit, and at 3.25 it is $0.75 c_3 + 0.25 c_4$;
 3. at $N = 10$, layer checkpointing on and off give the same loss and gradients;
-4. Cell 6's own functions, taken from the notebook, give a KL of 0 for a coarse walk at the fine count, a positive KL at $N = 4$, and finite gradients after both backward passes.
+4. Cell 6's own functions, taken from the notebook, give a KL of 0 for a coarse walk at the fine count, a positive KL at $N = 4$, and finite gradients after both backward passes;
+5. Cell 6's KL ramp, with the screen's settings, gives the weight 0 at step 22,500, 0.001 at 22,501, 0.5 at 23,000 and 1 from 23,500 on, and 1 at every step when off; the coarse loss applies the weight it is given.
 
-Queued after SR2-NP-L8-LN0's CPU readings (done): the checks and the baseline knob readings on its best and step-22,500 checkpoints.
+A sixth check, outside that script (`scaleup/debug/knob_tag_roundtrip.py`): Cell 0 with each arm's settings gives a tag that `tag_repl` reads back to the same settings and the same tag.
+
+Checks 1 to 4 pass on both of SR2-NP-L8-LN0's checkpoints read, the best (step 31,000) and step 22,500 (2026-12-10). With the ramp added, checks 1 to 5 pass on step 22,500 (2026-12-11; `-step22500-knob-ramp-checks_output.txt`, peak memory 13.7 GB), and the round trip passes for both arms' tags. The outputs are `refinement_flow_confirmation_sr2-np-l8-ln0-best-knob` and `-step22500-knob` (`.json`, `_output.txt`) in the arm's results folder, `layernorm/`.
 
 ## 5. The readings
 
@@ -101,26 +105,64 @@ Queued after SR2-NP-L8-LN0's CPU readings (done): the checks and the baseline kn
 
 **During the run,** from Cell 6's log:
 
-- the evaluation at $N = 21$, paired with SR2-NP-L8-LN0's evaluations at $N = 8$;
+- the evaluation at the fine count, $N = 14$, paired with SR2-NP-L8-LN0's evaluations at $N = 8$;
 - every 2,000 steps, the probe's perplexity and kinetic energy at the seven counts and $N = 7$;
-- per log interval, the fine and coarse walks' language-model losses, their KL and the kinetic energy, by coarse count.
+- per log interval, the fine and coarse walks' language-model losses, their KL and the kinetic energy, by coarse count, and the KL weight in use.
 
 **After the run, on the CPU,** the same Gate 3 as before the launch, on each arm's best checkpoint.
 
+### 5.1 The baseline
+
+Read on 2026-12-10 with `refinement_flow_confirmation.py` (`walks=none knob=4,5,7,10,14,21,28`).
+
+The penalty is the log of the perplexity at $N$ steps over the perplexity at 7, in nats: the same checkpoint's trained walk is the reference. The kinetic energy is $E_{\mathrm{kin}}$ of §2, averaged over the batches' tokens.
+
+| steps | 4 | 5 | 7 | 10 | 14 | 21 | 28 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| perplexity, step 22,500 | 84.36 | 64.05 | 58.47 | 62.07 | 83.01 | 299.96 | 622.29 |
+| penalty, step 22,500 | 0.367 | 0.091 | 0 | 0.060 | 0.350 | 1.635 | 2.365 |
+| penalty, best | 0.448 | 0.135 | 0 | 0.068 | 0.391 | 1.916 | 2.752 |
+| kinetic energy, step 22,500 | 0.334 | 0.576 | 0.737 | 0.774 | 0.617 | 0.421 | 0.644 |
+| kinetic energy, best | 0.360 | 0.591 | 0.774 | 0.844 | 0.712 | 0.458 | 0.667 |
+
+The best checkpoint's trained walk is at perplexity 48.58 on these batches.
+
+![The depth-knob walk before training on it](../figures/depth_knob/knob_baseline.png)
+
+The penalty and the kinetic energy against the step count, before any training on the new walk. Light blue: step 22,500, the branch point. Dark blue: step 31,000, the best checkpoint. Script: `figures/_make_depth_knob_figs.py`.
+
+- **Near the trained count the new walk costs little.** At the branch point, 5 and 10 steps cost 0.091 and 0.060 nats.
+- **From 14 steps on it costs as much as the old one.** At 14 steps, two per layer, the best checkpoint pays 0.391 nats. With layer 0's projection held, the walk refined as trained paid 0.326 at 16 steps, also two per layer ([The_Plain_Arm_Readings.md](../layernorm/The_Plain_Arm_Readings.md), §3). The interpolated depth code and the single step at layer 0 do not remove the cost of taking the context and the quadratic afresh at every step, as the switch reading forecast.
+- **The fine walk starts far off.** At 21 steps the branch point's perplexity is 300, against 58 at 7: a penalty of 1.635 nats.
+- **The kinetic energy is not monotone in the count.** It is low at 4 steps and again at 21. Walks this far from the trained one take other paths, so their kinetic energy is not that of a path near the trained one.
+
+### 5.2 What the baseline asks of the design
+
+**The teacher starts worse than its students.** At the branch point the coarse walks are at perplexity 84 (4 steps) and 64 (5 steps), and the fine walk they are trained to approximate is at 300. With $\beta = 1$ from the first step, the KL term pulls the coarse walks toward a walk 1.3 to 1.5 nats worse. Through the shared weights it pulls the trained walk with them. The fine walk will recover: the variable-step probe at 2B refined at its trained counts within its first 1,000 steps ([The_Variable_Step_Branch_Probe.md](The_Variable_Step_Branch_Probe.md), §4.2). The KL acts while it does. Two remedies, which can be combined:
+
+- **A ramp on $\beta$,** from 0 to 1 over the branch's first 1,000 steps. Until the fine walk has recovered, the coarse walks learn mostly from the text. This needs one Cell 0 option, off by default, and one check.
+- **A fine count of 14.** The fine walk then starts 0.350 nats off instead of 1.635. It is also the cost option of §7 that makes each arm one session. Its price: on SR2-NP-L8-LN0 the per-layer flow at two steps per layer is 0.042 nats from its value at eight (0.111 against 0.069), and at four 0.002; three was not read.
+
+**The kinetic weight.** By the rule of §2, $\lambda E_{\mathrm{kin}}$ starts at 0.02 nats. At 21 steps the branch point's kinetic energy is 0.421, so $\lambda = 0.05$ (0.021 nats). At 14 steps it is 0.617, so $\lambda = 0.03$ (0.019 nats). If the fine walk's kinetic energy rises toward the trained walk's 0.74 as it recovers, the term grows to about 0.037 nats at $\lambda = 0.05$ and 0.022 at $\lambda = 0.03$.
+
+**Decided by the author on 2026-12-11.** Both remedies: a fine count of 14 and the ramp over 1,000 steps. With the fine count of 14, $\lambda = 0.03$. The calls of §6 are written for these settings.
+
 ## 6. Calls
 
-Proposed; the thresholds are fixed once the baseline (§5) is read, and the author confirms them before the launch. The knob perplexity is read on the CPU on Cell 6b-7's 12 batches, at the best checkpoint.
+**Confirmed by the author on 2026-12-11, before the launch,** for a fine count of 14, with the thresholds set after the baseline (§5.1). The knob perplexity is read on the CPU on Cell 6b-7's 12 batches, at the best checkpoint.
 
 | call | prediction | probability |
 | --- | --- | ---: |
-| KB1 | monotone: arm KB's perplexity does not rise from one count to the next over 4, 5, 7, 10, 14, 21 (each change at most 0.005 nats) | 55% |
-| KB2 | the fine walk pays: arm KB's settled perplexity, at 21 steps, is below SR2-NP-L8-LN0's 50.09 | 35% |
+| KB1 | monotone: arm KB's perplexity does not rise from one count to the next over 4, 5, 7, 10, 14 (each change at most 0.005 nats) | 55% |
+| KB2 | the fine walk pays: arm KB's settled perplexity, at 14 steps, is below SR2-NP-L8-LN0's 50.09 | 35% |
 | KB3 | the trained count is kept: arm KB at 7 steps is within 1% of SR2-NP-L8-LN0 at 7 steps | 60% |
-| KB4 | the cheap end: arm KB's perplexity at 4 steps is at most 0.10 nats above its own at 21 steps | 35% |
-| KB5 | beyond the fine count: arm KB at 28 steps is within 0.01 nats of its own at 21 steps | 60% |
-| KE1 | arm KB-KE's kinetic energy at 21 steps is at least 20% below arm KB's | 70% |
-| KE2 | the penalty buys refinement: arm KB-KE's gap between 4 and 21 steps is smaller than arm KB's | 55% |
+| KB4 | the cheap end: arm KB's perplexity at 4 steps is at most 0.10 nats above its own at 14 steps | 35% |
+| KB5 | beyond the fine count: arm KB at 21 steps is within 0.05 nats of its own at 14 steps | 45% |
+| KE1 | arm KB-KE's kinetic energy at 14 steps is at least 20% below arm KB's | 70% |
+| KE2 | the penalty buys refinement: arm KB-KE's gap between 4 and 14 steps is smaller than arm KB's | 55% |
 | KE3 | at little cost: arm KB-KE's settled perplexity is within 0.5% of arm KB's | 60% |
+
+KB5 stood at 0.01 nats and 60% before the baseline. The objective trains no count above the fine one, and 21 steps are 1.5 times the fine count. The variable-step probe's penalty beyond its trained counts, also at 1.5 times its finest, was still 0.124 nats when it stopped and still falling ([The_Variable_Step_Branch_Probe.md](The_Variable_Step_Branch_Probe.md), §4.2). The threshold is therefore 0.05 nats and the probability lower.
 
 **What each outcome says.**
 
@@ -134,11 +176,9 @@ A caveat. With the depth fixed at $T = 7$ after layer 0, the finest walks conver
 
 ## 7. Cost
 
-A training step walks 22 layer steps for the fine walk and 5 or 6 for the coarse one, about 3.4 times SR2-NP-L8-LN0's 8. That arm ran at 2.29 s per step on an 80 GB A100 without layer checkpointing. Recomputing each layer in backward adds about a third, so about 3 s per trained-walk step, and about 10 s per step here. The 10,000 steps then take about 29 hours, plus evaluations at 21 steps and the probes, so each arm is two Colab sessions.
+SR2-NP-L8-LN0 ran at 2.29 s per step on an 80 GB A100 without layer checkpointing. Recomputing each layer in backward adds about a third, so about 3 s per step of 8 layer steps.
 
-Two ways to make each arm one session of about 21 hours:
+- **At the fine count of 14 (decided).** A training step walks 15 layer steps for the fine walk and 5 or 6 for the coarse one, about 2.6 times 8: about 7.7 s per step. The 10,000 steps take about 21 hours, plus the evaluations at 14 steps and the probes, so each arm is one Colab session.
+- **At a fine count of 21.** A training step walks 22 layer steps for the fine walk and 5 or 6 for the coarse one, about 3.4 times 8: about 10 s per step. Each arm would take about 29 hours, two sessions.
 
-- a fine count of 14, two steps per layer. The per-layer flow is then 0.04 nats from its limit, against 0.002 at three steps per layer, on SR2-NP-L8-LN0;
-- 5,000 steps, to step 27,500, scored against SR2-NP-L8-LN0's evaluations there, in the middle of the decay.
-
-The author chooses. The first steps of Cell 6 time the real cost.
+If the session runs short, the fallback is 5,000 steps, to step 27,500, scored against SR2-NP-L8-LN0's evaluations there, in the middle of the decay. The first steps of Cell 6 time the real cost.
