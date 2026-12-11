@@ -13,9 +13,13 @@
 | Recovery_and_the_Tangent_Velocity_Candidate.md (to be written) | short fine-tunes without the projection; the candidate with the projection at layer 0 only and the velocity kept tangent; the confinement potential as an alternative |
 | The_Friction_Without_the_Projection.md (to be written) | the friction freed in the fine-tune, with and without the projection: where it goes and why |
 | [The_Eigensolve_Off_the_Sphere.md](The_Eigensolve_Off_the_Sphere.md) | the low-rank modes' eigensolve failure of a fine-tune without the projection: LAPACK's divide-and-conquer SVD does not converge on one Gram matrix that every other solver handles; the retry that fixes it, bit-identical wherever the SVD converges |
+| [The_Plain_Arm_From_Scratch.md](The_Plain_Arm_From_Scratch.md) | the GPU arm: SR2-NP-L8 trained from scratch with the projection at layer 0 only and a LayerNorm before the head; the model switch, its CPU checks, the readings, calls LP1 to LP5 and the refinement calls LR1 to LR3 (confirmed 2026-12-10), the training run (completed 2026-12-10: settled perplexity 50.09 against 49.27); scores: LP1, LP2, LP3 and LP5 hit, LP4 missed; LR3 hit, LR1 and LR2 missed. The author named the arm SR2-NP-L8-LN0 |
+| [The_Plain_Arm_Readings.md](The_Plain_Arm_Readings.md) | SR2-NP-L8-LN0's readings after the run, against SR2-NP-L8: two refinements of the same walk (as trained and the per-layer flow, three times closer to its flow, layer 0 two thirds of the rest), stiffness and the kick, forecastability (perturbations no longer damped), the step and the projection, the checks |
 | Earlier_Readings_Reconciled.md (to be written) | the book's earlier statements about the projection (the effective damping of SPLM, the non-gradient projection) set against these measurements |
 
 ## Calls (proposed 2026-12-09, before the runs)
+
+The calls of the from-scratch arm, LP1 to LP5 (confirmed by the author on 2026-12-09), are in [The_Plain_Arm_From_Scratch.md](The_Plain_Arm_From_Scratch.md), §5, with their scores and those of LR1 to LR3. The fine-tunes' calls follow.
 
 Registered before the three fine-tunes below were started. Each fine-tune is `debug/no_layernorm_finetune.py` with the recipe of the earlier ones: 100 steps of 2 windows of 512 OpenWebText validation tokens (the scoring windows excluded), AdamW at $1.2 \times 10^{-4}$ after 10 warmup steps, friction fixed at 0.1, scored on the same 8 windows. The penalty is $\ln(\mathrm{PPL} / \mathrm{PPL}_{\mathrm{trained}})$ in nats; "net" subtracts the same fine-tune of the model with its projection (the control), at the same step.
 
@@ -41,3 +45,5 @@ On SR2-NP-L8 (0.53B best), variant `conf+off1-7`: the projection at layer 0 only
 ## Where the code is
 
 `notebooks/conservative_arch/scaleup/debug/no_layernorm_check.py` (the inference ablations: per layer, subsets, tangent velocity, the separation of the radial velocity's two effects) and `no_layernorm_finetune.py` (the fine-tunes, the freed friction, the diagnostic mode for linear-algebra failures). Both patch a loaded model on the instance and leave the model code unchanged.
+
+For the from-scratch arm the model has a switch: `cfg.ln_after_step_layers` lists the layers whose step ends with the projection (`None`, the default, is every layer) and `cfg.ln_readout` puts the LayerNorm before the head (`parf/model_parf.py`; the ladder notebook's Cell 0 options `LN_AFTER_STEP_LAYERS` and `LN_READOUT`). The low-rank eigensolve retries a batched SVD that does not converge (`parf/cfc_baoab.py`, `_gram_svd_desc`). Their checks: `debug/gram_fallback_check.py`, `debug/projection_layers_check.py` and `debug/projection_layers_smoke.py`. The outputs of all these scripts are in the `layernorm/` subfolder of each model's results folder under `notebooks/conservative_arch/scaleup/results/`.

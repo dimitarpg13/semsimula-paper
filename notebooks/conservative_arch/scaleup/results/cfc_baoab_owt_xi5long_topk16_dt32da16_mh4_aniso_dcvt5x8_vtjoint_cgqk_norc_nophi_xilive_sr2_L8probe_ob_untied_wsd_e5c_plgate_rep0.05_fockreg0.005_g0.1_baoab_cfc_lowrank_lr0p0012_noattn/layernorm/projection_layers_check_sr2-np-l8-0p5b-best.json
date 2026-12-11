@@ -1,0 +1,46 @@
+{
+  "folder": "semsimula_fock_cfc_baoab_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_nophi_xilive_sr2_L8probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_lr0p0012_noattn",
+  "ckpt": "fock_cfc_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_nophi_xilive_sr2_L8probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_lr0p0012_noattn_best.pt",
+  "windows": 8,
+  "chunk": 2,
+  "base": "HEAD",
+  "1_default_vs_base": {
+    "loss_a": 3.6501505374908447,
+    "loss_b": 3.6501505374908447,
+    "logits_equal": true,
+    "grads_equal": true,
+    "grad_sets_equal": true,
+    "grads_compared": 51
+  },
+  "2_all_layers_listed": {
+    "logits_equal": true,
+    "grads_equal": true,
+    "grad_sets_equal": true
+  },
+  "3_readout_on_projected": {
+    "loss_a": 3.6501505374908447,
+    "loss_b": 3.650151014328003,
+    "logits_rel": 3.324398676340934e-06,
+    "grad_rel_max": 5.3436604465589e-05
+  },
+  "4_arm_eval": {
+    "nll": 5.881929874420166,
+    "finite": true,
+    "ref_off1-7_nll": 5.881929874420166,
+    "equal_to_ref": true,
+    "diff": 0.0,
+    "ref_trained_nll": 4.0124640464782715
+  },
+  "5_arm_train": {
+    "loss": 5.633142948150635,
+    "loss_finite": true,
+    "grads_finite": true,
+    "same_params_get_grads": true
+  },
+  "6_checkpoint_on_vs_off": {
+    "logits_equal": true,
+    "grads_equal": true,
+    "grad_sets_equal": true
+  },
+  "all_pass": true
+}

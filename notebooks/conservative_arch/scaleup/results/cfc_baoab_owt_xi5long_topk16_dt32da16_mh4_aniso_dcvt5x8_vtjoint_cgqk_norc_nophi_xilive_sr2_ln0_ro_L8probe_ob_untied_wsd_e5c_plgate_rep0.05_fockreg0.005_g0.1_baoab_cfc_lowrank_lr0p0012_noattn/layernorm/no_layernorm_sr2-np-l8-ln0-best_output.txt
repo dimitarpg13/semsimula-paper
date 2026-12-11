@@ -1,0 +1,25 @@
+checkpoint: fock_cfc_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_nophi_xilive_sr2_ln0_ro_L8probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_lr0p0012_noattn_best.pt  (OpenWebText validation tokens)
+trained: nll 4.0621  (22s)
+(1) what the projection does, per layer (medians): |h_pre|/sqrt(d), all-ones share, |LN(h)-h| / |h-h_in|, velocity radial share, velocity all-ones share
+   layer 0: 0.243  0.067  5.161 (p90 7.941)  0.299  0.125
+   layer 1: 0.997  0.010  0.202 (p90 0.441)  0.245  0.058
+   layer 2: 0.952  0.019  0.430 (p90 0.840)  0.387  0.059
+   layer 3: 0.887  0.029  0.751 (p90 1.262)  0.366  0.062
+   layer 4: 0.826  0.037  0.990 (p90 1.635)  0.275  0.042
+   layer 5: 0.794  0.058  0.855 (p90 1.320)  0.110  0.111
+   layer 6: 0.915  0.110  0.421 (p90 0.662)  0.520  0.173
+   layer 7: 1.322  0.146  0.641 (p90 0.987)  0.775  0.148
+(2)-(4) penalty ln(PPL / PPL trained) in nats; |h|/sqrt(d) per layer (median)
+   trained+readout    penalty +0.0000  finite True  |h|/sqrt(d): 1.00 1.00 0.95 0.89 0.83 0.79 0.92 1.32
+   off0               penalty +3.8826  finite True  |h|/sqrt(d): 0.24 0.31 0.44 0.59 0.76 0.95 1.16 1.36
+   off1               penalty +0.0000  finite True  |h|/sqrt(d): 1.00 1.00 0.95 0.89 0.83 0.79 0.92 1.32
+   off2               penalty +0.0000  finite True  |h|/sqrt(d): 1.00 1.00 0.95 0.89 0.83 0.79 0.92 1.32
+   off3               penalty +0.0000  finite True  |h|/sqrt(d): 1.00 1.00 0.95 0.89 0.83 0.79 0.92 1.32
+   off4               penalty +0.0000  finite True  |h|/sqrt(d): 1.00 1.00 0.95 0.89 0.83 0.79 0.92 1.32
+   off5               penalty +0.0000  finite True  |h|/sqrt(d): 1.00 1.00 0.95 0.89 0.83 0.79 0.92 1.32
+   off6               penalty +0.0000  finite True  |h|/sqrt(d): 1.00 1.00 0.95 0.89 0.83 0.79 0.92 1.32
+   off7               penalty +0.0000  finite True  |h|/sqrt(d): 1.00 1.00 0.95 0.89 0.83 0.79 0.92 1.32
+   off1-7             penalty +0.0000  finite True  |h|/sqrt(d): 1.00 1.00 0.95 0.89 0.83 0.79 0.92 1.32
+   off_all            penalty +3.8826  finite True  |h|/sqrt(d): 0.24 0.31 0.44 0.59 0.76 0.95 1.16 1.36
+   input_ln+off_all   penalty +2.0798  finite True  |h|/sqrt(d): 0.99 0.99 0.99 0.99 0.99 0.98 0.98 0.99
+wrote no_layernorm_sr2-np-l8-ln0-best.json (304s)

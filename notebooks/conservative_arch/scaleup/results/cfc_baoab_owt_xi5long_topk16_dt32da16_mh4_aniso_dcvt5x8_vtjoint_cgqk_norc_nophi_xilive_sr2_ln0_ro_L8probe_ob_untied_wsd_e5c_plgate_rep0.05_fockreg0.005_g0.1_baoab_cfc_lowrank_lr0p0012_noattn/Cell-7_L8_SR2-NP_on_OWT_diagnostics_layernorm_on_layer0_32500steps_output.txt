@@ -1,0 +1,23 @@
+Probe target -> fock_cfc_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_nophi_xilive_sr2_ln0_ro_L8probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_lr0p0012_noattn_best.pt  step 31000  PPL 48.23
+GPU free 29.5 / 42.4 GB before probe
+========================================================================
+Fock v2.1 STRUCTURAL HEALTH
+========================================================================
+     layer  active_fra  reg_cos_si  create_ent  create_alp  rev_entrop   rev_scale  qforce_rat  destroy_me
+     0.000       1.000       0.000       0.424       0.832        None       0.000       0.000       0.062
+     1.000       1.000      -0.000       0.335       0.878        None       0.000       0.000       0.083
+     2.000       1.000      -0.000       0.143       0.936        None       0.000       0.000       0.000
+     3.000       1.000      -0.000       0.131       0.945        None       0.000       0.000       0.000
+     4.000       1.000      -0.000       0.109       0.953        None       0.000       0.000       0.000
+     5.000       1.000      -0.000       0.129       0.945        None       0.000       0.000       0.000
+     6.000       1.000      -0.000       0.226       0.910        None       0.000       0.000       0.000
+     7.000       1.000       0.000       0.316       0.810        None       0.000       0.000       0.501
+------------------------------------------------------------------------
+summary: {'active_frac': 1.0, 'salience_mean': 0.85, 'salience_std': 0.171, 'reg_cos_sim': -0.0, 'destroy_mean': 0.081, 'qforce_ratio': 0.0, 'rev_scale': 0.0, 'create_alpha_max': 0.901, 'create_entropy': 0.227}
+  * creation attention near-DEGENERATE (entropy=0.23, 3% of max): each register locks to ~1 token -> temperature may have collapsed; raise tau_create floor
+  * reverse channel effectively OFF (|scale|=0.0e+00): the non-conservative force is not being used -> either it has no headroom here, or warmup is still ramping / gate init needs help
+
+========================================================================
+arm                         loss       ppl      dPPL
+full model                3.8479     46.89     +0.00
+  - registers (all)       3.8479     46.89     +0.00

@@ -240,6 +240,14 @@ if __name__ == '__main__':
                 pmq_freeze=PMX and WELLS == 'frozen',
                 detach=DETACH)
     TRAINED = dict(ln_once=False, freeze=False, xi_freeze=False, phi_freeze=False, detach=DETACH)
+    # 2026-12-10 (the plain arm, companion_notes/layernorm/): the as-trained walk with ONE per-step operation held per
+    # layer share, as in the two-layer switches table (The_Per_Layer_Flow_Test.md, section 3.2): walks=lnonce (the
+    # projection once, at the share's end), quadfrozen (V_theta's low-rank quadratic at the share's first substep),
+    # xifrozen (the context channels at the share's first substep). The three together are the per-layer flow.
+    SWITCHES = {'lnonce': ('LayerNorm once', dict(TRAINED, ln_once=True)),
+                'quadfrozen': ('quadratic frozen', dict(TRAINED, freeze=True)),
+                'xifrozen': ('context frozen', dict(TRAINED, xi_freeze=True))}
+    assert all(w in ('trained', 'flow', 'none', *SWITCHES) for w in WALKS), WALKS
 
     lines = [f'{"FLOW-C" if SEED is None else "FLOW-R"}, the per-layer flow: {KIND}  ...{FOLDER[-70:]}  (L = {L}, dt = {DT:g})',
              f'   {N_BATCH} x {BATCH} x {BLOCK} tokens (' + ("Cell 6b-7's batches" if SEED is None else f'batch seed {SEED}')
@@ -265,6 +273,9 @@ if __name__ == '__main__':
         say(f'CHECK  N={n}: as trained vs Cell 6b-7 _fom_stack, max |d logit| {d:.1e}')
     d = float((logits(stack(L, FLOW)) - logits(stack(L, TRAINED))).abs().max()); ok &= d == 0.0
     say(f'CHECK  N={L}: per-layer flow vs the trained model, max |d logit| {d:.1e}')
+    for w in [w for w in WALKS if w in SWITCHES]:     # one step per layer: holding an operation per share changes nothing
+        d = float((logits(stack(L, SWITCHES[w][1])) - logits(stack(L, TRAINED))).abs().max()); ok &= d == 0.0
+        say(f'CHECK  N={L}: {SWITCHES[w][0]} vs the trained model, max |d logit| {d:.1e}')
     if DETACH:
         d = float((logits(stack(2 * L, FLOW))
                    - logits(split_stack(model, 2 * L, T / (2 * L), policy_index, **dict(FLOW, detach=False)))).abs().max())
@@ -411,7 +422,8 @@ if __name__ == '__main__':
         (OUT / f'{stem}_output.txt').write_text('\n'.join(lines) + '\n')
         (OUT / f'{stem}.json').write_text(json.dumps(out, indent=1))
     say(f'\nGATE 3: PPL at N steps of dt = T/N, then the penalty ln(PPL_N / PPL_{L}) in nats')
-    for name, arm in [w for w, k in ((('as trained', TRAINED), 'trained'), (('per-layer flow', FLOW), 'flow')) if k in WALKS]:
+    for name, arm in ([w for w, k in ((('as trained', TRAINED), 'trained'), (('per-layer flow', FLOW), 'flow')) if k in WALKS]
+                      + [SWITCHES[w] for w in WALKS if w in SWITCHES]):
         loss = {}
         for n in (NS if (SEED is None or name == 'per-layer flow') else (L, 4 * L)):
             loss[n] = ev(arm, n)

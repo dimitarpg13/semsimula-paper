@@ -48,6 +48,7 @@ RG = sys.argv[7] if len(sys.argv) > 7 else 'default'
 #   'fob'           FIRST_ORDER_OVERDAMPED = True (FO-b-PMX-K16-NP, 2026-11-24)
 #   'bb<m>', 'afree' VTHETA_B_BOTTLENECK = m, VTHETA_A_CONTEXT_FREE = True (twin PB, 2026-11-22)
 #   'L<n>'          LADDER_L = n, e.g. L8 (SR2-NP-L8, 2026-11-28)
+#   'ln0ro'         LN_AFTER_STEP_LAYERS = (0,) and LN_READOUT = True (the plain arm SR2-NP-L8-LN0, 2026-12-10)
 #   'pmx<M>'        POISSON_WELLS_EXACT = True, POISSON_WELLS_EXACT_MODES = M (PMX, 2026-10-11);
 #                   with pm64 and sr2, e.g. ... pm64 sr2 pmx16
 #   e.g. PM1:  ... OUT semsimula_..._pm64_L2probe_..._noattn False live live none default pm64
@@ -70,6 +71,9 @@ for _extra in sys.argv[8:]:
         _subs = (("FIRST_ORDER_OVERDAMPED = False", "FIRST_ORDER_OVERDAMPED = True"),)
     elif _re.fullmatch(r'L\d+', _extra):      # SR2-NP-L8 (2026-11-28): number of layers
         _subs = (("LADDER_L         = 2            #", f"LADDER_L         = {int(_extra[1:])}            #"),)
+    elif _extra == 'ln0ro':                    # SR2-NP-L8-LN0 (2026-12-10): projection after layer 0 only, LayerNorm before the head
+        _subs = (("LN_AFTER_STEP_LAYERS      = None", "LN_AFTER_STEP_LAYERS      = (0,)"),
+                 ("LN_READOUT                = False", "LN_READOUT                = True"))
     elif _extra == 'tied':                     # SR2-NP-T (2026-11-22): input embedding and output head tied
         _subs = (("TIE_EMBEDDINGS  = False", "TIE_EMBEDDINGS  = True"),)
     elif _re.fullmatch(r'bb\d+', _extra):      # twin PB (2026-11-22): B_proj through a bottleneck
@@ -80,7 +84,7 @@ for _extra in sys.argv[8:]:
         _subs = (("POISSON_WELLS_EXACT  = False", "POISSON_WELLS_EXACT  = True"),
                  ("POISSON_WELLS_EXACT_MODES = 16", f"POISSON_WELLS_EXACT_MODES = {int(_extra[3:])}"))
     else:
-        raise SystemExit(f'unknown option {_extra!r} (expected rfqk, pm<K>, pmclip<thr>, pmcap<c>, sr2, nophi, tied, fob, bb<m>, afree, pmx<M>)')
+        raise SystemExit(f'unknown option {_extra!r} (expected rfqk, pm<K>, pmclip<thr>, pmcap<c>, sr2, nophi, tied, fob, bb<m>, afree, pmx<M>, ln0ro)')
     for _old, _new in _subs:
         assert G.cells['Cell 0:'].count(_old) == 1, _old
         G.cells['Cell 0:'] = G.cells['Cell 0:'].replace(_old, _new)

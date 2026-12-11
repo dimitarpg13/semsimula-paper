@@ -390,6 +390,9 @@ if __name__ == '__main__':
             subs = (("FIRST_ORDER_OVERDAMPED = False", "FIRST_ORDER_OVERDAMPED = True"),)
         elif re.fullmatch(r'L\d+', e):        # SR2-NP-L8 (2026-11-28): number of layers
             subs = (("LADDER_L         = 2            #", f"LADDER_L         = {int(e[1:])}            #"),)
+        elif e == 'ln0ro':                    # SR2-NP-L8-LN0 (2026-12-10): projection after layer 0 only, LayerNorm before the head
+            subs = (("LN_AFTER_STEP_LAYERS      = None", "LN_AFTER_STEP_LAYERS      = (0,)"),
+                    ("LN_READOUT                = False", "LN_READOUT                = True"))
         elif re.fullmatch(r'pmx\d+', e):      # PMX (2026-10-11): exact wells, M modes in the eigensolve
             subs = (("POISSON_WELLS_EXACT  = False", "POISSON_WELLS_EXACT  = True"),
                     ("POISSON_WELLS_EXACT_MODES = 16", f"POISSON_WELLS_EXACT_MODES = {int(e[3:])}"))
