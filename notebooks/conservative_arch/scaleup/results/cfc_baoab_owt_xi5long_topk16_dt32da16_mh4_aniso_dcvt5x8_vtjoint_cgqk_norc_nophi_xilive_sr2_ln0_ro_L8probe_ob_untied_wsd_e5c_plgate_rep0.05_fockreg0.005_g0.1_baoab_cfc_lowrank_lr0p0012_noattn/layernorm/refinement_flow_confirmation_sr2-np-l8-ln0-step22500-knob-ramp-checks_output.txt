@@ -1,0 +1,23 @@
+checkpoint: fock_cfc_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_nophi_xilive_sr2_ln0_ro_L8probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_lr0p0012_noattn_step22500_best.pt  (OpenWebText validation tokens)
+CHECK  N=8: as trained vs Cell 6b-7 _fom_stack, max |d logit| 0.0e+00
+CHECK  N=9: as trained vs Cell 6b-7 _fom_stack, max |d logit| 0.0e+00
+CHECK  N=8: per-layer flow vs the trained model, max |d logit| 0.0e+00
+CHECK  N=32 per-layer flow: fresh quadratic / xi = (8, 8) (one per trained layer: 8)
+CHECK  N=32 per-layer flow vs the model's substeps_per_layer = 4: max rel |d logit| 0.0e+00
+CHECK  layer 0: replay with the normal clamp vs captured output, max |d| 0.0e+00
+CHECK  layer 1: replay with the normal clamp vs captured output, max |d| 0.0e+00
+CHECK  layer 2: replay with the normal clamp vs captured output, max |d| 0.0e+00
+CHECK  layer 3: replay with the normal clamp vs captured output, max |d| 0.0e+00
+CHECK  layer 4: replay with the normal clamp vs captured output, max |d| 0.0e+00
+CHECK  layer 5: replay with the normal clamp vs captured output, max |d| 0.0e+00
+CHECK  layer 6: replay with the normal clamp vs captured output, max |d| 0.0e+00
+CHECK  layer 7: replay with the normal clamp vs captured output, max |d| 0.0e+00
+CHECK  depth knob N=7 (layer 0, then one step per layer) vs the trained model, max |d logit| 0.0e+00
+   plan N=4: (0,1,-) (1,1.75,1.38) (3,1.75,3.12) (5,1.75,4.88) (7,1.75,6.62)   (layer, dt / trained dt, depth position)
+   plan N=14: (0,1,-) (1,0.5,1) (1,0.5,1.25) (2,0.5,1.75) (2,0.5,2.25) (3,0.5,2.75) (3,0.5,3.25) (4,0.5,3.75) (4,0.5,4.25) (5,0.5,4.75) (5,0.5,5.25) (6,0.5,5.75) (6,0.5,6.25) (7,0.5,6.75) (7,0.5,7)   (layer, dt / trained dt, depth position)
+CHECK  depth code: position 3.0 = code 3 bit for bit: True; position 3.25 vs 0.75 code 3 + 0.25 code 4, max |d| 0.0e+00
+CHECK  depth knob N=10, layer checkpointing on vs off: loss 5.221592 vs 5.221592; max rel |d grad| 0.0e+00 over 18 tensors (depth code grad norm 1.670e+00)
+CHECK  Cell 6 two-walk loss (train mode, 2 x 64 tokens): fine N=21 LM 6.7594, KE 0.3836; coarse at N=21: KL 0.0e+00; coarse N=4: LM 5.4029, KL 1.2943; gradients finite: True
+CHECK  Cell 6 KL ramp (1,000 steps from 22,500): weight at steps 22,500 / 22,501 / 23,000 / 23,500 / 30,000 = 0 / 0.001 / 0.5 / 1 / 1; ramp off: 1; coarse loss applies the weight given: True
+-> checks PASS
+checks only: stopping before the kick share and Gate 3
