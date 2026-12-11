@@ -766,6 +766,11 @@ class AnisotropicDepthConditionedGaussianVTheta(nn.Module):
             torch.randn(n_layers, n_ctx, d) * code_init_std
         )
         self._active_layer: int = 0
+        # Continuous depth position (2026-12-10, the depth-knob walk, model.depth_walk): None uses the
+        # active layer's code. A float p in [0, n_layers - 1] places code g at layer g's midpoint and
+        # takes the linear interpolation between codes floor(p) and floor(p) + 1; an integer p is code
+        # p itself, bit for bit. set_active_layer clears it.
+        self._active_pos: Optional[float] = None
 
     @property
     def banks(self) -> nn.ModuleList:
@@ -774,17 +779,37 @@ class AnisotropicDepthConditionedGaussianVTheta(nn.Module):
 
     def set_active_layer(self, layer_idx: int) -> None:
         self._active_layer = int(layer_idx)
+        self._active_pos = None
         for b in self.bank.banks:                    # the context-free precision's values for this layer
             b.active_a_layer = self._active_layer % self.n_layers
 
+    def set_active_position(self, pos: float) -> None:
+        """Use the depth code at the continuous position pos (see _active_pos) until the next
+        set_active_layer. The active layer, which selects everything else per layer, is unchanged."""
+        pos = float(pos)
+        if not (0.0 <= pos <= self.n_layers - 1):
+            raise ValueError(f"depth position {pos} outside [0, {self.n_layers - 1}]")
+        self._active_pos = pos
+
+    def _depth_code_now(self) -> torch.Tensor:
+        """The depth code in use: the active layer's, or the interpolation at _active_pos."""
+        p = self._active_pos
+        if p is None:
+            g = self._active_layer
+            if not (0 <= g < self.n_layers):
+                g = g % self.n_layers
+            return self.depth_code[g]
+        g0 = int(p)                                  # p >= 0: floor
+        w = p - g0
+        if w == 0.0:
+            return self.depth_code[g0]
+        return (1.0 - w) * self.depth_code[g0] + w * self.depth_code[g0 + 1]
+
     def _shift(self, xis: torch.Tensor) -> torch.Tensor:
-        """Add the active layer's depth code to xis: (..., n_ctx, d)."""
-        g = self._active_layer
-        if not (0 <= g < self.n_layers):
-            g = g % self.n_layers
+        """Add the active layer's depth code (or the code at the active position) to xis: (..., n_ctx, d)."""
         if self.input_unit_norm:
             xis = xis / xis.norm(dim=-1, keepdim=True).clamp_min(1e-6)
-        code = self.depth_code[g]
+        code = self._depth_code_now()
         lead = xis.dim() - 2
         code = code.view(*([1] * lead), self.n_ctx, self.d)
         return xis + code
@@ -856,10 +881,16 @@ def install_aniso_depth_routing(model) -> None:
     _orig = model._fock_layer_step.__func__  # unbound original
 
     def _routed_fock_layer_step(self, h, h_prev, r, salience, m_b, gamma,
-                                 dt, layer_idx, *args, **kwargs):
+                                 dt, layer_idx, *args, depth_pos=None, **kwargs):
+        # depth_pos (2026-12-10, model.depth_walk): the step's continuous depth position; the
+        # layer index still selects every other per-layer weight. None = the layer's own code.
         vt_local = getattr(self, "V_theta", None)
         if vt_local is not None and hasattr(vt_local, "set_active_layer"):
             vt_local.set_active_layer(layer_idx)
+            if depth_pos is not None:
+                vt_local.set_active_position(depth_pos)
+        elif depth_pos is not None:
+            raise ValueError("depth_pos needs a V_theta with a depth code (set_active_position)")
         return _orig(self, h, h_prev, r, salience, m_b, gamma, dt,
                       layer_idx, *args, **kwargs)
 

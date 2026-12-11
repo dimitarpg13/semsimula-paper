@@ -68,6 +68,14 @@ Usage: python3 refinement_flow_confirmation.py OUT_DIR FOLDER {f31|sr2|pm1|pmx|s
   detach (2026-12-02): split_stack detaches each step's outputs from the steps before (values unchanged, checked
   bit for bit); peak memory no longer grows with N.
   checks: run the checks only (exit before the kick share and Gate 3).
+  knob=<n,...> (2026-12-10, the depth-knob walk, companion_notes/depth_ladder/The_Depth_Knob_Screen.md; for
+  SR2-NP-L8-LN0 and its branches): Gate 3 on the model's own depth_walk, layer 0's trained step and then n steps
+  of (L-1)*dt/n over layers 1..L-1 with V_theta's depth code at each step's midpoint, under torch.no_grad, with
+  the kinetic energy at each n and the penalty against n = L-1, the trained walk. Checks first: the walk at
+  n = L-1 is the trained model bit for bit; the code at an integer position is that layer's code; the layer
+  checkpoint's recompute takes the same code (loss and gradients); Cell 6's two-walk loss (forward_with_vreg,
+  knob_coarse_loss, taken from the notebook) has KL 0 at the fine count, a positive KL below it, and finite
+  gradients. walks=none skips the other walks' Gate 3.
   seed=<int> (FLOW-R, 2026-10-09): draw the 12 batches with this seed instead
   of Cell 6b-7's 20260920, and run 'as trained' at N = 2 and 8 only.
 """
@@ -111,6 +119,7 @@ if __name__ == '__main__':
     SUB = next((int(a[4:]) for a in sys.argv[4:] if a.startswith('sub=')), 8)
     WELLS = next((a[6:] for a in sys.argv[4:] if a.startswith('wells=')), None)
     DETACH = 'detach' in sys.argv[4:]
+    KNOB = next((tuple(int(n) for n in a[5:].split(',')) for a in sys.argv[4:] if a.startswith('knob=')), None)
     assert WELLS in (None, 'frozen', 'live'), WELLS
     assert BATCH % MICRO == 0, MICRO
     assert KIND in ('f31', 'sr2', 'pm1', 'pmx', 'sr2-ts', 'fo-ts', 'fob', 'sr3', 'gzh', 'fob-pmx', 'code', 'owt'), KIND
@@ -388,6 +397,92 @@ if __name__ == '__main__':
             v_out = (last[4] - last[5]) / last[1]; v_in = (first[2] - first[3]) / first[1]
             d = float((v_out - v_in).norm() / v_in.norm().clamp_min(1e-12)); ok &= d < 1e-5
             say(f'CHECK  flowlayers: velocity from layer {a_} (dt {last[1]:g}) into layer {b_} (dt {first[1]:g}), rel |d v| {d:.1e}')
+    if KNOB:
+        # ---- the depth-knob walk (2026-12-10) ----
+        import contextlib
+        n_tr = L - 1
+        KNOB = tuple(sorted(set(KNOB) | {n_tr}))
+        def knob_logits(n):
+            model.depth_walk = n
+            try:
+                return logits(contextlib.nullcontext())
+            finally:
+                model.depth_walk = None
+        d = float((knob_logits(n_tr) - logits(contextlib.nullcontext())).abs().max()); ok &= d == 0.0
+        say(f'CHECK  depth knob N={n_tr} (layer 0, then one step per layer) vs the trained model, max |d logit| {d:.1e}')
+        for n in (4, 14):
+            model.depth_walk = n
+            plan = model._depth_walk_plan(1, L, None)
+            model.depth_walk = None
+            say(f'   plan N={n}: ' + ' '.join(f'({l},{dt_ / DT:.3g},{"-" if p is None else f"{p:.3g}"})' for l, dt_, p in plan)
+                + '   (layer, dt / trained dt, depth position)')
+        vt = model.V_theta
+        c = vt.depth_code.detach()
+        vt.set_active_layer(3); vt.set_active_position(3.0)
+        e1 = torch.equal(vt._depth_code_now().detach(), c[3])
+        vt.set_active_position(3.25)
+        e2 = float((vt._depth_code_now().detach() - (0.75 * c[3] + 0.25 * c[4])).abs().max())
+        vt.set_active_layer(L - 1)
+        ok &= e1 and e2 < 1e-6
+        say(f'CHECK  depth code: position 3.0 = code 3 bit for bit: {e1}; position 3.25 vs 0.75 code 3 + 0.25 code 4, max |d| {e2:.1e}')
+        # the layer checkpoint's recompute in backward must take the same (interpolated) code as the forward
+        xs, ys = torch.from_numpy(batches[0][0][:2, :64]), torch.from_numpy(batches[0][1][:2, :64])
+        params = [p for p in model.parameters() if p.requires_grad]
+        def loss_grads(ckpt, n=10):
+            model.cfg.use_layer_checkpoint = ckpt
+            model.depth_walk = n
+            model.zero_grad(set_to_none=True)
+            try:
+                with torch.enable_grad():
+                    _, lo = model(xs, ys)
+                    lo.backward()
+            finally:
+                model.depth_walk = None
+            return float(lo), [None if p.grad is None else p.grad.detach().clone() for p in params]
+        _ck0 = model.cfg.use_layer_checkpoint
+        try:
+            l_ck, g_ck = loss_grads(True)
+            l_no, g_no = loss_grads(False)
+        finally:
+            model.cfg.use_layer_checkpoint = _ck0
+            model.zero_grad(set_to_none=True)
+        gd = max(float((a - b).abs().max() / b.abs().max().clamp_min(1e-30)) for a, b in zip(g_ck, g_no)
+                 if a is not None and b is not None)
+        same_none = all((a is None) == (b is None) for a, b in zip(g_ck, g_no))
+        dc = next(i for i, p in enumerate(params) if p is model.V_theta.depth_code)
+        ok &= l_ck == l_no and gd < 1e-6 and same_none
+        say(f'CHECK  depth knob N=10, layer checkpointing on vs off: loss {l_ck:.6f} vs {l_no:.6f}; '
+            f'max rel |d grad| {gd:.1e} over {sum(a is not None for a in g_ck)} tensors '
+            f'(depth code grad norm {float(g_no[dc].norm()):.3e})')
+        # Cell 6's two-walk loss, taken from the notebook: KL 0 at the fine count, positive below, gradients finite
+        src6 = [''.join(c_['source']) for c_ in nb['cells'] if ''.join(c_['source']).startswith('# == Cell 6: Training loop')][0]
+        defs6 = [n_ for n_ in ast.parse(src6).body if isinstance(n_, ast.FunctionDef)
+                 and n_.name in ('fock_coupling_reg', 'forward_with_vreg', 'knob_coarse_loss')]
+        assert len(defs6) == 3, [n_.name for n_ in defs6]
+        import torch.nn.functional as F
+        g.update(model=model, model_cfg=model.cfg, F=F, torch=torch)
+        exec(compile(ast.Module(body=defs6, type_ignores=[]), 'Cell6_knob_defs', 'exec'), g)
+        model.train()
+        try:
+            model.depth_walk, model.depth_walk_kinetic = 21, True
+            fw = g['forward_with_vreg'](xs, ys, g['LAMBDA_V'], g['LAMBDA_FOCK_REG'], g['FOCK_REG_EPS'], keep_logits=True)
+            ke = model.pop_kinetic_energy()
+            if g['REGISTER_REPULSION']:
+                model.pop_repulsion_loss()
+            (fw[0] + 0.01 * ke).backward()
+            t = F.log_softmax(fw[4].detach().float(), dim=-1)
+            _, ce21, kl21 = g['knob_coarse_loss'](xs, ys, 21, t)
+            lc, ce4, kl4 = g['knob_coarse_loss'](xs, ys, 4, t)
+            lc.backward()
+            model.depth_walk, model.depth_walk_kinetic = None, False
+            fin = all(bool(torch.isfinite(p.grad).all()) for p in params if p.grad is not None)
+        finally:
+            model.depth_walk, model.depth_walk_kinetic = None, False
+            model.eval()
+            model.zero_grad(set_to_none=True)
+        ok &= abs(float(kl21)) < 1e-6 and float(kl4) > 0 and fin and bool(torch.isfinite(ke))
+        say(f'CHECK  Cell 6 two-walk loss (train mode, 2 x 64 tokens): fine N=21 LM {float(fw[1]):.4f}, KE {float(ke):.4g}; '
+            f'coarse at N=21: KL {float(kl21):.1e}; coarse N=4: LM {float(ce4):.4f}, KL {float(kl4):.4f}; gradients finite: {fin}')
     say(f'-> checks {"PASS" if ok else "FAIL"}')
     if not ok:
         raise SystemExit(1)
@@ -431,6 +526,34 @@ if __name__ == '__main__':
         out['gate3'][name] = dict(loss)
         say(f'   {name:<15} PPL ' + '  '.join(f'N={n}:{np.exp(loss[n]):.2f}' for n in loss))
         say(f'   {"":<15} pen ' + '  '.join(f'N={n}:{loss[n] - loss[L]:.3f}' for n in loss if n != L))
+
+    if KNOB:
+        say(f'\nGATE 3, DEPTH KNOB: layer 0 as trained, then N steps of {n_tr} dt / N over layers 1..{n_tr}, the depth code '
+            f'at each step\'s midpoint; penalty ln(PPL_N / PPL_{n_tr}) in nats; KE = sum over the steps after layer 0 of '
+            f'mean_tokens |dh|^2 / (d tau), tau in layer units')
+        kres, kke = {}, {}
+        for n in KNOB:
+            model.depth_walk, model.depth_walk_kinetic = n, True
+            tot = tk = 0.0
+            try:
+                for xb_, yb_ in batches:
+                    part, kpart = [], []
+                    for i in range(0, BATCH, MICRO):
+                        with torch.no_grad():
+                            _, loss_ = model(torch.from_numpy(xb_[i:i + MICRO]), torch.from_numpy(yb_[i:i + MICRO]))
+                        kpart.append(float(model.pop_kinetic_energy()))
+                        part.append(float(loss_))
+                    tot += sum(part) / len(part)
+                    tk += sum(kpart) / len(kpart)
+            finally:
+                model.depth_walk, model.depth_walk_kinetic = None, False
+            kres[n], kke[n] = tot / len(batches), tk / len(batches)
+            print(f'      depth knob N={n}: {np.exp(kres[n]):.2f}  KE {kke[n]:.4g}', flush=True)
+            out['knob'] = {'loss': dict(kres), 'ke': dict(kke)}
+            save()
+        say('   depth knob      PPL ' + '  '.join(f'N={n}:{np.exp(kres[n]):.2f}' for n in kres))
+        say('                   pen ' + '  '.join(f'N={n}:{kres[n] - kres[n_tr]:.3f}' for n in kres if n != n_tr))
+        say('                    KE ' + '  '.join(f'N={n}:{kke[n]:.4g}' for n in kke))
 
     if FLOWLAYERS:
         def ev_sched(sc):

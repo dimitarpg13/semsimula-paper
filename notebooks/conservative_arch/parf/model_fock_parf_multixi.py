@@ -380,6 +380,20 @@ class FockMultiXiPARFLM(MultiXiPARFLM):
         # Index of the current substep inside a per-layer flow, None outside one: the per-forward
         # resets in _fock_layer_step fire on the first substep only.
         self._substep_j: Optional[int] = None
+        # Depth-knob walk (2026-12-10; companion note depth_ladder/The_Depth_Knob_Screen.md): None, or a
+        # step count N. Layer 0 takes its one trained step of cfg.dt; then N steps of (L-1)*cfg.dt/N
+        # cover layers 1..L-1. Step i has its midpoint at t = 1 + (i + 1/2)(L-1)/N in layer units; it
+        # takes its per-layer weights from layer min(floor(t), L-1) and V_theta's depth code at the
+        # continuous position clamp(t - 1/2, 1, L-1) (codes at the layer midpoints, linearly
+        # interpolated). N = L-1 is the trained walk, call for call. Defined for the plain arm (the
+        # projection after layer 0 only, the read-out LayerNorm). Set by the training loop per walk;
+        # not part of cfg, so checkpoints are unchanged. None = off (bit-identical).
+        self.depth_walk: Optional[int] = None
+        # With depth_walk set and this True, every step after layer 0 records its kinetic term
+        # |h_out - h_in|^2 / (d tau), tau the step in layer units, averaged over tokens; the sum over
+        # the walk (the discrete kinetic energy of Finlay et al. 2020) is drained by pop_kinetic_energy().
+        self.depth_walk_kinetic: bool = False
+        self._kinetic_terms: List[torch.Tensor] = []
 
     # ------------------------------------------------------------------
     def _validate_salience_init(self) -> float:
@@ -812,6 +826,14 @@ class FockMultiXiPARFLM(MultiXiPARFLM):
             if not all(0 <= int(l_) < cfg.L and int(k_) >= 1 for l_, k_ in ls.items()):
                 raise ValueError(f"layer_substeps: layers in 0..{cfg.L - 1}, counts >= 1; got {ls}")
 
+        # Depth-knob walk (self.depth_walk, 2026-12-10): a plan of (layer, dt, depth position) per
+        # step; None runs the loop below as before.
+        plan = self._depth_walk_plan(k_sub, n_walk, ls)
+        if plan is not None:
+            n_walk = len(plan)
+            self._kinetic_terms = []
+        _kinetic = plan is not None and self.depth_walk_kinetic
+
         h = h0
         h_prev = h0
 
@@ -824,7 +846,11 @@ class FockMultiXiPARFLM(MultiXiPARFLM):
         self._in_stack_forward = True
         try:
             for j_walk in range(n_walk):
-                ell = j_walk if n_walk == cfg.L else min((j_walk * cfg.L) // n_walk, cfg.L - 1)
+                if plan is None:
+                    ell = j_walk if n_walk == cfg.L else min((j_walk * cfg.L) // n_walk, cfg.L - 1)
+                    dt_j, pos_j = dt, None
+                else:
+                    ell, dt_j, pos_j = plan[j_walk]
                 self._stack_j = j_walk
                 if getattr(cfg, "first_order_memoryless", False):
                     h_prev = h                   # FO-a: v <- 0 at the layer boundary
@@ -867,12 +893,15 @@ class FockMultiXiPARFLM(MultiXiPARFLM):
                             h, h_prev, r, salience, m_b, gamma, dt, ell, k_ell,
                         )
                 elif cfg.use_layer_checkpoint and torch.is_grad_enabled():
+                    # The depth position travels in the closure, so the recompute in backward
+                    # takes the same depth code as the forward.
                     def _ckpt_step(
                         _h, _h_prev, _r, _sal, _m_b, _gamma,
-                        _dt=dt, _ell=ell,
+                        _dt=dt_j, _ell=ell, _pos=pos_j,
                     ):
+                        _kw = {} if _pos is None else {"depth_pos": _pos}
                         h_n, h_p, r_n, s_n = self._fock_layer_step(
-                            _h, _h_prev, _r, _sal, _m_b, _gamma, _dt, _ell,
+                            _h, _h_prev, _r, _sal, _m_b, _gamma, _dt, _ell, **_kw,
                         )
                         return h_n, h_p, r_n, s_n
 
@@ -884,9 +913,17 @@ class FockMultiXiPARFLM(MultiXiPARFLM):
                         )
                     )
                 else:
+                    _kw = {} if pos_j is None else {"depth_pos": pos_j}
                     h_new, h_prev_out, r, salience = self._fock_layer_step(
-                        h, h_prev, r, salience, m_b, gamma, dt, layer_idx=ell,
+                        h, h_prev, r, salience, m_b, gamma, dt_j, layer_idx=ell, **_kw,
                     )
+
+                if _kinetic and j_walk > 0:
+                    # The step's kinetic term |dh|^2 / (d tau), tau = dt_j / cfg.dt (layer units), in
+                    # float32, averaged over tokens.
+                    _dh = h_new.float() - h.float()
+                    self._kinetic_terms.append(
+                        _dh.pow(2).sum(-1).mean() / (d * (dt_j / cfg.dt)))
 
                 h_prev = h_prev_out
                 h = h_new
@@ -896,8 +933,55 @@ class FockMultiXiPARFLM(MultiXiPARFLM):
         finally:
             self._in_stack_forward = False
             self._stack_j = None
+            if plan is not None:
+                # Leave V_theta on the last layer's own code, as the trained walk does, for what
+                # reads it after the stack (the V regulariser, diagnostics).
+                self.V_theta.set_active_layer(cfg.L - 1)
 
         return h, traj
+
+    def _depth_walk_plan(self, k_sub, n_walk, ls):
+        """The depth-knob walk's steps as (layer, dt, depth position), or None when depth_walk is off.
+        See depth_walk in __init__. The other walk modes must be off; the arm must be the plain one."""
+        if self.depth_walk is None:
+            return None
+        cfg = self.cfg
+        n = int(self.depth_walk)
+        if n < 1:
+            raise ValueError(f"depth_walk must be >= 1, got {n}")
+        if k_sub != 1 or n_walk != cfg.L or ls:
+            raise ValueError("depth_walk, stack_steps, layer_substeps and substeps_per_layer are separate modes: set one")
+        if getattr(self, "pstore_mu", None) is not None:
+            raise NotImplementedError("depth_walk with a particle store: not defined yet")
+        if self.reverse_ch is not None or getattr(cfg, "integrator", "verlet") != "baoab_cfc_lowrank":
+            raise ValueError("depth_walk is defined for integrator='baoab_cfc_lowrank' with no reverse channel")
+        if getattr(cfg, "first_order_memoryless", False) or getattr(cfg, "well_reach_rho", None) is not None:
+            raise ValueError("depth_walk: not defined with FO-a or the well-reach term")
+        if not (hasattr(self.V_theta, "set_active_position") and getattr(self, "_depth_routing_installed", False)):
+            raise ValueError("depth_walk needs V_theta's depth code routed by install_aniso_depth_routing")
+        if (any(self._projects_after_step(l) for l in range(1, cfg.L))
+                or not getattr(cfg, "ln_readout", False) or cfg.L < 2):
+            raise ValueError("depth_walk is defined for the plain arm: the projection after layer 0 only "
+                             "(ln_after_step_layers=(0,) or none) and the read-out LayerNorm (ln_readout)")
+        span = cfg.L - 1
+        plan = [(0, cfg.dt, None)]
+        if n == span:
+            return plan + [(l, cfg.dt, None) for l in range(1, cfg.L)]       # the trained walk
+        tau = span / n
+        dt_n = cfg.dt * span / n
+        for i in range(n):
+            t_mid = 1.0 + (i + 0.5) * tau
+            plan.append((min(int(t_mid), cfg.L - 1), dt_n, min(max(t_mid - 0.5, 1.0), float(span))))
+        return plan
+
+    def pop_kinetic_energy(self) -> torch.Tensor:
+        """The depth-knob walk's kinetic energy, sum over its steps after layer 0 of
+        mean_tokens |dh|^2 / (d tau) (see depth_walk_kinetic); zero when nothing was recorded.
+        Clears the record."""
+        terms, self._kinetic_terms = self._kinetic_terms, []
+        if not terms:
+            return torch.zeros((), device=self.E.weight.device)
+        return torch.stack(terms).sum()
 
     def _flow_layer(self, h, h_prev, r, salience, m_b, gamma, dt, layer_idx, k):
         """Layer layer_idx's share dt as the per-layer flow at k substeps of dt/k (layer_substeps):
