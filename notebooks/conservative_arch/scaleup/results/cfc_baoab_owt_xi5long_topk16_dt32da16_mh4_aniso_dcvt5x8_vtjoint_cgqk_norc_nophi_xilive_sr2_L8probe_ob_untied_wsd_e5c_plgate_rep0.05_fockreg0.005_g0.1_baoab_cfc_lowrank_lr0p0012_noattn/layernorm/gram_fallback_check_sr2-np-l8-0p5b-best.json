@@ -1,0 +1,33 @@
+{
+  "cfc_baoab": "semsimula-paper/notebooks/conservative_arch/parf/cfc_baoab.py",
+  "ckpt": "fock_cfc_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_nophi_xilive_sr2_L8probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_lr0p0012_noattn_best.pt",
+  "A": {
+    "dump": "<scratch>/noln/no_layernorm_finetune_sr2-np-l8-0p5b-best-dump_off_all_learngamma_diag_gram_failure.pt",
+    "layer": 5,
+    "elements": 1024,
+    "as_coded_svd_raised": true,
+    "retries": {
+      "raised": 1,
+      "scaled": 1,
+      "eigh": 0
+    },
+    "finite": true,
+    "operator_rel_err_max": 1.7577674879811329e-07,
+    "operator_rel_err_median": 5.58630895767672e-08,
+    "worst_element": 520
+  },
+  "B": {
+    "windows": 4,
+    "logits_equal_patched_vs_pre_change": true,
+    "logits_equal_patched_rerun": true,
+    "grads_compared": 18,
+    "grads_equal_patched_vs_pre_change": true,
+    "grads_equal_patched_rerun": true,
+    "retries_during_B": {
+      "raised": 0,
+      "scaled": 0,
+      "eigh": 0
+    },
+    "nll": 3.8217742443084717
+  }
+}
