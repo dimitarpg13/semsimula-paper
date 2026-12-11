@@ -266,6 +266,8 @@ The first three move the trained step toward its flow; the fourth does not. Read
 - **BG3.** On the variable-step branch, the median $g(1)$ over layers 1 to 7 at 84,500 is at most 0.8 times the trunk's.
 - **BG4.** On both branches, the ratio of each targeted layer's penalty $\pi_{\ell}$ to its gap falls by less than its gap does. The gain is carried by the defect, routes 1 to 3, not by the readout, route 4.
 
+**BG3 on the variable-step probe, read on 2026-12-09 before the predictions were confirmed:** the median $g(1)$ over layers 1 to 7 is 0.162 against the trunk's 0.147, 1.10 times it, against at most 0.8 ([The_Variable_Step_Branch_Probe.md](The_Variable_Step_Branch_Probe.md), §4.5). BG4 at layer 0, the one layer whose penalty $\pi_{0}$ was read alone, also reads as a miss there: its gap fell by 14 per cent and its ratio of penalty to gap by 72 per cent. The other layers' $\pi_{\ell}$ need `flowlayers=1/2/3/4/5/6/7`.
+
 **How far it can go.** At a fixed remainder, running a layer at half its step removes about three quarters of its departure from its flow, once the half step resolves the force (§6.4). The trained step itself, at one substep, comes closer to its flow only if the model changes: a weaker or smoother remainder (routes 1 and 2) or softer modes under the kick force (route 3). Training at several step sizes rewards those changes but does not force them, since route 4 also lowers the loss. A different lever acts on the step itself rather than on the model. The kick carries the error of freezing the wells' weights at the layer's input (§5), so re-evaluating the low-rank quadratic at mid-step would shrink $r$ without changing the flow the step samples. It would be a new integrator and a new arm.
 
 ## 8. Limits

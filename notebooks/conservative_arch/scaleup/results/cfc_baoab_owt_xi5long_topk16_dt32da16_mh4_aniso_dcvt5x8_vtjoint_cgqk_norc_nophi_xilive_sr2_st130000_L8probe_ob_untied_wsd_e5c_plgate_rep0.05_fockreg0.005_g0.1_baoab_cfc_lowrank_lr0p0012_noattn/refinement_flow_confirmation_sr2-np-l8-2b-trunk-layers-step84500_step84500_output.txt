@@ -1,0 +1,37 @@
+FLOW-C, the per-layer flow: owt  ...e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_lr0p0012_noattn  (L = 8, dt = 1)
+   12 x 4 x 512 tokens (Cell 6b-7's batches); policy hold; T = 8; Gate 3 in forwards of 1; steps detached
+CHECK  N=8: as trained vs Cell 6b-7 _fom_stack, max |d logit| 0.0e+00
+CHECK  N=9: as trained vs Cell 6b-7 _fom_stack, max |d logit| 0.0e+00
+CHECK  N=8: per-layer flow vs the trained model, max |d logit| 0.0e+00
+CHECK  N=16: per-layer flow, steps detached vs not, max |d logit| 0.0e+00
+CHECK  N=32 per-layer flow: fresh quadratic / xi = (8, 8) (one per trained layer: 8)
+CHECK  N=32 per-layer flow vs the model's substeps_per_layer = 4: max rel |d logit| 0.0e+00
+CHECK  layer 0: replay with the normal clamp vs captured output, max |d| 0.0e+00
+CHECK  layer 1: replay with the normal clamp vs captured output, max |d| 0.0e+00
+CHECK  layer 2: replay with the normal clamp vs captured output, max |d| 0.0e+00
+CHECK  layer 3: replay with the normal clamp vs captured output, max |d| 0.0e+00
+CHECK  layer 4: replay with the normal clamp vs captured output, max |d| 0.0e+00
+CHECK  layer 5: replay with the normal clamp vs captured output, max |d| 0.0e+00
+CHECK  layer 6: replay with the normal clamp vs captured output, max |d| 0.0e+00
+CHECK  layer 7: replay with the normal clamp vs captured output, max |d| 0.0e+00
+CHECK  flowlayers: no layer flowed vs the trained model, max |d logit| 0.0e+00
+CHECK  flowlayers: every layer at 8 substeps vs the per-layer flow at N=64, max |d logit| 0.0e+00
+CHECK  flowlayers: velocity from layer 3 (dt 1) into layer 4 (dt 0.125), rel |d v| 8.6e-07
+CHECK  flowlayers: velocity from layer 4 (dt 0.125) into layer 5 (dt 1), rel |d v| 1.0e-08
+-> checks PASS
+
+KICK SHARE at the trained N = 8 (first batch, 4 x 512 tokens): |h(no kick) - h| / |h - h_in|
+   layer 0: position median 0.379 (p90 0.431); velocity median 0.643
+   layer 1: position median 0.129 (p90 0.189); velocity median 0.165
+   layer 2: position median 0.285 (p90 0.498); velocity median 0.355
+   layer 3: position median 0.321 (p90 0.478); velocity median 0.424
+   layer 4: position median 0.346 (p90 0.544); velocity median 0.483
+   layer 5: position median 0.246 (p90 0.362); velocity median 0.327
+   layer 6: position median 0.290 (p90 0.396); velocity median 0.375
+   layer 7: position median 0.453 (p90 0.537); velocity median 0.674
+
+GATE 3: PPL at N steps of dt = T/N, then the penalty ln(PPL_N / PPL_8) in nats
+
+FLOW BY LAYER: the per-layer flow at 8 substeps on the layers of a group, the others as trained; penalty ln(PPL / PPL_trained) in nats; trained PPL 46.89
+   layers 0        PPL   174.00   penalty +1.3113
+   layers 1-7      PPL    52.29   penalty +0.1089

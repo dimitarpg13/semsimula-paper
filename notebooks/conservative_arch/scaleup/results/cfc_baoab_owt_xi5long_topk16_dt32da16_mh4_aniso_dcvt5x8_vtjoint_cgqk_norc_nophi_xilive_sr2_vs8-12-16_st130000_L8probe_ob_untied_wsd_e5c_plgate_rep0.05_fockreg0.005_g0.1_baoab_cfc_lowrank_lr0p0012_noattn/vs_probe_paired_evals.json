@@ -1,0 +1,255 @@
+{
+ "what": "SR2-NP-L8-2B variable-step branch probe (2B plan section 4.4): paired evaluations against the trunk at the same steps (both at N = 8, the same evaluation batches) and Cell 6 refinement probe (Gate 3 on Cell 6b-7 batches)",
+ "probe_output": "L8_SR2-NP_2B_OWT_130Ksteps_variable_depth_from_step75000_output.txt",
+ "trunk_output": "L8_SR2-NP_2B_OWT_130Ksteps_output_with_session3.txt",
+ "evals": [
+  {
+   "step": 75500,
+   "probe_loss": 3.9072,
+   "probe_ppl": 49.76,
+   "trunk_loss": 3.8762,
+   "trunk_ppl": 48.24,
+   "diff_nats": 0.031
+  },
+  {
+   "step": 76000,
+   "probe_loss": 3.8993,
+   "probe_ppl": 49.37,
+   "trunk_loss": 3.8721,
+   "trunk_ppl": 48.04,
+   "diff_nats": 0.0272
+  },
+  {
+   "step": 76500,
+   "probe_loss": 3.885,
+   "probe_ppl": 48.66,
+   "trunk_loss": 3.857,
+   "trunk_ppl": 47.33,
+   "diff_nats": 0.028
+  },
+  {
+   "step": 77000,
+   "probe_loss": 3.9044,
+   "probe_ppl": 49.62,
+   "trunk_loss": 3.875,
+   "trunk_ppl": 48.18,
+   "diff_nats": 0.0294
+  },
+  {
+   "step": 77500,
+   "probe_loss": 3.9161,
+   "probe_ppl": 50.2,
+   "trunk_loss": 3.8931,
+   "trunk_ppl": 49.06,
+   "diff_nats": 0.023
+  },
+  {
+   "step": 78000,
+   "probe_loss": 3.9206,
+   "probe_ppl": 50.43,
+   "trunk_loss": 3.887,
+   "trunk_ppl": 48.76,
+   "diff_nats": 0.0336
+  },
+  {
+   "step": 78500,
+   "probe_loss": 3.8955,
+   "probe_ppl": 49.18,
+   "trunk_loss": 3.8609,
+   "trunk_ppl": 47.51,
+   "diff_nats": 0.0346
+  },
+  {
+   "step": 79000,
+   "probe_loss": 3.8574,
+   "probe_ppl": 47.34,
+   "trunk_loss": 3.8278,
+   "trunk_ppl": 45.96,
+   "diff_nats": 0.0296
+  },
+  {
+   "step": 79500,
+   "probe_loss": 3.8996,
+   "probe_ppl": 49.38,
+   "trunk_loss": 3.8788,
+   "trunk_ppl": 48.37,
+   "diff_nats": 0.0208
+  },
+  {
+   "step": 80000,
+   "probe_loss": 3.9146,
+   "probe_ppl": 50.13,
+   "trunk_loss": 3.8933,
+   "trunk_ppl": 49.07,
+   "diff_nats": 0.0213
+  },
+  {
+   "step": 80500,
+   "probe_loss": 3.893,
+   "probe_ppl": 49.06,
+   "trunk_loss": 3.8629,
+   "trunk_ppl": 47.6,
+   "diff_nats": 0.0301
+  },
+  {
+   "step": 81000,
+   "probe_loss": 3.8774,
+   "probe_ppl": 48.3,
+   "trunk_loss": 3.8566,
+   "trunk_ppl": 47.31,
+   "diff_nats": 0.0208
+  },
+  {
+   "step": 81500,
+   "probe_loss": 3.9169,
+   "probe_ppl": 50.25,
+   "trunk_loss": 3.8924,
+   "trunk_ppl": 49.03,
+   "diff_nats": 0.0245
+  },
+  {
+   "step": 82000,
+   "probe_loss": 3.901,
+   "probe_ppl": 49.45,
+   "trunk_loss": 3.8734,
+   "trunk_ppl": 48.1,
+   "diff_nats": 0.0276
+  },
+  {
+   "step": 82500,
+   "probe_loss": 3.8815,
+   "probe_ppl": 48.5,
+   "trunk_loss": 3.8611,
+   "trunk_ppl": 47.52,
+   "diff_nats": 0.0204
+  },
+  {
+   "step": 83000,
+   "probe_loss": 3.9016,
+   "probe_ppl": 49.48,
+   "trunk_loss": 3.8766,
+   "trunk_ppl": 48.26,
+   "diff_nats": 0.025
+  },
+  {
+   "step": 83500,
+   "probe_loss": 3.871,
+   "probe_ppl": 47.99,
+   "trunk_loss": 3.8413,
+   "trunk_ppl": 46.59,
+   "diff_nats": 0.0297
+  },
+  {
+   "step": 84000,
+   "probe_loss": 3.9159,
+   "probe_ppl": 50.19,
+   "trunk_loss": 3.894,
+   "trunk_ppl": 49.11,
+   "diff_nats": 0.0219
+  },
+  {
+   "step": 84500,
+   "probe_loss": 3.882,
+   "probe_ppl": 48.52,
+   "trunk_loss": 3.8559,
+   "trunk_ppl": 47.27,
+   "diff_nats": 0.0261
+  }
+ ],
+ "paired_scored": {
+  "steps": "80,000 to 84,500",
+  "n": 10,
+  "mean_nats": 0.0247,
+  "sd_nats": 0.0036,
+  "se_nats": 0.0011
+ },
+ "paired_adaptation": {
+  "steps": "75,500 to 79,500",
+  "n": 9,
+  "mean_nats": 0.0286
+ },
+ "refinement_course": [
+  {
+   "step": 76000,
+   "ppl": {
+    "8": 48.33,
+    "12": 47.81,
+    "16": 49.28,
+    "24": 70.51,
+    "32": 220.05
+   },
+   "pen_nats": {
+    "12": -0.011,
+    "16": 0.019,
+    "24": 0.378,
+    "32": 1.516
+   }
+  },
+  {
+   "step": 78000,
+   "ppl": {
+    "8": 48.47,
+    "12": 47.36,
+    "16": 48.33,
+    "24": 61.05,
+    "32": 147.67
+   },
+   "pen_nats": {
+    "12": -0.023,
+    "16": -0.003,
+    "24": 0.231,
+    "32": 1.114
+   }
+  },
+  {
+   "step": 80000,
+   "ppl": {
+    "8": 48.25,
+    "12": 47.62,
+    "16": 48.74,
+    "24": 59.93,
+    "32": 123.28
+   },
+   "pen_nats": {
+    "12": -0.013,
+    "16": 0.01,
+    "24": 0.217,
+    "32": 0.938
+   }
+  },
+  {
+   "step": 82000,
+   "ppl": {
+    "8": 48.64,
+    "12": 47.29,
+    "16": 48.01,
+    "24": 56.0,
+    "32": 94.98
+   },
+   "pen_nats": {
+    "12": -0.028,
+    "16": -0.013,
+    "24": 0.141,
+    "32": 0.669
+   }
+  },
+  {
+   "step": 84000,
+   "ppl": {
+    "8": 47.89,
+    "12": 46.84,
+    "16": 47.79,
+    "24": 54.2,
+    "32": 77.09
+   },
+   "pen_nats": {
+    "12": -0.022,
+    "16": -0.002,
+    "24": 0.124,
+    "32": 0.476
+   }
+  }
+ ],
+ "sec_per_step_end": 5.694,
+ "scaf_80000": "CLEAN"
+}
