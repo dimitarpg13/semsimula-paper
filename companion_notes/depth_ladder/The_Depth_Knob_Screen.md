@@ -1,6 +1,6 @@
 # The Depth-Knob Screen: Training the Whole-Stack Refinement as a Knob
 
-**Status (2026-12-12).** Design approved by the author on 2026-12-10, as the step after SR2-NP-L8-LN0's readings and its upload. Arm 2, the kinetic-energy penalty, was added at the author's choice to isolate that penalty's benefit. The code and its checks (§4), the baseline (§5.1) and the calls (§6) were done before arm KB's launch on 2026-12-11. Arm KB ran on a faulty walk (§4) and was stopped on 2026-12-12 at about step 27,000 (§5.3). The fix is applied, and the relaunch on the corrected walk (§3) waits for the author to confirm its calls (§6).
+**Status (2026-12-12).** Design approved by the author on 2026-12-10, as the step after SR2-NP-L8-LN0's readings and its upload. Arm 2, the kinetic-energy penalty, was added at the author's choice to isolate that penalty's benefit. The code and its checks (§4), the baseline (§5.1) and the calls (§6) were done before arm KB's launch on 2026-12-11. Arm KB ran on a faulty walk (§4) and was stopped on 2026-12-12 at about step 27,000 (§5.3). The fix is applied. For the relaunch on the corrected walk (§3), the author confirmed the calls KB1 to KB5 on 2026-12-12, before the launch (§6).
 
 ## Contents
 
@@ -197,15 +197,15 @@ The run's folder and checkpoints are kept as the faulty walk's record. Read as t
 
 KB5 stood at 0.01 nats and 60% before the baseline. The objective trains no count above the fine one, and 21 steps are 1.5 times the fine count. The variable-step probe's penalty beyond its trained counts, also at 1.5 times its finest, was still 0.124 nats when it stopped and still falling ([The_Variable_Step_Branch_Probe.md](The_Variable_Step_Branch_Probe.md), §4.2). The threshold is therefore 0.05 nats and the probability lower.
 
-**For the relaunch on the corrected walk (proposed on 2026-12-12, for the author to confirm).** The calls above were confirmed for the faulty walk, and the corrected one starts elsewhere ([The_Velocity_Across_a_Change_of_Step.md](The_Velocity_Across_a_Change_of_Step.md), §5; [depth_knob_theory/07_The_Check_on_the_Plain_Arm.md](depth_knob_theory/07_The_Check_on_the_Plain_Arm.md), §7.10). The proposal keeps the thresholds and the settings (fine count 14, the ramp, $w = 0.3$, $\beta = 1$), so that the fix is the relaunch's only change, and revises three probabilities:
+**For the relaunch on the corrected walk (proposed and confirmed by the author on 2026-12-12, before the launch).** The calls above were confirmed for the faulty walk, and the corrected one starts elsewhere ([The_Velocity_Across_a_Change_of_Step.md](The_Velocity_Across_a_Change_of_Step.md), §5; [depth_knob_theory/07_The_Check_on_the_Plain_Arm.md](depth_knob_theory/07_The_Check_on_the_Plain_Arm.md), §7.10). The calls keep the thresholds and the settings (fine count 14, the ramp, $w = 0.3$, $\beta = 1$), so that the fix is the relaunch's only change, and revises three probabilities:
 
-| call | corrected walk at the branch point, nats | threshold | confirmed, faulty walk | proposed, corrected walk |
+| call | corrected walk at the branch point, nats | threshold | confirmed, faulty walk | corrected walk |
 | --- | ---: | --- | ---: | ---: |
-| KB1 | 0.021 | at most 0.005 | 55% | 55% |
-| KB2 | no branch value | below 50.09 | 35% | 40% |
-| KB3 | no branch value | within 1% | 60% | 60% |
-| KB4 | 0.235 | at most 0.10 | 35% | 45% |
-| KB5 | 0.004 | at most 0.05 | 45% | 65% |
+| KB1 | 0.021 | at most 0.005 | 55% | 55%, confirmed |
+| KB2 | no branch value | below 50.09 | 35% | 40%, confirmed |
+| KB3 | no branch value | within 1% | 60% | 60%, confirmed |
+| KB4 | 0.235 | at most 0.10 | 35% | 45%, confirmed |
+| KB5 | 0.004 | at most 0.05 | 45% | 65%, confirmed |
 
 - **KB2 up.** The teacher starts 0.029 nats behind the trained walk instead of 0.350. On the faulty walk it never closed its gap, but that teacher carried the fault.
 - **KB4 up.** On the faulty walk the divergence term took the coarse gap from 0.367 nats to 0.014 in 1,500 steps (§5.3). The corrected coarse walks start 0.235 nats from a better teacher, which is harder to follow.
