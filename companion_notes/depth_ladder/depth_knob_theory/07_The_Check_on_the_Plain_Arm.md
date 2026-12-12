@@ -63,10 +63,10 @@
 python3 depth_knob_theory_check.py OUT <SR2-NP-L8-LN0 folder> ckpt=<prefix>_step22500_best.pt name=sr2-np-l8-ln0-step22500-reenc reencode=1
 python3 depth_knob_theory_check.py OUT <SR2-NP-L8-LN0 folder> name=sr2-np-l8-ln0-best-reenc reencode=1
 python3 depth_knob_theory_check.py OUT <SR2-NP-L8-LN0 folder> ckpt=<prefix>_step22500_best.pt name=sr2-np-l8-ln0-step22500-reenc-line reencode=1 counts=4,7,14 refs=7,14 fit=4,7 line=4:7,14:7,4:14,7:14
-python3 depth_knob_theory_check.py OUT <SR2-NP-L8-LN0 folder> ckpt=<prefix>_step22500_best.pt name=sr2-np-l8-ln0-step22500
+python3 depth_knob_theory_check.py OUT <SR2-NP-L8-LN0 folder> ckpt=<prefix>_step22500_best.pt name=sr2-np-l8-ln0-step22500 reencode=0
 ```
 
-The last is the walk as the model runs it. The defaults are `counts=4,5,7,10,14,21,28,56 refs=7,14,56 fit=7,10,14,21,28 batches=12`. Each full reading takes about 50 minutes on six CPU threads, with a peak of 10.3 GB.
+The last is the walk as the model ran it before the fix (`reencode=0`; the re-encode is the default since 2026-12-12). The defaults are `counts=4,5,7,10,14,21,28,56 refs=7,14,56 fit=7,10,14,21,28 batches=12`. Each full reading takes about 50 minutes on six CPU threads, with a peak of 10.3 GB.
 
 ## 7.2 The checks
 
@@ -257,7 +257,7 @@ The same reading at step 22,500 without the rebuilt velocity, the walk arm KB tr
 | KB4 | 4 steps against 14 steps, nats | 0.016 | 0.235 | at most 0.10 |
 | KB5 | 21 steps against 14 steps, nats | 1.285 | 0.004 | at most 0.05 |
 
-KB2 and KB3 compare arm KB with SR2-NP-L8-LN0 and have no branch-point value. Two of the three readings change sides with the fault. As the model runs it, KB4 holds before any training and KB5 is far out; with the velocity rebuilt, KB5 holds before any training and KB4 is out by 0.135 nats. A relaunch on the rebuilt walk (the velocity note's option 1) would therefore need fresh thresholds for KB4 and KB5, and the author sets those.
+KB2 and KB3 compare arm KB with SR2-NP-L8-LN0 and have no branch-point value. Two of the three readings change sides with the fault. As the model runs it, KB4 holds before any training and KB5 is far out; with the velocity rebuilt, KB5 holds before any training and KB4 is out by 0.135 nats. A relaunch on the rebuilt walk (the velocity note's option 1) therefore needs its calls looked at again. The proposal keeps the thresholds and revises the probabilities ([The_Depth_Knob_Screen.md](../The_Depth_Knob_Screen.md), §6).
 
 **What the theory adds for a relaunch.**
 

@@ -12,6 +12,9 @@ This script measures, on SR2-NP-L8-LN0 (2 x 256 tokens of Cell 6b-7's first batc
      ("re-encoded", a wrapper on _fock_layer_step), at N = 4, 5, 7, 14, 28, 56, 112: the cross-entropy, and the
      relative end-state distance D(N, 2N) between successive doublings, which falls by 2^p per doubling for a
      family of order p and stays flat for one that does not converge. N = 7 must be identical in both.
+  3. with a model file that carries the fix (model.reencode_velocity, 2026-12-12): the model's own re-encode
+     against the wrapper's, at N = 4, 5, 14, 56; they must agree bit for bit. Sections 1 and 2 then switch the
+     model's re-encode off for "as is" and on for "re-encoded", and the wrapper only records.
 
 Usage: python3 depth_walk_velocity_check.py OUT_DIR FOLDER [ckpt=<file>] [threads=2] [tokens=256]
 """
@@ -54,9 +57,10 @@ if __name__ == '__main__':
 
     orig = model._fock_layer_step
     state = {'dt': None, 'rec': None}
+    has_switch = hasattr(model, 'reencode_velocity')     # the model file carries the fix (2026-12-12)
 
     def wrapped(h, h_prev, r, sal, m_b, gamma, dt, layer_idx=0, **kw):
-        if state['reencode'] and state['dt'] is not None and dt != state['dt']:
+        if state['wrap_re'] and state['dt'] is not None and dt != state['dt']:
             h_prev = h - (h - h_prev) * (dt / state['dt'])
         if state['rec'] is not None:
             state['rec'].append((layer_idx, dt, h.detach(), h_prev.detach()))
@@ -66,9 +70,14 @@ if __name__ == '__main__':
         state['dt'] = dt
         return out
 
-    def run(n, reencode, record=False):
+    def run(n, reencode, record=False, via='model'):
+        # via='model': the model's own re-encode where the model file has it, else the wrapper's; via='wrapper':
+        # the wrapper's, the model's switched off
         model._fock_layer_step = wrapped
-        state.update(dt=None, reencode=reencode, rec=[] if record else None)
+        by_model = has_switch and via == 'model'
+        if has_switch:
+            model.reencode_velocity = bool(reencode) and by_model
+        state.update(dt=None, wrap_re=bool(reencode) and not by_model, rec=[] if record else None)
         model.depth_walk = n
         try:
             with torch.no_grad():
@@ -111,6 +120,14 @@ if __name__ == '__main__':
         say('      D     ' + '  '.join(f'({a},{b}):{v:.4f}' for a, b, v in dd))
         say('      ratio ' + '  '.join(f'{dd[i][2] / dd[i + 1][2]:.2f}' for i in range(len(dd) - 1))
             + '   (2^p per doubling: 2 for order 1, 4 for order 2)')
+    if has_switch:
+        say("\n3. The model's own re-encode (model.reencode_velocity) against the wrapper's")
+        for n in (4, 5, 14, 56):
+            ce_m, h_m, _ = run(n, True, via='model')
+            ce_w, h_w, _ = run(n, True, via='wrapper')
+            dh = float((h_m - h_w).abs().max())
+            say(f'   CHECK N={n:>3}: max |d h| {dh:.1e}, CE {ce_m:.6f} vs {ce_w:.6f} (must agree bit for bit)')
+        model.reencode_velocity = True
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / 'depth_walk_velocity_check_output.txt').write_text('\n'.join(lines) + '\n')
     print(f'wrote {OUT}/depth_walk_velocity_check_output.txt')

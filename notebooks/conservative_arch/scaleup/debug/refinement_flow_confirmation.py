@@ -78,6 +78,10 @@ Usage: python3 refinement_flow_confirmation.py OUT_DIR FOLDER {f31|sr2|pm1|pmx|s
   gradients; its KL ramp (knob_kl_weight, Cell 0 KNOB_KL_RAMP_STEPS, 2026-12-11) is 0 at the branch step, half
   the weight half way, the full weight after it and at every step when off, and the weight it gives is the one
   the coarse loss applies. walks=none skips the other walks' Gate 3.
+  reencode=0 (with knob=): the walk as it ran before 2026-12-12 (model.reencode_velocity off), the velocity handed
+  from layer 0 to the walk without re-encoding it for the new step length; the screen's baseline reading and arm
+  KB's training used it. Default 1, the model's default since the fix
+  (companion_notes/depth_ladder/The_Velocity_Across_a_Change_of_Step.md).
   seed=<int> (FLOW-R, 2026-10-09): draw the 12 batches with this seed instead
   of Cell 6b-7's 20260920, and run 'as trained' at N = 2 and 8 only.
 """
@@ -122,6 +126,7 @@ if __name__ == '__main__':
     WELLS = next((a[6:] for a in sys.argv[4:] if a.startswith('wells=')), None)
     DETACH = 'detach' in sys.argv[4:]
     KNOB = next((tuple(int(n) for n in a[5:].split(',')) for a in sys.argv[4:] if a.startswith('knob=')), None)
+    KNOB_REENC = next((a[9:] for a in sys.argv[4:] if a.startswith('reencode=')), '1') == '1'
     assert WELLS in (None, 'frozen', 'live'), WELLS
     assert BATCH % MICRO == 0, MICRO
     assert KIND in ('f31', 'sr2', 'pm1', 'pmx', 'sr2-ts', 'fo-ts', 'fob', 'sr3', 'gzh', 'fob-pmx', 'code', 'owt'), KIND
@@ -404,6 +409,12 @@ if __name__ == '__main__':
         import contextlib
         n_tr = L - 1
         KNOB = tuple(sorted(set(KNOB) | {n_tr}))
+        if hasattr(model, 'reencode_velocity'):
+            model.reencode_velocity = KNOB_REENC
+        elif KNOB_REENC:
+            raise SystemExit('reencode=1 needs the model file with the velocity fix (model.reencode_velocity)')
+        say('   depth knob: velocity ' + ('re-encoded after layer 0 (reencode=1)' if KNOB_REENC
+                                          else 'handed on unchanged after layer 0, as before the fix (reencode=0)'))
         def knob_logits(n):
             model.depth_walk = n
             try:

@@ -1,6 +1,6 @@
 # The Velocity Across a Change of Step Length
 
-**Status (2026-12-12).** A fault in the model's depth-knob walk, found by the depth-knob theory check ([depth_knob_theory/](depth_knob_theory/README.md), part 7) and confirmed on the CPU. A fix is drafted and not applied; the author decides. The fault is in the walk that arm KB is training on and that arm KB-KE would train on, and in the targeted per-layer substeps of the 2B plan's next probe. It is not in any trained model's own walk, in variable-step training, in the per-layer flow at a uniform substep count, or in the CPU flow readings.
+**Status (2026-12-12).** A fault in the model's depth-knob walk, found by the depth-knob theory check ([depth_knob_theory/](depth_knob_theory/README.md), part 7) and confirmed on the CPU. The fix is applied (§6), and arm KB, stopped at about step 27,000, is to be relaunched from step 22,500 on the corrected walk (§7). The fault was in the walk arm KB trained on and arm KB-KE would have trained on, and in the targeted per-layer substeps of the 2B plan's next probe. It was never in any trained model's own walk, in variable-step training, in the per-layer flow at a uniform substep count, or in the CPU flow readings.
 
 ## Contents
 
@@ -103,13 +103,19 @@ So the walks' failure to converge on the plain arm ([depth_knob_theory/07_The_Ch
 
 ## 6. The fix
 
-Drafted, not applied. In `parf/model_fock_parf_multixi.py`:
+Applied on 2026-12-12. In `parf/model_fock_parf_multixi.py`:
 
 1. In `_stack_forward`'s loop, remember the previous step's length and, where the length changes, re-encode $h_{\mathrm{prev}}$ by §2's formula before the step.
 2. In `_flow_layer`, re-encode on entering the substepped layer (length $\Delta t$ to $\Delta t / k$) and on leaving it ($\Delta t / k$ to $\Delta t$).
 3. A switch `model.reencode_velocity`, on by default. Off reproduces the walks as they ran before the fix, which a reading of arm KB's checkpoint as trained needs.
 
-The re-encode is outside the step, so layer checkpointing is unaffected, and at the trained count, and in every walk of §3 marked "no", it never acts: those runs stay bit for bit as they are. The draft compiles; its checks would be the theory check's (the walk at 7 is the trained model; the velocity is continuous at the change, as `split_stack`'s check) and `layer_substeps_check.py`'s with a subset of layers compared against `flowlayers=` on the same tokens.
+The re-encode is outside the step, so layer checkpointing is unaffected, and at the trained count, and in every walk of §3 marked "no", it never acts: those runs stay bit for bit as they are.
+
+**The notebook.** Cell 0's `KNOB_REENCODE_VELOCITY`, True by default, sets the switch in Cell 6 and adds `vr` to the end of the knob's tag token. The relaunch of arm KB is `kb14c4-5w0p3b1r1000vr`, a folder of its own, into which Cell 1d stages SR2-NP-L8-LN0's step-22,500 checkpoint afresh. False gives arm KB's old token, `kb14c4-5w0p3b1r1000`, and its folder. Cell 6 has no default for the name, so a Cell 0 from before the fix stops there instead of resuming arm KB's folder with the fix on.
+
+**The scripts.** `depth_knob_theory_check.py` and `depth_walk_velocity_check.py` set the model's switch (`reencode=1`, now the default, or `reencode=0`), and fall back to their wrapper on an older model file. `refinement_flow_confirmation.py` takes `reencode=0` with `knob=` for the walk as it ran before.
+
+**Checked on 2026-12-12** with `depth_walk_velocity_check.py` on SR2-NP-L8-LN0's step-22,500 checkpoint, through the model's switch. With the switch off, every number of §5's readings 1 and 2 comes back unchanged. With it on, the walk at 7 steps is the trained model bit for bit, and at 4, 5, 14 and 56 steps the model's re-encode agrees bit for bit with the wrapper that part 7 of the theory used (its section 3). The fix therefore changes no reading of part 7.
 
 ## 7. What it means
 
@@ -125,8 +131,10 @@ The re-encode is outside the step, so layer checkpointing is unaffected, and at 
 
 Option 1 is the recommendation. The corrected baseline already shows the plain arm near a knob at the coarse end, which makes the designed screen both cheaper to read and more informative than the faulty one.
 
+**Decided by the author on 2026-12-12: option 1.** Arm KB was stopped at about step 27,000. What it did on the faulty walk is recorded in [The_Depth_Knob_Screen.md](The_Depth_Knob_Screen.md), §5.3: the coarse walks levelled with the 7-step walk within 1,500 steps, while the 14-step walk stayed behind and 21 and 28 steps still diverged. The relaunch keeps the confirmed settings, with the calls' probabilities revised for the corrected walk (same note, §6).
+
 ## 8. Files
 
 - The check: `notebooks/conservative_arch/scaleup/debug/depth_walk_velocity_check.py` (two threads, 2.6 GB, about 9 minutes on the CPU beside another job).
 - Its output: `notebooks/conservative_arch/scaleup/results/<SR2-NP-L8-LN0 tag>/depth_knob/depth_walk_velocity_check_output.txt`.
-- The theory check with the re-encode as an option (`reencode=1`): `scaleup/debug/depth_knob_theory_check.py`.
+- The theory check, re-encoded by default (`reencode=0` for the walk as it ran before the fix): `scaleup/debug/depth_knob_theory_check.py`.

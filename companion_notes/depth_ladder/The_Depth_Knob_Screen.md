@@ -1,6 +1,6 @@
 # The Depth-Knob Screen: Training the Whole-Stack Refinement as a Knob
 
-**Status (2026-12-10).** Design approved by the author on 2026-12-10, as the step after SR2-NP-L8-LN0's readings and its upload. Arm 2, the kinetic-energy penalty, was added at the author's choice to isolate that penalty's benefit. The code is written (§4) and its CPU checks are queued. The baseline reading on SR2-NP-L8-LN0 (§5) is queued with them. The calls (§6) are proposed and wait for those numbers and for the author's confirmation. Nothing runs on the GPU before that.
+**Status (2026-12-12).** Design approved by the author on 2026-12-10, as the step after SR2-NP-L8-LN0's readings and its upload. Arm 2, the kinetic-energy penalty, was added at the author's choice to isolate that penalty's benefit. The code and its checks (§4), the baseline (§5.1) and the calls (§6) were done before arm KB's launch on 2026-12-11. Arm KB ran on a faulty walk (§4) and was stopped on 2026-12-12 at about step 27,000 (§5.3). The fix is applied, and the relaunch on the corrected walk (§3) waits for the author to confirm its calls (§6).
 
 ## Contents
 
@@ -65,6 +65,9 @@ Both arms branch from SR2-NP-L8-LN0's full checkpoint at step 22,500 (model, opt
 | --- | --- | --- | --- |
 | KB | fine walk at 14, coarse walk at 4 or 5, the KL weight ramped over 1,000 steps | `KNOB_FINE_COUNTS = (14,)`, `KNOB_BRANCH_STEP = 22_500`, `KNOB_KL_RAMP_STEPS = 1_000` | `kb14c4-5w0p3b1r1000` |
 | KB-KE | KB plus the fine walk's kinetic energy | as KB, and `KNOB_KINETIC_WEIGHT = 0.03` | `kb14c4-5w0p3b1r1000ke0p03` |
+| KB, relaunched | KB on the corrected walk (§4) | as KB; `KNOB_REENCODE_VELOCITY = True`, the default since the fix | `kb14c4-5w0p3b1r1000vr` |
+
+Arm KB's token without `vr` names the run on the faulty walk, stopped at about step 27,000, whose folder is kept. The relaunch has its own folder, so Cell 1d stages SR2-NP-L8-LN0's step-22,500 checkpoint into it afresh, and Cell 2 resumes from that. KB-KE, when it runs, also takes `vr`, and its $\lambda$ is set again on the corrected walk.
 
 Both need `LAYER_CHECKPOINT = True`. SR2-NP-L8-LN0 ran without it at a peak of 44 GB for 8 layer steps, and the fine walk takes 15. Layer checkpointing is not in the tag. The two arms differ only in the kinetic term, so their difference is that term's effect.
 
@@ -95,7 +98,7 @@ The checks, run by that script before its reading:
 4. Cell 6's own functions, taken from the notebook, give a KL of 0 for a coarse walk at the fine count, a positive KL at $N = 4$, and finite gradients after both backward passes;
 5. Cell 6's KL ramp, with the screen's settings, gives the weight 0 at step 22,500, 0.001 at 22,501, 0.5 at 23,000 and 1 from 23,500 on, and 1 at every step when off; the coarse loss applies the weight it is given.
 
-**A fault the checks did not cover (2026-12-12).** The walk hands the velocity from layer 0 to its first step without re-encoding it for the new step length, so that step reads the velocity times $N/7$: twice at the fine count of 14, 0.57 and 0.71 times at the coarse counts 4 and 5. Check 1 cannot see it, since nothing changes at 7 steps. With the velocity re-encoded the walks converge, and on the plain arm the 14-step walk is 0.029 nats from the trained one instead of 0.350 (Cell 6b-7's 12 batches); the baseline of §5.1 and arm KB's training are on the faulty walk. The fault, the evidence, a drafted fix and the options for arm KB are in [The_Velocity_Across_a_Change_of_Step.md](The_Velocity_Across_a_Change_of_Step.md).
+**A fault the checks did not cover (2026-12-12).** The walk hands the velocity from layer 0 to its first step without re-encoding it for the new step length, so that step reads the velocity times $N/7$: twice at the fine count of 14, 0.57 and 0.71 times at the coarse counts 4 and 5. Check 1 cannot see it, since nothing changes at 7 steps. With the velocity re-encoded the walks converge, and on the plain arm the 14-step walk is 0.029 nats from the trained one instead of 0.350 (Cell 6b-7's 12 batches); the baseline of §5.1 and arm KB's training are on the faulty walk. The fault, the evidence, the fix and the options for arm KB are in [The_Velocity_Across_a_Change_of_Step.md](The_Velocity_Across_a_Change_of_Step.md). The fix, applied on 2026-12-12, re-encodes the velocity where the step length changes (`model.reencode_velocity`, on by default; Cell 0's `KNOB_REENCODE_VELOCITY`).
 
 A sixth check, outside that script (`scaleup/debug/knob_tag_roundtrip.py`): Cell 0 with each arm's settings gives a tag that `tag_repl` reads back to the same settings and the same tag.
 
@@ -149,6 +152,34 @@ The penalty and the kinetic energy against the step count, before any training o
 
 **Decided by the author on 2026-12-11.** Both remedies: a fine count of 14 and the ramp over 1,000 steps. With the fine count of 14, $\lambda = 0.03$. The calls of §6 are written for these settings.
 
+### 5.3 Arm KB on the faulty walk
+
+Arm KB ran from step 22,500 to about step 27,000 on the walk as the model ran it before the fix (§4), on an A100 40 GB. Its probe reads Cell 6b-7's 12 batches, the batches of §5.1, so its rows compare directly with the baseline's. The penalty against 7 steps, in nats:
+
+| walk and step | 4 | 5 | 10 | 14 | 21 | 28 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| faulty, step 22,500, before training (§5.1) | 0.367 | 0.091 | 0.060 | 0.350 | 1.635 | 2.365 |
+| faulty, arm KB at step 24,000 | 0.014 | −0.002 | 0.007 | 0.029 | 0.121 | 0.408 |
+| faulty, arm KB at step 26,000 | 0.004 | −0.003 | 0.004 | 0.017 | 0.094 | 0.396 |
+| corrected, step 22,500, before training | 0.265 | 0.067 | 0.021 | 0.029 | 0.033 | 0.043 |
+
+The last row is reading 3 of [The_Velocity_Across_a_Change_of_Step.md](The_Velocity_Across_a_Change_of_Step.md), §5. At 7 steps arm KB's perplexity on these batches was 57.39 at step 24,000 and 55.15 at step 26,000.
+
+The evaluation walks the fine count. Against SR2-NP-L8-LN0's evaluation at 7 steps, on the same validation batches at the same steps:
+
+| step | 23,000 | 23,500 | 24,000 | 24,500 | 25,000 | 25,500 | 26,000 | 26,500 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| arm KB, 14 steps, perplexity | 59.64 | 63.63 | 61.32 | 59.27 | 58.93 | 57.08 | 56.31 | 56.87 |
+| SR2-NP-L8-LN0, 7 steps, perplexity | 58.20 | 60.75 | 58.63 | 56.50 | 56.36 | 54.78 | 54.04 | 54.64 |
+| difference in loss, nats | 0.025 | 0.046 | 0.045 | 0.048 | 0.045 | 0.041 | 0.041 | 0.040 |
+
+- **The divergence term pulled the coarse walks in fast.** By step 24,000, 1,500 steps after the branch and 500 after the ramp reached full weight, 4 and 5 steps were within 0.015 nats of 7 steps, from 0.367 and 0.091. The mixed target of [part 2 of the theory](depth_knob_theory/02_The_Coarse_Term_and_the_Mixed_Target.md) does its job on whatever walk it is given.
+- **The teacher did not recover.** The 14-step walk stayed 0.017 to 0.029 nats behind the 7-step walk on the probe's batches. On the validation batches, from step 23,500 on, the arm at 14 steps stayed 0.040 to 0.048 nats behind SR2-NP-L8-LN0 at 7, with no trend toward closing. The corrected 14-step walk starts 0.029 nats behind with no training at all.
+- **Beyond the fine count the walk still diverged:** 0.094 nats at 21 steps and 0.396 at 28, at step 26,000.
+- **On the faulty walk the step count did not become a knob.** From 4 to 10 steps the walks were level, more steps cost, and the fine walk, which defines the model, was worse than the coarse ones.
+
+The run's folder and checkpoints are kept as the faulty walk's record. Read as trained and corrected, they would be its after-run reading (§5).
+
 ## 6. Calls
 
 **Confirmed by the author on 2026-12-11, before the launch,** for a fine count of 14, with the thresholds set after the baseline (§5.1). The knob perplexity is read on the CPU on Cell 6b-7's 12 batches, at the best checkpoint.
@@ -165,6 +196,22 @@ The penalty and the kinetic energy against the step count, before any training o
 | KE3 | at little cost: arm KB-KE's settled perplexity is within 0.5% of arm KB's | 60% |
 
 KB5 stood at 0.01 nats and 60% before the baseline. The objective trains no count above the fine one, and 21 steps are 1.5 times the fine count. The variable-step probe's penalty beyond its trained counts, also at 1.5 times its finest, was still 0.124 nats when it stopped and still falling ([The_Variable_Step_Branch_Probe.md](The_Variable_Step_Branch_Probe.md), §4.2). The threshold is therefore 0.05 nats and the probability lower.
+
+**For the relaunch on the corrected walk (proposed on 2026-12-12, for the author to confirm).** The calls above were confirmed for the faulty walk, and the corrected one starts elsewhere ([The_Velocity_Across_a_Change_of_Step.md](The_Velocity_Across_a_Change_of_Step.md), §5; [depth_knob_theory/07_The_Check_on_the_Plain_Arm.md](depth_knob_theory/07_The_Check_on_the_Plain_Arm.md), §7.10). The proposal keeps the thresholds and the settings (fine count 14, the ramp, $w = 0.3$, $\beta = 1$), so that the fix is the relaunch's only change, and revises three probabilities:
+
+| call | corrected walk at the branch point, nats | threshold | confirmed, faulty walk | proposed, corrected walk |
+| --- | ---: | --- | ---: | ---: |
+| KB1 | 0.021 | at most 0.005 | 55% | 55% |
+| KB2 | no branch value | below 50.09 | 35% | 40% |
+| KB3 | no branch value | within 1% | 60% | 60% |
+| KB4 | 0.235 | at most 0.10 | 35% | 45% |
+| KB5 | 0.004 | at most 0.05 | 45% | 65% |
+
+- **KB2 up.** The teacher starts 0.029 nats behind the trained walk instead of 0.350. On the faulty walk it never closed its gap, but that teacher carried the fault.
+- **KB4 up.** On the faulty walk the divergence term took the coarse gap from 0.367 nats to 0.014 in 1,500 steps (§5.3). The corrected coarse walks start 0.235 nats from a better teacher, which is harder to follow.
+- **KB5 up.** At the branch point 21 and 14 steps are level, both off the trained count. Training at 14 steers the error there, and 21 steps, 1.5 times 14, then sit where 10 steps sit for the plain arm, 1.43 times its trained count. There they cost 0.021 nats at step 22,500 and 0.034 at the best checkpoint, under the 0.05 threshold.
+- **KB1 and KB3 unchanged.** The corrected curve has its minimum at 7, which neither walk trains. Nothing measured so far says where 7 and 10 settle once the fine walk is trained.
+- **KE1 to KE3** wait for arm KB-KE, whose $\lambda$ is set again on the corrected walk.
 
 **What each outcome says.**
 

@@ -22,3 +22,9 @@ DEPTH-WALK VELOCITY CHECK  ..._rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_lr0p0
       CE    N=4:4.7762  N=5:4.6699  N=7:4.5298  N=14:4.5868  N=28:4.5938  N=56:4.6059  N=112:4.6155
       D     (7,14):0.2049  (14,28):0.0866  (28,56):0.0564  (56,112):0.0327
       ratio 2.37  1.53  1.72   (2^p per doubling: 2 for order 1, 4 for order 2)
+
+3. The model's own re-encode (model.reencode_velocity) against the wrapper's
+   CHECK N=  4: max |d h| 0.0e+00, CE 4.776165 vs 4.776165 (must agree bit for bit)
+   CHECK N=  5: max |d h| 0.0e+00, CE 4.669934 vs 4.669934 (must agree bit for bit)
+   CHECK N= 14: max |d h| 0.0e+00, CE 4.586787 vs 4.586787 (must agree bit for bit)
+   CHECK N= 56: max |d h| 0.0e+00, CE 4.605876 vs 4.605876 (must agree bit for bit)

@@ -31,10 +31,11 @@ with q~ = (w onehot + beta p_f) / (w + beta), and its gradient at the coarse log
 
 Usage: python3 depth_knob_theory_check.py OUT_DIR FOLDER [ckpt=<file>] [name=<stem>] [counts=4,5,7,10,14,21,28,56]
        [refs=7,14,56] [fit=7,10,14,21,28] [threads=6] [batches=12] [line=4:7,14:7] [reencode=1]
-  reencode=1: carry the velocity across the change of step length after layer 0 (h_prev re-encoded for the new
-    length, as split_stack does; companion_notes/depth_ladder/The_Velocity_Across_a_Change_of_Step.md). The
-    model's depth_walk hands h_prev on unchanged, so its first step after layer 0 reads v / tau; reencode=0
-    (default) reads the walk as the model runs it.
+  reencode=1 (default): carry the velocity across the change of step length after layer 0 (h_prev re-encoded for
+    the new length, as split_stack does; companion_notes/depth_ladder/The_Velocity_Across_a_Change_of_Step.md).
+    The model does this itself since 2026-12-12 (model.reencode_velocity, on by default); for an older model file
+    a wrapper on the step does it. reencode=0 reads the walk as it ran before the fix (model.reencode_velocity
+    off): h_prev handed on unchanged, so the first step after layer 0 reads v / tau, the walk arm KB trained on.
   FOLDER: the run folder under ~/Downloads (its tag builds the model, as copy_split.tag_repl does).
   ckpt: a file in FOLDER/checkpoints (default: the canonical <prefix>_best.pt).
 """
@@ -74,7 +75,7 @@ if __name__ == '__main__':
     FIT = tuple(int(n) for n in opt('fit', '7,10,14,21,28').split(','))
     THREADS = int(opt('threads', '6')); NB = int(opt('batches', '12'))
     LINES = tuple(tuple(int(v) for v in s.split(':')) for s in opt('line', '').split(',') if s)
-    REENCODE = opt('reencode', '0') == '1'
+    REENCODE = opt('reencode', '1') == '1'
     ALPHAS = np.round(np.arange(-0.5, 1.5001, 0.1), 2)
     assert set(REFS) <= set(COUNTS) and set(FIT) <= set(COUNTS), (REFS, FIT, COUNTS)
     assert all(r in REFS and n in COUNTS and n != r for n, r in LINES), ('line=n:r needs r among the refs', LINES)
@@ -125,8 +126,12 @@ if __name__ == '__main__':
             return ((Gd.double() @ V) * inv_sqrt.unsqueeze(-2)).to(dt_in), lam.sqrt().to(dt_in)
         _cb._gram_eigh = _gram_eigh_fb
 
-    if REENCODE:
-        # a wrapper on the step re-encodes h_prev where the step length changes; reset at every stack pass
+    if hasattr(model, 'reencode_velocity'):
+        # the model re-encodes h_prev itself (the fix of 2026-12-12); reencode=0 switches it off
+        model.reencode_velocity = REENCODE
+    elif REENCODE:
+        # an older model file: a wrapper on the step re-encodes h_prev where the step length changes; reset at
+        # every stack pass
         _step0, _stack0 = model._fock_layer_step, model._stack_forward
         _vs = {'dt': None}
         def _step_re(h, h_prev, r, sal, m_b, gamma, dt, layer_idx=0, **kw):

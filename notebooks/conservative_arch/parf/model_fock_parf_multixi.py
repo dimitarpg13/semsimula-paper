@@ -393,6 +393,9 @@ class FockMultiXiPARFLM(MultiXiPARFLM):
         # |h_out - h_in|^2 / (d tau), tau the step in layer units, averaged over tokens; the sum over
         # the walk (the discrete kinetic energy of Finlay et al. 2020) is drained by pop_kinetic_energy().
         self.depth_walk_kinetic: bool = False
+        # Carry the velocity across a change of step length (see _stack_forward). False reproduces
+        # the depth-knob walk and the targeted substeps as they ran before 2026-12-12 (arm KB).
+        self.reencode_velocity: bool = True
         self._kinetic_terms: List[torch.Tensor] = []
 
     # ------------------------------------------------------------------
@@ -836,6 +839,11 @@ class FockMultiXiPARFLM(MultiXiPARFLM):
 
         h = h0
         h_prev = h0
+        # The velocity is carried as h_prev = h - dt v and decoded with each step's own dt
+        # (cfc_baoab.encode_velocity / decode_velocity). Where the step length changes between
+        # consecutive steps (the depth-knob walk after layer 0), h_prev is re-encoded for the new
+        # length so that the velocity passes unchanged, as split_stack does (2026-12-12).
+        dt_last: Optional[float] = None
 
         traj: Optional[List[torch.Tensor]] = None
         if return_trajectory:
@@ -851,6 +859,9 @@ class FockMultiXiPARFLM(MultiXiPARFLM):
                     dt_j, pos_j = dt, None
                 else:
                     ell, dt_j, pos_j = plan[j_walk]
+                if self.reencode_velocity and dt_last is not None and dt_j != dt_last:
+                    h_prev = h - (h - h_prev) * (dt_j / dt_last)
+                dt_last = dt_j
                 self._stack_j = j_walk
                 if getattr(cfg, "first_order_memoryless", False):
                     h_prev = h                   # FO-a: v <- 0 at the layer boundary
@@ -989,6 +1000,8 @@ class FockMultiXiPARFLM(MultiXiPARFLM):
         real force at every substep, registers evolving per substep, and the LayerNorm projection at
         the last substep only. The same loop as the substeps_per_layer branch of _stack_forward,
         plus self._substep_j so that the per-forward resets fire once."""
+        if self.reencode_velocity and k != 1:
+            h_prev = h - (h - h_prev) / k                      # dt -> dt/k (see _stack_forward)
         self._flow_ctx = {}
         try:
             for j in range(k):
@@ -1002,6 +1015,8 @@ class FockMultiXiPARFLM(MultiXiPARFLM):
         finally:
             self._flow_ctx = None
             self._substep_j = None
+        if self.reencode_velocity and k != 1:
+            h_prev_out = h_new - (h_new - h_prev_out) * k      # dt/k -> dt
         return h_new, h_prev_out, r, salience
 
     # ------------------------------------------------------------------
