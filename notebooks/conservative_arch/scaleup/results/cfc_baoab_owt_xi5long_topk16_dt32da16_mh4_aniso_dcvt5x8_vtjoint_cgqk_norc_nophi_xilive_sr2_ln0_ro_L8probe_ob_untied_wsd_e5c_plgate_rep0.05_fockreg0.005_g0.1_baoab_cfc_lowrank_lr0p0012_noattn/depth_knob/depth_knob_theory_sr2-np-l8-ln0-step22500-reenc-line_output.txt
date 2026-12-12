@@ -1,0 +1,40 @@
+DEPTH-KNOB THEORY CHECK  ...e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_lr0p0012_noattn
+   checkpoint owrank_lr0p0012_noattn_step22500_best.pt  (step 22,500, stored val PPL 57.84)
+   12 x 4 x 512 tokens (Cell 6b-7's batches, seed 20260920); counts (4, 7, 14); references (7, 14); L = 8, d = 384, walk span 7 layer units after layer 0
+   velocity re-encoded at the change of step length after layer 0 (reencode=1)
+CHECK  walk at N=7 vs the trained model: max |d logit| 0.0e+00
+CHECK  cross-entropy from the logits 4.529796 vs the model's loss 4.529796: |d| 0.0e+00
+CHECK  N=4: kinetic energy from the states vs the model's own, rel |d| 0.0e+00; E = END + EXC, max rel |d| 1.8e-07; S2 <= 4 tau EXC on 100% of tokens
+CHECK  N=14: kinetic energy from the states vs the model's own, rel |d| 8.4e-08; E = END + EXC, max rel |d| 2.2e-07; S2 <= 4 tau EXC on 100% of tokens
+CHECK  Proposition 1 on Cell 6's knob_coarse_loss (N=4 against N=14, 2 x 64 tokens, w 0.3, beta 1.0): loss 1.770426 vs (w+beta) CE(q~, p_c) - beta H(p_f) 1.770426, rel |d| 2.2e-07; gradient at the coarse logits vs (w+beta)(p_c - q~)/tokens, max rel |d| 1.2e-05
+-> checks PASS
+CHECK  dCE = KL + CAL with CAL from its own formula, every token of every pair: max |d| 2.4e-06 (PASS)
+
+WALKS: perplexity, penalty against N=7, kinetic energy and its split (means over tokens; S2/bound = mean of S2 / (4 tau EXC), at most 1)
+   N=  4  PPL    76.17  pen +0.2645  E 0.3698  END 0.1984  EXC 0.1714  END/E 0.537  S2 0.3183  S2/bound 0.266
+   N=  7  PPL    58.47  pen +0.0000  E 0.7374  END 0.3422  EXC 0.3952  END/E 0.464  S2 0.1617  S2/bound 0.104
+   N= 14  PPL    60.20  pen +0.0292  E 0.7860  END 0.3920  EXC 0.3940  END/E 0.499  S2 0.0242  S2/bound 0.032
+
+ECE (top-1, 15 bins): N=4:0.0202  N=7:0.0196  N=14:0.0173
+
+DECOMPOSITION dCE = KL + CAL against each reference (nats, mean over tokens, +- standard error over the 12 batches); D = relative end-state distance
+   reference N=7
+      N=  4  dCE +0.2645 +- 0.0155   KL 0.2386   CAL +0.0260 +- 0.0082   D 0.4499   KL/D^2 1.012
+      N= 14  dCE +0.0292 +- 0.0021   KL 0.0332   CAL -0.0040 +- 0.0021   D 0.2217   KL/D^2 0.624
+   reference N=14
+      N=  4  dCE +0.2353 +- 0.0155   KL 0.2756   CAL -0.0403 +- 0.0095   D 0.5026   KL/D^2 0.984
+      N=  7  dCE -0.0292 +- 0.0021   KL 0.0339   CAL -0.0632 +- 0.0022   D 0.2088   KL/D^2 0.729
+
+ORDER from D against N=14 over N in [4, 7]: p = 0.896, C = 0.4513, rms log residual 0.000; local slopes 4-7:1.57
+
+ORDER from sqrtKL against N=14 over N in [4, 7]: p = 1.343, C = 0.3041, rms log residual 0.000; local slopes 4-7:1.87
+
+LINE from N=4 to N=7: f(0) 4.3330, f(1) 4.0685, min 4.0682 at alpha 1.1; slope at 1 (central) -0.0261 vs -CAL -0.0260
+
+LINE from N=14 to N=7: f(0) 4.0977, f(1) 4.0685, min 4.0684 at alpha 0.9; slope at 1 (central) +0.0040 vs -CAL +0.0040
+
+LINE from N=4 to N=14: f(0) 4.3330, f(1) 4.0977, min 4.0964 at alpha 0.9; slope at 1 (central) +0.0402 vs -CAL +0.0403
+
+LINE from N=7 to N=14: f(0) 4.0685, f(1) 4.0977, min 4.0684 at alpha 0.1; slope at 1 (central) +0.0632 vs -CAL +0.0632
+
+SVD fallback in 0 batched solves; 17.4 min for the readings

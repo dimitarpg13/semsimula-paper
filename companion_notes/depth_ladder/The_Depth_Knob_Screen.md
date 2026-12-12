@@ -47,7 +47,7 @@ $$
 w \cdot \mathrm{CE}_{\mathrm{c}} + \beta \cdot \mathrm{KL}(p_{\mathrm{f}} \Vert p_{\mathrm{c}})
 $$
 
-The fine walk is trained to predict text. The coarse walks are trained to approximate the fine walk, with a smaller pull toward the text so that they do not copy its errors at any cost. A coarse walk's error against the fine one is a discretisation error, which shrinks as the count grows, so the perplexity should fall with the count by design. Variable-step training only summed the losses of walks at different counts, so nothing asked them to agree.
+The fine walk is trained to predict text. The coarse walks are trained to approximate the fine walk, with a smaller pull toward the text so that they do not copy its errors at any cost. A coarse walk's error against the fine one is a discretisation error, which shrinks as the count grows, so the perplexity should fall with the count by design. Variable-step training only summed the losses of walks at different counts, so nothing asked them to agree. [depth_knob_theory/](depth_knob_theory/README.md) makes this precise: a coarse walk is worse than the fine one by exactly its divergence from it when the fine walk is calibrated relative to it, the objective trains that divergence directly, and no term of the objective makes the loss keep falling above the fine count.
 
 **The kinetic energy (arm 2).** Finlay et al. (ICML 2020) regularise a learned continuous flow by its kinetic energy along the path. The flow is then cheap to integrate, because a path of low kinetic energy for its endpoints is close to straight and at constant speed, and a coarse step follows it well. Here it is measured on the fine walk, over its steps after layer 0:
 
@@ -94,6 +94,8 @@ The checks, run by that script before its reading:
 3. at $N = 10$, layer checkpointing on and off give the same loss and gradients;
 4. Cell 6's own functions, taken from the notebook, give a KL of 0 for a coarse walk at the fine count, a positive KL at $N = 4$, and finite gradients after both backward passes;
 5. Cell 6's KL ramp, with the screen's settings, gives the weight 0 at step 22,500, 0.001 at 22,501, 0.5 at 23,000 and 1 from 23,500 on, and 1 at every step when off; the coarse loss applies the weight it is given.
+
+**A fault the checks did not cover (2026-12-12).** The walk hands the velocity from layer 0 to its first step without re-encoding it for the new step length, so that step reads the velocity times $N/7$: twice at the fine count of 14, 0.57 and 0.71 times at the coarse counts 4 and 5. Check 1 cannot see it, since nothing changes at 7 steps. With the velocity re-encoded the walks converge, and on the plain arm the 14-step walk is 0.029 nats from the trained one instead of 0.350 (Cell 6b-7's 12 batches); the baseline of §5.1 and arm KB's training are on the faulty walk. The fault, the evidence, a drafted fix and the options for arm KB are in [The_Velocity_Across_a_Change_of_Step.md](The_Velocity_Across_a_Change_of_Step.md).
 
 A sixth check, outside that script (`scaleup/debug/knob_tag_roundtrip.py`): Cell 0 with each arm's settings gives a tag that `tag_repl` reads back to the same settings and the same tag.
 
@@ -182,3 +184,19 @@ SR2-NP-L8-LN0 ran at 2.29 s per step on an 80 GB A100 without layer checkpointin
 - **At a fine count of 21.** A training step walks 22 layer steps for the fine walk and 5 or 6 for the coarse one, about 3.4 times 8: about 10 s per step. Each arm would take about 29 hours, two sessions.
 
 If the session runs short, the fallback is 5,000 steps, to step 27,500, scored against SR2-NP-L8-LN0's evaluations there, in the middle of the decay. The first steps of Cell 6 time the real cost.
+
+**Measured.** Arm KB on an A100 40 GB with layer checkpointing takes 9.18 s per step, evaluations not included: about 25 hours, so two sessions. SR2-NP-L8 took 3.58 s per step on the same card and setting. The ratio of 2.56 matches the 2.6 in layer steps. The step is limited by compute (the card runs a kernel 94–100% of the time; [Conservative_Parity_at_2B_Plan.md](Conservative_Parity_at_2B_Plan.md)), so the cost is the layer steps walked, with no overhead to remove. On an 80 GB card, where the knob still needs layer checkpointing, about 8 s per step.
+
+**At 2B tokens.** A 2B run is 130,000 steps; the decay starts at step 84,500 (warmup 5%, stable 60%). On an 80 GB card, at 2.42 s per plain step (SR2-NP-L8-2B, about 87 hours, four sessions) and about 8 s per knob step:
+
+- **The knob over the whole run:** about 290 hours, twelve to thirteen sessions.
+- **A plain run to step 84,500, then the knob through the decay** (the screen's design scaled up): about 57 plus 100 hours, seven sessions.
+- **A plain run, with the knob over the last 10,000 steps only:** about 81 plus 22 hours, one session more than the plain run.
+
+The screen's probes, every 2,000 steps, show how many steps the knob takes to form at 0.53B; that decides whether the last option can be enough.
+
+Two cheaper teachers change what is trained:
+- **A teacher at the trained count of 7.** It walks 8 plus 5 or 6 layer steps, 1.7 times a plain step, but trains only the coarse half of the knob. It is the choice if KB2 misses, that is, if the fine walk does not beat the trained one.
+- **The fine walk on one of the two microbatches only.** It walks about 17 layer steps per microbatch on average, 2.1 times a plain step.
+
+The screen runs on SR2-NP-L8-LN0, which has no 2B trunk. SR2-NP-L8-2B applies the projection after every layer step, and the screen does not test the knob with that.

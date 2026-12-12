@@ -78,7 +78,7 @@ Neither refinement holds unless the model is trained for it: the trained walk is
   - **Nothing asks the walks to agree.** VS sums the language-model losses at the drawn counts. Each walk is fitted to the data separately, and no term makes the finer walk the reference the coarser one approximates.
   - **No coarse counts.** VS on SR2-NP-L8-2B drew from 8, 12 and 16, so the cheap end of the knob, below 8, was never trained.
 
-The depth-knob screen trains the whole-stack kind with each of these addressed: a depth code interpolated in depth time, layer 0 held as its one trained step, a fine walk as the teacher of coarse ones, and coarse counts below the trained count ([The_Depth_Knob_Screen.md](The_Depth_Knob_Screen.md)).
+The depth-knob screen trains the whole-stack kind with each of these addressed: a depth code interpolated in depth time, layer 0 held as its one trained step, a fine walk as the teacher of coarse ones, and coarse counts below the trained count ([The_Depth_Knob_Screen.md](The_Depth_Knob_Screen.md)). The theory behind it, and what it can and cannot guarantee, is in [depth_knob_theory/](depth_knob_theory/README.md): with the walks' losses split into a divergence and a calibration term, "nothing asks the walks to agree" becomes exact (its part 3, §3.5).
 
 A reading not yet run would place the two kinds against each other directly: the per-layer flow with the context re-taken at every substep, the field live but the layer's depth code and quadratic held. It would show how much of the gap between §2's two numbers is the moving context alone.
 

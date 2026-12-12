@@ -263,6 +263,7 @@ Under the rule below the outcome is the first case: the author chooses between a
 - **Memory.** Layer 0 at $k = 4$ holds four layer steps' activations, so a step holds about 11/8 of the trunk's. Cell 5's batch probe measures it at launch. `LAYER_CHECKPOINT` stays False if the peak fits, True otherwise; the two give bit-identical gradients (check 6 below).
 - **Integrator.** The trunk's, as in §4.4.
 - **Folder.** The tag gains `ls0k124`. The trunk's step-75,000 file is copied under the new prefix before Cell 2, as for §4.4.
+- **A fault to fix before the launch (2026-12-12).** The model's `_flow_layer` hands the velocity on unchanged across the change of step length at the substepped layer's boundaries, so layer 1 would receive $1/k$ of layer 0's velocity. The fix is drafted ([The_Velocity_Across_a_Change_of_Step.md](The_Velocity_Across_a_Change_of_Step.md)). `layer_substeps_check.py` compared the substeps on every layer, where the lengths do not change, and not on layer 0 alone against `flowlayers=0`.
 - **Code.** The model's runtime switch `layer_substeps` (`parf/model_fock_parf_multixi.py`) and the notebook's Cell 0 and Cell 6 options, both off by default. Before launch, `debug/layer_substeps_check.py` must pass on the trunk's checkpoint on the CPU:
   1. off, it is bit-identical to the current code;
   2. $k = 1$ on every layer reproduces (1);

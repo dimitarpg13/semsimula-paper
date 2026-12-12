@@ -1,0 +1,24 @@
+DEPTH-WALK VELOCITY CHECK  ..._rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_lr0p0012_noattn  ckpt owrank_lr0p0012_noattn_step22500_best.pt  (2 x 256 tokens, Cell 6b-7 batch 1)
+
+1. Velocity handed on by layer 0 (decoded with its dt) vs decoded by the walk's first step (with its own dt)
+   N=  4 tau 1.750  as is     : |v_in| / |v_out| = 0.5714   (1/tau = 0.5714)
+   N=  4 tau 1.750  re-encoded: |v_in| / |v_out| = 1.0000   (1/tau = 0.5714)
+   N=  5 tau 1.400  as is     : |v_in| / |v_out| = 0.7143   (1/tau = 0.7143)
+   N=  5 tau 1.400  re-encoded: |v_in| / |v_out| = 1.0000   (1/tau = 0.7143)
+   N= 14 tau 0.500  as is     : |v_in| / |v_out| = 2.0000   (1/tau = 2.0000)
+   N= 14 tau 0.500  re-encoded: |v_in| / |v_out| = 1.0000   (1/tau = 2.0000)
+   N= 28 tau 0.250  as is     : |v_in| / |v_out| = 4.0000   (1/tau = 4.0000)
+   N= 28 tau 0.250  re-encoded: |v_in| / |v_out| = 1.0000   (1/tau = 4.0000)
+   N= 56 tau 0.125  as is     : |v_in| / |v_out| = 8.0000   (1/tau = 8.0000)
+   N= 56 tau 0.125  re-encoded: |v_in| / |v_out| = 1.0000   (1/tau = 8.0000)
+
+2. Walks as the model runs them and with h_prev re-encoded: cross-entropy (nats) and D(N, 2N)
+   CHECK N=7: as is vs re-encoded, max |d h| 0.0e+00 (must be 0: at N = 7 every step has the trained length)
+   as is:
+      CE    N=4:4.8785  N=5:4.7248  N=7:4.5298  N=14:4.9514  N=28:7.0939  N=56:7.8587  N=112:8.1461
+      D     (7,14):0.5435  (14,28):0.8846  (28,56):0.5320  (56,112):0.4994
+      ratio 0.61  1.66  1.07   (2^p per doubling: 2 for order 1, 4 for order 2)
+   re-encoded:
+      CE    N=4:4.7762  N=5:4.6699  N=7:4.5298  N=14:4.5868  N=28:4.5938  N=56:4.6059  N=112:4.6155
+      D     (7,14):0.2049  (14,28):0.0866  (28,56):0.0564  (56,112):0.0327
+      ratio 2.37  1.53  1.72   (2^p per doubling: 2 for order 1, 4 for order 2)
