@@ -241,6 +241,7 @@
 - [Augmenting_PARFLM_to_handle_MCS_Languages](Augmenting_PARFLM_to_handle_MCS_Languages.md): augmenting PARFLM with Fock registers toward mildly context-sensitive languages
 - [Expressivity_Benchmark_Foundations](Expressivity_Benchmark_Foundations.md): foundations of a benchmark for the claim that templates lift the model up the expressivity ladder
 - [expressivity/History_Reads_and_the_v0_Class_Investigation_Plan](expressivity/History_Reads_and_the_v0_Class_Investigation_Plan.md): plan: does a read over the whole history (top-k pair force, Gen 3 content-addressed channels) take a model out of the v0 class? (2026-12-01)
+- [expressivity/Native_Chain_of_Thought_Read_Again](expressivity/Native_Chain_of_Thought_Read_Again.md): the book's native chain-of-thought read again: a design no trained model implements; the match with chain-of-thought's dynamic programs holds where each subresult is used once; MCS is a trade-off
 - [Modified_BAOAB_with_STP_identity_Detailed_Analysis](Modified_BAOAB_with_STP_identity_Detailed_Analysis.md): the STP-BAOAB integrator as the backbone of the dynamical-system simulator
 
 
