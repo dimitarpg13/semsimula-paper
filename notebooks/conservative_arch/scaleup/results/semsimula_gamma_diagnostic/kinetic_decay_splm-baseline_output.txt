@@ -1,0 +1,8 @@
+baseline.pt: gamma 0.9341  dt 1  L 6  step 1950  friction alone 0.2673 (e^-gamma 0.3929)
+  layer 1: T 9.1020 -> 9.3122  ratio 1.023  W/T_in 2.827  D/T_in 2.804  W/D 1.008
+  layer 2: T 9.3122 -> 5.8696  ratio 0.630  W/T_in 1.358  D/T_in 1.728  W/D 0.786
+  layer 3: T 5.8696 -> 4.9875  ratio 0.850  W/T_in 2.179  D/T_in 2.329  W/D 0.935
+  layer 4: T 4.9875 -> 5.2289  ratio 1.048  W/T_in 2.922  D/T_in 2.874  W/D 1.017
+  layer 5: T 5.2289 -> 4.6058  ratio 0.881  W/T_in 2.295  D/T_in 2.414  W/D 0.951
+median ratio 0.8808  -ln(median) 0.1269  1 - that/gamma 0.864  friction cancelled (own friction) 0.904  W/D all 0.945
+wrote kinetic_decay_splm-baseline.json

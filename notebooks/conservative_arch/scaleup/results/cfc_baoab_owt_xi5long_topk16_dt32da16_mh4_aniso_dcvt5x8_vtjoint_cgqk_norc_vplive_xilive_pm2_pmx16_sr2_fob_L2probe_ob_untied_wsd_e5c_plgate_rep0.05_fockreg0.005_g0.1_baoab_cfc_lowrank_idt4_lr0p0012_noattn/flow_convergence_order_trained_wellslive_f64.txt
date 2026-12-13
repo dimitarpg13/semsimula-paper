@@ -1,0 +1,37 @@
+CHECK  detached substeps vs not, k = 1 and 2: max |d logit| 0.0e+00
+FLOW CONVERGENCE ORDER: fob-pmx (first order, FO-b), trained, K = 2; 4 x 256 validation tokens; reference k = 128 substeps per layer (perplexity 513.44); wells live; substeps detached
+      k  N = 2k  perplexity  rel. error  order k -> 2k
+      1       2       58.53      1.0000           0.73
+      2       4      207.48      0.6032           0.43
+      4       8      403.43      0.4467           0.21
+      8      16      352.97      0.3868           1.04
+     16      32      461.88      0.1882           0.23
+     32      64      502.68      0.1602          -0.02
+     64     128      520.31      0.1628            nan
+SUCCESSIVE DIFFERENCES (no reference); float64
+      k  ||y_k - y_2k||  order k -> 2k
+      1       7.502e-01           0.47
+      2       5.429e-01           0.48
+      4       3.880e-01           0.16
+      8       3.477e-01           1.20
+     16       1.516e-01           0.18
+     32       1.340e-01          -0.28
+     64       1.628e-01            nan
+      890.32 real      5019.38 user       274.20 sys
+          9657061376  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+             4249403  page reclaims
+                  46  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                  40  voluntary context switches
+             1877911  involuntary context switches
+      17227404173847  instructions retired
+      15098465240644  cycles elapsed
+          2616590336  peak memory footprint

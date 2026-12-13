@@ -28,7 +28,14 @@ about 2 for a second-order one, once k is in the asymptotic range.
   detach (2026-12-04): each substep's outputs are detached from the substeps before, so memory no longer grows with
             k (each step's forces need autograd only inside the step); the logits are unchanged, checked at k = 1 and
             k = 2 before the run.
+
+The finite reference biases the order above upward near it: if error_k = C k^-p against the exact limit, the
+measured error is C (k^-p - (2 kmax)^-p), and an order read at k = kmax/2 is about p + log2(1 + 2^-p) (1.58 for a
+true order of 1; 1.0 for an error that has stopped falling as a power law). The second table (2026-12-12) reads the
+order from successive differences, d_k = ||logits_k - logits_2k|| / the same scale, order log2(d_k / d_2k), which
+needs no reference and is exactly p in the asymptotic range. Both tables and the raw values go to a JSON in OUT_DIR.
 """
+import json
 import math
 import sys
 from pathlib import Path
@@ -138,3 +145,21 @@ print(f'   {"k":>4} {"N = 2k":>7} {"perplexity":>11} {"rel. error":>11} {"order 
 for i, k in enumerate(ks):
     order = math.log2(err[k] / err[ks[i + 1]]) if i + 1 < len(ks) and err[ks[i + 1]] > 0 else float('nan')
     print(f'   {k:4d} {2 * k:7d} {out[k][1]:11.2f} {err[k]:11.4f} {order:14.2f}')
+
+# reference-free: successive differences
+seq = ks + [2 * KMAX]
+lo = {**{k: out[k][0] for k in ks}, 2 * KMAX: ref}
+dif = {seq[i]: float((lo[seq[i]] - lo[seq[i + 1]]).norm() / scale) for i in range(len(seq) - 1)}
+print(f'SUCCESSIVE DIFFERENCES (no reference){"; float64" if DOUBLE else "; float32"}')
+print(f'   {"k":>4} {"||y_k - y_2k||":>15} {"order k -> 2k":>14}')
+ordd = {}
+for i, k in enumerate(ks):
+    ordd[k] = math.log2(dif[k] / dif[ks[i + 1]]) if i + 1 < len(ks) and dif[ks[i + 1]] > 0 else float('nan')
+    print(f'   {k:4d} {dif[k]:15.3e} {ordd[k]:14.2f}')
+_tag = f'{KIND}_{WHICH}_K{_k}_wells{WELLS}{"_f64" if DOUBLE else "_f32"}'
+OUT.mkdir(parents=True, exist_ok=True)
+with open(OUT / f'flow_convergence_order_{_tag}.json', 'w') as fh:
+    json.dump({'kind': KIND, 'which': WHICH, 'K': _k, 'wells': WELLS, 'float64': DOUBLE, 'folder': FOLDER,
+               'reference_k': 2 * KMAX, 'ppl_reference': ppl_ref, 'ks': ks,
+               'ppl': {k: out[k][1] for k in ks}, 'rel_error_vs_reference': err,
+               'successive_difference': dif, 'order_successive': ordd}, fh, indent=1)

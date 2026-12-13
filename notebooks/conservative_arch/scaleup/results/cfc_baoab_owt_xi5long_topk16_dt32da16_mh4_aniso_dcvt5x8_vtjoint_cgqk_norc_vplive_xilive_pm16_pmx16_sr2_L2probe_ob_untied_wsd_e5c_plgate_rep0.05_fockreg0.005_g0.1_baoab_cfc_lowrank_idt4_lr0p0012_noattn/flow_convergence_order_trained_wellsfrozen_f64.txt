@@ -1,0 +1,37 @@
+CHECK  detached substeps vs not, k = 1 and 2: max |d logit| 0.0e+00
+FLOW CONVERGENCE ORDER: pmx (second order), trained, K = 16; 4 x 256 validation tokens; reference k = 128 substeps per layer (perplexity 76.06); wells frozen; substeps detached
+      k  N = 2k  perplexity  rel. error  order k -> 2k
+      1       2       58.42      1.0000           0.77
+      2       4      109.86      0.5871           1.59
+      4       8       79.10      0.1956           0.97
+      8      16       77.64      0.0998           0.94
+     16      32       76.81      0.0519           1.16
+     32      64       76.39      0.0232           1.55
+     64     128       76.17      0.0079            nan
+SUCCESSIVE DIFFERENCES (no reference); float64
+      k  ||y_k - y_2k||  order k -> 2k
+      1       1.416e+00           1.24
+      2       5.995e-01           2.20
+      4       1.302e-01           1.44
+      8       4.808e-02           0.74
+     16       2.881e-02           0.91
+     32       1.532e-02           0.95
+     64       7.912e-03            nan
+     1067.84 real      5994.37 user       333.24 sys
+          9822920704  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+             7252655  page reclaims
+                  52  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                  41  voluntary context switches
+             3173088  involuntary context switches
+      18866508377806  instructions retired
+      18097398353402  cycles elapsed
+          2687610880  peak memory footprint

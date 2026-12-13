@@ -1,0 +1,8 @@
+kin_0.1_noLN.pt: gamma 1.0221  dt 1  L 6  step 1950  friction alone 0.2446 (e^-gamma 0.3598)
+  layer 1: T 0.0000 -> 0.0000  ratio 2.233  W/T_in 8.129  D/T_in 6.897  W/D 1.179
+  layer 2: T 0.0000 -> 0.0000  ratio 1.353  W/T_in 4.533  D/T_in 4.180  W/D 1.085
+  layer 3: T 0.0000 -> 0.0000  ratio 1.143  W/T_in 3.674  D/T_in 3.531  W/D 1.041
+  layer 4: T 0.0000 -> 0.0000  ratio 1.064  W/T_in 3.352  D/T_in 3.288  W/D 1.020
+  layer 5: T 0.0000 -> 0.0000  ratio 1.030  W/T_in 3.212  D/T_in 3.182  W/D 1.009
+median ratio 1.1430  -ln(median) -0.1337  1 - that/gamma 1.131  friction cancelled (own friction) 1.095  W/D all 1.056
+wrote kinetic_decay_splm-kin_0.1_noLN.json

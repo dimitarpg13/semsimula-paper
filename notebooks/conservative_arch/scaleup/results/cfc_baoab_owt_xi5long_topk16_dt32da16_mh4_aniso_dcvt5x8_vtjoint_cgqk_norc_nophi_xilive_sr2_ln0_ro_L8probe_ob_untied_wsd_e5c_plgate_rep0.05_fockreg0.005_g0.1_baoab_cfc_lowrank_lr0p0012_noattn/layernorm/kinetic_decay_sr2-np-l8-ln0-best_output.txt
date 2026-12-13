@@ -1,0 +1,15 @@
+checkpoint: fock_cfc_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_nophi_xilive_sr2_ln0_ro_L8probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_lr0p0012_noattn_best.pt  (OpenWebText validation tokens)
+sr2-np-l8-ln0-best: nll 4.0621  gamma 0.1  dt 1  friction alone T-ratio 0.8187  (45s, 8 x 512 tokens, Simpson 16)
+CHECKS  v_decode 0.0e+00  A_end 7.0e-06  balance 8.5e-06  proj_T 5.1e-07  U_same 0.0e+00
+per layer, means per token:  T_in  T_out  ratio(tok median)  friction D (A + O)  forces W (A + B)  W/D  |  displacement T pre -> post  removed  radial share
+  layer 0: 0.0000  0.0454     -     0.0199 (0.0189 + 0.0010)  0.0654 (+0.0043 +0.0610)  3.280  |  0.0729 -> 2.5530  -34.018  1.000
+  layer 1: 0.0454  0.0464  1.021 (1.014)  0.0091 (0.0062 + 0.0029)  0.0101 (+0.0052 +0.0049)  1.107  |  0.0411 -> 0.0411  +0.000  -
+  layer 2: 0.0464  0.0707  1.523 (1.493)  0.0123 (0.0092 + 0.0030)  0.0366 (+0.0189 +0.0177)  2.976  |  0.0581 -> 0.0581  +0.000  -
+  layer 3: 0.0707  0.0728  1.029 (1.042)  0.0191 (0.0140 + 0.0050)  0.0212 (-0.0026 +0.0238)  1.109  |  0.0843 -> 0.0843  +0.000  -
+  layer 4: 0.0728  0.1301  1.788 (1.808)  0.0264 (0.0173 + 0.0091)  0.0837 (+0.0299 +0.0538)  3.175  |  0.1140 -> 0.1140  +0.000  -
+  layer 5: 0.1301  0.3213  2.469 (2.400)  0.0548 (0.0393 + 0.0155)  0.2460 (+0.0904 +0.1556)  4.488  |  0.2349 -> 0.2349  +0.000  -
+  layer 6: 0.3213  1.0150  3.159 (3.118)  0.1474 (0.1229 + 0.0244)  0.8411 (+0.1311 +0.7099)  5.707  |  0.6438 -> 0.6438  +0.000  -
+  layer 7: 1.0150  1.6531  1.629 (1.641)  0.2795 (0.2024 + 0.0771)  0.9175 (+0.0845 +0.8330)  3.282  |  1.3149 -> 1.3149  +0.000  -
+EARLIER READING  T-ratios 1.021 1.523 1.029 1.788 2.469 3.159 1.629  median 1.6285  -ln(median) -0.4877  implied gamma -0.2438 (model 0.1)  friction cancelled 3.438
+DISPLACEMENT T-ratios 0.016 1.411 1.452 1.352 2.061 2.741 2.043  median 1.4522
+wrote kinetic_decay_sr2-np-l8-ln0-best.json
