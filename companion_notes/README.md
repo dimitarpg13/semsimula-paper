@@ -300,6 +300,7 @@
 - [Jacobi_Metric_from_the_Euler_Lagrange_Equations](Jacobi_Metric_from_the_Euler_Lagrange_Equations.md): why trajectories in a potential are geodesics of the Jacobi metric, and what friction changes
 - [Damped_Riemannian_Geodesics_in_the_SPLM_family-Comparative_Analysis](Damped_Riemannian_Geodesics_in_the_SPLM_family-Comparative_Analysis.md): damped Riemannian geodesics across the SPLM family (Verlet era; measured on CfC+BAOAB 2026-09-25)
 - [Exploiting_the_Riemannian_geometry_of_conservative_language_models](Exploiting_the_Riemannian_geometry_of_conservative_language_models.md): using the Riemannian geometry of conservative models, with the diagnostic battery
+- [riemannian/](riemannian/README.md): notes that test the Riemannian reading; [The_Diagnostic_Battery_Read_Again](riemannian/The_Diagnostic_Battery_Read_Again.md): the June battery read from its code, with Arms 2 and 5 rerun in layer time and out of sample
 - [Geodesic_Preservation_Experiment](Geodesic_Preservation_Experiment.md): do trajectories stay geodesic? Experiment design and analysis pipeline for Fock-PARFLM
 - [Composing_Single_Layer_Inferences_Flow_or_Maps](Composing_Single_Layer_Inferences_Flow_or_Maps.md): is the layer stack one flow or a sequence of maps? (verdict: maps)
 - [Geodesic_Experiments_with_CfC_BAOAB](Geodesic_Experiments_with_CfC_BAOAB.md): master document of the geodesic programme on CfC+BAOAB: E1, E3, E5

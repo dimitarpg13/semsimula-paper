@@ -4,6 +4,8 @@
 **Date:** June 2026
 **Notebook:** [`colab_riemannian_diagnostic.ipynb`](../../colab_riemannian_diagnostic.ipynb) (damped-framework revision)
 **Book section:** the Riemannian Diagnostic Battery subsection, §28.12 in v6.3 (`subsec:diagnostic-battery`). The book links each arm to its section below (anchors `n-rd-arm1` to `n-rd-arm5`).
+
+**Read again (2026-12-12):** [The_Diagnostic_Battery_Read_Again.md](../../../../../companion_notes/riemannian/The_Diagnostic_Battery_Read_Again.md) reads each arm from its code and reruns Arms 2 and 5 (layer time; held-out fits) on the same checkpoints and batches; the numbers are in [`recheck/`](recheck/).
 **Companion note:** `companion_notes/Exploiting_the_Riemannian_geometry_of_conservative_language_models.md`
 
 ## Models tested
@@ -72,7 +74,7 @@ Per layer it reports the cosine between the observed and each predicted accelera
 
 R²-style compliance is negative for both formulations (LayerNorm + exchange forces prevent magnitude-level tracking).
 
-**Reading in the book.** The two predictions come from the earlier forms of the undamped and damped equations, whose tangential components are not those of the corrected equations; the cosines have not been recomputed (`rem:jacobi-layer-time`). The negative magnitude compliance is not rescued by the effective damping coefficient: it stays negative at every $\gamma$ tried ([learned-γ diagnostic](../semsimula_gamma_diagnostic/); `rem:gamma-eff-scope`). The attribution to LayerNorm and the exchange forces in the line above is a hypothesis this battery does not test.
+**Reading in the book.** The two predictions come from the earlier forms of the undamped and damped equations (`rem:jacobi-layer-time`), in which the force's part along the motion has the wrong sign for layer time; adding the friction term, which lies along the motion, is where the damped form's gain comes from. Measured again against each model's own layer step, the direction holds (cosine 0.66 to 0.74), the paths bend the way the force pulls (0.67 to 0.79) and the magnitude compliance is positive but partial (0.20 to 0.31, of which friction alone scores 0.10 to 0.18): [the battery read again](../../../../../companion_notes/riemannian/The_Diagnostic_Battery_Read_Again.md#4-arm-2-in-layer-time). The [learned-gamma diagnostic](../semsimula_gamma_diagnostic/) (`rem:gamma-eff-scope`) used the same earlier forms. The attribution to LayerNorm and the exchange forces in the line above is a hypothesis this battery does not test.
 
 <a name="n-rd-arm3"></a>
 ### Arm 3 — Curvature proxy (COMPUTABLE, NO ENTROPY CORRELATION YET)
