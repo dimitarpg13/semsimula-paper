@@ -100,14 +100,15 @@ The calls are the registered ones: RT3, TL1, TL2 and TL4 on this arm, and its ha
 | settled (mean of last three evaluations) | 58.32 | 48.58 | 42.69 |
 | final (130,000) | | 48.21 | 42.68 |
 | best | 56.49 | 47.56 (126,500) | |
-| end of stable phase (84,500) | | 59.81 | 61.84 |
+| end of stable phase, mean of the last five evaluations before the decay (19,000 to 21,000; 82,500 to 84,500) | 70.73 | 60.54 | 61.69 |
+| single evaluation at the decay start (21,000; 84,500) | 70.94 | 59.81 | 61.84 |
 | decay gain (nats) | 0.193 | 0.220 | 0.368 |
 
 **The gap to the transformer narrows with data and opens in the decay.**
 
 - From 0.53B to 2.13B tokens, SR2's settled perplexity falls 16.7%. G2B's falls 11.7% (from W2's 48.37).
 - So the ratio to the matched GPT-2 goes from 1.206 to 1.138.
-- At the end of the stable phase SR2-2B is 3.3% ahead (59.81 against 61.84). The decay turns that into 13.8% behind.
+- At the end of the stable phase SR2-2B is 1.9% ahead of G2B on the five-evaluation means (60.54 against 61.69), and 3.3% on the single evaluation at step 84,500. At 0.53B SR2 was 4.0% behind W2 at the same point (70.73 against 68.01). The decay turns the lead into 13.8% behind.
 
 **RT3: MISS.** [Gate 3](../Refinement_Experiments_and_Variable_Step_Training.md#n-gates) at $N = 3$ reads 0.772 nats (0.405 at 0.5B), against the call's 0.30 or less. [FLOW-R](The_Per_Layer_Flow_Test_on_Fresh_Batches.md)'s [per-layer flow](The_Per_Layer_Flow_Test.md#n-per-layer-flow) converges by the letter (successive differences 0.006 and 0.005 nats), but to a penalty of 0.920 nats (0.104 at 0.5B). Also recorded: Gate 1 +42.2 and Gate 2 at $N = 3$ +39.7 perplexity. *Unclear in the source:* the unit of the Gate 1 and Gate 2 figures (percent or perplexity points) is not stated beyond "perplexity".
 

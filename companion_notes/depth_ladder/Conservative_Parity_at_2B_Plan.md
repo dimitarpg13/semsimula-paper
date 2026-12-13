@@ -88,7 +88,7 @@ with $L$ the validation loss, $D$ the number of training tokens, $E$ the loss th
 
 | arm | what | tokens | status |
 | --- | --- | ---: | --- |
-| SR2-NP-L8-2B | SR2-NP-L8 at 130,000 steps; untied embeddings, as at 0.5B | 2.13B | running since 2026-12-03 (§8) |
+| SR2-NP-L8-2B | SR2-NP-L8 at 130,000 steps; untied embeddings, as at 0.5B | 2.13B | done 2026-12-08: settled 38.90 ([Eight_Layers_at_Two_Billion_Tokens.md](Eight_Layers_at_Two_Billion_Tokens.md)) |
 | SR2-NP-L8-T-2B | the same with tied input and output embeddings (`TIE_EMBEDDINGS = True`, output bias kept), as SR2-NP-T | 2.13B | to run |
 | **FF14-2B** | **the comparison for the untied L8:** GPT-2 at 8 layers and width 384 (6 heads of 64) with feed-forward width 5,376 (14 times the width) and untied embeddings, 76,614,144 parameters (1.0003 times the untied L8); W2's recipe otherwise | 2.13B | to run |
 | FF14 | the same at 32,500 steps | 0.53B | settled 44.07 (2026-11-29) |
@@ -173,7 +173,7 @@ Each model gets the same branches, with the same decay fraction. For GPT-2-2B, t
 - **Repeated tokens.** The OpenWebText pool holds about 2.0B training tokens, so both 4B runs see it about twice. Repeating data up to about four passes is reported to cost little against fresh data (Muennighoff et al., 2023, *Scaling Data-Constrained Language Models*), and the two models repeat the same tokens, but the 4B ratio carries it. Read both models' training and validation losses for a gap that opens in the second pass.
 - **Order, one GPU at a time (the author, 2026-12-09).** The 2B work is finished first. That means the variable-depth training at 2B (the variable-step probe, run and scored 2026-12-09; the targeted-substep probe; and the GPU runs that follow from them, such as a decay branch from step 84,500 with the chosen scheme, §4.4 and §4.5), then FF14-2B with its branch saves. The 4B runs, SR2-NP-L8-4B and FF14-4B, come after and are not yet scheduled.
 
-**Calls on the closing gap, proposed 2026-12-09, not yet confirmed.** The ratio is SR2-NP-L8's settled perplexity over FF14's at the same budget, each model one seed; 0.02 is the plan's parity tolerance.
+**Calls on the closing gap, proposed 2026-12-09, confirmed by the author on 2026-12-13, before FF14-2B has run.** The ratio is SR2-NP-L8's settled perplexity over FF14's at the same budget, each model one seed; 0.02 is the plan's parity tolerance.
 
 | call | prediction | probability |
 | --- | --- | --- |
