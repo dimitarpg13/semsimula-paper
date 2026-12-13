@@ -1,0 +1,4 @@
+FLOW SENSITIVITY: FF14 gpt2_baseline_best.pt (step 32500, val 43.825); L = 8; eps 0.0001; 4 directions; 16 windows; threads 6
+CHECK  exact replay of every layer (and the stack output) from the recorded inputs: True
+spread growth by layer, std(h_l+1) / std(h_l), median over read tokens, then windows: 29.518 1.509 1.048 1.029 1.055 1.007 1.395 1.355
+dilution of a perturbation the layer passes on unchanged (the inverse): 0.034 0.663 0.954 0.971 0.948 0.993 0.717 0.738

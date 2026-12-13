@@ -1,0 +1,5 @@
+LT1  FF14 G_0->8 > 1: MISS  (0.270)
+LT2  SR2-NP-L8 G_0->8 <= 1: HIT  (0.698)
+LT3  FF14 G_0->8 >= 2 x SR2-NP-L8: MISS  (ratio 0.39)
+LT4  FF14 g_l > 1 at every layer 1..7: MISS  (0.32 0.68 0.95 1.04 1.08 1.13 1.03 0.99)
+LT5  FF14 share (median 1..7) >= 2 x SR2-NP-L8: HIT  (0.538 against 0.183, ratio 2.94)

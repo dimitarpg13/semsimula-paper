@@ -1,0 +1,4 @@
+FLOW SENSITIVITY: SR2-NP-L8 fock_cfc_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_nophi_xilive_sr2_L8probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_lr0p0012_noattn_best.pt; L = 8; eps 0.0001; 4 directions; 16 windows; threads 6
+CHECK  exact replay of every layer (and the stack output) from the recorded inputs: True
+spread growth by layer, std(h_l+1) / std(h_l), median over read tokens, then windows: 6.532 1.000 1.000 1.000 1.000 1.000 1.000 1.000
+dilution of a perturbation the layer passes on unchanged (the inverse): 0.153 1.000 1.000 1.000 1.000 1.000 1.000 1.000

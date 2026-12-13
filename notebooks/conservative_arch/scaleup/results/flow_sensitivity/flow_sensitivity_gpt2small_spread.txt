@@ -1,0 +1,4 @@
+FLOW SENSITIVITY: GPT-2 small (Hugging Face 'gpt2', 12 layers, d = 768); L = 12; eps 0.0001; 4 directions; 16 windows; threads 6
+CHECK  exact replay of every layer (and the stack output) from the recorded inputs: True
+spread growth by layer, std(h_l+1) / std(h_l), median over read tokens, then windows: 11.089 1.129 1.083 1.079 1.078 1.085 1.121 1.157 1.173 1.257 1.452 1.986
+dilution of a perturbation the layer passes on unchanged (the inverse): 0.090 0.886 0.923 0.926 0.928 0.922 0.892 0.865 0.852 0.796 0.689 0.503

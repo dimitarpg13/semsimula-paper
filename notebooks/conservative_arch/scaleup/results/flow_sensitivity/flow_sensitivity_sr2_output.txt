@@ -1,0 +1,26 @@
+FLOW SENSITIVITY: SR2-NP-L8 fock_cfc_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_nophi_xilive_sr2_L8probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_lr0p0012_noattn_best.pt; L = 8; eps 0.0001; 4 directions; 16 windows; threads 6
+CHECK  exact replay of every layer (and the stack output) from the recorded inputs: True
+  window 1/16: G_0->L 0.6903; share by layer 0.072 0.150 0.184 0.146 0.122 0.181 0.188 0.210; linearity 1.9e-06; 128 s; peak RSS 7.3 GB
+  window 2/16: G_0->L 0.7104; share by layer 0.068 0.091 0.102 0.135 0.204 0.256 0.334 0.114; linearity 9.8e-07; 257 s; peak RSS 7.5 GB
+  window 3/16: G_0->L 0.6847; share by layer 0.064 0.078 0.161 0.142 0.151 0.279 0.398 0.172; linearity 7.0e-07; 389 s; peak RSS 7.6 GB
+  window 4/16: G_0->L 0.6437; share by layer 0.090 0.178 0.277 0.201 0.200 0.225 0.323 0.200; linearity 3.1e-06; 521 s; peak RSS 7.6 GB
+  window 5/16: G_0->L 0.7078; share by layer 0.066 0.120 0.159 0.204 0.209 0.303 0.193 0.121; linearity 1.5e-06; 654 s; peak RSS 7.7 GB
+  window 6/16: G_0->L 0.7485; share by layer 0.086 0.161 0.157 0.191 0.167 0.285 0.286 0.183; linearity 1.1e-05; 788 s; peak RSS 7.8 GB
+  window 7/16: G_0->L 0.6852; share by layer 0.062 0.090 0.158 0.143 0.193 0.377 0.291 0.125; linearity 1.1e-06; 923 s; peak RSS 7.8 GB
+  window 8/16: G_0->L 0.7052; share by layer 0.087 0.142 0.268 0.158 0.159 0.255 0.292 0.183; linearity 1.6e-05; 1057 s; peak RSS 7.8 GB
+  window 9/16: G_0->L 0.7614; share by layer 0.078 0.091 0.155 0.145 0.266 0.344 0.270 0.185; linearity 3.8e-06; 1188 s; peak RSS 7.8 GB
+  window 10/16: G_0->L 0.7077; share by layer 0.065 0.132 0.150 0.142 0.265 0.206 0.261 0.188; linearity 1.4e-06; 1319 s; peak RSS 7.8 GB
+  window 11/16: G_0->L 0.6480; share by layer 0.053 0.108 0.125 0.167 0.178 0.215 0.294 0.190; linearity 5.0e-06; 1449 s; peak RSS 7.8 GB
+  window 12/16: G_0->L 0.6840; share by layer 0.059 0.144 0.164 0.226 0.248 0.273 0.274 0.212; linearity 1.0e-05; 1580 s; peak RSS 7.8 GB
+  window 13/16: G_0->L 0.7481; share by layer 0.076 0.094 0.133 0.160 0.187 0.243 0.260 0.213; linearity 2.2e-07; 1710 s; peak RSS 7.8 GB
+  window 14/16: G_0->L 0.7414; share by layer 0.091 0.145 0.263 0.160 0.126 0.294 0.271 0.183; linearity 4.2e-07; 1841 s; peak RSS 7.8 GB
+  window 15/16: G_0->L 0.6910; share by layer 0.088 0.079 0.115 0.150 0.140 0.207 0.233 0.170; linearity 4.2e-05; 1973 s; peak RSS 7.8 GB
+  window 16/16: G_0->L 0.6819; share by layer 0.075 0.131 0.160 0.160 0.153 0.252 0.217 0.186; linearity 5.2e-07; 2104 s; peak RSS 7.8 GB
+G_0->l (median over windows): 1.0000 0.5577 0.5121 0.4883 0.4701 0.4619 0.5059 0.6168 0.6981
+growth at each layer along the perturbation from layer 0, g_l: 0.558 0.918 0.954 0.963 0.983 1.095 1.219 1.132
+single-layer growth G_l->l+1: 0.558 0.854 0.852 0.830 0.819 0.856 0.844 0.737
+finite-time exponent from layer l to the top, lambda_l: -0.045 -0.002 +0.016 +0.011 +0.035 +0.049 -0.067 -0.305
+many-body share by layer: 0.073 0.125 0.159 0.159 0.183 0.255 0.272 0.184
+own and cross gains by layer: 2.584/0.069 0.171/0.006 0.189/0.007 0.250/0.010 0.320/0.014 0.377/0.022 0.363/0.022 0.380/0.016
+G_0->L per window: 0.690 0.710 0.685 0.644 0.708 0.749 0.685 0.705 0.761 0.708 0.648 0.684 0.748 0.741 0.691 0.682
+linearity (eps against eps/10, largest relative difference): 4.2e-05; 2104 s; peak RSS 7.8 GB
