@@ -216,7 +216,14 @@ Before training both integrators have their textbook orders. Trained, both run b
 
 **Reading for the book, as recorded.** First and second order differ in the order at which the trained layer converges to its continuous law, not only in how far it sits from it. A design that needs each layer to be a sample of a continuous flow is served by second order; at fixed depth and this budget, perplexity is not.
 
-**What the wells' definition leaves open.** The orders were read through the model's own `substeps_per_layer`. That path freezes the wells' occupation at the share's first force evaluation, half a substep in, a point that moves with $k$, so the flow's equation carries a term of order $1/k$ ([The_Per_Layer_Flow_Test.md](The_Per_Layer_Flow_Test.md), §3.7). The same term made L8-PMX-K16-NP's flow approach its limit at first order until the wells were taken live. At initialisation the wells exert no force, so the untrained orders are free of it; the trained ones are not. The trained second-order order of about 1 may therefore come in part from the definition; it has not been read with the wells live. With the wells live the levels at 16 steps are 0.43, 1.25 and 1.99 nats for the first-order models (64, 16 and 2 wells) and 0.42, 0.35 and 0.75 for the second-order ones, none meeting the criterion ([The_Per_Layer_Flow_Test_on_Fresh_Batches.md](The_Per_Layer_Flow_Test_on_Fresh_Batches.md), §6.1).
+**What the wells' definition changed.** The orders above were read through the model's own `substeps_per_layer`, which freezes the wells' occupation at the share's first force evaluation, half a substep in, a point that moves with $k$ and adds a term of order $1/k$ to the flow's equation ([The_Per_Layer_Flow_Test.md](The_Per_Layer_Flow_Test.md), §3.7). They were also read against a reference at 128 substeps per layer, which pushes an order read near it upward. Read again with the wells live, and without a reference (2026-12-04 and 2026-12-12, [Convergence_Orders_With_the_Wells_Live.md](Convergence_Orders_With_the_Wells_Live.md)):
+
+- the second-order flow converges at about 2 with two wells and about 1.5 with sixteen, down to 16 or 32 substeps per layer; with the wells frozen the same model reads 0.9, so the trained "about 1" was the frozen occupation's term;
+- the first-order flow shows no order up to 128 substeps per layer; its "about 0.4 to 0.5" was the reference's reading of an error not yet falling as a power law;
+- at 64 substeps per layer the first-order flow still changes 150 to 160 times as much as the second-order one, against the error ratio of 7.7 above;
+- at the finest refinement both second-order flows drop to an order of about 1.2, a small first-order term whose source is not yet checked.
+
+The levels at 16 steps with the wells live are 0.43, 1.25 and 1.99 nats for the first-order models (64, 16 and 2 wells) and 0.42, 0.35 and 0.75 for the second-order ones, none meeting the criterion ([The_Per_Layer_Flow_Test_on_Fresh_Batches.md](The_Per_Layer_Flow_Test_on_Fresh_Batches.md), §6.1).
 
 ## 12. The TinyStories wells set (TS-K2) and the matched GPT-2 (C1)
 
@@ -268,7 +275,7 @@ TL7 to TL10 (the number of modes in use and whether the wells start to remember 
 - Heavy reliance on the velocity does not mean the velocity is needed ([Gate 1](../Refinement_Experiments_and_Variable_Step_Training.md#n-gates) +91% on PMX, +5,788% on PMX-K16, yet both are matched).
 - The first-order twins replace the velocity with more pair-force coupling and a stiffer layer-1 landscape (M2 and M3 fired at $K = 16$; the same signature at $K = 64$ and, stronger, at $K = 2$).
 - At this budget the wells are a positional potential, not a memory of content.
-- Second order's [per-layer flow](The_Per_Layer_Flow_Test.md#n-per-layer-flow) converges at a higher order than first order's.
+- Second order's [per-layer flow](The_Per_Layer_Flow_Test.md#n-per-layer-flow) converges at a higher order than first order's: with the wells live, at about 1.5 to 2 where first order shows none up to 128 substeps per layer ([Convergence_Orders_With_the_Wells_Live.md](Convergence_Orders_With_the_Wells_Live.md)).
 
 **What is open:**
 
