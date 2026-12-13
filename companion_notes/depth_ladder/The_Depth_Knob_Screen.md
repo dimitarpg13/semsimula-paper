@@ -1,6 +1,6 @@
 # The Depth-Knob Screen: Training the Whole-Stack Refinement as a Knob
 
-**Status (2026-12-12).** Design approved by the author on 2026-12-10, as the step after SR2-NP-L8-LN0's readings and its upload. Arm 2, the kinetic-energy penalty, was added at the author's choice to isolate that penalty's benefit. The code and its checks (§4), the baseline (§5.1) and the calls (§6) were done before arm KB's launch on 2026-12-11. Arm KB ran on a faulty walk (§4) and was stopped on 2026-12-12 at about step 27,000 (§5.3). The fix is applied. For the relaunch on the corrected walk (§3), the author confirmed the calls KB1 to KB5 on 2026-12-12, before the launch (§6).
+**Status (2026-12-12).** Design approved by the author on 2026-12-10, as the step after SR2-NP-L8-LN0's readings and its upload. Arm 2, the kinetic-energy penalty, was added at the author's choice to isolate that penalty's benefit. The code and its checks (§4), the baseline (§5.1) and the calls (§6) were done before arm KB's launch on 2026-12-11. Arm KB ran on a faulty walk (§4) and was stopped on 2026-12-12 at about step 27,000 (§5.3). The fix is applied. For the relaunch on the corrected walk (§3), the author confirmed the calls KB1 to KB5 on 2026-12-12, before the launch (§6). Arm KB-KE runs on the corrected walk with $\lambda = 0.025$ (§5.2), launched on 2026-12-12 beside the relaunch, on a second GPU; the author confirmed KE1 to KE3 for it the same day, before its first evaluation (§6).
 
 ## Contents
 
@@ -64,10 +64,10 @@ Both arms branch from SR2-NP-L8-LN0's full checkpoint at step 22,500 (model, opt
 | arm | objective | Cell 0, added to SR2-NP-L8-LN0's | tag token |
 | --- | --- | --- | --- |
 | KB | fine walk at 14, coarse walk at 4 or 5, the KL weight ramped over 1,000 steps | `KNOB_FINE_COUNTS = (14,)`, `KNOB_BRANCH_STEP = 22_500`, `KNOB_KL_RAMP_STEPS = 1_000` | `kb14c4-5w0p3b1r1000` |
-| KB-KE | KB plus the fine walk's kinetic energy | as KB, and `KNOB_KINETIC_WEIGHT = 0.03` | `kb14c4-5w0p3b1r1000ke0p03` |
 | KB, relaunched | KB on the corrected walk (§4) | as KB; `KNOB_REENCODE_VELOCITY = True`, the default since the fix | `kb14c4-5w0p3b1r1000vr` |
+| KB-KE | KB relaunched, plus the fine walk's kinetic energy | as KB relaunched, and `KNOB_KINETIC_WEIGHT = 0.025` | `kb14c4-5w0p3b1r1000ke0p025vr` |
 
-Arm KB's token without `vr` names the run on the faulty walk, stopped at about step 27,000, whose folder is kept. The relaunch has its own folder, so Cell 1d stages SR2-NP-L8-LN0's step-22,500 checkpoint into it afresh, and Cell 2 resumes from that. KB-KE, when it runs, also takes `vr`, and its $\lambda$ is set again on the corrected walk.
+Arm KB's token without `vr` names the run on the faulty walk, stopped at about step 27,000, whose folder is kept. The relaunch has its own folder, so Cell 1d stages SR2-NP-L8-LN0's step-22,500 checkpoint into it afresh, and Cell 2 resumes from that. KB-KE runs on the corrected walk only, so it takes `vr` too. Its $\lambda$ was 0.03 on the faulty walk; on the corrected walk the same rule gives 0.025 (§5.2).
 
 Both need `LAYER_CHECKPOINT = True`. SR2-NP-L8-LN0 ran without it at a peak of 44 GB for 8 layer steps, and the fine walk takes 15. Layer checkpointing is not in the tag. The two arms differ only in the kinetic term, so their difference is that term's effect.
 
@@ -152,6 +152,8 @@ The penalty and the kinetic energy against the step count, before any training o
 
 **Decided by the author on 2026-12-11.** Both remedies: a fine count of 14 and the ramp over 1,000 steps. With the fine count of 14, $\lambda = 0.03$. The calls of §6 are written for these settings.
 
+**On the corrected walk.** The 0.617 at 14 steps was read on the faulty walk, whose first step after layer 0 saw twice the velocity. On the corrected walk the branch point's kinetic energy at 14 steps is 0.786 (the trained walk's is unchanged, 0.737), so the same rule gives $\lambda = 0.025$, a term of 0.020 nats. The author chose 0.025 on 2026-12-12. In the arm's first 50 steps the term's gradient was 4 to 5 times the language-model gradient (2.09 against arm KB's 0.44 at step 22,550, the largest group the depth code); by step 22,600 it was back at arm KB's level (0.45 against 0.45). While training lowers the loss plus $\lambda E_{\mathrm{kin}}$, the fine walk's loss can rise above its value at the branch point by at most the term's starting value, 0.020 nats.
+
 ### 5.3 Arm KB on the faulty walk
 
 Arm KB ran from step 22,500 to about step 27,000 on the walk as the model ran it before the fix (§4), on an A100 40 GB. Its probe reads Cell 6b-7's 12 batches, the batches of §5.1, so its rows compare directly with the baseline's. The penalty against 7 steps, in nats:
@@ -211,7 +213,7 @@ KB5 stood at 0.01 nats and 60% before the baseline. The objective trains no coun
 - **KB4 up.** On the faulty walk the divergence term took the coarse gap from 0.367 nats to 0.014 in 1,500 steps (§5.3). The corrected coarse walks start 0.235 nats from a better teacher, which is harder to follow.
 - **KB5 up.** At the branch point 21 and 14 steps are level, both off the trained count. Training at 14 steers the error there, and 21 steps, 1.5 times 14, then sit where 10 steps sit for the plain arm, 1.43 times its trained count. There they cost 0.021 nats at step 22,500 and 0.034 at the best checkpoint, under the 0.05 threshold.
 - **KB1 and KB3 unchanged.** The corrected curve has its minimum at 7, which neither walk trains. Nothing measured so far says where 7 and 10 settle once the fine walk is trained.
-- **KE1 to KE3** wait for arm KB-KE, whose $\lambda$ is set again on the corrected walk.
+- **KE1 to KE3 unchanged,** confirmed by the author on 2026-12-12 for arm KB-KE on the corrected walk ($\lambda = 0.025$), after its launch and before its first evaluation. "Arm KB" in them is the relaunch.
 
 **What each outcome says.**
 
