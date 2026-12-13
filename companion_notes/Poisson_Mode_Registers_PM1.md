@@ -345,6 +345,28 @@ This is attention as the gradient of an energy. That is the structure of the boo
 - **Beyond N = 3 it is worse than both,** and the cause is not its state. The localization (§6.6) shows the wells' strength is what breaks refinement, not their accumulation.
 - **So accumulation is necessary but not sufficient,** and the force has to stay moderate too.
 
+**And one about the book's v2.** In the book's expressivity chapter, v2 is the Fock-space apparatus of §11.5.2 (`subsubsec:apparatus-v2`). It consists of:
+
+- a particle space indexed by semantic particle types;
+- the bosonic or fermionic Fock space over it;
+- creation and annihilation operators;
+- the Doi–Peliti specialisation.
+
+It names no trained mechanism, and both register mechanisms are instances of it:
+
+- The v2.1 slot registers read equally as an exclusion chain or a bosonic process, with a particle number that never changes.
+- PM1 is the bosonic, Doi–Peliti instance by construction (§3.2).
+
+The "v2.1" of the slot registers is a version number of the Fock-PARFLM architecture, not the v2 tier of the expressivity hierarchy.
+
+The book's theorem of MCS reach (`thm:mcs-reach`) uses the apparatus, not either trained instance, and it needs more than PM1 supplies. It needs a pool of individual particles that grows with the input, each read once by a v3 operator and consumed. PM1's bank is fixed at $K = 64$ modes and carries only their mean occupations, so a token deepens wells that already exist.
+
+The [particle store](The_Particle_Store_Making_Allocation_Real.md) is the step toward that pool. It sets each particle's existence from its Poisson creation mean, so the work divides as follows:
+
+- the Poisson-mode machinery supplies the creation rates;
+- the store supplies the allocation;
+- a template that fires would be what triggers the creation.
+
 ---
 
 ## 6. Results so far
