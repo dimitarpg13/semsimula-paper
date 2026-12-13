@@ -396,6 +396,74 @@ def fig_velocity(data, asis):
     plt.close(fig)
 
 
+# ------------------------------------------------------------------ part 9: the check on arm KB
+KB_RES = (HERE.parents[1] / "notebooks/conservative_arch/scaleup/results"
+          / ("cfc_baoab_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_nophi_xilive_sr2_ln0_ro"
+             "_kb14c4-5w0p3b1r1000vr_L8probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank"
+             "_lr0p0012_noattn") / "depth_knob")
+KB_TRAINED = (4, 5, 14)
+
+
+def fig_kb(plain):
+    """Arm KB (the relaunch, best checkpoint) against the plain arm's best: the divergence from the 14-step walk with
+    Corollary 3a's leading-order line from 5 steps, and the perplexity at every count read."""
+    kbp = KB_RES / "depth_knob_theory_sr2-np-l8-ln0-kb-vr-best-reenc.json"
+    if not kbp.exists():
+        print("kt_kb_interpolation.png skipped: no arm KB reading")
+        return
+    kb = json.loads(kbp.read_text())
+    band = KB_RES / "refinement_flow_confirmation_sr2-np-l8-ln0-kb-vr-best-knob-band.json"
+    band = json.loads(band.read_text())["knob"]["loss"] if band.exists() else {}
+    fig, (a1, a2) = plt.subplots(1, 2, figsize=(11.5, 4.4))
+    for d, lab, col in ((plain, "SR2-NP-L8-LN0 (plain arm)", C1), (kb, "arm KB", C2)):
+        ns = [n for n in d["meta"]["counts"] if n != 14 and f"{n}|14" in d["pairs"]]
+        kl = [mean(d["pairs"][f"{n}|14"]["kl"]) for n in ns]
+        a1.plot(ns, kl, "-", color=col, lw=2, label=lab)
+        for n, v in zip(ns, kl):
+            filled = d is kb and n in KB_TRAINED
+            a1.plot([n], [v], "o", ms=7, color=col, mec=col if filled else col, mew=1.5,
+                    mfc=col if (filled or d is plain) else "white")
+    kl5 = mean(kb["pairs"]["5|14"]["kl"])
+    u = lambda n: SPAN / n
+    ng = np.geomspace(5, 11, 60)               # the line falls to 0 at 14: drawn to 11, below the axis after
+    a1.plot(ng, [((u(n) - u(14)) / (u(5) - u(14))) ** 2 * kl5 for n in ng], "--", color=INK, lw=1.4,
+            label="Corollary 3a from 5 steps, order 1")
+    a1.set_yscale("log")
+    a1.set_ylim(1e-4, 0.6)
+    style(a1)
+    count_axis(a1)
+    a1.set_ylabel("divergence from the 14-step walk, nats", color=INK)
+    a1.set_title("Divergence from the fine walk", loc="left", color=INK)
+    a1.annotate("7 steps: 8 times the line", xy=(7, mean(kb["pairs"]["7|14"]["kl"])), xytext=(8.2, 0.13),
+                fontsize=9, color=INK, arrowprops=dict(arrowstyle="-", color=MUTED, lw=0.8))
+    a1.legend(frameon=False, fontsize=9, loc="lower right")
+    ref = mean(plain["walks"]["7"]["ce"])
+    for d, col, lab in ((plain, C1, "SR2-NP-L8-LN0 (plain arm)"), (kb, C2, "arm KB")):
+        pts = {int(n): mean(w["ce"]) for n, w in d["walks"].items()}
+        if d is kb:
+            pts.update({int(n): v for n, v in band.items()})
+        ns = sorted(pts)
+        a2.plot(ns, [np.exp(pts[n]) for n in ns], "-", color=col, lw=2, label=lab)
+        for n in ns:
+            filled = d is plain or n in KB_TRAINED
+            a2.plot([n], [np.exp(pts[n])], "o", ms=7, color=col, mec=col, mew=1.5, mfc=col if filled else "white")
+    a2.axhline(np.exp(ref), color=MUTED, lw=1, ls=":")
+    a2.text(40, np.exp(ref) - 0.35, "plain arm, trained walk", fontsize=9, color=MUTED, ha="right", va="top")
+    a2.set_ylim(np.exp(ref) - 1.2, 54.5)
+    a2.text(4.15, 54.3, f"plain arm at 4 steps: {np.exp(mean(plain['walks']['4']['ce'])):.2f}, off the scale",
+            fontsize=9, color=MUTED, va="top")
+    style(a2)
+    count_axis(a2)
+    a2.set_ylabel("perplexity, 12 batches", color=INK)
+    a2.set_title("Perplexity at each step count", loc="left", color=INK)
+    a2.legend(frameon=False, fontsize=9, loc="center right")
+    fig.text(0.01, 0.01, "Arm KB: filled = a count the objective trains (4, 5, 14), open = never trained. "
+             "Both models at step 31,000.", fontsize=8.5, color=MUTED)
+    fig.tight_layout(rect=(0, 0.04, 1, 1))
+    fig.savefig(OUT / "kt_kb_interpolation.png", dpi=150)
+    plt.close(fig)
+
+
 if __name__ == "__main__":
     fig_walk()
     fig_stylised()
@@ -409,6 +477,7 @@ if __name__ == "__main__":
         asis = load(ASIS)
         if asis is not None and "fits" in asis:
             fig_velocity(data, asis)
+        fig_kb(data["best-reenc"])
     else:
         print("measured figures skipped: missing", [s for s, v in data.items() if v is None or "fits" not in v])
     print("wrote", sorted(p.name for p in OUT.glob("*.png")))

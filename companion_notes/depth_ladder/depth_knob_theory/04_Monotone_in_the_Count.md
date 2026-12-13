@@ -53,7 +53,7 @@ The divergence from a reference walk is therefore V-shaped in the error scale, z
 
 $$\mathbb{E}\big[\mathrm{KL}(p_{\mathrm{f}} \Vert p_{N})\big] = \left( \frac{u_{N} - u_{\mathrm{f}}}{u_{\mathrm{c}} - u_{\mathrm{f}}} \right)^{2} \mathbb{E}\big[\mathrm{KL}(p_{\mathrm{f}} \Vert p_{\mathrm{c}})\big] \le \mathbb{E}\big[\mathrm{KL}(p_{\mathrm{f}} \Vert p_{\mathrm{c}})\big] .$$
 
-The objective trains the divergence at 4 and 5 steps down directly (§3.5). The bound then carries over to 7 and 10 steps, which the objective never runs. At 7 steps and $p = 1$ the factor is $(1 - 0.5)^{2} / (1.75 - 0.5)^{2} = 0.16$ against the count of 4; at $p = 2$ it is 0.07. The interpolation is the reason two coarse counts and one fine count can stand for the whole range.
+The objective trains the divergence at 4 and 5 steps down directly (§3.5). The bound then carries over to 7 and 10 steps, which the objective never runs. At 7 steps and $p = 1$ the factor is $(1 - 0.5)^{2} / (1.75 - 0.5)^{2} = 0.16$ against the count of 4; at $p = 2$ it is 0.07. The interpolation is the reason two coarse counts and one fine count can stand for the whole range. On the trained arm it fails at 7 steps ([part 9](09_The_Check_on_Arm_KB.md), §9.4).
 
 **Corollary 3b (the order can be read from the end states).** The end states obey the same expansion as the logits, with $C$ in place of $a$, so the relative end-state distance from a reference count $M$ (§1.7) is
 
@@ -154,10 +154,11 @@ Above the fine count the picture does not change: the objective trains no count 
 
 ## 4.6 Outside the asymptotic regime
 
-At 4 steps a step covers 1.75 layers. Three things can break A1 there.
+At 4 steps a step covers 1.75 layers. Three things can break A1 there, and a fourth anywhere between the trained counts.
 
 - **Stiffness.** The trained integrator solves the stiff modes of $V_{\theta}$'s quadratic exactly, but the kick on the remaining force is explicit. Where $\omega \tau$ on a mode left in the kick is of order one, the error is not a power of the step ([The_Flow_Gap_Bound.md](../The_Flow_Gap_Bound.md), §2).
 - **Switches.** The top-k selections in the context channels change discontinuously with the states. A step that crosses a switch commits a local error of first order in the step, not of third. If a token crosses a fixed number of switches over the span, the global order falls to 1 however smooth the rest is. The kinks of the interpolated depth code are milder: a second-order step loses one order locally at each kink, and with seven kinks the global order stays 2.
 - **Large errors.** Proposition 3 and Corollary 3a are second-order expansions of the divergence. When the coarse walk's divergence from the fine one is of order one nat, the quadratic is a poor approximation, and the interpolation bound holds only as far as the measured divergences show it.
+- **Training at chosen counts.** A1 gives every count's error one coefficient. The objective drives the error down at the counts it draws, and nothing makes the error between the draws follow the same expansion. On arm KB, with divergences of about 0.02 nats, far from the large-error case, the divergence from the fine walk is 0.015 nats at 4 steps, 0.008 at 5 and 0.019 at 7: not monotone in the step, and above Corollary 3a's bound at 7 ([part 9](09_The_Check_on_Arm_KB.md), §9.4 and §9.6).
 
 What survives at any count are the exact statements: Proposition 1 (the mixed target) and Proposition 2 with its corollaries (the gap). Part 7 (§7.7) reads the local orders on the plain arm: about 1 between 7 and 14 steps, falling to 0.5 to 0.7 between 14 and 56. No single power of the step fits both the divergences from the trained walk and those among the finer walks, and the second-order regime is not reached at any count read.

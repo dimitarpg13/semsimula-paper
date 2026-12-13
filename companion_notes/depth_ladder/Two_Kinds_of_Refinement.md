@@ -80,6 +80,8 @@ Neither refinement holds unless the model is trained for it: the trained walk is
 
 The depth-knob screen trains the whole-stack kind with each of these addressed: a depth code interpolated in depth time, layer 0 held as its one trained step, a fine walk as the teacher of coarse ones, and coarse counts below the trained count ([The_Depth_Knob_Screen.md](The_Depth_Knob_Screen.md)). The theory behind it, and what it can and cannot guarantee, is in [depth_knob_theory/](depth_knob_theory/README.md): with the walks' losses split into a divergence and a calibration term, "nothing asks the walks to agree" becomes exact (its part 3, §3.5).
 
+Arm KB, trained so, coarsens gracefully; it does not refine. Of the two uses in §4, it has the first at the counts it was trained at, fewer steps at a small cost, and not the second: walks finer than the trained one are level with it ([The_Depth_Knob_Screen.md](The_Depth_Knob_Screen.md), §5.5).
+
 A reading not yet run would place the two kinds against each other directly: the per-layer flow with the context re-taken at every substep, the field live but the layer's depth code and quadratic held. It would show how much of the gap between §2's two numbers is the moving context alone.
 
 ## 6. Where the book stands

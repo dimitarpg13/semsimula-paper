@@ -140,10 +140,12 @@ def tag_repl(folder):
                   f"LN_AFTER_STEP_LAYERS      = ({''.join(x + ', ' for x in ls).rstrip(' ')})"),)
     if 'ro' in parts:                            # 2026-12-09: LayerNorm before the read-out head
         repl += (('LN_READOUT                = False', 'LN_READOUT                = True'),)
-    kb = next((m for m in (re.fullmatch(r'kb(\d+(?:-\d+)*)c(\d+(?:-\d+)*)w([\dp]+)b([\dp]+)(?:r(\d+))?(?:ke([\dp]+))?', t)
+    kb = next((m for m in (re.fullmatch(r'kb(\d+(?:-\d+)*)c(\d+(?:-\d+)*)w([\dp]+)b([\dp]+)(?:r(\d+))?(?:ke([\dp]+))?(vr)?', t)
                            for t in parts) if m), None)
     if kb:                                       # 2026-12-11: the depth-knob arms (training only; needed for the tag check)
-        f_, c_, w_, b_, r_, ke_ = kb.groups()
+        f_, c_, w_, b_, r_, ke_, vr_ = kb.groups()
+        if not vr_:                              # 2026-12-12: no 'vr' = the walk before the velocity fix (Cell 0's default is True)
+            repl += (('KNOB_REENCODE_VELOCITY    = True', 'KNOB_REENCODE_VELOCITY    = False'),)
         tup = lambda s: '(' + ', '.join(s.split('-')) + ',)'
         repl += (('KNOB_FINE_COUNTS          = None', f'KNOB_FINE_COUNTS          = {tup(f_)}'),
                  ('KNOB_COARSE_COUNTS        = (4, 5)', f'KNOB_COARSE_COUNTS        = {tup(c_)}'),

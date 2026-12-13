@@ -1,6 +1,6 @@
 # The Depth-Knob Screen: Training the Whole-Stack Refinement as a Knob
 
-**Status (2026-12-12).** Design approved by the author on 2026-12-10, as the step after SR2-NP-L8-LN0's readings and its upload. Arm 2, the kinetic-energy penalty, was added at the author's choice to isolate that penalty's benefit. The code and its checks (§4), the baseline (§5.1) and the calls (§6) were done before arm KB's launch on 2026-12-11. Arm KB ran on a faulty walk (§4) and was stopped on 2026-12-12 at about step 27,000 (§5.3). The fix is applied. For the relaunch on the corrected walk (§3), the author confirmed the calls KB1 to KB5 on 2026-12-12, before the launch (§6). Arm KB-KE runs on the corrected walk with $\lambda = 0.025$ (§5.2), launched on 2026-12-12 beside the relaunch, on a second GPU; the author confirmed KE1 to KE3 for it the same day, before its first evaluation (§6).
+**Status (2026-12-13).** Design approved by the author on 2026-12-10, as the step after SR2-NP-L8-LN0's readings and its upload. Arm 2, the kinetic-energy penalty, was added at the author's choice to isolate that penalty's benefit. The code and its checks (§4), the baseline (§5.1) and the calls (§6) were done before arm KB's launch on 2026-12-11. Arm KB ran on a faulty walk (§4) and was stopped on 2026-12-12 at about step 27,000 (§5.3). The fix is applied. For the relaunch on the corrected walk (§3), the author confirmed the calls KB1 to KB5 on 2026-12-12, before the launch (§6). Arm KB-KE runs on the corrected walk with $\lambda = 0.025$ (§5.2), launched on 2026-12-12 beside the relaunch, on a second GPU; the author confirmed KE1 to KE3 for it the same day, before its first evaluation (§6). The relaunch finished on 2026-12-13 (§5.4), and its calls are scored (§5.5, §6): KB2, KB4 and KB5 hit, KB1 and KB3 miss. One set of weights walks every count from 4 to 28 steps within 0.016 nats of SR2-NP-L8-LN0's trained walk, except 7, the one count the objective does not run, where it is 0.021 nats behind; the finest walks are level with the base model, not better. Arm KB-KE is still training.
 
 ## Contents
 
@@ -182,6 +182,78 @@ The evaluation walks the fine count. Against SR2-NP-L8-LN0's evaluation at 7 ste
 
 The run's folder and checkpoints are kept as the faulty walk's record. Read as trained and corrected, they would be its after-run reading (§5).
 
+### 5.4 Arm KB on the corrected walk: the training run
+
+Read from Cell 6's log on the rented A100 80 GB (`L8_SR2-NP-KB-vr_0.5B_OWT_32500steps_output.txt` in the arm's results folder). The run reached step 32,500 on 2026-12-13, after 21.7 hours: 7.8 s per step with the evaluations and probes. No step was skipped, the watchdog stayed silent, the eigensolve needed no retry at any evaluation, and every causality check was clean: the causal probe, the trained leak probe and the leak monitor at steps 25,000, 30,000 and 32,500. The leak monitor's perplexity reads `nan` at step 32,500, as at the end of SR2-NP-L8-LN0's run. The best evaluation is 48.21 at step 31,000, against SR2-NP-L8-LN0's 48.23 at the same step.
+
+The probe reads the 12 batches of §5.1, so its rows compare with the baseline's. Its perplexity:
+
+| step | 4 | 5 | 7 | 10 | 14 | 21 | 28 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 24,000 | 57.72 | 56.95 | 57.37 | 56.44 | 56.48 | 56.63 | 56.75 |
+| 26,000 | 54.82 | 54.28 | 54.86 | 53.89 | 53.89 | 54.01 | 54.09 |
+| 28,000 | 51.71 | 51.29 | 51.87 | 50.95 | 50.93 | 51.00 | 51.06 |
+| 30,000 | 49.98 | 49.61 | 50.29 | 49.32 | 49.31 | 49.39 | 49.45 |
+| 32,000 | 49.12 | 48.71 | 49.36 | 48.43 | 48.42 | 48.50 | 48.56 |
+
+The gap to the arm's own walk at 14 steps, the fine count, in nats:
+
+| step | 4 | 5 | 7 | 10 | 21 | 28 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 24,000 | 0.022 | 0.008 | 0.016 | −0.001 | 0.003 | 0.005 |
+| 26,000 | 0.017 | 0.007 | 0.018 | 0.000 | 0.002 | 0.004 |
+| 28,000 | 0.015 | 0.007 | 0.018 | 0.000 | 0.001 | 0.003 |
+| 30,000 | 0.014 | 0.006 | 0.020 | 0.000 | 0.002 | 0.003 |
+| 32,000 | 0.014 | 0.006 | 0.019 | 0.000 | 0.002 | 0.003 |
+
+The kinetic energy at 14 steps was 0.680, 0.674, 0.708, 0.714 and 0.716 at the five probes.
+
+The evaluation walks the fine count. Against SR2-NP-L8-LN0's evaluation at 7 steps, on the same validation batches at the same steps (every second evaluation, and the last):
+
+| step | arm KB, 14 steps | SR2-NP-L8-LN0, 7 steps | difference in loss, nats |
+| --- | ---: | ---: | ---: |
+| 23,000 | 58.14 | 58.20 | −0.0011 |
+| 24,000 | 58.57 | 58.63 | −0.0010 |
+| 25,000 | 56.19 | 56.36 | −0.0031 |
+| 26,000 | 54.04 | 54.04 | −0.0002 |
+| 27,000 | 53.31 | 53.39 | −0.0014 |
+| 28,000 | 51.88 | 51.95 | −0.0013 |
+| 29,000 | 50.71 | 50.80 | −0.0019 |
+| 30,000 | 50.05 | 50.07 | −0.0004 |
+| 31,000 | 48.21 | 48.23 | −0.0004 |
+| 32,000 | 50.20 | 50.23 | −0.0005 |
+| 32,500 | 49.98 | 49.98 | −0.0001 |
+
+- **The fine walk matches the plain arm.** At all twenty evaluations from step 23,000 to 32,500, the arm at 14 steps is level with SR2-NP-L8-LN0 at 7 or just below it: 0.0012 nats lower on average, with a standard deviation of 0.0009, between 0 and 0.0031, never higher. The margin narrowed from 0.002 to 0.003 nats around step 25,000 to 0.0001 at the last evaluation. The training loss on the same batches agrees to 0.0001 nats over the last 1,000 steps. The faulty run stayed 0.040 to 0.048 nats behind (§5.3).
+- **From 10 steps up the walk has converged.** At 10, 21 and 28 steps the arm lies within 0.005 nats of its 14-step walk at every probe, and within 0.003 from step 28,000. At the branch point the corrected walk at those counts was 0.021 to 0.043 nats from the trained 7-step walk (§5.3, last row). Refining beyond the fine count costs almost nothing: three and four steps per layer are 0.002 and 0.003 nats above two.
+- **The trained coarse counts are close.** At 4 and 5 steps the arm is 0.014 and 0.006 nats behind its 14-step walk, from 0.022 and 0.008 at step 24,000; the gaps stopped closing after step 30,000. In the training log over the last 1,000 steps the coarse walks' losses sit 0.017 nats (4 steps) and 0.004 nats (5 steps) above the fine walk's, and their divergences from it are 0.015 and 0.008 nats.
+- **Seven steps, which neither walk trains, are not.** The 7-step walk is 0.019 nats behind the 14-step walk. The gap widened from 0.016 to 0.020 by step 30,000 and then held. It is worse than the 5-step walk by 0.013 nats. The objective steers the error at the counts it trains, 4, 5 and 14, and the walks above 10 steps converge, but nothing steers an untrained coarse count, even the count the base model was trained at.
+- **Not comparable with SR2-NP-L8-LN0's lines.** The LayerNorm-norm line hooks every layer step and keeps the last state seen at each layer index; on the 14-step walk that is the state halfway through the layer. The resonance line pools walks with different step sizes.
+- **KB2 is scored from this log.** The settled perplexity is the mean of the last three evaluations: 50.02, 50.20 and 49.98, a mean of 50.07, against SR2-NP-L8-LN0's 50.09 (§6). The other four calls are read on the CPU at the best checkpoint (§5.5).
+
+### 5.5 Arm KB on the corrected walk, at its best checkpoint
+
+Read on the CPU on 2026-12-13 with `refinement_flow_confirmation.py` (`walks=none knob=4,5,7,10,14,21,28`, the velocity re-encoded), at the best checkpoint, step 31,000, on the 12 batches of §5.1. The checks of §4 pass; the walk at 7 steps equals the model's own forward bit for bit. The outputs are `refinement_flow_confirmation_sr2-np-l8-ln0-kb-vr-best-knob` (`.json`, `_output.txt`) in the arm's results folder, `depth_knob/`. SR2-NP-L8-LN0's rows are its corrected walk at its own best checkpoint, also step 31,000 ([depth_knob_theory/07_The_Check_on_the_Plain_Arm.md](depth_knob_theory/07_The_Check_on_the_Plain_Arm.md)).
+
+| steps | 4 | 5 | 7 | 10 | 14 | 21 | 28 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| arm KB, perplexity | 49.37 | 48.96 | 49.63 | 48.68 | 48.67 | 48.75 | 48.81 |
+| SR2-NP-L8-LN0, perplexity | 66.70 | 53.42 | 48.58 | 50.27 | 51.02 | 51.40 | 52.35 |
+| arm KB above SR2-NP-L8-LN0's trained walk, nats | 0.016 | 0.008 | 0.021 | 0.002 | 0.002 | 0.003 | 0.005 |
+| arm KB, kinetic energy | 0.610 | 0.627 | 0.617 | 0.712 | 0.716 | 0.677 | 0.660 |
+| SR2-NP-L8-LN0, kinetic energy | 0.389 | 0.619 | 0.774 | 0.856 | 0.837 | 0.771 | 0.735 |
+
+The third row compares each of the arm's walks with SR2-NP-L8-LN0 at 7 steps, the walk it was trained on (48.58).
+
+- **One set of weights, close to the base model at every count but one.** Every walk of the arm from 4 to 28 steps except 7 lies within 0.016 nats of SR2-NP-L8-LN0's trained walk, and from 10 steps up within 0.005. SR2-NP-L8-LN0's own walks at those counts are 0.034 to 0.317 nats off it. At 4 steps the arm walks five layer steps instead of eight, and pays 1.6% in perplexity.
+- **It coarsens gracefully; it does not refine.** The arm's finest walks are level with the base model: 0.002 nats behind it on these batches, and 0.0004 ahead on the validation batches at the same step (§5.4). Two, three or four steps per layer buy nothing measurable over the trained one. KB2 hits by its letter, by 0.0005 nats.
+- **The untrained count is a hole.** At 7 steps the arm is 0.021 nats behind the base model, 2.15% in perplexity, and 0.013 nats worse than at 5 steps. These are the misses of KB1 and KB3. Seven is the count SR2-NP-L8-LN0 was trained at; the arm's own walk at it fell behind its 14-step walk through the run (§5.4), and neither walk of the objective visits it. Over the counts it trains, 4, 5 and 14, and over 10, the perplexity falls with the count: by 0.008 nats from 4 to 5, 0.006 from 5 to 10 and 0.0002 from 10 to 14.
+- **The kinetic energy fell without a kinetic term.** At 14 steps it is 0.716, against SR2-NP-L8-LN0's 0.837 at 14 and 0.774 at 7. It is KE1's reference: arm KB-KE's kinetic energy at 14 steps must be at most 0.573, 20% below.
+- **What the hole is.** A second reading at 6, 8, 9 and 12 steps shows it narrow: the arm is 0.011 nats behind its 14-step walk at 6 steps, 0.019 at 7, 0.0035 at 8, and within 0.002 from 9 up. At 7 steps the divergence from the fine walk is eight times what the theory's interpolation predicts from the trained coarse counts, and larger than at either of them: the interpolation fails on the trained arm ([depth_knob_theory/09_The_Check_on_Arm_KB.md](depth_knob_theory/09_The_Check_on_Arm_KB.md)). A count the knob is to serve has to be drawn in training. A coarse draw over every count from 4 up to the fine count would visit 6 and 7; it raises the cost of the coarse walk, which now averages 4.5 steps. Not tested.
+- **What it costs in training.** A step of the branch walks 15 layer steps for the fine walk and 5 or 6 for the coarse one, against 8: 2.56 times the time of a plain step on the same card and setting (§7). On the 80 GB card, where the knob needs layer checkpointing and the plain arm does not, it took 7.8 s per step against SR2-NP-L8-LN0's 2.29. With the branch over the last 10,000 of 32,500 steps, the whole run took about 36 hours against 20.6, 1.7 times as long. A shorter branch, or a cheaper teacher than 14 steps, might cost less; neither is tested.
+- **What it buys at inference, and what it does not.** At most three layer steps in eight are saved, at 4 steps, for 1.6% in perplexity, or two in eight at 5 steps for 0.8%. The embedding and the readout do not shrink, so the saving in time is smaller; it is not measured. At the base model's own budget the arm is behind: 2.15% at 7 steps, and 0.55% with its best mix of 5 and 10 steps at eight layer steps (48.85 against 48.58; [part 9](depth_knob_theory/09_The_Check_on_Arm_KB.md) §9.6). So the knob is cheap walks bought for about half a per cent at the full budget: the model coarsens gracefully and does not refine. The choice of count is per model or per batch; the per-token error estimate that would choose it per token is untested.
+- **Not claimed as an advantage of the design (decided 2026-12-13).** Transformers trained to drop layers or to exit early also run at fewer layers for a small loss: LayerDrop (Fan, Grave and Joulin, ICLR 2020, [arXiv:1909.11556](https://arxiv.org/abs/1909.11556)) and LayerSkip (Elhoushi et al., ACL 2024, [arXiv:2404.16710](https://arxiv.org/abs/2404.16710)). A transformer trained with this objective is expected to do about as well. None has been trained here, and the comparison is not scheduled. The knob is a property of the trained walk worth knowing, a test of whether the whole stack can be trained to stay one model across step counts, not a capability the conservative core has and a transformer lacks.
+
 ## 6. Calls
 
 **Confirmed by the author on 2026-12-11, before the launch,** for a fine count of 14, with the thresholds set after the baseline (§5.1). The knob perplexity is read on the CPU on Cell 6b-7's 12 batches, at the best checkpoint.
@@ -214,6 +286,18 @@ KB5 stood at 0.01 nats and 60% before the baseline. The objective trains no coun
 - **KB5 up.** At the branch point 21 and 14 steps are level, both off the trained count. Training at 14 steers the error there, and 21 steps, 1.5 times 14, then sit where 10 steps sit for the plain arm, 1.43 times its trained count. There they cost 0.021 nats at step 22,500 and 0.034 at the best checkpoint, under the 0.05 threshold.
 - **KB1 and KB3 unchanged.** The corrected curve has its minimum at 7, which neither walk trains. Nothing measured so far says where 7 and 10 settle once the fine walk is trained.
 - **KE1 to KE3 unchanged,** confirmed by the author on 2026-12-12 for arm KB-KE on the corrected walk ($\lambda = 0.025$), after its launch and before its first evaluation. "Arm KB" in them is the relaunch.
+
+**Scored on 2026-12-13,** KB2 from the training log (§5.4), the others on the CPU at the best checkpoint (§5.5):
+
+| call | reading | threshold | outcome |
+| --- | --- | --- | --- |
+| KB1 | rises by 0.013 nats from 5 to 7 steps; falls from 4 to 5 (0.008), from 7 to 10 (0.019) and from 10 to 14 (0.0002) | each rise at most 0.005 | miss |
+| KB2 | settled at 50.07 | below 50.09 | hit |
+| KB3 | 49.63 at 7 steps, against SR2-NP-L8-LN0's 48.58: 2.15% above | within 1% | miss |
+| KB4 | 4 steps 0.014 nats above 14 | at most 0.10 | hit |
+| KB5 | 21 steps 0.002 nats above 14 | at most 0.05 | hit |
+
+Both misses are at 7 steps, the one count in the range that neither walk of the objective runs. KB2 hits by 0.0005 nats: the fine walk is level with the base model, not better. The model coarsens gracefully, at 1.6% for five layer steps instead of eight, and does not refine: more steps give nothing back (§5.5).
 
 **What each outcome says.**
 

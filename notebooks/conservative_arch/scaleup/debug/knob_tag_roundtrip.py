@@ -35,13 +35,17 @@ print('LN0 tag reproduced:', g0['_variant_tag'] == tag0)
 K = ('KNOB_FINE_COUNTS          = None', 'KNOB_FINE_COUNTS          = (14,)'), ('KNOB_BRANCH_STEP          = None', 'KNOB_BRANCH_STEP          = 22_500')
 R = ('KNOB_KL_RAMP_STEPS        = 0', 'KNOB_KL_RAMP_STEPS        = 1_000'),
 E = ('KNOB_KINETIC_WEIGHT       = 0.0', 'KNOB_KINETIC_WEIGHT       = 0.03'),
+V = ('KNOB_REENCODE_VELOCITY    = True', 'KNOB_REENCODE_VELOCITY    = False'),   # the faulty walk (2026-12-12), no 'vr'
+E25 = ('KNOB_KINETIC_WEIGHT       = 0.0', 'KNOB_KINETIC_WEIGHT       = 0.025'),
 ok = True
-for name, extra in (('KB', K + R), ('KB-KE', K + R + E), ('KB at 21, no ramp', (('KNOB_FINE_COUNTS          = None', 'KNOB_FINE_COUNTS          = (21,)'),))):
+for name, extra in (('KB', K + R), ('KB-KE', K + R + E), ('KB-KE at 0.025', K + R + E25), ('KB, faulty walk', K + R + V),
+                    ('KB at 21, no ramp', (('KNOB_FINE_COUNTS          = None', 'KNOB_FINE_COUNTS          = (21,)'),))):
     g = cell0(base + extra)
     tag = g['_variant_tag']
     repl, t2 = CS.tag_repl('semsimula_fock_cfc_baoab_owt_' + tag)
     g2 = cell0(repl)
-    keys = ('KNOB_FINE_COUNTS', 'KNOB_COARSE_COUNTS', 'KNOB_COARSE_WEIGHT', 'KNOB_KL_WEIGHT', 'KNOB_KL_RAMP_STEPS', 'KNOB_KINETIC_WEIGHT')
+    keys = ('KNOB_FINE_COUNTS', 'KNOB_COARSE_COUNTS', 'KNOB_COARSE_WEIGHT', 'KNOB_KL_WEIGHT', 'KNOB_KL_RAMP_STEPS', 'KNOB_KINETIC_WEIGHT',
+            'KNOB_REENCODE_VELOCITY')
     same = g2['_variant_tag'] == tag and all(tuple(g2[k]) == tuple(g[k]) if isinstance(g[k], tuple) else g2[k] == g[k] for k in keys)
     ok &= same
     print(f'{name}: token {g["_KNOB_TAG"]}; parsed back to the same tag and settings: {same}')
