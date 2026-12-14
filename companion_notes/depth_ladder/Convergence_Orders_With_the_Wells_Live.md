@@ -1,6 +1,6 @@
 # Convergence Orders of the Per-Layer Flow, With the Wells Live
 
-**What this note is.** The convergence orders of the trained per-layer flow, first and second order, read again with the wells recomputed at every substep and without a reference solution. The first reading (2026-10-24, [First_vs_Second_Order_Series.md](First_vs_Second_Order_Series.md), §11) held the wells' occupations at a point that moves with the substep, and measured each error against a reference at 128 substeps per layer. The orders with the wells live were read on 2026-12-04 the same way and left undigested; the reference-free reading ran on 2026-12-12, on the CPU. The book states the first reading in §17h (`tab:fos-convergence-order`, p. 450).
+**What this note is.** The convergence orders of the trained per-layer flow, first and second order, read again with the wells recomputed at every substep and without a reference solution. The first reading (2026-10-24, [First_vs_Second_Order_Series.md](First_vs_Second_Order_Series.md), §11) held the wells' occupations at a point that moves with the substep, and measured each error against a reference at 128 substeps per layer. The orders with the wells live were read on 2026-12-04 the same way and left undigested; the reference-free reading ran on 2026-12-12, on the CPU. The book states this reading in §27 (`tab:fos-convergence-order`, p. 461 of v6.3) and keeps the first as a record.
 
 ---
 
@@ -76,7 +76,7 @@ and the order between $k$ and $2k$ is $\log_2 (d_k / d_{2k})$. Under the same as
 
 **Why float64.** In float32 the untrained second-order flow shows a rounding floor at the finest substeps (the book's table states its untrained value in float64 for that reason); the errors there are about $10^{-3}$ of the first one.
 
-**Why.** The book's orders, the class gap it reads from them and its remark that both orders rise with $k$ all come from the first reading; its qualification after the table names this reading.
+**Why.** Up to v6.2 the book's orders, the class gap it read from them and its remark that both orders rise with $k$ all came from the first reading. Since v6.3 the book states this reading and keeps the first as a record.
 
 ## 4. Against the reference: frozen and live
 

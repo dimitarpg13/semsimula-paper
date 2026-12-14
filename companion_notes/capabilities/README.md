@@ -7,7 +7,7 @@
 - **Conservativity.** Each token carries an energy, kinetic plus potential, and the change of its state splits exactly into the work each potential term did. This holds within a layer, where the token's landscape is fixed; between layers the landscape is rebuilt from the new context.
 - **Near-flow.** SR2-NP-L8's per-layer flow converges 0.191 nats from the trained model on the FLOW-R batches (0.200 on [Cell 6b-7](../depth_ladder/Ladder_Notebook_Diagnostic_Cells.md#n-cell-6b-7)'s); FF14, the parameter-matched GPT-2, sits 5.03 nats from the flow its blocks would define ([The_Per_Layer_Flow_Test_on_Fresh_Batches.md](../depth_ladder/The_Per_Layer_Flow_Test_on_Fresh_Batches.md), §6; [Depth_Smoothness_GPT2_vs_Conservative.md](../transformer/Depth_Smoothness_GPT2_vs_Conservative.md)).
 - **Locality.** From layer 1 on, the four strongest of the eight wells carry each token's whole curvature ([05_Route_2_Dominant_Wells.md](../productization/eigensolves_optimization/05_Route_2_Dominant_Wells.md)).
-- **The limit.** Every trained model lies closer to its training target than its own flow does: the flow costs 0.10 to 0.75 nats, and running past the trained depth time costs from +35% (SR2) to +956% (PMX). More compute does not make these models better; any capability that spends more compute has to be trained for it.
+- **The limit.** Every trained model lies closer to its training target than its own flow does: the flow costs 0.034 nats (an eight-layer code model) to 0.92 (SR2-2B) where it converges, and up to about 2 nats where it does not, and running past the trained depth time costs from +35% (SR2) to +956% (PMX). More compute does not make these models better; any capability that spends more compute has to be trained for it.
 
 ## Notes
 

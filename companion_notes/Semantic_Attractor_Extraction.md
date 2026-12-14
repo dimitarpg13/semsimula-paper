@@ -769,10 +769,10 @@ mechanisms:
 
 | Architecture | $\lambda\_V = 0$ PPL | Best regularised PPL | Best $\lambda\_V$ | $\Delta$ PPL | Effect |
 |---|---|---|---|---|---|
-| Standalone SPLM | 249.5 | 342.6 | 1 | **+93.1** | Harmful |
+| Standalone SPLM | 249.5 | 256.4 | `1e-6` | **+6.9** | Harmful |
 | **PARF** | **246.4** | **186.0** | **$10^{-4}$** | **−60.4** | **Strongly beneficial** |
 | FockPARF | 205.7 | 190.2 | 1 | −15.5 | Beneficial |
-| Hybrid SPLM+Attn | 140.4 | 141.1 | 1 | −0.7 | Neutral |
+| Hybrid SPLM+Attn | 140.4 | 140.1 | `1e-4` | −0.3 | Neutral |
 
 The four architectures now occupy four qualitatively different regimes:
 
@@ -842,9 +842,9 @@ largest regularisation gain across all four architectures:
 | Architecture | Unreg PPL | Best reg PPL | Gain |
 |---|---|---|---|
 | **PARF** | 246.4 | **186.0** | **−60.4** |
-| Standalone SPLM | 249.5 | 342.6 | +93.1 (harmful) |
+| Standalone SPLM | 249.5 | 256.4 | +6.9 (harmful) |
 | FockPARF | 205.7 | 190.2 | −15.5 |
-| Hybrid | 140.4 | 141.1 | −0.7 |
+| Hybrid | 140.4 | 140.1 | −0.3 |
 
 ### 14.4  PARF vs FockPARF: head-to-head
 
