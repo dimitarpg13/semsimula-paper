@@ -96,3 +96,4 @@ It restores the switch, the gradients, the random states, the repulsion terms, t
 2. **The twin**: SR2-NP-L8 at 0.53B tokens with route 3, same Cell 0 and seed, judged against the seed-to-seed spread; route 3 has been checked only at a step length of 1, so the twin is at eight layers. It waits for the GPU, which SR2-NP-L8-2B holds.
 3. **The resonance monitor's hook** must be pushed to `semsimula-diag` before any route-3 run, since Colab clones that repository fresh each session.
 4. **The variable-step flow-retention arm**: the current solve, which keeps it comparable with the fixed-step trunk, or route 3, which makes it cheaper; to be decided before it launches.
+5. **The CPU tests**, queued in [file 7](07_The_CPU_Queue.md): first, which step lands closer to the layer's flow.

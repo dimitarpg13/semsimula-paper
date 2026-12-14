@@ -21,6 +21,7 @@
 | [04_The_Scheme_and_the_Gradient.md](04_The_Scheme_and_the_Gradient.md) | the step route 3 computes, its consistency, order and stability, how far it moves a trained model, the detached and live operator, the projection in the kick (Lemma 6), the gradients measured |
 | [05_Implementation.md](05_Implementation.md) | the series function, the model's switch and the four places it changes, the notebook settings and tag, the convergence check, the resonance monitor, determinism and checkpointing |
 | [06_Verification_and_Cost.md](06_Verification_and_Cost.md) | the checks on the trained model, the series against the eigendecomposition, an independent check on a random factor, the end-to-end change, the GPU timing, what is open |
+| [07_The_CPU_Queue.md](07_The_CPU_Queue.md) | the CPU tests waiting to run, in order: first, which step lands closer to the layer's flow, against a fine-step reference (calls SPL1–SPL3 proposed); two candidates |
 
 Figures: [`figures/route3_design/`](../../figures/route3_design/), made by [`figures/_make_route3_design_figs.py`](../../figures/_make_route3_design_figs.py), which also runs the independent check of file 6, §6.3.
 
