@@ -1,0 +1,11 @@
+[sarf_s0_lr0.003] step 250 train 1.5062 val 1.3667 475s
+[sarf_s0_lr0.003] step 500 train 1.3350 val 1.3365 1031s
+[sarf_s0_lr0.003] step 750 train 1.2343 val 1.1645 1570s
+[sarf_s0_lr0.003] step 1000 train 1.1360 val 1.1148 2103s
+[sarf_s0_lr0.003] step 1250 train 1.1212 val 1.1233 2614s
+[sarf_s0_lr0.003] step 1500 train 1.1064 val 1.1155 3117s
+[sarf_s0_lr0.003] step 1750 train 1.0891 val 1.0750 3622s
+[sarf_s0_lr0.003] step 2000 train 1.0674 val 1.0597 4123s
+[sarf_s0_lr0.003] step 2250 train 1.0559 val 1.0607 4615s
+[sarf_s0_lr0.003] step 2500 train 1.0529 val 1.0512 5087s
+[sarf_s0_lr0.003] step 2750 train 1.0459 val 1.0458 5450s

@@ -1,0 +1,17 @@
+[gpt_s2_lr0.003] step 250 train 1.2293 val 1.1259 26s
+[gpt_s2_lr0.003] step 500 train 1.0594 val 1.0415 53s
+[gpt_s2_lr0.003] step 750 train 1.0130 val 0.9807 79s
+[gpt_s2_lr0.003] step 1000 train 0.9790 val 0.9498 106s
+[gpt_s2_lr0.003] step 1250 train 0.9563 val 0.9535 133s
+[gpt_s2_lr0.003] step 1500 train 0.9420 val 0.9328 162s
+[gpt_s2_lr0.003] step 1750 train 0.9343 val 0.9454 192s
+[gpt_s2_lr0.003] step 2000 train 0.9314 val 0.9284 222s
+[gpt_s2_lr0.003] step 2250 train 0.9274 val 0.9266 251s
+[gpt_s2_lr0.003] step 2500 train 0.9247 val 0.9243 280s
+[gpt_s2_lr0.003] step 2750 train 0.9234 val 0.9226 311s
+[gpt_s2_lr0.003] step 3000 train 0.9234 val 0.9238 342s
+[gpt_s2_lr0.003] step 3250 train 0.9224 val 0.9225 374s
+[gpt_s2_lr0.003] step 3500 train 0.9227 val 0.9218 405s
+[gpt_s2_lr0.003] step 3750 train 0.9215 val 0.9224 436s
+[gpt_s2_lr0.003] step 4000 train 0.9221 val 0.9217 469s
+[gpt_s2_lr0.003] done: val loss 0.9227, deep top acc 1.0000

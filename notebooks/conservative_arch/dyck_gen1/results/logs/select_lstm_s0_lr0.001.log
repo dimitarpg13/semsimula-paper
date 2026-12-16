@@ -1,0 +1,5 @@
+[lstm_s0_lr0.001] step 250 train 1.3295 val 1.0634 12s
+[lstm_s0_lr0.001] step 500 train 1.0314 val 0.9988 23s
+[lstm_s0_lr0.001] step 750 train 0.9876 val 0.9759 34s
+[lstm_s0_lr0.001] step 1000 train 0.9731 val 0.9712 44s
+[lstm_s0_lr0.001] done: val loss 0.9705

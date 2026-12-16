@@ -1,0 +1,19 @@
+forward, detached vs live: max |difference of per-position loss| = 0.00e+00
+
+           region                                  true (FD)     gradient   |grad - true| / |true|
+leaky      s < t (earlier input, later loss)      3.9559e-02   3.9559e-02                6.380e-10
+leaky      s = t                                  5.8259e-01   5.8259e-01                4.901e-11
+leaky      s > t (later input, earlier loss)      5.1524e-02   5.1524e-02                4.955e-10
+
+detached   s < t (earlier input, later loss)      3.4196e-02   0.0000e+00                1.000e+00
+detached   s = t                                  5.8155e-01   5.7787e-01                3.082e-02
+detached   s > t (later input, earlier loss)      0.0000e+00   0.0000e+00                      nan
+
+live       s < t (earlier input, later loss)      3.4196e-02   3.4196e-02                7.242e-10
+live       s = t                                  5.8155e-01   5.8155e-01                4.519e-11
+live       s > t (later input, earlier loss)      0.0000e+00   0.0000e+00                      nan
+
+gpt        s < t (earlier input, later loss)      4.0662e+00   4.0662e+00                9.118e-09
+gpt        s = t                                  3.1887e+00   3.1887e+00                1.252e-08
+gpt        s > t (later input, earlier loss)      0.0000e+00   0.0000e+00                      nan
+

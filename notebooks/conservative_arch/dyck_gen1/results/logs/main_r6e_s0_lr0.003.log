@@ -1,0 +1,12 @@
+[r6e_s0_lr0.003] step 250 train 1.3673 val 1.1780 450s
+[r6e_s0_lr0.003] step 500 train 1.1378 val 1.1051 904s
+[r6e_s0_lr0.003] step 750 train 1.0757 val 1.0560 1348s
+[r6e_s0_lr0.003] step 1000 train 1.0538 val 1.0524 1792s
+[r6e_s0_lr0.003] step 1250 train 1.0363 val 1.0219 2228s
+[r6e_s0_lr0.003] step 1500 train 1.0316 val 1.0205 2674s
+[r6e_s0_lr0.003] step 1750 train 1.0162 val 1.0238 3118s
+[r6e_s0_lr0.003] step 2000 train 1.0087 val 1.0037 3564s
+[r6e_s0_lr0.003] step 2250 train 1.0064 val 1.0040 4004s
+[r6e_s0_lr0.003] step 2500 train 1.0008 val 0.9950 4441s
+[r6e_s0_lr0.003] step 2750 train 1.0034 val 1.0005 4846s
+[r6e_s0_lr0.003] step 3000 train 0.9911 val 0.9928 5165s

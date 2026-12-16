@@ -1,0 +1,53 @@
+C1 causality: max |logit change| at positions <= k after changing every token after k
+   (as built, and with random weights of ordinary size)
+  splm   built  train 0.00e+00  eval 0.00e+00  PASS
+  splm   random train 0.00e+00  eval 0.00e+00  PASS
+  sarf   built  train 0.00e+00  eval 0.00e+00  PASS
+  sarf   random train 0.00e+00  eval 0.00e+00  PASS
+  r6h1   built  train 0.00e+00  eval 0.00e+00  PASS
+  r6h1   random train 0.00e+00  eval 0.00e+00  PASS
+  r6e    built  train 0.00e+00  eval 0.00e+00  PASS
+  r6e    random train 0.00e+00  eval 0.00e+00  PASS
+  r6i    built  train 0.00e+00  eval 0.00e+00  PASS
+  r6i    random train 0.00e+00  eval 0.00e+00  PASS
+  sarfg  built  train 0.00e+00  eval 0.00e+00  PASS
+  sarfg  random train 0.00e+00  eval 0.00e+00  PASS
+  r6h1g  built  train 0.00e+00  eval 0.00e+00  PASS
+  r6h1g  random train 0.00e+00  eval 0.00e+00  PASS
+  gpt    built  train 0.00e+00  eval 0.00e+00  PASS
+  gpt    random train 0.00e+00  eval 0.00e+00  PASS
+  lstm   built  train 0.00e+00  eval 0.00e+00  PASS
+  lstm   random train 0.00e+00  eval 0.00e+00  PASS
+
+C2 counts only: |logit difference| at the last position of two prefixes with equal counts, equal last token
+   (random weights of ordinary size; the original SPLM must tie exactly for any weights)
+  splm   pairs 3  max diff 1.19e-07  min diff 4.47e-08  expected equal  PASS
+  sarf   pairs 3  max diff 7.20e-04  min diff 5.19e-04  expected different  PASS
+  r6h1   pairs 3  max diff 6.09e-02  min diff 2.10e-02  expected different  PASS
+  r6e    pairs 3  max diff 5.72e-03  min diff 3.07e-03  expected different  PASS
+  r6i    pairs 3  max diff 7.94e-03  min diff 2.27e-03  expected different  PASS
+  sarfg  pairs 3  max diff 7.20e-04  min diff 5.19e-04  expected different  PASS
+  r6h1g  pairs 3  max diff 6.09e-02  min diff 2.10e-02  expected different  PASS
+
+C4 the training path between positions: |d loss(last position) / d P[1]|
+  splm   0.00e+00  expected zero  PASS
+  sarf   0.00e+00  expected zero  PASS
+  r6h1   0.00e+00  expected zero  PASS
+  r6e    0.00e+00  expected zero  PASS
+  r6i    0.00e+00  expected zero  PASS
+  sarfg  8.73e-04  expected nonzero  PASS
+  r6h1g  1.61e-04  expected nonzero  PASS
+  gpt    1.41e-01  expected nonzero  PASS
+
+C3 parameter counts
+  splm    103,747
+  sarf    103,747
+  r6h1    103,559
+  r6e     103,556
+  r6i     103,568
+  sarfg   103,747
+  r6h1g   103,559
+  gpt     104,768
+  lstm    100,679
+
+ALL CHECKS PASS

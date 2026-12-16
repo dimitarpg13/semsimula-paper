@@ -1,0 +1,5 @@
+[r6i_s0_lr0.001] step 250 train 1.4517 val 1.1773 420s
+[r6i_s0_lr0.001] step 500 train 1.1493 val 1.1261 848s
+[r6i_s0_lr0.001] step 750 train 1.1054 val 1.1005 1280s
+[r6i_s0_lr0.001] step 1000 train 1.0850 val 1.0830 1708s
+[r6i_s0_lr0.001] done: val loss 1.0829

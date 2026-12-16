@@ -1,0 +1,36 @@
+01:51:14 stage 1: select
+01:52:05 select lstm_s0_lr0.0003 rc=0 51s
+01:52:52 select gpt_s0_lr0.001 rc=0 98s
+01:52:52 select gpt_s0_lr0.003 rc=0 98s
+01:52:53 select gpt_s0_lr0.0003 rc=0 99s
+01:52:57 select lstm_s0_lr0.001 rc=0 52s
+01:53:46 select lstm_s0_lr0.003 rc=0 55s
+02:15:16 select splm_s0_lr0.0003 rc=0 1344s
+02:16:24 select splm_s0_lr0.001 rc=0 1412s
+02:16:47 select splm_s0_lr0.003 rc=0 1430s
+02:17:15 select sarf_s0_lr0.0003 rc=0 1409s
+02:41:31 select sarf_s0_lr0.001 rc=0 1575s
+02:41:36 select r6h1_s0_lr0.001 rc=0 1461s
+02:41:40 select r6h1_s0_lr0.0003 rc=0 1492s
+02:44:45 select sarf_s0_lr0.003 rc=0 1701s
+03:10:25 select r6h1_s0_lr0.003 rc=0 1734s
+03:10:31 select r6e_s0_lr0.001 rc=0 1731s
+03:10:56 select r6e_s0_lr0.0003 rc=0 1760s
+03:14:06 select r6e_s0_lr0.003 rc=0 1761s
+03:37:53 select r6i_s0_lr0.0003 rc=0 1649s
+03:39:21 select r6i_s0_lr0.001 rc=0 1730s
+03:41:10 select r6i_s0_lr0.003 rc=0 1814s
+03:44:19 select sarfg_s0_lr0.0003 rc=0 1813s
+04:08:09 select sarfg_s0_lr0.001 rc=0 1816s
+04:11:21 select r6h1g_s0_lr0.0003 rc=0 1812s
+04:13:56 select r6h1g_s0_lr0.001 rc=0 1777s
+04:14:17 select sarfg_s0_lr0.003 rc=0 2096s
+04:26:18 select r6h1g_s0_lr0.003 rc=0 1089s
+04:26:18 chosen learning rates: {'splm': 0.003, 'sarf': 0.003, 'r6h1': 0.003, 'r6e': 0.003, 'r6i': 0.003, 'sarfg': 0.003, 'r6h1g': 0.003, 'gpt': 0.003, 'lstm': 0.003}
+04:26:18 stage 2: main
+04:30:13 main lstm_s0_lr0.003 rc=0 235s
+04:34:18 main gpt_s2_lr0.003 rc=0 480s
+04:34:18 main gpt_s1_lr0.003 rc=0 481s
+04:34:21 main gpt_s0_lr0.003 rc=0 483s
+04:34:41 main lstm_s1_lr0.003 rc=0 267s
+04:39:01 main lstm_s2_lr0.003 rc=0 283s
