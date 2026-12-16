@@ -1,0 +1,41 @@
+FLOW-C, the per-layer flow: owt  ...e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_lr0p0012_noattn  (L = 8, dt = 1)
+   12 x 4 x 512 tokens (Cell 6b-7's batches); policy hold; T = 8
+CHECK  N=8: as trained vs Cell 6b-7 _fom_stack, max |d logit| 0.0e+00
+CHECK  N=9: as trained vs Cell 6b-7 _fom_stack, max |d logit| 0.0e+00
+CHECK  N=8: per-layer flow vs the trained model, max |d logit| 0.0e+00
+CHECK  N=32 per-layer flow: fresh quadratic / xi = (8, 8) (one per trained layer: 8)
+CHECK  N=32 per-layer flow vs the model's substeps_per_layer = 4: max rel |d logit| 0.0e+00
+CHECK  layer 0: replay with the normal clamp vs captured output, max |d| 0.0e+00
+CHECK  layer 1: replay with the normal clamp vs captured output, max |d| 0.0e+00
+CHECK  layer 2: replay with the normal clamp vs captured output, max |d| 0.0e+00
+CHECK  layer 3: replay with the normal clamp vs captured output, max |d| 0.0e+00
+CHECK  layer 4: replay with the normal clamp vs captured output, max |d| 0.0e+00
+CHECK  layer 5: replay with the normal clamp vs captured output, max |d| 0.0e+00
+CHECK  layer 6: replay with the normal clamp vs captured output, max |d| 0.0e+00
+CHECK  layer 7: replay with the normal clamp vs captured output, max |d| 0.0e+00
+   depth knob: velocity re-encoded after layer 0 (reencode=1)
+CHECK  depth knob N=7 (layer 0, then one step per layer) vs the trained model, max |d logit| 0.0e+00
+   plan N=4: (0,1,-) (1,1.75,1.38) (3,1.75,3.12) (5,1.75,4.88) (7,1.75,6.62)   (layer, dt / trained dt, depth position)
+   plan N=14: (0,1,-) (1,0.5,1) (1,0.5,1.25) (2,0.5,1.75) (2,0.5,2.25) (3,0.5,2.75) (3,0.5,3.25) (4,0.5,3.75) (4,0.5,4.25) (5,0.5,4.75) (5,0.5,5.25) (6,0.5,5.75) (6,0.5,6.25) (7,0.5,6.75) (7,0.5,7)   (layer, dt / trained dt, depth position)
+CHECK  depth code: position 3.0 = code 3 bit for bit: True; position 3.25 vs 0.75 code 3 + 0.25 code 4, max |d| 0.0e+00
+CHECK  depth knob N=10, layer checkpointing on vs off: loss 4.740314 vs 4.740314; max rel |d grad| 0.0e+00 over 18 tensors (depth code grad norm 1.246e+00)
+CHECK  Cell 6 two-walk loss (train mode, 2 x 64 tokens): fine N=21 LM 4.7481, KE 0.3967; coarse at N=21: KL 0.0e+00; coarse N=4: LM 4.7416, KL 0.0187; gradients finite: True
+CHECK  Cell 6 KL ramp (1,000 steps from 22,500): weight at steps 22,500 / 22,501 / 23,000 / 23,500 / 30,000 = 0 / 0.001 / 0.5 / 1 / 1; ramp off: 1; coarse loss applies the weight given: True
+-> checks PASS
+
+KICK SHARE at the trained N = 8 (first batch, 4 x 512 tokens): |h(no kick) - h| / |h - h_in|
+   layer 0: position median 0.141 (p90 0.174); velocity median 0.521
+   layer 1: position median 0.136 (p90 0.173); velocity median 0.239
+   layer 2: position median 0.046 (p90 0.078); velocity median 0.096
+   layer 3: position median 0.134 (p90 0.156); velocity median 0.236
+   layer 4: position median 0.133 (p90 0.154); velocity median 0.244
+   layer 5: position median 0.130 (p90 0.160); velocity median 0.218
+   layer 6: position median 0.174 (p90 0.251); velocity median 0.257
+   layer 7: position median 0.204 (p90 0.288); velocity median 0.324
+
+GATE 3: PPL at N steps of dt = T/N, then the penalty ln(PPL_N / PPL_8) in nats
+
+GATE 3, DEPTH KNOB: layer 0 as trained, then N steps of 7 dt / N over layers 1..7, the depth code at each step's midpoint; penalty ln(PPL_N / PPL_7) in nats; KE = sum over the steps after layer 0 of mean_tokens |dh|^2 / (d tau), tau in layer units
+   depth knob      PPL N=6:49.24  N=7:49.64  N=8:48.98  N=9:48.89  N=12:48.85
+                   pen N=6:-0.008  N=8:-0.014  N=9:-0.015  N=12:-0.016
+                    KE N=6:0.4471  N=7:0.4246  N=8:0.4649  N=9:0.4706  N=12:0.4624

@@ -1,0 +1,50 @@
+The v0-class test: semsimula_fock_cfc_baoab_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_nophi_xilive_sr2_st130000_L8probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_lr0p0012_noattn
+model fock_cfc_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_nophi_xilive_sr2_st130000_L8probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_lr0p0012_noattn_best.pt (built tag xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_nophi_xilive_sr2_st130000_L8probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_lr0p0012_noattn)
+16 validation windows x 512 (openwebtext_val_2M.npy, a quarter spacing in); copy test 16 sequences per n; 1833 s
+
+checks:
+  window 512 (the content term everywhere) against the model: max |d logit| 0.00e+00
+  twin (W = 0): channels against the streamed recursion N = a N + h, Z = a Z + 1, over 8 layer steps: max relative difference 4.92e-07
+  window 64: positions 0-63 against the model: max |d logit| 0.00e+00
+  channels reading their own position only, token 100 changed: max |d logit| at the other positions 0.00e+00 (at position 100: 3.75e+01)
+
+loss as trained, by band (nats): 1-63 3.974  64-127 3.531  128-255 3.519  256-511 3.569
+
+1. The window curve: change of the per-token loss (nats) and KL from the model as trained, mean over windows (se)
+   W = window of the content term; W = 0 is the v0 twin (every channel the exact moving average)
+
+   loss change:
+      W                     1-63                   64-127                  128-255                  256-511
+      0       +3.8817 (0.2285)       +4.3330 (0.2187)       +4.4335 (0.2163)       +4.3295 (0.0935)
+      4       +0.5269 (0.0632)       +0.6626 (0.0848)       +0.7040 (0.0751)       +0.6553 (0.0557)
+     16       +0.1902 (0.0277)       +0.3940 (0.0617)       +0.4322 (0.0432)       +0.4207 (0.0389)
+     64       +0.0000 (0.0000)       +0.0406 (0.0140)       +0.1181 (0.0237)       +0.1737 (0.0209)
+    128       +0.0000 (0.0000)       +0.0000 (0.0000)       +0.0398 (0.0132)       +0.0983 (0.0156)
+    256       +0.0000 (0.0000)       +0.0000 (0.0000)       +0.0000 (0.0000)       +0.0368 (0.0116)
+
+   KL from the model:
+      W                     1-63                   64-127                  128-255                  256-511
+      0       +3.6918 (0.2079)       +3.9305 (0.2261)       +4.0908 (0.2269)       +3.9837 (0.0829)
+      4       +0.4718 (0.0522)       +0.5524 (0.0727)       +0.6268 (0.0674)       +0.5612 (0.0467)
+     16       +0.1714 (0.0187)       +0.3252 (0.0418)       +0.3854 (0.0308)       +0.3702 (0.0352)
+     64       +0.0000 (0.0000)       +0.0526 (0.0102)       +0.1197 (0.0156)       +0.1461 (0.0132)
+    128       +0.0000 (0.0000)       +0.0000 (0.0000)       +0.0419 (0.0088)       +0.0773 (0.0098)
+    256       +0.0000 (0.0000)       +0.0000 (0.0000)       +0.0000 (0.0000)       +0.0281 (0.0077)
+
+   share of the twin's loss change a window recovers, 1 - d(W) / d(0):
+      W                     1-63                   64-127                  128-255                  256-511
+      4                   0.864                   0.847                   0.841                   0.849
+     16                   0.951                   0.909                   0.903                   0.903
+     64                   1.000                   0.991                   0.973                   0.960
+    128                   1.000                   1.000                   0.991                   0.977
+    256                   1.000                   1.000                   1.000                   0.992
+
+2. The copy test: loss (nats) on the second copy of n random tokens, mean over sequences (se);
+   the first copy, unpredictable, for reference
+
+      n                model                W0               W16               W64              W256              gpt2
+     32       3.237 (0.216)   11.460 (0.090)   11.846 (0.087)    3.303 (0.197)    3.088 (0.198)    2.101 (0.120)
+     64       3.011 (0.071)   11.292 (0.047)   11.847 (0.050)    3.635 (0.101)    2.955 (0.067)    2.158 (0.098)
+    128       2.554 (0.053)   11.270 (0.031)   11.813 (0.031)   11.846 (0.040)    2.579 (0.056)    2.737 (0.088)
+    192       2.638 (0.064)   11.273 (0.034)   11.840 (0.027)   11.846 (0.026)    2.613 (0.066)    3.318 (0.115)
+   first copy, n = 192: model 12.18  W0 11.41  W16 11.94  W64 12.01  W256 12.17  gpt2 12.09

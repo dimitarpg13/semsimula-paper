@@ -14,6 +14,10 @@
   kt_velocity.png        part 7 and The_Velocity_Across_a_Change_of_Step.md: the walk as the model runs it against the
                          walk with the velocity rebuilt after layer 0, step 22,500: the penalty against the trained walk,
                          and the end-state distance from the 56-step walk.
+  kt_kb_interpolation.png part 9: arm KB against the plain arm: the divergence from the 14-step walk with Corollary 3a's
+                         line, and the perplexity at every count.
+  kt_kbke.png            part 10: arm KB-KE against arm KB: the kinetic energy split, the divergence from each arm's
+                         14-step walk, and the perplexity at every count.
 
 The measured figures read depth_knob_theory_check.py's JSON outputs from
 notebooks/conservative_arch/scaleup/results/<SR2-NP-L8-LN0 tag>/depth_knob/ and are skipped when those are absent.
@@ -464,6 +468,78 @@ def fig_kb(plain):
     plt.close(fig)
 
 
+# ------------------------------------------------------------------ part 10: the check on arm KB-KE
+KE_RES = (HERE.parents[1] / "notebooks/conservative_arch/scaleup/results"
+          / ("cfc_baoab_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_nophi_xilive_sr2_ln0_ro"
+             "_kb14c4-5w0p3b1r1000ke0p025vr_L8probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc"
+             "_lowrank_lr0p0012_noattn") / "depth_knob")
+
+
+def fig_kbke(plain):
+    """Arm KB-KE against arm KB, both at step 31,000: the kinetic energy split into the endpoint term and the excess,
+    the divergence from each arm's own 14-step walk, and the perplexity at every count read (band included)."""
+    kbp = KB_RES / "depth_knob_theory_sr2-np-l8-ln0-kb-vr-best-reenc.json"
+    kep = KE_RES / "depth_knob_theory_sr2-np-l8-ln0-kb-ke-best-reenc.json"
+    if not (kbp.exists() and kep.exists()):
+        print("kt_kbke.png skipped: no arm KB or arm KB-KE reading")
+        return
+    kb, ke = json.loads(kbp.read_text()), json.loads(kep.read_text())
+
+    def band(res, stem):
+        p = res / f"refinement_flow_confirmation_sr2-np-l8-ln0-{stem}-best-knob-band.json"
+        return json.loads(p.read_text())["knob"]["loss"] if p.exists() else {}
+
+    arms = ((kb, "arm KB", C2, band(KB_RES, "kb-vr")), (ke, "arm KB-KE", C3, band(KE_RES, "kb-ke")))
+    fig, (a1, a2, a3) = plt.subplots(1, 3, figsize=(15.5, 4.5))
+    for d, lab, col, _ in arms:
+        ns = sorted(int(n) for n in d["walks"])
+        exc = [mean(d["walks"][str(n)]["EXC"]) for n in ns]
+        end = [mean(d["walks"][str(n)]["END"]) for n in ns]
+        a1.plot(ns, exc, "-", color=col, lw=2, marker="o", ms=6, label=f"{lab}, excess")
+        a1.plot(ns, end, "--", color=col, lw=2, marker="o", ms=6, mfc="white", mew=1.5, label=f"{lab}, endpoint term")
+    a1.set_ylim(0, 0.46)
+    style(a1)
+    count_axis(a1)
+    a1.set_ylabel("kinetic energy per token and coordinate", color=INK)
+    a1.set_title("The kinetic energy, split", loc="left", color=INK)
+    a1.legend(frameon=False, fontsize=8.5, loc="lower left", ncol=2)
+    for d, lab, col, _ in arms:
+        ns = [n for n in d["meta"]["counts"] if n != 14 and f"{n}|14" in d["pairs"]]
+        kl = [mean(d["pairs"][f"{n}|14"]["kl"]) for n in ns]
+        a2.plot(ns, kl, "-", color=col, lw=2, label=lab)
+        for n, v in zip(ns, kl):
+            a2.plot([n], [v], "o", ms=7, color=col, mec=col, mew=1.5, mfc=col if n in KB_TRAINED else "white")
+    a2.set_yscale("log")
+    a2.set_ylim(3e-4, 0.05)
+    style(a2)
+    count_axis(a2)
+    a2.set_ylabel("divergence from the arm's 14-step walk, nats", color=INK)
+    a2.set_title("Divergence from the fine walk", loc="left", color=INK)
+    a2.legend(frameon=False, fontsize=9, loc="upper right")
+    ref = mean(plain["walks"]["7"]["ce"])
+    for d, lab, col, bd in arms:
+        pts = {int(n): mean(w["ce"]) for n, w in d["walks"].items()}
+        pts.update({int(n): v for n, v in bd.items()})
+        ns = sorted(pts)
+        a3.plot(ns, [np.exp(pts[n]) for n in ns], "-", color=col, lw=2, label=lab)
+        for n in ns:
+            a3.plot([n], [np.exp(pts[n])], "o", ms=7, color=col, mec=col, mew=1.5,
+                    mfc=col if n in KB_TRAINED else "white")
+    a3.axhline(np.exp(ref), color=MUTED, lw=1, ls=":")
+    a3.text(56, np.exp(ref) - 0.06, "SR2-NP-L8-LN0, trained walk", fontsize=9, color=MUTED, ha="right", va="top")
+    a3.set_ylim(np.exp(ref) - 0.35, 50.0)
+    style(a3)
+    count_axis(a3)
+    a3.set_ylabel("perplexity, 12 batches", color=INK)
+    a3.set_title("Perplexity at each step count", loc="left", color=INK)
+    a3.legend(frameon=False, fontsize=9, loc="upper right")
+    fig.text(0.01, 0.01, "Filled = a count the objective trains (4, 5, 14), open = never trained (right two panels); "
+             "left panel: solid = excess, dashed = endpoint term. Both arms at step 31,000.", fontsize=8.5, color=MUTED)
+    fig.tight_layout(rect=(0, 0.04, 1, 1))
+    fig.savefig(OUT / "kt_kbke.png", dpi=150)
+    plt.close(fig)
+
+
 if __name__ == "__main__":
     fig_walk()
     fig_stylised()
@@ -478,6 +554,7 @@ if __name__ == "__main__":
         if asis is not None and "fits" in asis:
             fig_velocity(data, asis)
         fig_kb(data["best-reenc"])
+        fig_kbke(data["best-reenc"])
     else:
         print("measured figures skipped: missing", [s for s, v in data.items() if v is None or "fits" not in v])
     print("wrote", sorted(p.name for p in OUT.glob("*.png")))

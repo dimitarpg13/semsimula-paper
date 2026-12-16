@@ -1,6 +1,6 @@
 # The Theory of the Depth Knob
 
-**Status (2026-12-13).** Nine parts written. Part 7's check has run on SR2-NP-L8-LN0, the plain arm, at its step-22,500 checkpoint (the knob's branch point) and its best checkpoint, with the velocity rebuilt after layer 0, and once at step 22,500 on the walk as the model runs it. Building the check found a fault in the model's walk: the velocity is not re-encoded where the step length changes ([The_Velocity_Across_a_Change_of_Step.md](../The_Velocity_Across_a_Change_of_Step.md)). The theory assumes the rebuilt velocity (part 1, §1.2, property 4). Arm KB trained on the faulty walk and was stopped at about step 27,000. The fix is applied, and arm KB was relaunched on the corrected walk ([The_Depth_Knob_Screen.md](../The_Depth_Knob_Screen.md), §5.3 to §5.5 and §6). Part 9 runs the same check on the relaunched arm's best checkpoint.
+**Status (2026-12-14).** Ten parts written. Part 7's check has run on SR2-NP-L8-LN0, the plain arm, at its step-22,500 checkpoint (the knob's branch point) and its best checkpoint, with the velocity rebuilt after layer 0, and once at step 22,500 on the walk as the model runs it. Building the check found a fault in the model's walk: the velocity is not re-encoded where the step length changes ([The_Velocity_Across_a_Change_of_Step.md](../The_Velocity_Across_a_Change_of_Step.md)). The theory assumes the rebuilt velocity (part 1, §1.2, property 4). Arm KB trained on the faulty walk and was stopped at about step 27,000. The fix is applied, and arm KB was relaunched on the corrected walk ([The_Depth_Knob_Screen.md](../The_Depth_Knob_Screen.md), §5.3 to §5.5 and §6). Part 9 runs the same check on the relaunched arm's best checkpoint, and part 10 on arm KB-KE's, the relaunch with the fine walk's kinetic energy penalised.
 
 **The question.** The depth-knob screen trains SR2-NP-L8-LN0 so that its step count over a fixed depth becomes a knob: fewer steps should cost a little perplexity and more steps give a little back. Can it be proved that training for a higher perplexity at lower step counts and a lower one at higher counts is optimal, or efficient, in some sense? What follows from the objective alone, and what does not?
 
@@ -18,6 +18,7 @@
 - **The walks discretise one system only with the velocity rebuilt.** As the model runs them, the walk's first step reads the velocity times $N / 7$, and the walks do not converge. With the velocity rebuilt they converge, at an order of about 1 or a little below, and on the plain arm the 14-step walk is 0.029 nats from the trained one instead of 0.350 ([The_Velocity_Across_a_Change_of_Step.md](../The_Velocity_Across_a_Change_of_Step.md)).
 - **Measured on the plain arm** ([part 7](07_The_Check_on_the_Plain_Arm.md)). Every identity holds to float precision. With the velocity rebuilt, the trained count is the best and the loss rises slowly on both sides, 0.029 nats at 14 steps and 0.055 at 56 at the branch point; Corollary 5a's parabola at second order matches every count within 35 per cent. Against the trained walk the gap is the divergence; against the untrained 14-step walk the walks on the trained count's side have negative calibration terms, yet the best blend of two walks gains at most 0.0013 nats. The walks converge at an order of about 1 that falls to 0.5 to 0.7 at the fine end, for a reason not identified. The endpoint term is about half the kinetic energy at every count.
 - **Measured on the trained arm** ([part 9](09_The_Check_on_Arm_KB.md)). The identities hold again. Against the fine walk every gap is its divergence, and training cut the divergences 12 to 21 times at the counts it draws. Corollary 3a's interpolation fails: at 7 steps, between the coarse counts and the fine one, the divergence is 0.019 nats, eight times the prediction and above the divergence at either coarse count. The hole is narrow, at step lengths near one layer; a count the knob is to serve has to be drawn in training.
+- **Measured on the arm with the kinetic penalty** ([part 10](10_The_Check_on_Arm_KB-KE.md)). Part 5's mechanism holds: the penalty cut the fine walk's excess by 43%, the coarse walks came closer to the fine one (divergence 15 to 21% lower, most at 7 steps, where Proposition 8 applies exactly), and the walks converge at a higher order in the count. Part 5's warning holds too: the endpoint term fell by a quarter, and the fine walk lost 0.0034 nats, so every count but 7 is worse than arm KB's. The penalty does not sharpen the knob; penalising the excess alone is untested.
 
 ## Contents
 
@@ -32,8 +33,9 @@
 | [7. The check on the plain arm](07_The_Check_on_the_Plain_Arm.md) | the method; the identity checks; the walks across counts against Corollary 5a; the measured decomposition, loss along the line, calibration, orders and kinetic split; the walk as the model runs it; where the screen's calls stand at the branch point |
 | [8. References](08_References.md) | the works cited, with where each is used |
 | [9. The check on arm KB](09_The_Check_on_Arm_KB.md) | the check of part 7 on the trained relaunch; the gap against the fine walk is the divergence; Corollary 3a fails at 7 steps; where the hole sits; what it means for the theory |
+| [10. The check on arm KB-KE](10_The_Check_on_Arm_KB-KE.md) | the check of part 7 on the relaunch with the kinetic penalty, paired with arm KB on the same batches; what the penalty cut, the endpoint term and the excess; the coarse walks closer to the fine one; the fine walk worse; what it means for part 5 |
 
-**Reading order.** Part 1 first, for the notation. Parts 2 and 3 answer the ordering question for two walks; part 4 extends it to all counts; part 5 is about arm KB-KE; part 6 collects the answer. Parts 7 and 9 hold the numbers, before and after training on the walk.
+**Reading order.** Part 1 first, for the notation. Parts 2 and 3 answer the ordering question for two walks; part 4 extends it to all counts; part 5 is about arm KB-KE; part 6 collects the answer. Parts 7, 9 and 10 hold the numbers, before and after training on the walk, without and with the kinetic penalty.
 
 ## The results at a glance
 
@@ -61,7 +63,8 @@ All in `figures/depth_knob_theory/`, made by `figures/_make_depth_knob_theory_fi
 - `kt_stylised.png`, the quadratic and free-error models (part 4);
 - `kt_decomposition.png`, `kt_line.png`, `kt_calibration.png`, `kt_order.png` and `kt_kinetic.png`, the measured terms (part 7);
 - `kt_velocity.png`, the walk as the model runs it against the walk with the velocity rebuilt (part 7);
-- `kt_kb_interpolation.png`, the trained arm against the plain arm, with Corollary 3a's line (part 9).
+- `kt_kb_interpolation.png`, the trained arm against the plain arm, with Corollary 3a's line (part 9);
+- `kt_kbke.png`, arm KB-KE against arm KB: the kinetic split, the divergence from the fine walk and the perplexity by count (part 10).
 
 ## Code and data
 

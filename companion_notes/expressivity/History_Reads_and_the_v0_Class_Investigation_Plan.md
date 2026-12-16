@@ -1,6 +1,6 @@
 # Does Reading the Whole History Take a Model Out of the v0 Class? An Investigation Plan
 
-**Status 2026-12-01: plan only, nothing run. This question gates the next book release (decided 2026-12-01).** It came out of the book audit of 2026-12-01 (finding E18).
+**Status 2026-12-01: plan only, nothing run. This question gates the next book release (decided 2026-12-01).** **2026-12-15:** M1 for SR2-NP-L8, the one mechanism it has, is set up as a direct test of the class question, with a copy test: [The_v0_Class_Test.md](The_v0_Class_Test.md), run on SR2-NP-L8 and SR2-NP-L8-2B with calls V1 to V6 scored: neither trained model is a v0 simulator in effect; the read they need reaches beyond 256 of their 512 positions, and they copy by content over every distance tested. It came out of the book audit of 2026-12-01 (finding E18).
 
 ## Contents
 
