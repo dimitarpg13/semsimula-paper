@@ -12,8 +12,9 @@
 - [4. When writing for oneself is enough, and when it is not](#4-when-writing-for-oneself-is-enough-and-when-it-is-not)
 - [5. Measured on one string](#5-measured-on-one-string)
 - [6. The same cut in Gen 3, and what removing it did](#6-the-same-cut-in-gen-3-and-what-removing-it-did)
-- [7. Open questions](#7-open-questions)
-- [8. Files](#8-files)
+- [7. Would a transformer starve the same way?](#7-would-a-transformer-starve-the-same-way)
+- [8. Open questions](#8-open-questions)
+- [9. Files](#9-files)
 
 ## 1. The short answer
 
@@ -42,7 +43,7 @@ The people get good at reading boards. The notes are written for the writer. If 
 
 Positions are $t = 0, \dots, T - 1$; the integration steps are $k = 0, \dots, L - 1$ ($L = 8$ here). Position $t$ has a state $h_{t}^{(k)}$ and a velocity $v_{t}^{(k)}$ in $\mathbb{R}^{d}$. They start from the input embedding $e_{t}$ (token plus position) and zero velocity.
 
-In SARF the context of position $t$ at step $k$ is the causal mean of the current states:
+In the SARF-faithful SPLM (book §15) the context of position $t$ at step $k$ is the causal mean of the current states. SARF itself names the attractive and repulsive force between structures that the PARF force induces, not a model; this model is named for recomputing its context along the trajectory, as that force's reinforcement field evolves. Its context is
 
 $$
 \xi_{t}^{(k)} = \sum_{s \le t} w_{ts} h_{s}^{(k)}, \qquad w_{ts} = \frac{1}{t + 1}.
@@ -66,8 +67,8 @@ The context is the **only** path between positions: the potential, the mass and 
 
 | class | context | when |
 | --- | --- | --- |
-| SPLM (original) | causal mean of the input embeddings | once, before the first step |
-| SARF | causal mean of the current states | at every step |
+| SPLM (original; the book's fixed-context form) | causal mean of the input embeddings | once, before the first step |
+| SARF-faithful SPLM | causal mean of the current states | at every step |
 | R6.h.1 | four exponential moving averages of the current states | at every step |
 | R6.e | four Legendre (LegT) coefficients of the current states | at every step |
 | R6.i | four diagonal state-space (S4D) modes of the current states | at every step |
@@ -84,7 +85,7 @@ $$
 
 The first term is the intended force. The second is a push on position $s$ from every *later* position $t$ whose context contains $h_{s}$. The forward pass then looks into the future. This leak was found on 2026-04-30; its mechanism and the size of its effect are in [../Causal_Leak_in_SPLM_Integrate_Bug_and_Fix.md](../Causal_Leak_in_SPLM_Integrate_Bug_and_Fix.md).
 
-The fix builds the context from `h.detach()`. In SARF ([`sarf_variant/model_sarf.py`](../../notebooks/conservative_arch/sarf_variant/model_sarf.py), lines 152 to 164; `causal_force` is `True` by default):
+The fix builds the context from `h.detach()`. In the SARF-faithful SPLM ([`sarf_variant/model_sarf.py`](../../notebooks/conservative_arch/sarf_variant/model_sarf.py), lines 152 to 164; `causal_force` is `True` by default):
 
 ```python
 for _ in range(cfg.L):
@@ -251,7 +252,7 @@ Blue: reached in both cases. Red: reached only with a live context; as built, th
 
 ### 3.3 The shared parameters write anyway, by accident
 
-In SARF the potential that reads the context at $t$ is the same potential that moves $h_{s}$ at $s$, and $h_{s}$ is what $s$ writes. So an update along $g_{\text{det}}$ does change what earlier positions write. But that change is a side effect:
+In the SARF-faithful SPLM the potential that reads the context at $t$ is the same potential that moves $h_{s}$ at $s$, and $h_{s}$ is what $s$ writes. So an update along $g_{\text{det}}$ does change what earlier positions write. But that change is a side effect:
 
 - $g_{\text{det}}$ was computed for each position with its contexts frozen;
 - it takes no account of whether the change helps or hurts later readers;
@@ -263,7 +264,7 @@ $g_{\text{det}}$ is, at each update, the gradient of $\sum_{t} F_{t}$ with the c
 
 **Enough** when what an earlier position needs for its own next token is also what later positions need from it. In text much of it plausibly is: the topic, the recent words and the register help the next word at every position. This may be why the Gen 1 models train well on text as built. That is a reading, not a measurement (§7).
 
-**Not enough** when a later position needs something that no earlier position needs for its own prediction. Dyck-2 is such a case. §2.5 of the Dyck note shows that SARF's uniform mean can hold the whole stack if each bracket writes a signed feature tagged by depth:
+**Not enough** when a later position needs something that no earlier position needs for its own prediction. Dyck-2 is such a case. §2.5 of the Dyck note shows that the SARF-faithful SPLM's uniform mean can hold the whole stack if each bracket writes a signed feature tagged by depth:
 
 - an opening bracket of type $j$ to depth $d$ writes $+u_{j,d}$;
 - the closing bracket of the pair writes $-u_{j,d}$, so the closed pair cancels in the mean.
@@ -295,7 +296,7 @@ Both are taken along a fixed random unit direction $u_{s}$ for each input. Setup
 
 - **Data:** one Dyck-2 string of the test split, its first 24 positions.
 - **Precision and differences:** float64; the finite-difference step is $10^{-4}$.
-- **Weights:** random, every matrix drawn with variance one over its input width. The same weights are used for three versions of the SARF step: with the leak, as built, and with a live context. The matched transformer is included for comparison.
+- **Weights:** random, every matrix drawn with variance one over its input width. The same weights are used for three versions of the SARF-faithful SPLM's step: with the leak, as built, and with a live context. The matched transformer is included for comparison.
 
 The magnitudes are those of random weights and say nothing about a trained model. The zeros are structural: they hold for every value of the weights.
 
@@ -305,21 +306,21 @@ The magnitudes are those of random weights and say nothing about a trained model
 
 ![The loss at the last position: its true dependence on each input, and the gradient training sees](../figures/expressivity/detached_context_last_position.png)
 
-**Figure 2.** The last row of Figure 1 (the loss at position 23) for the as-built SARF, on a log scale. The loss depends on all 23 earlier inputs (blue). The as-built gradient is exactly zero for each of them (red, on the "exactly 0" line). The live-context gradient lies on the true dependence (green rings).
+**Figure 2.** The last row of Figure 1 (the loss at position 23) for the as-built SARF-faithful SPLM, on a log scale. The loss depends on all 23 earlier inputs (blue). The as-built gradient is exactly zero for each of them (red, on the "exactly 0" line). The live-context gradient lies on the true dependence (green rings).
 
 Each entry below is the root of the sum of squares of the map's entries in one region, from [`results/gradient_paths_output.txt`](../../notebooks/conservative_arch/dyck_gen1/results/gradient_paths_output.txt):
 
 | implementation | region | true dependence | training gradient | relative error of the gradient |
 | --- | --- | ---: | ---: | ---: |
-| SARF, leak | earlier input, later loss | 0.0396 | 0.0396 | 6e-10 |
-| SARF, leak | same position | 0.583 | 0.583 | 5e-11 |
-| SARF, leak | later input, earlier loss | 0.0515 | 0.0515 | 5e-10 |
-| SARF, as built | earlier input, later loss | 0.0342 | **0** | **1 (all of it missing)** |
-| SARF, as built | same position | 0.582 | 0.578 | 0.031 |
-| SARF, as built | later input, earlier loss | 0 | 0 | none |
-| SARF, live context | earlier input, later loss | 0.0342 | 0.0342 | 7e-10 |
-| SARF, live context | same position | 0.582 | 0.582 | 5e-11 |
-| SARF, live context | later input, earlier loss | 0 | 0 | none |
+| SARF-faithful SPLM, leak | earlier input, later loss | 0.0396 | 0.0396 | 6e-10 |
+| SARF-faithful SPLM, leak | same position | 0.583 | 0.583 | 5e-11 |
+| SARF-faithful SPLM, leak | later input, earlier loss | 0.0515 | 0.0515 | 5e-10 |
+| SARF-faithful SPLM, as built | earlier input, later loss | 0.0342 | **0** | **1 (all of it missing)** |
+| SARF-faithful SPLM, as built | same position | 0.582 | 0.578 | 0.031 |
+| SARF-faithful SPLM, as built | later input, earlier loss | 0 | 0 | none |
+| SARF-faithful SPLM, live context | earlier input, later loss | 0.0342 | 0.0342 | 7e-10 |
+| SARF-faithful SPLM, live context | same position | 0.582 | 0.582 | 5e-11 |
+| SARF-faithful SPLM, live context | later input, earlier loss | 0 | 0 | none |
 | transformer | earlier input, later loss | 4.07 | 4.07 | 9e-9 |
 | transformer | same position | 3.19 | 3.19 | 1e-8 |
 | transformer | later input, earlier loss | 0 | 0 | none |
@@ -349,13 +350,43 @@ Gen 3 inherited the detach for two channels: its multi-channel context and the s
 
 The decomposition into the context alone (probe P2.4) was not run, so the share of those gains due to the context is not measured. The Gen 1 classes never received the switch. Every leak-fixed Gen 1 model was trained with a detached context, and the Dyck test's two trained-context arms are the first Gen 1 models trained without the cut.
 
-## 7. Open questions
+## 7. Would a transformer starve the same way?
 
-- **What the cut costs on a task.** Calls DY10 and DY11 of the Dyck test: does restoring the gradient lift R6.h.1 by at least 0.10 in top accuracy, and does SARF with a trained context reach 0.90? (Running.)
+**A standard causal transformer has no such cut.** The loss at a position reaches every earlier position through the keys and values it attends to, at every layer. Figure 1 (fourth column) and check C4 (0.14) show it.
+
+**The same cut is one line away.** Compute the keys and values from detached states and keep the query live. In the matched transformer's attention ([`matched_baseline_model.py`](../../notebooks/conservative_arch/matched_baseline_model.py)), that would read:
+
+```python
+q, _, _ = self.qkv(x).split(D, dim=-1)            # the query: live
+_, k, v = self.qkv(x.detach()).split(D, dim=-1)   # keys and values: from detached states
+```
+
+The forward pass is unchanged. Training keeps the reading: the query, and also the key and value projections, since only the states are detached, not the weights. It loses the writing: what earlier states hold.
+
+**The cut is used in practice:**
+
+- Transformer-XL (Dai et al. 2019) caches the previous segment's states and attends to them under a stop-gradient. That is the same cut, between segments instead of within one.
+- Truncated backpropagation through time makes the same cut in a recurrent network.
+- The Recurrent Memory Transformer (Bulatov et al. 2022) keeps the gradient through its memory between segments.
+
+**It should cost a transformer less, because its reader chooses where to look.** Under the cut the query, key and value projections still train. So a cut transformer can still pick out, among the earlier states, whatever those positions hold for their own reasons, and expose it through learned projections. The SARF-faithful SPLM's reader averages with fixed weights, so it can use only what the writers prepared.
+
+The cost should therefore grow with how much later positions need something that no earlier position needs for itself:
+
+- **Dyck-2:** probably little. What a later position looks for, the bracket's type and its depth, every position needs for its own prediction anyway.
+- **Induction (copying a repeated segment):** probably much. The standard two-layer circuit (Elhage et al. 2021; Olsson et al. 2022) has each position write which token came *before* it, and that feature serves only later positions' keys. One caveat: a route on the reading side alone may exist. A position could find the earlier copy of its own token, then look one position further through the position embeddings. So the outcome is not certain.
+
+Neither has been measured yet. The test, with its calls, is [The_Transformer_Cut_Test.md](The_Transformer_Cut_Test.md).
+
+## 8. Open questions
+
+- **What the cut costs on a task.** Calls DY10 and DY11 of the Dyck test: does restoring the gradient lift R6.h.1 by at least 0.10 in top accuracy, and does the SARF-faithful SPLM with a trained context reach 0.90? (Running.)
 - **What it costs on language.** No Gen 1 model has been trained on text with a live context. §4 suggests the cut costs less on text than on Dyck; that is a reading, not a measurement.
+- **How much the cut throws away in trained models, how far back the exact gradient reaches, what the context holds, and whether switching the writing on pays:** [The_Writing_Gradient_Tests.md](The_Writing_Gradient_Tests.md).
+- **Whether a transformer starves under the same cut** where later positions need prepared writing (induction) and not where they do not (Dyck-2), §7.
 - **What a live context costs to compute.** The backward pass gains the context path at every step. The step times of the trained-context Dyck arms against their as-built arms will give a first number.
 
-## 8. Files
+## 9. Files
 
 - [`notebooks/conservative_arch/dyck_gen1/gradient_paths.py`](../../notebooks/conservative_arch/dyck_gen1/gradient_paths.py): the measurement of §5. It writes `results/gradient_paths.npz` and `results/gradient_paths_output.txt`.
 - [`companion_notes/figures/_make_detached_context_figs.py`](../figures/_make_detached_context_figs.py): Figures 1 and 2 from that file.
@@ -364,6 +395,10 @@ The decomposition into the context alone (probe P2.4) was not run, so the share 
 
 **References.**
 
+- A. Bulatov, Y. Kuratov and M. Burtsev (2022). Recurrent memory transformer. *NeurIPS 2022*.
+- Z. Dai, Z. Yang, Y. Yang, J. Carbonell, Q. Le and R. Salakhutdinov (2019). Transformer-XL: attentive language models beyond a fixed-length context. *ACL 2019*.
+- N. Elhage et al. (2021). A mathematical framework for transformer circuits. *Transformer Circuits Thread*.
 - J. L. Elman (1990). Finding structure in time. *Cognitive Science* 14(2), 179 to 211.
-- D. Servan-Schreiber, A. Cleeremans and J. L. McClelland (1991). Graded state machines: the representation of temporal contingencies in simple recurrent networks. *Machine Learning* 7, 161 to 193.
 - J. L. McClelland. *Explorations in Parallel Distributed Processing: A Handbook of Models, Programs, and Exercises*, chapter "The Simple Recurrent Network". Stanford PDP lab, online edition.
+- C. Olsson et al. (2022). In-context learning and induction heads. *Transformer Circuits Thread*.
+- D. Servan-Schreiber, A. Cleeremans and J. L. McClelland (1991). Graded state machines: the representation of temporal contingencies in simple recurrent networks. *Machine Learning* 7, 161 to 193.

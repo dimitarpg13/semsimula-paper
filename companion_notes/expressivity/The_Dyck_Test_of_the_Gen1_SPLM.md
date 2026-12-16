@@ -75,11 +75,11 @@ A perfect model and a model that has lost the types differ by about 25 points, a
 
 In every Gen 1 SPLM, position $t$ evolves for $L = 8$ integration steps under the force $-\partial V_{\theta}(\xi_{t}, h_{t}) / \partial h_{t}$, where $V_{\theta}$ is a learned scalar potential (an MLP) and $\xi_{t}$ is the context. The context is the only path from earlier positions to $t$:
 
-- **The original SPLM** (`model.py`): $\xi_{t}$ is the causal mean of the embeddings $E(x_{s}) + P_{s}$, $s \le t$, computed once and held fixed over the 8 steps.
-- **SARF** (`sarf_variant/model_sarf.py`): $\xi_{t}$ is the causal mean of the current states $h_{s}$, $s \le t$, computed again at every step.
+- **The original SPLM** (`model.py`; in the book, §15, the SPLM with fixed $\xi$): $\xi_{t}$ is the causal mean of the embeddings $E(x_{s}) + P_{s}$, $s \le t$, computed once and held fixed over the 8 steps.
+- **The SARF-faithful SPLM** (`sarf_variant/model_sarf.py`; book §15): $\xi_{t}$ is the causal mean of the current states $h_{s}$, $s \le t$, computed again at every step. SARF itself is not a model: it is the attractive and repulsive force between structures that the PARF force induces. This model is named for recomputing its context along the trajectory, as that force's reinforcement field evolves.
 - **The R6 cells** (`multixi/`): at every step, four channels of the current states. R6.h.1 uses four normalised exponential moving averages with decays $\alpha_{k}$. R6.e uses the four HiPPO-LegT Legendre coefficients over a window. R6.i uses four learned complex diagonal state-space modes. Each is a linear recursion in $s$ whose kernel does not depend on the tokens.
 
-Each of these needs a state of fixed size per step to continue: 64 running sums for the original SPLM, $8 \times 64$ for SARF, and $8 \times 4 \times 64$ for the R6 cells at the width used here. Holding a 12-deep stack needs 13 bits.
+Each of these needs a state of fixed size per step to continue: 64 running sums for the original SPLM, $8 \times 64$ for the SARF-faithful SPLM, and $8 \times 4 \times 64$ for the R6 cells at the width used here. Holding a 12-deep stack needs 13 bits.
 
 The capacity count of the book's eq. (120) puts the depth reachable at float32 far beyond 12 for states of these sizes. The refined estimate $D^{\ast} \approx 4$ to $6$ adds a cost for the damping along the integration steps. Whether the trained models show that collapse is call DY9. The construction of §2.5 holds at every depth up to 12 at this width.
 
@@ -137,7 +137,7 @@ $$
 
 The potential then compares the components along $u_{0,d_{t}}$ and $u_{1,d_{t}}$: the top, exactly, at every depth up to 12 and every lag, with a margin of $1/(t+1) \ge 1/65$.
 
-So **SARF can represent the whole stack with its uniform mean**, as can any cell that recomputes its context from the current states and has a uniform channel. At this width and depth, the limit is not the class or the capacity.
+So **the SARF-faithful SPLM can represent the whole stack with its uniform mean**, as can any cell that recomputes its context from the current states and has a uniform channel. At this width and depth, the limit is not the class or the capacity.
 
 With a decay the cancellation is only approximate. A pair opened at $a$ and closed at $b$ leaves $-(\alpha^{t-b} - \alpha^{t-a})$ along its direction under an exponential moving average with decay $\alpha$. For $\alpha$ close to 1 that residue is about $(1 - \alpha)(b - a)$, small for short pairs:
 
@@ -155,7 +155,7 @@ Its own prediction needs its own top, not a feature signed and tagged by depth. 
 
 Two diagnostic arms put the training path back while keeping the force causal:
 
-- **SARF, context trained** and **R6.h.1, context trained**: the context is computed from the states *with* their gradient, and the force on $h_{t}$ is taken at fixed context. The force is $-\partial V_{\theta}(\xi_{t}, h_{t}) / \partial h_{t}$ with $\xi_{t}$ held as an input, so it never passes through the context and stays causal. The context carries its gradient for training only.
+- **SARF-faithful SPLM, context trained** and **R6.h.1, context trained**: the context is computed from the states *with* their gradient, and the force on $h_{t}$ is taken at fixed context. The force is $-\partial V_{\theta}(\xi_{t}, h_{t}) / \partial h_{t}$ with $\xi_{t}$ held as an input, so it never passes through the context and stays causal. The context carries its gradient for training only.
 
 ### 2.7 What the as-built cells can still do: copy the top by recency
 
@@ -179,7 +179,7 @@ The as-built cells should therefore be right when the position to copy from is n
 
 - **R6.h.1 and R6.i** have learnable fast decays: the clearest lag profile.
 - **R6.e** has a recency kernel that is a polynomial of degree 3 over 64 positions: too coarse to single out one position.
-- **SARF** weighs every earlier position equally, so it has no recency at all.
+- **The SARF-faithful SPLM** weighs every earlier position equally, so it has no recency at all.
 
 ### 2.8 The baselines
 
@@ -195,11 +195,11 @@ Every arm has about 100,000 parameters; vocabulary 7, maximum length 66. Every S
 | arm | model class | path between positions | configuration | parameters |
 | --- | --- | --- | --- | ---: |
 | SPLM (original) | `model.ScalarPotentialLM` | causal mean of the embeddings, once, detached (see note) | potential width 256, learned mass and damping | 103,747 |
-| SARF | `sarf_variant.ScalarPotentialLMSARF` | causal mean of the current states at each step, detached | potential width 256, learned mass and damping | 103,747 |
+| SARF-faithful SPLM | `sarf_variant.ScalarPotentialLMSARF` | causal mean of the current states at each step, detached | potential width 256, learned mass and damping | 103,747 |
 | R6.h.1 (K-EMA) | `multixi.ScalarPotentialLMSARFMassLNMultiXi` | 4 exponential moving averages at each step, detached | log-spaced decays, longest horizon 64; LayerNorm after each step; log-frequency mass; damping fixed at 0.30; potential width 192 | 103,559 |
 | R6.e (LegT) | `multixi.ScalarPotentialLMSARFMassLNMultiHiPPO` | 4 Legendre coefficients at each step, detached | window 64, learnable step; as R6.h.1 otherwise | 103,556 |
 | R6.i (S4D) | `multixi.ScalarPotentialLMSARFMassLNMultiS4D` | 4 complex diagonal modes at each step, detached | LegT initialisation, window 64, learnable step; as R6.h.1 otherwise | 103,568 |
-| SARF, context trained | as SARF | as SARF, with the gradient; force at fixed context | as SARF | 103,747 |
+| SARF-faithful SPLM, context trained | as above | as above, with the gradient; force at fixed context | as above | 103,747 |
 | R6.h.1, context trained | as R6.h.1 | as R6.h.1, with the gradient; force at fixed context | as R6.h.1 | 103,559 |
 | transformer | `matched_baseline_model.MatchedGPT` | causal attention | width 64, 2 blocks, 4 heads, learned positions | 104,768 |
 | LSTM | one `torch.nn.LSTM` layer | gated recurrence | embedding 64, 128 units, linear readout | 100,679 |
@@ -256,7 +256,7 @@ The checks ran before any training, on the models as built and with random weigh
 - **C1, causality.** Changing every token after position $k$ ($k$ = 5, 20, 40) leaves every logit at positions up to $k$ unchanged, in training and evaluation mode. Every arm passes: the largest change is exactly 0.
 - **C2, counts only.** Pairs of prefixes with the same counts and the same last token in different orders, under random weights:
   - the original SPLM gives the same logits to within float rounding (largest difference $1.2 \times 10^{-7}$);
-  - every other SPLM arm gives different logits: SARF by $5 \times 10^{-4}$ to $7 \times 10^{-4}$, the R6 cells by $2 \times 10^{-3}$ to $6 \times 10^{-2}$, against a threshold of 100 times the rounding level.
+  - every other SPLM arm gives different logits: the SARF-faithful SPLM by $5 \times 10^{-4}$ to $7 \times 10^{-4}$, the R6 cells by $2 \times 10^{-3}$ to $6 \times 10^{-2}$, against a threshold of 100 times the rounding level.
 - **C3, parameter counts:** as in §3.
 - **C4, the training path between positions.** The gradient of the loss at the last position with respect to the position embedding of position 1:
   - exactly 0 for the five arms as built;
@@ -289,27 +289,27 @@ The whole test is 21 selection runs and 27 main runs, about 105,000 SPLM steps. 
 | DY1 | the original SPLM is never above the counts-only ceiling by more than 0.01, overall or in any depth bin with at least 500 positions, on any seed | 99% |
 | DY2 | the original SPLM learns the counts: within 0.05 of the ceiling overall (at least 0.693) | 75% |
 | DY3 | the transformer and the LSTM both reach at least 0.97 overall, and at least 0.95 in every depth bin and every lag bin | 85% |
-| DY4 | every Gen 1 arm as built (the original SPLM, SARF, R6.h.1, R6.e, R6.i) is at least 0.10 below the weaker of the two baselines | 85% |
-| DY5 | SARF as built is at most 0.10 above the counts-only ceiling overall | 65% |
+| DY4 | every Gen 1 arm as built (the original SPLM, the SARF-faithful SPLM, R6.h.1, R6.e, R6.i) is at least 0.10 below the weaker of the two baselines | 85% |
+| DY5 | the SARF-faithful SPLM as built is at most 0.10 above the counts-only ceiling overall | 65% |
 | DY6 | R6.h.1 as built falls with distance: its accuracy at lags 2–3 exceeds its accuracy at lags 16–64 by at least 0.10 | 70% |
 | DY7 | R6.h.1 as built fails by distance, not depth: at lags 4–7, its accuracy at depths 7–12 is within 0.10 of its accuracy at depths 3–4 | 60% |
 | DY8 | R6.h.1 as built uses the order: at lags 2–7 it is at least 0.10 above the counts-only ceiling | 60% |
 | DY9 | no Gen 1 arm as built shows the depth collapse of eq. (120): none is both at least 0.90 at depths 1–4 and at most 0.60 at depths 7–12 | 80% |
 | DY10 | training the context lifts R6.h.1 by at least 0.10 overall | 65% |
-| DY11 | SARF with the context trained reaches at least 0.90 overall | 50% |
+| DY11 | the SARF-faithful SPLM with the context trained reaches at least 0.90 overall | 50% |
 
 **Why these calls.**
 
 - **DY1** is the theorem of §2.4; a breach would mean a leak or a bug.
 - **DY2** asks whether training finds the best use of the counts: a comparison of two differences of counts, easy for the potential.
 - **DY3** follows the literature of §2.8 at these sizes.
-- **DY4 and DY5** follow from §2.6: as built, nothing asks earlier positions to write the stack. SARF also lacks the recency of §2.7.
+- **DY4 and DY5** follow from §2.6: as built, nothing asks earlier positions to write the stack. The SARF-faithful SPLM also lacks the recency of §2.7.
 - **DY6 to DY8** are the recency picture of §2.7 for the K-EMA cell:
   - above the ceiling where the position to copy from is near;
   - falling with distance;
   - with depth mattering much less than distance.
 - **DY9** sets the analysis against the depth-collapse estimate.
-- **DY10 and DY11** test §2.5 and §2.6 together: with the training path restored, the construction becomes reachable. SARF's uniform mean is its exact case, so it gets the bolder threshold.
+- **DY10 and DY11** test §2.5 and §2.6 together: with the training path restored, the construction becomes reachable. The SARF-faithful SPLM's uniform mean is its exact case, so it gets the bolder threshold.
 
 ## 6. Results
 
@@ -320,18 +320,18 @@ Validation loss after 1,000 steps on seed 0, from `results/select/*.json`:
 | arm | 3e-4 | 1e-3 | 3e-3 |
 | --- | ---: | ---: | ---: |
 | SPLM (original) | 1.381 | 1.286 | **1.129** |
-| SARF | 1.390 | 1.247 | **1.145** |
+| SARF-faithful SPLM | 1.390 | 1.247 | **1.145** |
 | R6.h.1 (K-EMA) | 1.108 | 1.062 | **1.057** |
 | R6.e (LegT) | 1.122 | 1.067 | **1.036** |
 | R6.i (S4D) | 1.138 | 1.083 | **1.057** |
-| SARF, context trained | 1.389 | 1.305 | **1.099** |
+| SARF-faithful SPLM, context trained | 1.389 | 1.305 | **1.099** |
 | R6.h.1, context trained | 1.108 | 1.012 | **0.986** |
 | transformer | 1.046 | 0.960 | **0.941** |
 | LSTM | 1.043 | 0.971 | **0.943** |
 
 Every arm picks the highest rate of the grid, so the main runs all train at 3e-3.
 
-**Caveat: the pick sits at the edge of the grid.** For the original SPLM, SARF and SARF with a trained context, the step from 1e-3 to 3e-3 still lowers the loss by 0.10 to 0.21. Their best rate may lie above 3e-3. If those arms fail, a run at a higher rate is needed to tell a failure of the arm from a learning rate that is too low.
+**Caveat: the pick sits at the edge of the grid.** For the original SPLM and the SARF-faithful SPLM, as built and with a trained context, the step from 1e-3 to 3e-3 still lowers the loss by 0.10 to 0.21. Their best rate may lie above 3e-3. If those arms fail, a run at a higher rate is needed to tell a failure of the arm from a learning rate that is too low.
 
 These losses come from one seed at 1,000 steps, and validation loss is not the score. They are not a result.
 
@@ -344,7 +344,7 @@ Running (stage 2 started 2026-12-16 04:26).
 - **If DY4 hits and DY10 or DY11 hits:** the Gen 1 models as built fail Dyck-2. The reason is the detached context, not the v0 class or the width: the same recursions with the training path restored reach depth 12.
 - **If DY4 hits and DY10 and DY11 both miss:**
   - the Gen 1 recursions fail Dyck-2 even with the training path. The construction of §2.5 exists but training does not find it in 4,000 steps at this size;
-  - then a longer run of the trained-context SARF is the next step.
+  - then a longer run of the trained-context SARF-faithful SPLM is the next step.
 - **If DY4 misses:** a Gen 1 arm as built comes within 0.10 of the baselines. The as-built cells then hold a stack through what each position's own prediction requires, and §2.6 overstates the limit.
 - **DY6 to DY9 together** say where a failing cell fails:
   - by distance (DY6, DY7 hit), the recency picture of §2.7;

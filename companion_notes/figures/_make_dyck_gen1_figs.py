@@ -31,11 +31,11 @@ OUT.mkdir(exist_ok=True)
 # arm: (label, colour, line style, marker). The trained-context arms share their as-built arm's colour, dashed.
 ARMS = {
     "splm":  ("SPLM (original)", C[0], "-", "o"),
-    "sarf":  ("SARF", C[1], "-", "s"),
+    "sarf":  ("SARF-faithful SPLM", C[1], "-", "s"),
     "r6h1":  ("R6.h.1 (K-EMA)", C[2], "-", "^"),
     "r6e":   ("R6.e (LegT)", C[3], "-", "D"),
     "r6i":   ("R6.i (S4D)", C[4], "-", "v"),
-    "sarfg": ("SARF, context trained", C[1], "--", "s"),
+    "sarfg": ("SARF-faithful SPLM, context trained", C[1], "--", "s"),
     "r6h1g": ("R6.h.1, context trained", C[2], "--", "^"),
     "gpt":   ("transformer", GREY_D, "-", "P"),
     "lstm":  ("LSTM", GREY_L, "-", "X"),

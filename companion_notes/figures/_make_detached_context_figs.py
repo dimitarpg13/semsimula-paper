@@ -5,13 +5,13 @@ notebooks/conservative_arch/dyck_gen1/results/gradient_paths.npz (written by gra
       2 x 4 grid of maps over (loss position t, input position s), colour = log10 |J[t, s]|:
         top row     the true dependence of the loss at t on the input at s (finite differences on the forward pass)
         bottom row  the gradient autograd hands to training, along the same direction
-      columns: SARF with the leak (causal_force = False), SARF as built (context detached), SARF with a live
+      columns: the SARF-faithful SPLM with the leak (causal_force = False), as built (context detached), with a live
       context (the same forward as built, exact gradient), the matched transformer.
       White cells are exactly zero.
 
   figures/expressivity/detached_context_last_position.png
       the last row of those maps (the loss at the final position t = T - 1, against each input s):
-      the true dependence of the as-built SARF, the gradient training sees for it, and the gradient of the
+      the true dependence of the as-built SARF-faithful SPLM, the gradient training sees for it, and the gradient of the
       live-context version (whose forward is the same function, so its true dependence is the same curve).
 
 The weights are random (ordinary size); the magnitudes mean nothing about a trained model. The zeros are structural:
@@ -35,9 +35,9 @@ INK, MUTED, GRID = "#0b0b0b", "#52514e", "#e5e4df"
 C = ["#3B82F6", "#DC2626", "#059669", "#F59E0B", "#7C3AED"]          # the repository's fixed categorical order
 TOKENS = {1: "BOS", 3: "(", 4: ")", 5: "[", 6: "]"}
 
-COLS = [("leaky", "SARF, leak\n(causal_force = False)"),
-        ("detached", "SARF as built\n(context detached)"),
-        ("live", "SARF, live context\n(same forward, exact gradient)"),
+COLS = [("leaky", "SARF-faithful SPLM, leak\n(causal_force = False)"),
+        ("detached", "SARF-faithful SPLM as built\n(context detached)"),
+        ("live", "SARF-faithful SPLM, live context\n(same forward, exact gradient)"),
         ("gpt", "transformer\n(matched)")]
 ROWS = [("true", "true dependence\n(forward pass)"), ("grad", "gradient training sees\n(autograd)")]
 
