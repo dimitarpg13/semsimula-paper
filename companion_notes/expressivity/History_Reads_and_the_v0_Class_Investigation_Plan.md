@@ -1,6 +1,6 @@
 # Does Reading the Whole History Take a Model Out of the v0 Class? An Investigation Plan
 
-**Status 2026-12-01: plan only, nothing run. This question gates the next book release (decided 2026-12-01).** **2026-12-15:** M1 for SR2-NP-L8, the one mechanism it has, is set up as a direct test of the class question, with a copy test: [The_v0_Class_Test.md](The_v0_Class_Test.md), run on SR2-NP-L8 and SR2-NP-L8-2B with calls V1 to V6 scored: neither trained model is a v0 simulator in effect; the read they need reaches beyond 256 of their 512 positions, and they copy by content over every distance tested. It came out of the book audit of 2026-12-01 (finding E18).
+**Status 2026-12-01: plan only, nothing run.** **2026-12-15:** M1 for SR2-NP-L8, the one mechanism it has, is set up as a direct test of the class question, with a copy test: [The_v0_Class_Test.md](The_v0_Class_Test.md), run on SR2-NP-L8 and SR2-NP-L8-2B with calls V1 to V6 scored: neither trained model is a v0 simulator in effect; the read they need reaches beyond 256 of their 512 positions, and they copy by content over every distance tested.
 
 ## Contents
 
@@ -8,7 +8,7 @@
 - [2. Why it matters](#2-why-it-matters)
 - [3. Hypotheses](#3-hypotheses)
 - [4. Plan](#4-plan)
-- [5. What each outcome changes in the book](#5-what-each-outcome-changes-in-the-book)
+- [5. What each outcome means](#5-what-each-outcome-means)
 - [6. Order, cost and decision points](#6-order-cost-and-decision-points)
 - [7. Questions for the author](#7-questions-for-the-author)
 - [References to read and check](#references-to-read-and-check)
@@ -45,16 +45,6 @@ Which models keep a fixed-width context:
 | every Gen 3 model (family E) | content-addressed softmax over all earlier states | apparently not |
 
 So the question is not only PARFLM's. It concerns every trained Gen 3 model in the book.
-
-### 1.3 The book's claims at stake
-
-Located in main.pdf as built on 2026-12-01:
-
-- "at most a finite automaton": pp. 6, 41, 135, 137, 164, 293, 577 and 587. On p. 293 (§17) it is said of PARF-augmented SPLM; the others are summaries or the theorem itself.
-- p. 308 (§21, Fock-PARFLM opening): the fixed-dimensional state space "confines the model to regular languages".
-- p. 163 (§11): "a two-layer model sits below the constructive floor for generating such derivations, whatever its training."
-- §11.3 and the falsifier programme (§11.8, p. 158): the predicted Dyck collapse depth, wherever it is applied to trained models.
-- p. 19 (Summary of Results, "Expressivity"): attention without serial chain-of-thought "sits in $\mathrm{TC}^{0}$". This contrast is drawn while the conservative models carry an attention-like read themselves.
 
 ## 2. Why it matters
 
@@ -115,11 +105,11 @@ H-A and H-B can both hold: one is about the architecture, the other about traine
   - *Predictions:* to be written and confirmed before any run. The expected pattern under H-A and H-C is that (i) fails the counting tasks beyond precision-limited lengths, while (ii) and (iii) pass them as the transformer does, and that none passes Dyck-2 at depth.
   - *Coordination:* this overlaps the book's falsifier programme (§11.8, F1 to F6; F2 is Dyck-2) and [../Expressivity_Benchmark_Foundations.md](../Expressivity_Benchmark_Foundations.md). The tasks should be shared, not duplicated.
 
-## 5. What each outcome changes in the book
+## 5. What each outcome means
 
-- **If H-A holds (and H-C).** Theorem 61 is restated for models with a fixed-width context summary: the original SPLM, the channels without the content term, the register path. The trained Gen 3, PARFLM and Fock models with history reads are placed outside the v0 class, with the upper bound of T3. Every claim of §1.3 is edited: p. 293, p. 308, p. 163, the Dyck predictions for trained models, and the expressivity contrast of p. 19. The templates claim is framed against the attention-like class.
-- **If H-B holds for the trained weights.** The architecture statement still changes (the class permits more). The trained models are described as v0 with an effective width $K_{\mathrm{eff}}$, measured and stated, and the Dyck predictions use $K_{\mathrm{eff}}$.
-- **If neither.** Explain which premise rescues the theorem, and why.
+- **If H-A holds (and H-C).** Theorem 61 holds for models with a context summary of fixed width: the original SPLM, the channels without the content term, the register path. The trained Gen 3, PARFLM and Fock models with history reads lie outside the v0 class, bounded above as T3 finds. The predicted Dyck collapse depth does not apply to them, and the templates claim is framed against the attention-like class.
+- **If H-B holds for the trained weights.** The architecture's class permits more, but the trained models are v0 in effect with an effective width $K_{\mathrm{eff}}$, measured, and the Dyck predictions use $K_{\mathrm{eff}}$.
+- **If neither.** Which premise rescues the theorem, and why.
 
 ## 6. Order, cost and decision points
 
@@ -132,7 +122,6 @@ H-A and H-B can both hold: one is about the architecture, the other about traine
 
 - Is the v0 class meant as a class of **architectures** (what some weights could do) or of **trained models**? Theorem 61's proof is architectural; M1 and M2 are about trained models.
 - Should the register path be studied alone, or only as it sits in the trained Fock models, which also carry the top-k pair force?
-- Should the book's expressivity contrast with attention (p. 19) wait for this investigation, or be qualified now?
 
 ## References to read and check
 
@@ -144,4 +133,4 @@ From memory; each is to be read and checked before any claim leans on it.
 - W. Merrill, A. Sabharwal, N. A. Smith (2022), *Saturated transformers are constant-depth threshold circuits*, TACL.
 - W. Merrill, A. Sabharwal (2023), *The parallelism tradeoff: limitations of log-precision transformers*, TACL.
 - L. Strobl, W. Merrill, G. Weiss, D. Chiang, D. Angluin (2024), *What formal languages can transformers express? A survey*, TACL.
-- J. Hewitt et al. (2020) and S. Yao et al. (2021), on Dyck languages and bounded-depth recognition (cited in the book; see audit finding C12 on how the book reads them).
+- J. Hewitt et al. (2020) and S. Yao et al. (2021), on Dyck languages and bounded-depth recognition (cited in the book).

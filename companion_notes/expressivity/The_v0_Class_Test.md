@@ -13,12 +13,12 @@
 - [5. The pilot](#5-the-pilot)
 - [6. Calls](#6-calls)
 - [7. The full runs](#7-the-full-runs)
-- [8. What the outcome changes in the book](#8-what-the-outcome-changes-in-the-book)
+- [8. What the outcome means](#8-what-the-outcome-means)
 - [9. Files](#9-files)
 
 ## 1. The question, made testable
 
-The book's red sentence asks whether the trained conservative models belong to the v0 class. The question has two parts, and an experiment can settle only one of them.
+Whether the trained conservative models belong to the v0 class, the class of the book's Theorem 61 (§11.3), whose ceiling is a finite automaton, is a question with two parts, and an experiment can settle only one of them.
 
 - **The architecture.** Theorem 61's premise (a) is that the state from which each step is computed has a size fixed at calibration time. SR2-NP-L8's context channels read every earlier position at every layer (§2), so what the model must keep to continue grows with the context. The architecture fails premise (a) by construction. Where it sits instead is the plan's desk work (T1 to T3): a fixed-depth model with soft content-addressed reads is bounded above as soft attention is. No experiment is needed for this part.
 - **The trained weights.** One trained network at finite precision, run on inputs of at most 512 tokens, is a finite automaton in the trivial sense: its inputs are finitely many. Formal class membership of a single trained network is therefore empty. Its learned position table has 512 rows, so it cannot even run longer. The question an experiment can answer is operational: **does the trained model compute through a summary of fixed size, or does it need a read whose reach grows with the history it is given?** The first is a v0 simulator in effect; the second reads as attention does.
@@ -226,21 +226,20 @@ SR2-NP-L8-2B (2.13B tokens):
 - **How sharply they copy depends on the scale.** SR2-NP-L8 is at 5.2 to 5.8 nats on the second copy, 3.4 to 3.9 above GPT-2 W2. SR2-NP-L8-2B is at 2.6 to 3.2: worse than GPT-2 G2B at $n$ = 32 and 64 (by 1.14 and 0.85 nats) and better at 128 and 192 (by 0.19, about two standard errors, and 0.68). GPT-2 G2B copies worse than GPT-2 W2 on these sequences, and worse as $n$ grows (2.10 to 3.32 nats); this was not examined further, and no call rests on G2B.
 - **At 0.53B tokens, content read further back dilutes the copy; at 2.13B tokens it does not.** On SR2-NP-L8 a window of 256 copies 0.2 to 0.3 nats better than the model as trained at every $n$, and a window of 64 copies 0.7 and 0.9 nats better at $n$ = 32 and 64. On SR2-NP-L8-2B a window of 256 is within 0.15 nats of the model as trained, and a window of 64 is 0.6 nats worse at $n$ = 64.
 
-## 8. What the outcome changes in the book
+## 8. What the outcome means
 
-**The outcome.** The first of the outcomes planned below, with two qualifications.
+**Neither trained model is a v0 simulator in effect.** Within their 512-token context, no read of fixed size up to 256 positions reproduces them, and they retrieve a token by its content from wherever the input puts it, up to the 192 positions tested, as attention does. Two qualifications:
 
-- The trained models are not v0 simulators in effect. Within their 512-token context, no read of fixed size up to 256 positions reproduces them, and they retrieve a token by its content from wherever the input puts it, up to the 192 positions tested, as attention does.
-- *First qualification:* the cost of a fixed window rises with the history, but only by about half from the band 128–255 to the band 256–511 (V2's miss). The runs show that the read the models need reaches past 256 positions, more than half the context they were trained on. They do not show that it keeps growing, and the 512-row position table puts that beyond any test of these models. The book should say that the read reaches beyond half the trained context, not that it grows with the history.
-- *Second qualification:* how sharply they copy depends on the scale. SR2-NP-L8, at 0.53B tokens, copies far less sharply than the matched GPT-2 W2. SR2-NP-L8-2B, at 2.13B tokens, copies about as well as GPT-2 G2B: worse at the short distances, better at 128 and 192.
+- *How far the read reaches.* The cost of a fixed window rises with the history, but only by about half from the band 128–255 to the band 256–511 (V2's miss). The runs show that the read the models need reaches past 256 positions, more than half the context they were trained on. They do not show that it keeps growing, and the 512-row position table puts that beyond any test of these models.
+- *How sharply they copy.* It depends on the scale. SR2-NP-L8, at 0.53B tokens, copies far less sharply than the matched GPT-2 W2. SR2-NP-L8-2B, at 2.13B tokens, copies about as well as GPT-2 G2B: worse at the short distances, better at 128 and 192.
 
-So the red sentence of the Summary of Results, and those of §20.7 and §21, can become plain, stated with both parts. The architecture fails the v0 premise by construction. The trained models use the content read heavily, a read of fixed size does not reproduce them, and they copy by content over every distance tested. The class above them stays the plan's desk work (T3), and the book should name it only once that is done. The Dyck predictions of §11.3 should not be applied to the trained models, and the templates claim is to be measured against the attention-like class, as the plan's §5 says. None of this is in the book yet.
+**What follows.** The architecture fails the v0 premise by construction (§1). The trained weights use the content read heavily, and a read of fixed size does not reproduce them. Which class the architecture belongs to is not settled here: it is the plan's desk work (T1 to T3), and the class that attention itself reaches depends on the precision assumed. The predicted Dyck collapse depth of the v0 class does not apply to the trained models, and a claim that templates lift expressivity is to be measured against the attention-like class, not against the v0 class.
 
-**As planned before the runs.**
+**The outcomes set out before the runs,** against which the calls of §6 were made:
 
-- **If V1 to V3 hold (and V5).** The trained conservative models are not v0 simulators in effect: within their 512-token window, the content read they need reaches as far back as the history allows, and they retrieve a token by its content from wherever the input puts it, as attention does. The red sentence of the Summary of Results (and those of §20.7 and §21) can become plain, stated with both parts: the architecture fails the v0 premise by construction; the trained models use the history read, a fixed-size read does not reproduce them, and they copy, though far less sharply than a matched GPT-2. The class above them is the plan's desk work (T3), and the book should name it only once that is done. The Dyck predictions of §11.3 should not be applied to the trained models, and the templates claim is to be measured against the attention-like class, as the plan's §5 says.
-- **If a fixed window reproduces the model** (V2 misses, with the cost of a window flat across bands): the trained models are v0 in effect with an effective width of about that window, the plan's H-B. The book states the width, and the Dyck predictions use it.
-- **If the twin reproduces the model** (V1 misses): the trained models are v0 in effect with the channels' own width, and the red sentence becomes plain in the other direction.
+- **If V1 to V3 hold (and V5):** the trained models are not v0 simulators in effect. Within their 512-token window the content read they need reaches as far back as the history allows, and they retrieve a token by its content from wherever the input puts it, as attention does. This is the outcome, with the two qualifications above.
+- **If a fixed window reproduces the model** (V2 misses, with the cost of a window flat across bands): the trained models are v0 in effect, with an effective width of about that window (the plan's H-B), and the Dyck predictions would use that width.
+- **If the twin reproduces the model** (V1 misses): the trained models are v0 in effect, with the channels' own width.
 
 ## 9. Files
 
