@@ -2,7 +2,7 @@
 
 **What this is.** A CPU test of whether the first-generation SPLM models learn the bracket language Dyck-2 to nesting depth 12, against a transformer and an LSTM of the same size. Their only path between positions is a recursion of fixed size: a running mean, a few exponential moving averages, or the state of a linear state-space system. So they are v0 simulators by construction, in the class of the book's Theorem 61 (§11.3), whose ceiling is a finite automaton. This is the per-depth Dyck test that [../Expressivity_Bounds_For_v0_Simulator.md](../Expressivity_Bounds_For_v0_Simulator.md) (§6, §7) proposed for that class. It has never been run per depth before.
 
-**Status 2026-12-16: all four checks pass (§4.4); calls DY1 to DY11 confirmed by the author (§5); learning rates selected (§6.1); main runs running.**
+**Status 2026-12-16: all runs done; calls scored: 9 of 11 hit (§6.2).** DY1 misses on the sampling spread of the smallest depth bin. DY4 misses because R6.e as built comes within 0.091 of the baselines, by copying the top from recent positions. With the training path restored, R6.h.1 reaches 0.979 (DY10, DY11 hit).
 
 ## Contents
 
@@ -178,7 +178,7 @@ At $\alpha = 0.7$ that is about 9 positions for $r = 10^{-2}$ and 16 for $r = 10
 The as-built cells should therefore be right when the position to copy from is near and fall off with distance:
 
 - **R6.h.1 and R6.i** have learnable fast decays: the clearest lag profile.
-- **R6.e** has a recency kernel that is a polynomial of degree 3 over 64 positions: too coarse to single out one position.
+- **R6.e** has a recency kernel that is a polynomial of degree 3 over 64 positions, which this analysis judged too coarse to single out one position. The runs contradict this: R6.e has the most accurate lag profile of the three (§6.2).
 - **The SARF-faithful SPLM** weighs every earlier position equally, so it has no recency at all.
 
 ### 2.8 The baselines
@@ -278,7 +278,7 @@ The code is in `notebooks/conservative_arch/dyck_gen1/`:
 - the transformer: 0.07 s;
 - the LSTM: 0.05 s.
 
-The whole test is 21 selection runs and 27 main runs, about 105,000 SPLM steps. Run as four jobs of 2 threads each, on 8 of the 16 logical cores and under 1 GB per job, that is about 6 to 7 hours.
+The whole test is 21 selection runs and 27 main runs, about 105,000 SPLM steps. It ran as four jobs of 2 threads each, on 8 of the 16 logical cores, at 1.2 to 1.8 GB per job. The estimate was 6 to 7 hours. It took 14 hours (01:51 to 15:57 on 2026-12-16): with four jobs running, an SPLM step took 1.4 to 2.4 s.
 
 ## 5. Calls
 
@@ -335,9 +335,109 @@ Every arm picks the highest rate of the grid, so the main runs all train at 3e-3
 
 These losses come from one seed at 1,000 steps, and validation loss is not the score. They are not a result.
 
-### 6.2 Main runs
+### 6.2 Main runs (done 2026-12-16)
 
-Running (stage 2 started 2026-12-16 04:26).
+All 27 main runs finished; none failed. The numbers are from `results/analysis_output.txt` and `results/summary.json`: top accuracy at memory positions, median over the three seeds.
+
+| arm | deep test | lowest seed | highest seed | typical test | validation loss |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| SPLM (original) | 0.739 | 0.738 | 0.742 | 0.760 | 1.056 |
+| SARF-faithful SPLM | 0.783 | 0.688 | 0.795 | 0.793 | 1.039 |
+| R6.h.1 (K-EMA) | 0.833 | 0.787 | 0.833 | 0.845 | 1.027 |
+| R6.e (LegT) | 0.909 | 0.902 | 0.911 | 0.916 | 0.982 |
+| R6.i (S4D) | 0.882 | 0.881 | 0.903 | 0.895 | 0.996 |
+| SARF-faithful SPLM, context trained | 0.908 | 0.884 | 0.925 | 0.917 | 0.984 |
+| R6.h.1, context trained | 0.979 | 0.972 | 0.983 | 0.983 | 0.940 |
+| transformer | 1.000 | 1.000 | 1.000 | 1.000 | 0.923 |
+| LSTM | 1.000 | 0.999 | 1.000 | 1.000 | 0.927 |
+| counts-only ceiling | 0.743 | | | | |
+
+The sanity check holds: at opening-bracket positions every run names the top correctly at least 99.7% of the time.
+
+**By depth** (deep test, median over seeds):
+
+| arm | depth 1 | depth 2 | depth 3–4 | depth 5–6 | depth 7–9 | depth 10–12 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| SPLM (original) | 1.000 | 0.750 | 0.716 | 0.668 | 0.639 | 0.631 |
+| SARF-faithful SPLM | 1.000 | 0.831 | 0.771 | 0.706 | 0.673 | 0.657 |
+| R6.h.1 (K-EMA) | 0.898 | 0.837 | 0.816 | 0.806 | 0.801 | 0.834 |
+| R6.e (LegT) | 0.977 | 0.900 | 0.894 | 0.893 | 0.885 | 0.924 |
+| R6.i (S4D) | 0.947 | 0.887 | 0.878 | 0.870 | 0.856 | 0.892 |
+| SARF-faithful SPLM, context trained | 0.998 | 0.973 | 0.946 | 0.859 | 0.803 | 0.751 |
+| R6.h.1, context trained | 0.999 | 0.991 | 0.981 | 0.974 | 0.955 | 0.974 |
+| transformer | 1.000 | 1.000 | 1.000 | 1.000 | 1.000 | 1.000 |
+| LSTM | 1.000 | 1.000 | 1.000 | 1.000 | 1.000 | 1.000 |
+| counts-only ceiling | 1.000 | 0.750 | 0.720 | 0.674 | 0.643 | 0.621 |
+
+**By lag** (deep test, median over seeds):
+
+| arm | lag 2–3 | lag 4–7 | lag 8–15 | lag 16–31 | lag 32–64 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| SPLM (original) | 0.727 | 0.726 | 0.734 | 0.759 | 0.797 |
+| SARF-faithful SPLM | 0.782 | 0.776 | 0.773 | 0.788 | 0.814 |
+| R6.h.1 (K-EMA) | 0.960 | 0.848 | 0.764 | 0.724 | 0.700 |
+| R6.e (LegT) | 0.977 | 0.952 | 0.881 | 0.821 | 0.781 |
+| R6.i (S4D) | 0.979 | 0.937 | 0.841 | 0.788 | 0.731 |
+| SARF-faithful SPLM, context trained | 0.907 | 0.907 | 0.910 | 0.908 | 0.903 |
+| R6.h.1, context trained | 0.999 | 0.996 | 0.977 | 0.955 | 0.919 |
+| transformer | 1.000 | 1.000 | 1.000 | 1.000 | 1.000 |
+| LSTM | 1.000 | 1.000 | 1.000 | 1.000 | 0.998 |
+| counts-only ceiling | 0.731 | 0.729 | 0.735 | 0.760 | 0.808 |
+
+![Top accuracy at memory positions on the deep test: by depth, by back distance, and overall](../figures/expressivity/dyck_gen1.png)
+
+*Figure 1. Left: by depth. Middle: by back distance, the distance to the latest earlier position with the same depth and the same top (§2.1). Lines are medians over the three seeds, and bands span the lowest to the highest seed. Right: overall, with each seed as a dot and the median as a bar; the trained-context arms are hatched. The dashed black line is the counts-only ceiling of §2.4. Drawn by `companion_notes/figures/_make_dyck_gen1_figs.py`.*
+
+**Calls.** Nine of the eleven hit.
+
+| call | result | measured |
+| --- | --- | --- |
+| DY1 | miss | largest excess of the original SPLM over the ceiling: +0.012 (depth 10–12, seed 2) |
+| DY2 | hit | original SPLM 0.739 against the ceiling 0.743 |
+| DY3 | hit | transformer 1.000, LSTM 1.000; lowest depth or lag bin 0.998 |
+| DY4 | miss | gaps to the weaker baseline: original SPLM 0.260, SARF-faithful SPLM 0.217, R6.h.1 0.167, R6.i 0.117, R6.e 0.091 |
+| DY5 | hit | SARF-faithful SPLM 0.783, 0.039 above the ceiling |
+| DY6 | hit | R6.h.1 falls by 0.230 from lags 2–3 to lags 16–64 |
+| DY7 | hit | R6.h.1 at lags 4–7: depths 7–12 differ from depths 3–4 by 0.029 |
+| DY8 | hit | R6.h.1 at lags 2–7: 0.178 above the ceiling |
+| DY9 | hit | no arm both at least 0.90 at depths 1–4 and at most 0.60 at depths 7–12; the lowest at depths 7–12 is the original SPLM's 0.637, which sits on the ceiling |
+| DY10 | hit | training the context lifts R6.h.1 by 0.147 |
+| DY11 | hit | SARF-faithful SPLM with the context trained 0.908 |
+
+**The original SPLM sits on the counts-only ceiling** (DY2), in every depth bin and in its lag profile. Like the ceiling, it does better at long lags, where shallow stacks are more common.
+
+DY1 misses because the ceiling is an expected value. It is the probability that the best guess from the counts is right, averaged over the positions. On a finite set of positions, the realised accuracy of that guess spreads around its expectation:
+
+- The excess lies in the smallest depth bin, depths 10–12 (2,296 positions), on all three seeds: +0.004, +0.010 and +0.012.
+- On these positions, guessing the more frequent type on the stack (ties counted as one half) is right 0.643 of the time, 0.022 above the expected 0.621. All three seeds lie below that: 0.625, 0.631 and 0.633.
+- Over the whole deep test, the realised and expected accuracies of the guess differ by 0.001 (0.7426 and 0.7434). The spread of "below 0.005" assumed when the threshold was set holds for the whole set, not for its smallest bin.
+
+So the miss reflects a threshold tighter than the sampling spread of one bin, not information beyond the counts. Checks C1 and C2 stand. The call remains a miss, because its threshold was fixed before the runs.
+
+**The as-built R6 cells copy the top by recency.** All three fall with distance and hold roughly level with depth:
+
+- R6.h.1 drops from 0.960 at lags 2–3 to 0.700 at lags 32–64, which is below the ceiling there (DY6).
+- Depth matters little at a fixed lag (DY7).
+- No arm shows the depth collapse of eq. (120) (DY9).
+
+This is the recency picture of §2.7, and it fails by distance, not depth. It pays well on this test because short back distances dominate: 48% of the memory positions (17,013 of 35,486) have a back distance of 2 or 3.
+
+**R6.e comes within 0.091 of the baselines, and DY4 misses.** §2.7 expected R6.e's degree-3 polynomial kernel to be too coarse to single out one position. The runs contradict this: R6.e has the most accurate lag profile of the three cells, falling from 0.977 at lags 2–3 to 0.781 at lags 32–64. A shorter learned window does not explain it. The learned step grew from $1/64 \approx 0.016$ to between 0.021 and 0.024 over the three seeds, which shortens the window only from 64 to about 45 positions. How the four Legendre coefficients pick out the latest position at the same depth is not measured here.
+
+**The SARF-faithful SPLM as built is the counts plus a little.** It is 0.039 above the ceiling (DY5). Its profiles by depth and by lag run parallel to the ceiling's. One seed (0.688) stays below the ceiling: that run did not learn even the counts fully.
+
+**Restoring the training path is the largest lever.** The two trained-context arms show it:
+
+- **R6.h.1 with the context trained** reaches 0.979, a lift of 0.147 (DY10). It holds level with depth (0.955 to 0.999). With distance it falls only from 0.999 to 0.919, against 0.960 to 0.700 as built.
+- **The SARF-faithful SPLM with the context trained** reaches 0.908 (DY11). Its profile is the reverse of the recency cells': level with distance (0.90 to 0.92 in every lag and back-distance bin) but falling with depth, from 0.998 at depth 1 to 0.751 at depths 10–12. No recency, a uniform mean whose reach does not depend on distance, is what §2.5 describes. Why it falls with depth is not measured here.
+
+**What the outcome means (§7).** DY4 misses and DY10 and DY11 hit. The miss does not mean that an as-built cell holds the stack. R6.e copies the top from the latest position at the same depth, and it loses about 0.2 between short and long distances, where the baselines lose nothing. So the claim of §2.6 stands: nothing in as-built training asks earlier positions to write the stack. What the miss shows is that the cost of that limit on this test is smaller than DY4 assumed for the best recency kernel, because half the memory positions sit 2 or 3 tokens from the position to copy. The restored training path lifts R6.h.1 to within 0.02 of the baselines and closes most of the long-distance gap.
+
+**Next-token accuracy**, for comparison with §2.2: 54.4% for the transformer and the LSTM, 47.3% for the original SPLM, 51.5% for R6.e. The 0.26 gap in top accuracy between the transformer and the original SPLM is about 7 points of next-token accuracy.
+
+**Learning-rate caveat (§6.1).** The original SPLM reaches its ceiling, so for it the edge-of-grid pick does not matter. For the two SARF-faithful arms it might: a higher rate could lift both. Neither call on them depends on it (DY5 and DY11 both hit), and no run at a higher rate has been made.
+
+**What follows.** The writing-gradient tests measure, on these checkpoints, the gradient that the detach drops and how far back it reaches ([The_Writing_Gradient_Tests.md](The_Writing_Gradient_Tests.md)). The transformer cut test asks whether a transformer starves the same way under the same cut ([The_Transformer_Cut_Test.md](The_Transformer_Cut_Test.md)).
 
 ## 7. What each outcome means
 
@@ -359,6 +459,7 @@ Running (stage 2 started 2026-12-16 04:26).
   - `select/` and `main/` (one `.json` per run, with weights and per-position correctness for the main runs);
   - `chosen_lr.json`;
   - `analysis_output.txt` and `summary.json`.
+- Figure 1: `companion_notes/figures/expressivity/dyck_gen1.png`, drawn by `companion_notes/figures/_make_dyck_gen1_figs.py`.
 - The generator: `notebooks/conservative_arch/parf/dyck_data.py`.
 - The v0 bound and its Dyck proposal: [../Expressivity_Bounds_For_v0_Simulator.md](../Expressivity_Bounds_For_v0_Simulator.md).
 - The test of the trained Gen 3 models against the v0 class: [The_v0_Class_Test.md](The_v0_Class_Test.md).
