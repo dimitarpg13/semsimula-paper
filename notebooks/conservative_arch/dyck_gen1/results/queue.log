@@ -34,3 +34,25 @@
 04:34:21 main gpt_s0_lr0.003 rc=0 483s
 04:34:41 main lstm_s1_lr0.003 rc=0 267s
 04:39:01 main lstm_s2_lr0.003 rc=0 283s
+06:20:47 main splm_s0_lr0.003 rc=0 6388s
+06:24:59 main r6e_s0_lr0.003 rc=0 6357s
+06:34:50 main sarf_s0_lr0.003 rc=0 7229s
+06:37:52 main r6h1_s0_lr0.003 rc=0 7391s
+07:56:56 main r6i_s0_lr0.003 rc=0 5769s
+08:22:53 main sarfg_s0_lr0.003 rc=0 7074s
+08:26:14 main r6h1g_s0_lr0.003 rc=0 6684s
+08:30:17 main splm_s1_lr0.003 rc=0 6746s
+10:07:23 main sarf_s1_lr0.003 rc=0 7827s
+10:15:37 main r6e_s1_lr0.003 rc=0 6564s
+10:40:53 main r6h1_s1_lr0.003 rc=0 8280s
+10:54:44 main r6i_s1_lr0.003 rc=0 8667s
+12:32:16 main sarfg_s1_lr0.003 rc=0 8693s
+12:37:25 main r6h1g_s1_lr0.003 rc=0 8507s
+13:04:44 main splm_s2_lr0.003 rc=0 8631s
+13:35:18 main sarf_s2_lr0.003 rc=0 9634s
+14:26:46 main r6e_s2_lr0.003 rc=0 6562s
+14:54:30 main r6h1_s2_lr0.003 rc=0 8534s
+14:59:38 main r6i_s2_lr0.003 rc=0 6894s
+15:36:20 main sarfg_s2_lr0.003 rc=0 7262s
+15:57:01 main r6h1g_s2_lr0.003 rc=0 5415s
+15:57:01 all done

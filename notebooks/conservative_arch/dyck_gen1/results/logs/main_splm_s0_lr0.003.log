@@ -11,3 +11,7 @@
 [splm_s0_lr0.003] step 2750 train 1.0599 val 1.0616 4747s
 [splm_s0_lr0.003] step 3000 train 1.0576 val 1.0617 5138s
 [splm_s0_lr0.003] step 3250 train 1.0579 val 1.0626 5456s
+[splm_s0_lr0.003] step 3500 train 1.0553 val 1.0595 5766s
+[splm_s0_lr0.003] step 3750 train 1.0554 val 1.0574 6055s
+[splm_s0_lr0.003] step 4000 train 1.0554 val 1.0578 6359s
+[splm_s0_lr0.003] done: val loss 1.0558, deep top acc 0.7394
