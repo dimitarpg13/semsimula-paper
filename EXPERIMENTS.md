@@ -861,10 +861,11 @@ Planned incremental tests isolating each QFT-motivated change.
 
 Three-arm comparison on synthetic bracket matching, one seed per arm (May 2026).
 
-**Status: these runs do not count as a test of Dyck-2.** Four reasons:
+**Status: these runs do not count as a test of Dyck-2.** The reasons:
 
 - **The language is F1's, not F2's.** Despite the names, the strings are plain Dyck-2 from [`dyck_data.py`](notebooks/conservative_arch/parf/dyck_data.py), with no topic shift. In the [falsifier programme](#f1), plain Dyck-2 is F1's language.
 - **The F2-fock-v2 arm could read future tokens.** It ran in May 2026 (results committed 2026-05-23), before the fix of 2026-06-04 (commit `8c47d90`): the creation gate's softmax over all positions had no causal mask, so the reverse channel could carry later tokens to earlier positions. The arm has not been run again since the fix.
+- **F2-fock-v1 is the baseline again.** In that design the registers sit after the tokens under a strictly causal force mask and cannot affect any prediction (book §11.8, "Status"), so its difference from F2-baseline is run-to-run variation.
 - **The score cannot tell a model that holds the stack from one that does not.** "Deep-test acc" is next-token accuracy over every position, and opening brackets are random. On this deep test set, a model that holds the stack exactly but does not know the string's length scores 52.6%, the best possible score is 54.9%, and a model that tracks the depth but not the bracket types scores 28.3% ([Dyck note, §2.2](companion_notes/expressivity/The_Dyck_Test_of_the_Gen1_SPLM.md#22-the-score)). The [Gen 1 Dyck test](#dyck-gen1) used the same deep test set: the transformer and the LSTM, which hold the stack (top-of-stack accuracy 1.000), score 54.4%; the original SPLM, which sees only bracket counts, 47.3%; R6.e, which copies the top from recent positions, 51.5%. F2-fock-v2's 49.01% lies between two models that do not hold the stack.
 - **One seed, no reference model, and the best of 20 test evaluations.** Each arm ran once, with no transformer or LSTM to show what the setting allows. The accuracies below are each arm's best over the 20 evaluations on the test set itself; the final values are 43.51%, 43.36% and 49.01%.
 

@@ -1,0 +1,33 @@
+W1 causality: max |logit change| at positions <= k after changing every token after k
+  sarfg_g030  built  train 0.00e+00  eval 0.00e+00  PASS
+  sarfg_g030  random train 0.00e+00  eval 0.00e+00  PASS
+  r6h1g_g100  built  train 0.00e+00  eval 0.00e+00  PASS
+  r6h1g_g100  random train 0.00e+00  eval 0.00e+00  PASS
+
+W2 the training path between positions: |d loss(last position) / d P[1]|
+  sarfg_g030  2.13e-03  expected nonzero  PASS
+  r6h1g_g100  6.94e-05  expected nonzero  PASS
+
+W3 the damping stays fixed over 5 training steps at learning rate 1e-2
+  sarfg_g030  damping 0.300000 (target 0.3)  mass 1.0010 -> 0.9887 (learned)  PASS
+  r6h1g_g100  damping 1.000000 (target 1.0)  PASS
+
+W4 only the damping differs from the parent arm (seed 1)
+  sarfg_g030  vs sarfg  parameters differing: ['raw_gamma'] (expected ['raw_gamma']); max |logit difference| with the damping matched 0.0e+00  PASS
+  r6h1g_g100  vs r6h1g  parameters differing: none (expected none); max |logit difference| with the damping matched 0.0e+00  PASS
+
+W5 the extrapolation strings (stage A2)
+  5600 strings, 28 maximum depths (5 to 32), all valid, 64 brackets, maximum depth as drawn: PASS
+  memory positions by depth: 1:13353, 2:14664, 3:14203, 4:12930, 5:11231, 6:10088, 7:9263, 8:8489, 9:7697, 10:6959, 11:6478, 12:5931, 13:5499, 14:4989, 15:4632, 16:4209, 17:3826, 18:3513, 19:3212, 20:2878, 21:2642, 22:2321, 23:2035, 24:1780, 25:1517, 26:1286, 27:1047, 28:829, 29:611, 30:400, 31:200
+  total memory positions 168712
+
+W6 the saved deep-test arrays of the Gen 1 test match the regenerated deep test
+  deep test (2000, 65), memory positions 35486; saved masks equal for sarfg and r6h1g, seeds 0 to 2: PASS
+
+Parameter counts (trainable)
+  sarfg_g030   103,746
+  r6h1g_g100   103,559
+  sarfg        103,747
+  r6h1g        103,559
+
+ALL CHECKS PASS

@@ -1,0 +1,22 @@
+Test 4: 1,000 steps from the trained as-built models; change in validation loss and deep-test top accuracy
+arm   seed  mode      val before  val after   change    deep before  after   change
+sarf     0  asbuilt   1.0356      1.0337     -0.0019   0.7949       0.7982  +0.0033
+sarf     0  live      1.0356      1.0242     -0.0114   0.7949       0.8223  +0.0273
+sarf     1  asbuilt   1.0388      1.0376     -0.0012   0.7825       0.7852  +0.0027
+sarf     1  live      1.0388      1.0324     -0.0064   0.7825       0.8149  +0.0324
+sarf     2  asbuilt   1.0855      1.0807     -0.0049   0.6883       0.7130  +0.0247
+sarf     2  live      1.0855      1.0739     -0.0116   0.6883       0.7493  +0.0610
+r6h1     0  asbuilt   1.0268      1.0208     -0.0061   0.8332       0.8436  +0.0104
+r6h1     0  live      1.0268      0.9877     -0.0392   0.8332       0.8973  +0.0641
+r6h1     1  asbuilt   1.0250      1.0190     -0.0060   0.8329       0.8360  +0.0031
+r6h1     1  live      1.0250      0.9850     -0.0400   0.8329       0.9069  +0.0740
+r6h1     2  asbuilt   1.0562      1.0731     +0.0169   0.7872       0.7568  -0.0304
+r6h1     2  live      1.0562      1.0019     -0.0543   0.7872       0.8741  +0.0869
+  same start check sarf s0: |val loss before, as built - live| = 0.0e+00
+  same start check sarf s1: |val loss before, as built - live| = 0.0e+00
+  same start check sarf s2: |val loss before, as built - live| = 0.0e+00
+  same start check r6h1 s0: |val loss before, as built - live| = 0.0e+00
+  same start check r6h1 s1: |val loss before, as built - live| = 0.0e+00
+  same start check r6h1 s2: |val loss before, as built - live| = 0.0e+00
+
+Calls: SW1 hit, SW2 miss, SW3 hit

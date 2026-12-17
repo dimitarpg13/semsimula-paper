@@ -1,0 +1,17 @@
+[dyck_gpt_s2] {'step': 250, 'train_loss': 1.2293216767311097, 'elapsed_s': 31.8, 'val_loss_500': 1.1259485483169556}
+[dyck_gpt_s2] {'step': 500, 'train_loss': 1.059397843837738, 'elapsed_s': 65.2, 'val_loss_500': 1.041459321975708}
+[dyck_gpt_s2] {'step': 750, 'train_loss': 1.0129964218139649, 'elapsed_s': 97.5, 'val_loss_500': 0.9806819558143616}
+[dyck_gpt_s2] {'step': 1000, 'train_loss': 0.9790039103031158, 'elapsed_s': 121.9, 'val_loss_500': 0.9497942924499512}
+[dyck_gpt_s2] {'step': 1250, 'train_loss': 0.9563083515167237, 'elapsed_s': 143.3, 'val_loss_500': 0.9535041451454163}
+[dyck_gpt_s2] {'step': 1500, 'train_loss': 0.9420453450679779, 'elapsed_s': 163.6, 'val_loss_500': 0.9328054189682007}
+[dyck_gpt_s2] {'step': 1750, 'train_loss': 0.9343192794322968, 'elapsed_s': 183.4, 'val_loss_500': 0.9454048871994019}
+[dyck_gpt_s2] {'step': 2000, 'train_loss': 0.931358512878418, 'elapsed_s': 204.2, 'val_loss_500': 0.9283745884895325}
+[dyck_gpt_s2] {'step': 2250, 'train_loss': 0.9273818521499634, 'elapsed_s': 225.3, 'val_loss_500': 0.9265952706336975}
+[dyck_gpt_s2] {'step': 2500, 'train_loss': 0.9246533181667328, 'elapsed_s': 246.9, 'val_loss_500': 0.9242837429046631}
+[dyck_gpt_s2] {'step': 2750, 'train_loss': 0.9234343893527984, 'elapsed_s': 268.5, 'val_loss_500': 0.9225624203681946}
+[dyck_gpt_s2] {'step': 3000, 'train_loss': 0.923376514673233, 'elapsed_s': 290.1, 'val_loss_500': 0.9237591624259949}
+[dyck_gpt_s2] {'step': 3250, 'train_loss': 0.9224338850975037, 'elapsed_s': 311.5, 'val_loss_500': 0.9224885106086731}
+[dyck_gpt_s2] {'step': 3500, 'train_loss': 0.922666056394577, 'elapsed_s': 332.1, 'val_loss_500': 0.9217581748962402}
+[dyck_gpt_s2] {'step': 3750, 'train_loss': 0.9215173230171204, 'elapsed_s': 353.3, 'val_loss_500': 0.9224448800086975}
+[dyck_gpt_s2] {'step': 4000, 'train_loss': 0.9220810241699219, 'elapsed_s': 374.1, 'val_loss_500': 0.921740710735321}
+[dyck_gpt_s2] done deep top acc 1.0000

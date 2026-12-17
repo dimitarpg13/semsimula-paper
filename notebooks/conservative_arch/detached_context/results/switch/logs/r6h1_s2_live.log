@@ -1,0 +1,21 @@
+[r6h1 s2 live] {'step': 50, 'train_loss': 1.0438268876075745, 'grad_norm': 0.7286295312643051, 'elapsed_s': 82.3}
+[r6h1 s2 live] {'step': 100, 'train_loss': 1.0376173424720765, 'grad_norm': 0.9454995852708816, 'elapsed_s': 167.7}
+[r6h1 s2 live] {'step': 150, 'train_loss': 1.0321565127372743, 'grad_norm': 0.7782980358600616, 'elapsed_s': 254.0}
+[r6h1 s2 live] {'step': 200, 'train_loss': 1.0297144722938538, 'grad_norm': 0.706481968164444, 'elapsed_s': 337.2}
+[r6h1 s2 live] {'step': 250, 'train_loss': 1.0252766108512879, 'grad_norm': 1.062991179227829, 'elapsed_s': 420.7, 'val_loss_500': 1.0267374515533447}
+[r6h1 s2 live] {'step': 300, 'train_loss': 1.0215632033348083, 'grad_norm': 0.8523133170604705, 'elapsed_s': 505.9}
+[r6h1 s2 live] {'step': 350, 'train_loss': 1.0193381595611573, 'grad_norm': 1.2884504371881484, 'elapsed_s': 588.7}
+[r6h1 s2 live] {'step': 400, 'train_loss': 1.0172479557991028, 'grad_norm': 1.1672447270154953, 'elapsed_s': 673.8}
+[r6h1 s2 live] {'step': 450, 'train_loss': 1.015230985879898, 'grad_norm': 1.332398893237114, 'elapsed_s': 759.4}
+[r6h1 s2 live] {'step': 500, 'train_loss': 1.0144236207008361, 'grad_norm': 1.0676552027463913, 'elapsed_s': 884.9, 'val_loss_500': 1.0139371156692505}
+[r6h1 s2 live] {'step': 550, 'train_loss': 1.0117345690727233, 'grad_norm': 0.9937332099676133, 'elapsed_s': 1023.8}
+[r6h1 s2 live] {'step': 600, 'train_loss': 1.0101411104202271, 'grad_norm': 1.3311061930656434, 'elapsed_s': 1159.6}
+[r6h1 s2 live] {'step': 650, 'train_loss': 1.011364414691925, 'grad_norm': 1.616245927810669, 'elapsed_s': 1292.7}
+[r6h1 s2 live] {'step': 700, 'train_loss': 1.0070915007591248, 'grad_norm': 0.8499059009552002, 'elapsed_s': 1426.7}
+[r6h1 s2 live] {'step': 750, 'train_loss': 1.005825446844101, 'grad_norm': 1.1371013331413269, 'elapsed_s': 1560.4, 'val_loss_500': 1.0069315433502197}
+[r6h1 s2 live] {'step': 800, 'train_loss': 1.0053420519828797, 'grad_norm': 1.7221646183729171, 'elapsed_s': 1675.1}
+[r6h1 s2 live] {'step': 850, 'train_loss': 1.003043724298477, 'grad_norm': 0.8619027805328369, 'elapsed_s': 1784.6}
+[r6h1 s2 live] {'step': 900, 'train_loss': 1.0057307887077331, 'grad_norm': 1.4126776385307311, 'elapsed_s': 1883.4}
+[r6h1 s2 live] {'step': 950, 'train_loss': 1.0012364041805268, 'grad_norm': 1.4356230044364928, 'elapsed_s': 1962.3}
+[r6h1 s2 live] {'step': 1000, 'train_loss': 1.0018023681640624, 'grad_norm': 1.4280252182483673, 'elapsed_s': 2030.3, 'val_loss_500': 1.0024718046188354}
+[r6h1_s2_live] done: val loss 1.0562 -> 1.0019, deep top acc 0.7872 -> 0.8741

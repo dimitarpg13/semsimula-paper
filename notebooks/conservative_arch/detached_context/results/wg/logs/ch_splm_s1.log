@@ -1,0 +1,50 @@
+{
+ "test": "ch",
+ "arm": "splm",
+ "seed": 1,
+ "weights": "trained",
+ "strings": 100,
+ "pairs": 19212,
+ "profile": [
+  {
+   "bin": "2-3",
+   "n": 1564,
+   "q25": 1.0,
+   "median": 1.0,
+   "q75": 1.0
+  },
+  {
+   "bin": "4-7",
+   "n": 3007,
+   "q25": 1.0,
+   "median": 1.0,
+   "q75": 1.0
+  },
+  {
+   "bin": "8-15",
+   "n": 5201,
+   "q25": 1.0,
+   "median": 1.0,
+   "q75": 1.0
+  },
+  {
+   "bin": "16-31",
+   "n": 6713,
+   "q25": 1.0,
+   "median": 1.0,
+   "q75": 1.0
+  },
+  {
+   "bin": "32-63",
+   "n": 2727,
+   "q25": 1.0,
+   "median": 1.0,
+   "q75": 1.0
+  }
+ ],
+ "horizon_index": 5,
+ "horizon": "beyond 63",
+ "max_grad_after_t": 0.0,
+ "context_kernel": null,
+ "seconds": 12.6
+}

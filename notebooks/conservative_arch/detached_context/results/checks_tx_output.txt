@@ -1,0 +1,9 @@
+TX1a same initial weights for the same seed: True  PASS
+TX1b same forward on a dyck batch: largest logit difference 0.00e+00  PASS
+TX1b same forward on a induction batch: largest logit difference 0.00e+00  PASS
+TX1c gpt    s < t: true 3.1657e+00 gradient 3.1657e+00 | s = t: true 3.2143e+00 gradient 3.2143e+00
+TX1c gptcut s < t: true 3.1657e+00 gradient 0.0000e+00 | s = t: true 3.2143e+00 gradient 2.5510e+00
+     cut arm: the loss depends on earlier inputs, and training sees none of it  PASS
+TX1d cut arm, block 2: gradient norm of the key weights 8.974e-02, of the value weights 2.866e-01  PASS
+
+TX1 overall: PASS

@@ -1,0 +1,21 @@
+[sarf s0 live] {'step': 50, 'train_loss': 1.0300468683242798, 'grad_norm': 0.8377914160490036, 'elapsed_s': 106.2}
+[sarf s0 live] {'step': 100, 'train_loss': 1.0345664358139037, 'grad_norm': 1.1821026659011842, 'elapsed_s': 218.8}
+[sarf s0 live] {'step': 150, 'train_loss': 1.0303138017654419, 'grad_norm': 0.8310580843687058, 'elapsed_s': 328.2}
+[sarf s0 live] {'step': 200, 'train_loss': 1.03163489818573, 'grad_norm': 0.9411265742778778, 'elapsed_s': 438.4}
+[sarf s0 live] {'step': 250, 'train_loss': 1.0284789395332337, 'grad_norm': 0.9386056584119796, 'elapsed_s': 545.9, 'val_loss_500': 1.0352669954299927}
+[sarf s0 live] {'step': 300, 'train_loss': 1.0299898529052733, 'grad_norm': 1.0444662028551102, 'elapsed_s': 653.8}
+[sarf s0 live] {'step': 350, 'train_loss': 1.027044506072998, 'grad_norm': 0.9419065350294114, 'elapsed_s': 761.2}
+[sarf s0 live] {'step': 400, 'train_loss': 1.0265837264060975, 'grad_norm': 0.977069029211998, 'elapsed_s': 870.8}
+[sarf s0 live] {'step': 450, 'train_loss': 1.0268141365051269, 'grad_norm': 1.0696577978134156, 'elapsed_s': 978.2}
+[sarf s0 live] {'step': 500, 'train_loss': 1.0255856013298035, 'grad_norm': 1.2942800652980804, 'elapsed_s': 1084.6, 'val_loss_500': 1.0331320762634277}
+[sarf s0 live] {'step': 550, 'train_loss': 1.0279727816581725, 'grad_norm': 1.0015650808811187, 'elapsed_s': 1195.8}
+[sarf s0 live] {'step': 600, 'train_loss': 1.0285456132888795, 'grad_norm': 1.067112659215927, 'elapsed_s': 1303.8}
+[sarf s0 live] {'step': 650, 'train_loss': 1.023807065486908, 'grad_norm': 0.9641633313894272, 'elapsed_s': 1414.0}
+[sarf s0 live] {'step': 700, 'train_loss': 1.0268676805496215, 'grad_norm': 1.2373241502046586, 'elapsed_s': 1523.6}
+[sarf s0 live] {'step': 750, 'train_loss': 1.0259929585456848, 'grad_norm': 1.1904658895730973, 'elapsed_s': 1632.9, 'val_loss_500': 1.0291420221328735}
+[sarf s0 live] {'step': 800, 'train_loss': 1.0241949915885926, 'grad_norm': 1.0283998990058898, 'elapsed_s': 1745.3}
+[sarf s0 live] {'step': 850, 'train_loss': 1.0247190070152283, 'grad_norm': 0.9365367221832276, 'elapsed_s': 1854.8}
+[sarf s0 live] {'step': 900, 'train_loss': 1.0242890119552612, 'grad_norm': 0.9681698966026306, 'elapsed_s': 1964.7}
+[sarf s0 live] {'step': 950, 'train_loss': 1.0237083458900451, 'grad_norm': 0.9584898233413697, 'elapsed_s': 2073.9}
+[sarf s0 live] {'step': 1000, 'train_loss': 1.022686083316803, 'grad_norm': 1.0492690724134446, 'elapsed_s': 2183.4, 'val_loss_500': 1.0251377820968628}
+[sarf_s0_live] done: val loss 1.0356 -> 1.0242, deep top acc 0.7949 -> 0.8223

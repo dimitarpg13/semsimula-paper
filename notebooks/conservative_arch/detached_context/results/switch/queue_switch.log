@@ -1,0 +1,14 @@
+16:47:10 start: 12 runs
+17:24:43 sarf_s0_asbuilt rc=0 2253s
+17:24:56 sarf_s0_live rc=0 2266s
+17:25:59 sarf_s1_live rc=0 2329s
+17:26:48 sarf_s1_asbuilt rc=0 2378s
+17:59:09 sarf_s2_asbuilt rc=0 2065s
+17:59:52 sarf_s2_live rc=0 2096s
+18:00:28 r6h1_s0_asbuilt rc=0 2069s
+18:01:40 r6h1_s0_live rc=0 2092s
+18:28:18 r6h1_s1_asbuilt rc=0 1749s
+18:32:52 r6h1_s1_live rc=0 1980s
+18:34:34 r6h1_s2_asbuilt rc=0 2047s
+18:36:37 r6h1_s2_live rc=0 2097s
+18:36:37 all done

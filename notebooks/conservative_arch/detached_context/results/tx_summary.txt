@@ -1,0 +1,12 @@
+Transformer cut test: gpt (uncut) against gptcut (keys and values from detached inputs)
+
+Dyck-2, top accuracy at memory positions (deep test), median over seeds [per seed]
+  gpt     deep 0.9998 [0.9998, 0.9998, 1.0000]   typical test 1.0000   val loss 0.9234   seeds [0, 1, 2]   status ok,ok,ok
+          by_depth   1-1 1.0000  2-2 1.0000  3-4 1.0000  5-6 1.0000  7-9 0.9998  10-12 1.0000
+          by_lag     2-3 0.9997  4-7 0.9999  8-15 1.0000  16-31 1.0000  32-64 1.0000
+          by_back    2-3 0.9998  4-7 0.9999  8-15 1.0000  16-31 1.0000  32-64 1.0000
+  gptcut  deep 0.9837 [0.9861, 0.9733, 0.9837]   typical test 0.9855   val loss 0.9409   seeds [0, 1, 2]   status ok,ok,ok
+          by_depth   1-1 0.9995  2-2 0.9985  3-4 0.9792  5-6 0.9738  7-9 0.9639  10-12 0.9817
+          by_lag     2-3 0.9912  4-7 0.9907  8-15 0.9804  16-31 0.9726  32-64 0.9634
+          by_back    2-3 0.9886  4-7 0.9876  8-15 0.9768  16-31 0.9708  32-64 0.9712
+  TX2: HIT  the cut costs +0.0161 (at most 0.05)

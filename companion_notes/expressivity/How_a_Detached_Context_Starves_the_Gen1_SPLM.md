@@ -2,7 +2,7 @@
 
 **What this is.** An account of what the detached context of the first-generation SPLM does and does not do. It covers the forward pass and the training gradient, the derivation of the term the detach removes, a measurement on one Dyck string, the code, and the same cut in Gen 3. It expands §2.6 of [The_Dyck_Test_of_the_Gen1_SPLM.md](The_Dyck_Test_of_the_Gen1_SPLM.md), where the two trained-context arms measure what the cut costs on a task.
 
-**Status 2026-12-16: mechanism derived (§3) and measured exactly on one string with random weights (§5). Its cost on a task is being measured by the Dyck test's trained-context arms (running).**
+**Status 2026-12-16: mechanism derived (§3) and measured exactly on one string with random weights (§5). Its cost on a task is measured.** With the training path restored, the deep-test top accuracy rises from 0.833 to 0.979 for R6.h.1 and from 0.783 to 0.908 for the SARF-faithful SPLM (§6.2 of the Dyck note). On the trained models, the dropped term is as large as the gradient training follows or larger, and following it from where as-built training ended lowers the loss at once, while the as-built gradient has almost nothing left to give ([The_Writing_Gradient_Tests.md](The_Writing_Gradient_Tests.md)).
 
 ## Contents
 

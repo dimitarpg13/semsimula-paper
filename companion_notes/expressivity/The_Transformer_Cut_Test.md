@@ -5,7 +5,7 @@
 - **Dyck-2 to depth 12.** What a later position looks for there, every position needs for itself anyway.
 - **Induction.** The standard circuit needs earlier positions to write a feature that only later positions use.
 
-**Status 2026-12-16: calls TX1 to TX4 confirmed by the author (§5); check TX1 passes (§4). The induction task was revised after the confirmation, to random offsets (§2.3); the revision awaits the author's confirmation. The runs follow the Gen 1 Dyck test's queue.**
+**Status 2026-12-16: Dyck-2 runs done; TX2 hits: the cut costs the transformer 0.016 (§6). Check TX1 passes (§4). The induction runs (TX3, TX4) have not been made: the induction task was revised after the confirmation, to random offsets (§2.3), and the revision awaits the author's confirmation.**
 
 ## Contents
 
@@ -131,7 +131,36 @@ TX4's probability is modest because of the route on the reading side (§2.3).
 
 ## 6. Results
 
-Not run.
+### 6.1 Dyck-2 (done 2026-12-16)
+
+All six runs finished; none failed. The numbers are from `results/tx_summary.txt`, written by `score_tx.py`: top accuracy at memory positions (§2.2 of the Dyck note), median over the three seeds.
+
+| arm | deep test | lowest seed | highest seed | typical test | validation loss |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| transformer | 1.000 | 1.000 | 1.000 | 1.000 | 0.923 |
+| transformer, cut | 0.984 | 0.973 | 0.986 | 0.986 | 0.941 |
+
+The uncut arm repeats the Dyck test's transformer runs exactly: same seeds, same batches, and deep-test accuracies and validation losses equal to six decimals.
+
+By depth and by lag (deep test, median over seeds), the cut arm:
+
+| | depth 1 | depth 2 | depth 3–4 | depth 5–6 | depth 7–9 | depth 10–12 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| transformer, cut | 1.000 | 0.999 | 0.979 | 0.974 | 0.964 | 0.982 |
+
+| | lag 2–3 | lag 4–7 | lag 8–15 | lag 16–31 | lag 32–64 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| transformer, cut | 0.991 | 0.991 | 0.980 | 0.973 | 0.963 |
+
+The uncut arm is at 1.000 in every bin, its lowest bin being 0.9997.
+
+**TX2 hits: the cut costs the transformer 0.016** (1.000 against 0.984), within the threshold of 0.05. The cost grows slightly with depth and with lag, at most 0.037 in any bin.
+
+**Set beside the Gen 1 cells.** The as-built Gen 1 cells, whose context carries the same cut, sit 0.09 to 0.26 below the transformer on this test (§6.2 of the Dyck note). The cut transformer loses 0.016. On Dyck-2, then, the cut by itself costs little. Most of the Gen 1 cells' shortfall comes with readers that cannot choose where to look, as §1 argued. The other half of that argument, that the cut costs a transformer much where earlier positions must write for others, is what the induction runs test.
+
+### 6.2 Induction
+
+Not run: the revised task (§2.3) awaits the author's confirmation.
 
 ## 7. What each outcome means
 
@@ -147,6 +176,7 @@ Not run.
 - [`notebooks/conservative_arch/detached_context/checks_tx.py`](../../notebooks/conservative_arch/detached_context/checks_tx.py): check TX1.
 - [`notebooks/conservative_arch/detached_context/train_tx.py`](../../notebooks/conservative_arch/detached_context/train_tx.py): one run.
 - [`notebooks/conservative_arch/detached_context/queue_tx.py`](../../notebooks/conservative_arch/detached_context/queue_tx.py): the 12 runs, 4 workers of 2 threads.
+- [`notebooks/conservative_arch/detached_context/score_tx.py`](../../notebooks/conservative_arch/detached_context/score_tx.py): scores TX2 to TX4 from the runs that exist; writes `results/tx_summary.txt` and `results/tx_calls.json`.
 
 **References.**
 

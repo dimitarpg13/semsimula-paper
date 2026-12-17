@@ -1,0 +1,8 @@
+15:58:32 start: 6 runs
+16:07:11 dyck_gpt_s1 rc=0 519s
+16:07:17 dyck_gpt_s0 rc=0 526s
+16:08:49 dyck_gptcut_s1 rc=0 618s
+16:08:57 dyck_gptcut_s0 rc=0 625s
+16:13:40 dyck_gpt_s2 rc=0 389s
+16:14:26 dyck_gptcut_s2 rc=0 428s
+16:14:26 all done

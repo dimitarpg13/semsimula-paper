@@ -363,6 +363,8 @@ This is one of the cleaner quantitative arguments for moving to K = 8 with log-s
 
 ---
 
+<a name="n-r6-plan"></a>
+
 ## 7. Recommended order of implementation
 
 Sorted by return-on-effort:
@@ -536,6 +538,8 @@ The smoke run also confirms:
   Difference is the four learnable α_k scalars in K-EMA; HiPPO has zero
   learnable HiPPO parameters by default.
 
+<a name="n-r6-proposals"></a>
+
 ### 10.6 Recommended next experiments (as drafted, pre-pilot)
 
 In sequence, all under the leak-free integrator (`causal_force=True`):
@@ -577,6 +581,8 @@ projected; what's new compared to the §5.8 forecast is that it's now a
 *ready-to-run* prototype rather than a derivation.
 
 ---
+
+<a name="n-r6a"></a>
 
 ### 10.7 R6.a empirical results — K = 4 HiPPO-LegT pilot
 
@@ -635,6 +641,8 @@ i.e. HiPPO trails K-EMA *and* gets more compute to do so.
 norm in [1.0, 1.7] throughout, no NaNs, no plateau-then-drift, no
 instability at the LR floor. This is a real architectural negative
 result, not a buggy run.
+
+<a name="n-r6c"></a>
 
 ### 10.8 R6.c diagnostic — empirical pairwise channel correlation
 
@@ -721,6 +729,8 @@ the right architectural inductive bias is "many low-pass views of the
 same long-horizon content", not "an orthogonal basis spanning all
 horizons".**
 
+<a name="n-r6-redesign"></a>
+
 ### 10.9 What R6.a + R6.c jointly imply for the design
 
 The three claims of §§3–5 are now empirically separable:
@@ -755,6 +765,8 @@ plausibly because of it.** The §5.4 information-theoretic argument is
 mathematically correct, but the operational claim it was supporting —
 "more orthogonal channels ⇒ more predictive capacity for V_θ" — does not
 hold on TinyStories at K = 4 in the leak-free regime.
+
+<a name="n-r6h"></a>
 
 ### 10.10 R6.h protocol — K-EMA Fix 1/2/3 sweep against HiPPO-LegT
 
@@ -797,6 +809,8 @@ Fix 3 adds an extra term to the *forward* loss that depends only on the
 already-detached ξ trajectory, so it is also causal-safe. All R6.h
 pilots will be re-run through `causal_probe.py` before training, in
 keeping with the regression-test discipline established post-bug.
+
+<a name="n-r6e"></a>
 
 ### 10.11 R6.e empirical results — K = 4 HiPPO-LegT pilot with learnable Δ
 
@@ -902,6 +916,8 @@ to LR floor. Δt drift was monotone (no oscillation around init) — the
 optimiser had a clear preference for larger Δt and pursued it without
 hesitation. Real architectural lift, not a trick or a numerical
 artifact.
+
+<a name="n-r6h1"></a>
 
 ### 10.12 R6.h.1 empirical results — K = 4 K-EMA Fix 2 (log-spaced α, τ_max = 100)
 
@@ -1155,6 +1171,8 @@ Two reasons this matters for our case:
    data-optimal K-dim diagonal-LTI basis for the corpus.
 2. **K-EMA and HiPPO-LegT are both reachable.** $\mathrm{Im}(\lambda\_k) = 0$ recovers the K-EMA bank; the eigenvalues of the HiPPO-LegT $A$ are a specific complex-conjugate-pair pattern that the optimiser starts from under the recommended initialisation (§11.7).
 
+<a name="n-r6-state-matrices"></a>
+
 ### 11.3 Three structural choices for $A$
 
 Diagonal complex (S4D) is one rung in a hierarchy of structural choices
@@ -1364,6 +1382,8 @@ SPLM beyond what was done for R6.a.
 - Gu, A., Goel, K., Re, C. (2022). Efficiently Modeling Long Sequences with Structured State Spaces (S4). *ICLR 2022*.
 - Gu, A., Goel, K., Gu, A., Re, C. (2022). On the Parameterization and Initialization of Diagonal State Space Models (S4D). *NeurIPS 2022*.
 - Gupta, A., Gu, A., Berant, J. (2022). Diagonal State Spaces are as Effective as Structured State Spaces (DSS). *NeurIPS 2022*.
+
+<a name="n-r6i"></a>
 
 ### 11.14 R6.i empirical results — K = 4 S4D legt-init pilot
 
