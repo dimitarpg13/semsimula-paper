@@ -1,0 +1,2 @@
+[gpt_s0_lr0.003] step 10 train 1.8357 val 1.6891 3s
+[gpt_s0_lr0.003] done: val loss 1.6891, deep top acc 0.5014

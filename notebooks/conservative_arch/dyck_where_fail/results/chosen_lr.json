@@ -1,0 +1,82 @@
+{
+ "chosen": {
+  "sarfg_g030": 0.01,
+  "r6h1g_g100": 0.003,
+  "sarfg": 0.01,
+  "r6h1g": 0.01
+ },
+ "select": {
+  "sarfg_g030": {
+   "0.0003": {
+    "loss": 1.3420945405960083,
+    "source": "dyck_where_fail/results/select/sarfg_g030_s0_lr0.0003.json"
+   },
+   "0.001": {
+    "loss": 1.3069897890090942,
+    "source": "dyck_where_fail/results/select/sarfg_g030_s0_lr0.001.json"
+   },
+   "0.003": {
+    "loss": 1.1067256927490234,
+    "source": "dyck_where_fail/results/select/sarfg_g030_s0_lr0.003.json"
+   },
+   "0.01": {
+    "loss": 1.0420387983322144,
+    "source": "dyck_where_fail/results/select/sarfg_g030_s0_lr0.01.json"
+   }
+  },
+  "r6h1g_g100": {
+   "0.0003": {
+    "loss": 1.1204038858413696,
+    "source": "dyck_where_fail/results/select/r6h1g_g100_s0_lr0.0003.json"
+   },
+   "0.001": {
+    "loss": 1.020922303199768,
+    "source": "dyck_where_fail/results/select/r6h1g_g100_s0_lr0.001.json"
+   },
+   "0.003": {
+    "loss": 0.9840661287307739,
+    "source": "dyck_where_fail/results/select/r6h1g_g100_s0_lr0.003.json"
+   },
+   "0.01": {
+    "loss": 0.9857985973358154,
+    "source": "dyck_where_fail/results/select/r6h1g_g100_s0_lr0.01.json"
+   }
+  },
+  "sarfg": {
+   "0.0003": {
+    "loss": 1.3884882926940918,
+    "source": "dyck_gen1/results/select/sarfg_s0_lr0.0003.json"
+   },
+   "0.001": {
+    "loss": 1.3053092956542969,
+    "source": "dyck_gen1/results/select/sarfg_s0_lr0.001.json"
+   },
+   "0.003": {
+    "loss": 1.0992578268051147,
+    "source": "dyck_gen1/results/select/sarfg_s0_lr0.003.json"
+   },
+   "0.01": {
+    "loss": 1.0346174240112305,
+    "source": "dyck_where_fail/results/select/sarfg_s0_lr0.01.json"
+   }
+  },
+  "r6h1g": {
+   "0.0003": {
+    "loss": 1.1079905033111572,
+    "source": "dyck_gen1/results/select/r6h1g_s0_lr0.0003.json"
+   },
+   "0.001": {
+    "loss": 1.0117030143737793,
+    "source": "dyck_gen1/results/select/r6h1g_s0_lr0.001.json"
+   },
+   "0.003": {
+    "loss": 0.9855895638465881,
+    "source": "dyck_gen1/results/select/r6h1g_s0_lr0.003.json"
+   },
+   "0.01": {
+    "loss": 0.9820477962493896,
+    "source": "dyck_where_fail/results/select/r6h1g_s0_lr0.01.json"
+   }
+  }
+ }
+}

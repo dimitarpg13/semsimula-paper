@@ -1,0 +1,17 @@
+[sarfg_g030_s0_lr0.01] step 250 train 1.4405 val 1.3552 436s
+[sarfg_g030_s0_lr0.01] step 500 train 1.2006 val 1.1449 912s
+[sarfg_g030_s0_lr0.01] step 750 train 1.0947 val 1.0900 1381s
+[sarfg_g030_s0_lr0.01] step 1000 train 1.0588 val 1.0697 1844s
+[sarfg_g030_s0_lr0.01] step 1250 train 1.0410 val 1.0266 2317s
+[sarfg_g030_s0_lr0.01] step 1500 train 1.0193 val 1.0097 2804s
+[sarfg_g030_s0_lr0.01] step 1750 train 1.0117 val 1.0024 3312s
+[sarfg_g030_s0_lr0.01] step 2000 train 0.9895 val 0.9906 3817s
+[sarfg_g030_s0_lr0.01] step 2250 train 0.9732 val 0.9828 4310s
+[sarfg_g030_s0_lr0.01] step 2500 train 0.9642 val 0.9592 4794s
+[sarfg_g030_s0_lr0.01] step 2750 train 0.9523 val 0.9482 5276s
+[sarfg_g030_s0_lr0.01] step 3000 train 0.9466 val 0.9382 5755s
+[sarfg_g030_s0_lr0.01] step 3250 train 0.9377 val 0.9351 6236s
+[sarfg_g030_s0_lr0.01] step 3500 train 0.9346 val 0.9343 6734s
+[sarfg_g030_s0_lr0.01] step 3750 train 0.9321 val 0.9313 7248s
+[sarfg_g030_s0_lr0.01] step 4000 train 0.9300 val 0.9321 7750s
+[sarfg_g030_s0_lr0.01] done: val loss 0.9327, deep top acc 0.9965

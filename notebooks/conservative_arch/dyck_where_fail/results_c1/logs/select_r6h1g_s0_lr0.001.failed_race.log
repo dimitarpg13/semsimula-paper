@@ -1,0 +1,25 @@
+Traceback (most recent call last):
+  File "/Users/dimitargueorguiev/git/ml/semsimula-paper/notebooks/conservative_arch/dyck_where_fail/train_c1.py", line 30, in <module>
+    train_arm.main()
+  File "/Users/dimitargueorguiev/git/ml/semsimula-paper/notebooks/conservative_arch/dyck_gen1/train_arm.py", line 88, in main
+    model = build(a.arm, lf)
+            ^^^^^^^^^^^^^^^^
+  File "/Users/dimitargueorguiev/git/ml/semsimula-paper/notebooks/conservative_arch/dyck_gen1/arms.py", line 145, in build
+    return (TrainedContextMultiXi if arm == 'r6h1g' else ScalarPotentialLMSARFMassLNMultiXi)(cfg)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dimitargueorguiev/git/ml/semsimula-paper/notebooks/conservative_arch/multixi/model_multixi.py", line 398, in __init__
+    super().__init__(cfg)
+  File "/Users/dimitargueorguiev/git/ml/semsimula-paper/notebooks/conservative_arch/energetic_minima/model_ln.py", line 69, in __init__
+    super().__init__(cfg)
+  File "/Users/dimitargueorguiev/git/ml/semsimula-paper/notebooks/conservative_arch/sarf_mass_variant/model_sarf_mass.py", line 147, in __init__
+    _load_npy(cfg.logfreq_path)
+  File "/Users/dimitargueorguiev/git/ml/semsimula-paper/notebooks/conservative_arch/sarf_mass_variant/model_sarf_mass.py", line 321, in _load_npy
+    return np.load(path)
+           ^^^^^^^^^^^^^
+  File "/Users/dimitargueorguiev/.pyenv/versions/3.12.11/lib/python3.12/site-packages/numpy/lib/npyio.py", line 456, in load
+    return format.read_array(fid, allow_pickle=allow_pickle,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dimitargueorguiev/.pyenv/versions/3.12.11/lib/python3.12/site-packages/numpy/lib/format.py", line 839, in read_array
+    array.shape = shape
+    ^^^^^^^^^^^
+ValueError: cannot reshape array of size 0 into shape (7,)

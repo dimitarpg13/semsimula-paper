@@ -24,6 +24,7 @@ Baselines at about 100k parameters:
 """
 from __future__ import annotations
 
+import os
 import sys
 from pathlib import Path
 
@@ -165,7 +166,10 @@ SPLM_ARMS = {'splm', 'sarf', 'r6h1', 'r6e', 'r6i', 'sarfg', 'r6h1g'}
 def write_logfreq(y_train: np.ndarray, path: Path) -> Path:
     """Per-token surprisal -log p(token) on the training targets (the log-frequency mass's input)."""
     counts = np.bincount(y_train[y_train >= 0].ravel(), minlength=VOCAB).astype(np.float64) + 1.0
-    np.save(path, -np.log(counts / counts.sum()).astype(np.float32))
+    # parallel runs share this file: write a private copy, then swap it in, so no run reads a half-written file
+    tmp = Path(path).with_name(f'{Path(path).stem}.{os.getpid()}.tmp.npy')
+    np.save(tmp, -np.log(counts / counts.sum()).astype(np.float32))
+    os.replace(tmp, path)
     return path
 
 

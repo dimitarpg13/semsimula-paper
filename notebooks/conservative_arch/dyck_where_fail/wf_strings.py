@@ -32,6 +32,7 @@ A2_DEPTHS = list(range(5, 33))           # 5 to 12: inside the training range (c
 A2_PER_DEPTH = 200
 
 
+@lru_cache(maxsize=None)                 # one table per (length, depth), shared by every string
 def _counter(n_steps: int, D: int):
     @lru_cache(maxsize=None)
     def N(i: int, h: int, r: bool) -> int:

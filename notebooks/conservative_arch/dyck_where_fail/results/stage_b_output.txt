@@ -1,0 +1,37 @@
+  evaluated sarfg_g030 seed 0 on A2
+  evaluated sarfg_g030 seed 1 on A2
+  evaluated sarfg_g030 seed 2 on A2
+  evaluated r6h1g_g100 seed 0 on A2
+  evaluated r6h1g_g100 seed 1 on A2
+  evaluated r6h1g_g100 seed 2 on A2
+  evaluated sarfg seed 0 on A2
+  evaluated sarfg seed 1 on A2
+  evaluated sarfg seed 2 on A2
+Stage B of the test of where the v0 models fail
+
+Learning-rate selection (validation loss after 1,000 steps, seed 0)
+  sarfg_g030  0.0003: 1.3421  0.001: 1.3070  0.003: 1.1067  0.01: 1.0420   kept 0.01
+  r6h1g_g100  0.0003: 1.1204  0.001: 1.0209  0.003: 0.9841  0.01: 0.9858   kept 0.003
+  sarfg       0.0003: 1.3885  0.001: 1.3053  0.003: 1.0993  0.01: 1.0346   kept 0.01
+  r6h1g       0.0003: 1.1080  0.001: 1.0117  0.003: 0.9856  0.01: 0.9820   kept 0.01
+
+Parents (Gen 1, 3e-3), deep test depths 10-12: sarfg 0.751, r6h1g 0.974
+  sarfg_g030  lr 0.01  deep test depths 10-12 per seed 0.989, 0.982, 0.995  median 0.989
+  r6h1g_g100  lr 0.003  deep test depths 10-12 per seed 0.983, 0.983, 0.973  median 0.983
+  sarfg       lr 0.01  deep test depths 10-12 per seed 0.910, 0.868, 0.846  median 0.868
+
+Extrapolation strings, median top accuracy by depth bin
+                   1-1     2-2     3-4     5-6     7-9   10-12   13-16   17-20   21-24   25-32
+  sarfg_g030     0.999   0.969   0.923   0.870   0.833   0.792   0.688   0.591   0.526   0.529
+  r6h1g_g100     0.862   0.898   0.892   0.860   0.828   0.769   0.714   0.676   0.678   0.676
+  sarfg          0.993   0.914   0.902   0.848   0.807   0.734   0.680   0.615   0.588   0.599
+
+Failure depth (first depth below 0.90) and halfway depth (below 0.75) against the estimate
+  sarfg_g030  D_fail    4   D_half   12   D*  14.82
+  r6h1g_g100  D_fail    1   D_half   12   D*   4.56
+  sarfg       D_fail    4   D_half   11   D*    -  
+
+Calls
+  WF4: 0.989  HIT
+  WF5: 0.983  MISS
+  WF6: 0.868 (base 0.751)  HIT

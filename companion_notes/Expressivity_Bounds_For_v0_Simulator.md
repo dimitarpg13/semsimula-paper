@@ -262,6 +262,15 @@ Three sanity checks:
 
 If observed $D^\ast$ from §6 falls within the band $[3, 8]$, the formal bound is empirically confirmed; if observed $D^\ast \gg 10$, the bound is violated and §§3–4 must be revised.
 
+### Tested on the Gen 1 SPLMs
+
+Two CPU tests have measured Dyck-2 depth by depth on v0 simulators of width 64: [expressivity/The_Dyck_Test_of_the_Gen1_SPLM.md](expressivity/The_Dyck_Test_of_the_Gen1_SPLM.md) and [expressivity/Where_the_v0_Models_Fail_on_Dyck.md](expressivity/Where_the_v0_Models_Fail_on_Dyck.md). They compare each model with the estimate at the model's own damping, for which the refined estimate above tends to $\ln(L_M/\delta)/\gamma$ at large width. The band $[3, 8]$ above was set for a damping near 1.
+
+- **No model collapses to chance.** Accuracy falls gradually with depth and stays above the ceiling of a model that knows only how many brackets of each type are open.
+- **The estimate is refuted wherever it could be tested inside the trained depth.** R6.h.1, a v0 simulator with four moving-average context channels, holds the stack through depth 11 at damping 1.0, where the estimate gives 4.6.
+- **Trained on strings nested up to 32 deep,** R6.h.1 at damping 0.30 first falls below 0.90 at depth 7, against an estimate of 14.8. It fails only where a deep stack must be held over a long distance, a quantity the estimate does not contain.
+- **The qualitative claim of §6 holds at width 64.** Where R6.h.1 fails, a transformer and an LSTM of the same size do not. The LSTM is itself a recursion of fixed size, so the comparison is between mechanisms inside the class.
+
 ---
 
 ## 8. Mathematical-apparatus sketches for v1.5 / v2 / v3

@@ -1,0 +1,32 @@
+K1 the strings
+  train  50000 strings, lengths 8 to 128 (mean 81.0), maximum depth 2 to 32: PASS
+    memory positions by depth: 1:194954, 2:171975, 3:150452, 4:132197, 5:117878, 6:105598, 7:96864, 8:88536, 9:81297, 10:75212, 11:68896, 12:64199, 13:59478, 14:54835, 15:50754, 16:46737, 17:43218, 18:39237, 19:35667, 20:32472, 21:29327, 22:26101, 23:23139, 24:20084, 25:17433, 26:14625, 27:11850, 28:9474, 29:6778, 30:4261, 31:1843
+  val     2000 strings, lengths 8 to 128 (mean 81.4), maximum depth 2 to 32: PASS
+  test    6200 strings, lengths 8 to 128 (mean 80.6), maximum depth 2 to 32: PASS
+    memory positions by depth: 1:23684, 2:21299, 3:18680, 4:16286, 5:14498, 6:12860, 7:12052, 8:11058, 9:10257, 10:9402, 11:8687, 12:7930, 13:7249, 14:6724, 15:6219, 16:5851, 17:5240, 18:4797, 19:4421, 20:3961, 21:3584, 22:3210, 23:2839, 24:2508, 25:2145, 26:1791, 27:1485, 28:1138, 29:830, 30:555, 31:234
+    at least 200 at every depth 1 to 31: PASS
+
+K2 the constants
+  r6h1g  positions 130  parameters 107,655  decays at initialisation 0.0000, 0.8016, 0.9606, 0.9922  PASS
+  sarfg  positions 130  parameters 107,843  PASS
+  gpt    positions 130  parameters 108,864  PASS
+  lstm   positions None  parameters 100,679  PASS
+
+K3 causality at full length: max |logit change| at positions <= k after changing every token after k
+  r6h1g  train 0.00e+00  eval 0.00e+00  PASS
+  sarfg  train 0.00e+00  eval 0.00e+00  PASS
+  gpt    train 0.00e+00  eval 0.00e+00  PASS
+  lstm   train 0.00e+00  eval 0.00e+00  PASS
+
+K4 the training path between positions: |d loss(last position) / d P[1]|
+  r6h1g  8.08e-05  expected nonzero  PASS
+  sarfg  2.47e-04  expected nonzero  PASS
+
+K5 cost: seconds per training step (batch 64, 2 threads, under the current load), after one warm-up step
+  r6h1g  3.30 s per step  -> 1,000 steps 0.92 h, 4,000 steps 3.67 h
+  sarfg  2.37 s per step  -> 1,000 steps 0.66 h, 4,000 steps 2.64 h
+  gpt    0.25 s per step  -> 1,000 steps 0.07 h, 4,000 steps 0.27 h
+  lstm   0.12 s per step  -> 1,000 steps 0.03 h, 4,000 steps 0.14 h
+  peak memory of this process 2.37 GB
+
+ALL CHECKS PASS

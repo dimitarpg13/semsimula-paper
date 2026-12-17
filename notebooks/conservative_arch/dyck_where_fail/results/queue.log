@@ -1,0 +1,24 @@
+22:06:05 stage 1: select
+22:31:14 select sarfg_g030_s0_lr0.0003 rc=0 1510s
+22:31:32 select sarfg_g030_s0_lr0.001 rc=0 1528s
+22:32:51 select sarfg_g030_s0_lr0.003 rc=0 1607s
+22:34:16 select sarfg_g030_s0_lr0.01 rc=0 1691s
+22:51:48 select r6h1g_g100_s0_lr0.0003 rc=0 1234s
+22:53:19 select r6h1g_g100_s0_lr0.001 rc=0 1307s
+22:56:28 select r6h1g_g100_s0_lr0.003 rc=0 1416s
+23:04:01 select r6h1g_g100_s0_lr0.01 rc=0 1785s
+23:11:36 select sarfg_s0_lr0.01 rc=0 1188s
+23:18:13 select r6h1g_s0_lr0.01 rc=0 1494s
+23:18:13 chosen learning rates: {'sarfg_g030': 0.01, 'r6h1g_g100': 0.003, 'sarfg': 0.01, 'r6h1g': 0.01}
+23:18:13 stage 2: main
+  WF6 active: sarfg keeps 1e-2, three main runs at 1e-2
+01:28:00 main sarfg_g030_s0_lr0.01 rc=0 7786s
+01:31:20 main sarfg_g030_s1_lr0.01 rc=0 7987s
+01:34:06 main r6h1g_g100_s0_lr0.003 rc=0 8153s
+01:48:23 main sarfg_s0_lr0.01 rc=0 9010s
+03:38:56 main r6h1g_g100_s1_lr0.003 rc=0 7857s
+03:44:50 main sarfg_g030_s2_lr0.01 rc=0 7844s
+03:54:36 main sarfg_s1_lr0.01 rc=0 8596s
+03:55:18 main r6h1g_g100_s2_lr0.003 rc=0 7615s
+05:05:31 main sarfg_s2_lr0.01 rc=0 5195s
+05:05:31 all done
