@@ -30,6 +30,7 @@ hyphens) and the name exactly as the book writes it.
 | [Fock-SVT-A2](#focksvt) | §22.4.4 | Structured V_theta (SQ3) on Fock-PARFLM v2.1 — A2 arm, **10.36 PPL**, Fock paradox | completed |
 | [D1–D9](#d1d9) | Table 98 | FockPARF v2 debug cells on TinyStories | completed |
 | [D6–D10](#d6d10) | Table 98 | Planned QFT v2.1 incremental tests | planned |
+| [DY1–DY11](#dyck-gen1) | not yet in the book | Dyck-2 per depth on the Gen 1 SPLMs, against a matched transformer and LSTM | done (9 of 11 calls hit) |
 | [E-init / E15](#einit) | §13.7 | Forward integration of Euler–Lagrange from GPT-2 initial conditions | completed |
 | [E1](#e1ms) | Table 7 | Multi-seed SPLM validation with LN-after-step rescue | completed |
 | [E1–E3](#e1e3) | §16.6 | Scalar-potential fits (seven functional forms) | completed |
@@ -39,7 +40,7 @@ hyphens) and the name exactly as the book writes it.
 | [E9](#e9) | Table 11 | SPLM scale-up validation on H100 (TinyStories d=256, L=8) | completed |
 | [E10](#e10) | Table 12 | γ-transfer diagnostic: γ* at scale-up | completed |
 | [F1–F6](#f1) | §10.8 | Six-falsifier programme testing v0 staircase and MCS bounds | partial |
-| [F2-baseline / F2-fock-v1 / F2-fock-v2](#f2baseline) | Table 98 | FockPARF v2 Dyck-2 controlled comparison | completed |
+| [F2-baseline / F2-fock-v1 / F2-fock-v2](#f2baseline) | Table 98 | FockPARF v2 Dyck-2 controlled comparison | completed; does not count (see the entry) |
 | [FR0–FR4](#fr) | Table 33 | FockPARF V_theta regularisation sweep | completed |
 | [G1–G3](#g1) | Table 33 | Planned PARF γ / d_V / em_ln confound sweeps | planned |
 | [H0 + H1](#h0h1) | Table 18 | Hybrid schedule sweep at S=1 | completed |
@@ -166,15 +167,37 @@ targets, not experiment runs.
 
 <a name="r6h0"></a>**R6.h.0** · <a name="r6h1"></a>**R6.h.1** · <a name="r6a"></a>**R6.a**<!-- aka: R6a --> · <a name="r6e"></a>**R6.e**<!-- aka: R6e --> · <a name="r6i"></a>**R6.i**<!-- aka: R6i --> — Book: Table 2 (`tab:r6-ladder`)
 
-Multi-ξ K-channel SPLM variants tested in a progressive ladder.
+SPLM cells that differ only in how the four-channel context is built from the hidden states. Everything else is shared: TinyStories (5M training tokens), 4,000 steps, batch 16, block 512, width 256, 8 integration steps, damping fixed at 0.30, LayerNorm after each step, per-token log-frequency mass, the context taken from detached states (`causal_force`), seed 0.
 
-| Code | Description |
-|------|-------------|
-| **R6.h.0**, **R6.h.1** | Baseline and first rung |
-| **R6.a**, **R6.e**, **R6.i** | Completed ladder rungs |
-| **R6.b**, **R6.c**, **R6.f**, **R6.h.2**, **R6.h.3** | Deferred rungs |
+**What the names mean.** They are the codes of the experiment ledger, [Reducing_Information_Bottleneck_In_Multi-Channel_Xi_SPLM.md](companion_notes/Reducing_Information_Bottleneck_In_Multi-Channel_Xi_SPLM.md).
 
-- **Results:** [`notebooks/conservative_arch/results/`](notebooks/conservative_arch/results/)
+- **R6** is step 6 of the ledger's plan ([§7](companion_notes/Reducing_Information_Bottleneck_In_Multi-Channel_Xi_SPLM.md#n-r6-plan)): replace the bank of moving averages with a structured state-space context (HiPPO, S4).
+- **The letter** numbers the experiments of that programme in the order they were proposed ([§10.6](companion_notes/Reducing_Information_Bottleneck_In_Multi-Channel_Xi_SPLM.md#n-r6-proposals), [§10.9](companion_notes/Reducing_Information_Bottleneck_In_Multi-Channel_Xi_SPLM.md#n-r6-redesign)). It has no meaning of its own.
+- **The number after h** numbers the pilots of R6.h, the sweep of fixes to the moving-average bank ([§10.10](companion_notes/Reducing_Information_Bottleneck_In_Multi-Channel_Xi_SPLM.md#n-r6h)). R6.h.0 is the bank as first built, the baseline the sweep starts from.
+
+| code | what it is | status |
+|------|------------|--------|
+| **R6.h.0** | four moving averages with learnable decays, starting hand-picked at 0, 0.5, 0.9, 0.99 | run ([§10.10](companion_notes/Reducing_Information_Bottleneck_In_Multi-Channel_Xi_SPLM.md#n-r6h)) |
+| **R6.h.1** | the same with log-spaced starting decays, longest horizon 100 tokens (Fix 2) | run ([§10.12](companion_notes/Reducing_Information_Bottleneck_In_Multi-Channel_Xi_SPLM.md#n-r6h1)) |
+| **R6.a** | four HiPPO-LegT coefficients (Legendre memory of a 200-token window), fixed step | run ([§10.7](companion_notes/Reducing_Information_Bottleneck_In_Multi-Channel_Xi_SPLM.md#n-r6a)) |
+| **R6.c** | the channel-correlation diagnostic, applied to every trained cell (the last four columns of the book's table) | run ([§10.8](companion_notes/Reducing_Information_Bottleneck_In_Multi-Channel_Xi_SPLM.md#n-r6c)) |
+| **R6.e** | R6.a with a learnable step | run ([§10.11](companion_notes/Reducing_Information_Bottleneck_In_Multi-Channel_Xi_SPLM.md#n-r6e)) |
+| **R6.i** | S4D: four learnable diagonal complex modes, initialised from LegT, learnable step and input gains | run ([§11.14](companion_notes/Reducing_Information_Bottleneck_In_Multi-Channel_Xi_SPLM.md#n-r6i)) |
+| **R6.b**, **R6.d** | eight HiPPO-LegT channels; the LegS basis | not run ([§10.9](companion_notes/Reducing_Information_Bottleneck_In_Multi-Channel_Xi_SPLM.md#n-r6-redesign)) |
+| **R6.f**, **R6.g** | a per-channel window schedule; band-pass differencing alone | withdrawn; R6.g folded into R6.h ([§10.9](companion_notes/Reducing_Information_Bottleneck_In_Multi-Channel_Xi_SPLM.md#n-r6-redesign)) |
+| **R6.h.2** to **R6.h.4** | band-pass differencing; a decorrelation penalty; the best of the sweep against the best HiPPO cell | not run ([§10.10](companion_notes/Reducing_Information_Bottleneck_In_Multi-Channel_Xi_SPLM.md#n-r6h)) |
+| **R6.j**, **R6.k** | diagonal plus low-rank, and dense, state matrices | not run ([§11.3](companion_notes/Reducing_Information_Bottleneck_In_Multi-Channel_Xi_SPLM.md#n-r6-state-matrices)) |
+
+Code, settings and results of the cells that were run:
+
+| code | model class | training script and settings | results |
+|------|-------------|------------------------------|---------|
+| **R6.h.0** | `ScalarPotentialLMSARFMassLNMultiXi` ([model_multixi.py](notebooks/conservative_arch/multixi/model_multixi.py)) | [train_splm_em_ln_multixi_scaleup.py](notebooks/conservative_arch/scaleup/train_splm_em_ln_multixi_scaleup.py) `--mode pilot` | [multixi_pilot_fixed/](notebooks/conservative_arch/scaleup/results/multixi_pilot_fixed/) |
+| **R6.h.1** | the same | the same, `--xi-alpha-init-mode log_spaced --xi-tau-max 100` | [multixi_pilot_logspaced_taumax100/](notebooks/conservative_arch/scaleup/results/multixi_pilot_logspaced_taumax100/) |
+| **R6.a** | `ScalarPotentialLMSARFMassLNMultiHiPPO` ([model_multixi_hippo.py](notebooks/conservative_arch/multixi/model_multixi_hippo.py)) | [train_splm_em_ln_multixi_hippo_scaleup.py](notebooks/conservative_arch/scaleup/train_splm_em_ln_multixi_hippo_scaleup.py) `--mode pilot` | [multihippo_pilot_fixed/](notebooks/conservative_arch/scaleup/results/multihippo_pilot_fixed/) |
+| **R6.e** | the same | the same, `--xi-learnable-dt` | [multihippo_pilot_learndt/](notebooks/conservative_arch/scaleup/results/multihippo_pilot_learndt/) |
+| **R6.i** | `ScalarPotentialLMSARFMassLNMultiS4D` ([model_multixi_s4d.py](notebooks/conservative_arch/multixi/model_multixi_s4d.py)) | [train_splm_em_ln_multixi_s4d_scaleup.py](notebooks/conservative_arch/scaleup/train_splm_em_ln_multixi_s4d_scaleup.py) `--mode pilot` | [multis4d_pilot_legtinit/](notebooks/conservative_arch/scaleup/results/multis4d_pilot_legtinit/) |
+| **R6.c** | (diagnostic) | [diagnose_xi_channel_correlations.py](notebooks/conservative_arch/multixi/diagnose_xi_channel_correlations.py) on each checkpoint | `*_channel_corr_diagnostic.json` in each results folder |
 
 ### Multi-seed validation and divergence diagnostic (E1)
 
@@ -836,17 +859,24 @@ Planned incremental tests isolating each QFT-motivated change.
 
 <a name="f2baseline"></a>**F2-baseline** · <a name="f2fockv2"></a>**F2-fock-v2** — Book: Table 97 (`tab:expidx-fock`)
 
-Three-arm controlled comparison on synthetic bracket-matching.
+Three-arm comparison on synthetic bracket matching, one seed per arm (May 2026).
 
-| Code | Description | Best loss | Deep-test acc |
+**Status: these runs do not count as a test of Dyck-2.** Four reasons:
+
+- **The language is F1's, not F2's.** Despite the names, the strings are plain Dyck-2 from [`dyck_data.py`](notebooks/conservative_arch/parf/dyck_data.py), with no topic shift. In the [falsifier programme](#f1), plain Dyck-2 is F1's language.
+- **The F2-fock-v2 arm could read future tokens.** It ran in May 2026 (results committed 2026-05-23), before the fix of 2026-06-04 (commit `8c47d90`): the creation gate's softmax over all positions had no causal mask, so the reverse channel could carry later tokens to earlier positions. The arm has not been run again since the fix.
+- **The score cannot tell a model that holds the stack from one that does not.** "Deep-test acc" is next-token accuracy over every position, and opening brackets are random. On this deep test set, a model that holds the stack exactly but does not know the string's length scores 52.6%, the best possible score is 54.9%, and a model that tracks the depth but not the bracket types scores 28.3% ([Dyck note, §2.2](companion_notes/expressivity/The_Dyck_Test_of_the_Gen1_SPLM.md#22-the-score)). The [Gen 1 Dyck test](#dyck-gen1) used the same deep test set: the transformer and the LSTM, which hold the stack (top-of-stack accuracy 1.000), score 54.4%; the original SPLM, which sees only bracket counts, 47.3%; R6.e, which copies the top from recent positions, 51.5%. F2-fock-v2's 49.01% lies between two models that do not hold the stack.
+- **One seed, no reference model, and the best of 20 test evaluations.** Each arm ran once, with no transformer or LSTM to show what the setting allows. The accuracies below are each arm's best over the 20 evaluations on the test set itself; the final values are 43.51%, 43.36% and 49.01%.
+
+| Code | Description | Best validation PPL | Best deep-test next-token accuracy |
 |------|-------------|-----------|---------------|
 | **F2-baseline** | PARFLM (no registers) | 3.078 | 43.64% |
 | **F2-fock-v1** | Mean-conditioned creation | 3.037 | 45.12% |
-| **F2-fock-v2** | Q/K/V creation + gated reverse | **2.856** | **49.01%** |
+| **F2-fock-v2** | Q/K/V creation + gated reverse; run before the leak fix | 2.856 | 49.01% |
 
 - **Notebook:** [`notebooks/conservative_arch/parf/scripts/fockparf_v2_dyck2_falsifier.ipynb`](notebooks/conservative_arch/parf/scripts/fockparf_v2_dyck2_falsifier.ipynb)
 - **Results:** [`notebooks/conservative_arch/parf/results/fock_v2/F2-baseline_seed0/`](notebooks/conservative_arch/parf/results/fock_v2/) through `F2-fock-v2_seed0/`
-- **Key finding:** FockPARF v2 achieves the best Dyck-2 performance at 49.01% deep-test accuracy, approaching the 50% success criterion.
+- **Key finding, as recorded then:** FockPARF v2 reached 49.01%, short of the run's 50% success criterion. For the reasons above, this says nothing about whether any of the three models holds the stack. Dyck-2 was tested again per depth, scored by top-of-stack accuracy at closing brackets and with a matched transformer and LSTM, on the Gen 1 SPLMs ([DY1–DY11](#dyck-gen1)); FockPARF has not been tested again.
 
 ### FockPARF improvement sweep (P1–P5 Fock, G1–G3)
 
@@ -979,7 +1009,34 @@ Six experiments testing the v0 lower-bound staircase and MCS bounds.
 | **F5** | Bounded copy ww | Confirms MCS reach via different construction |
 | **F6** | 2-counter machine simulation | Falsifies the upper bound (intentional over-strong) |
 
-- **Status:** F2 partially run via the Dyck-2 falsifier notebook (see [F2 arms](#dyck-2-falsifier-f2) above). F1 prediction is closed-form. F3–F6 are post-M2 deliverables — planned, no notebooks yet.
+- **Status:** F1's language, plain Dyck-2, has been run twice: by the May 2026 FockPARF runs, named F2 by mistake, which do not count ([F2 arms](#dyck-2-falsifier-f2)), and per depth on the Gen 1 SPLMs ([DY1–DY11](#dyck-gen1), below). F1's prediction is closed-form. F2 to F6 are post-M2 deliverables: planned, no notebooks yet.
+
+### Dyck-2 per depth on the Gen 1 SPLMs
+
+<a name="dyck-gen1"></a>**DY1–DY11** — not yet in the book
+
+Do the first-generation SPLMs learn Dyck-2 to nesting depth 12, against a transformer and an LSTM of the same size? Their only path between positions is a context recursion of fixed size, so they are v0 simulators by construction. This is the per-depth Dyck test that [Expressivity_Bounds_For_v0_Simulator.md](companion_notes/Expressivity_Bounds_For_v0_Simulator.md) (§6, §7) proposed for that class.
+
+- **Score:** top-of-stack accuracy at closing brackets: which of the two closing brackets the model ranks higher, against the type of the most recent unclosed opening bracket (chance 1/2). Taken on the 2,000 strings of depth 5 to 12 that the [F2 runs](#dyck-2-falsifier-f2) used as their deep test.
+- **Training:** about 100,000 parameters per model, 4,000 steps, three seeds per arm, peak learning rate 3e-3, chosen on validation loss; it is the top of the grid, and the original and SARF-faithful SPLMs were still improving there.
+- **Calls:** DY1 to DY11, confirmed 2026-12-16 before the main runs; scored 2026-12-16: 9 of 11 hit.
+
+| Arm | Context | Deep-test top accuracy, median of 3 seeds |
+|-----|---------|-----:|
+| SPLM (original) | causal mean of the embeddings, fixed over the integration steps | 0.739 (counts-only ceiling 0.743) |
+| SARF-faithful SPLM | causal mean of the current states | 0.783 |
+| R6.h.1 | four moving averages | 0.833 |
+| R6.i | four S4D modes | 0.882 |
+| R6.e | four HiPPO-LegT channels with a learnable step | 0.909 |
+| SARF-faithful SPLM, context trained | as above, with the gradient through the context | 0.908 |
+| R6.h.1, context trained | as above, with the gradient through the context | 0.979 |
+| matched transformer | attention | 1.000 |
+| LSTM | recurrent state | 1.000 |
+
+- **Code:** [`notebooks/conservative_arch/dyck_gen1/`](notebooks/conservative_arch/dyck_gen1/): `dyck_tasks.py` (data, annotations, the counts-only ceiling), `arms.py`, `checks.py`, `train_arm.py`, `queue_runs.py`, `analyse.py`; CPU.
+- **Results:** [`dyck_gen1/results/`](notebooks/conservative_arch/dyck_gen1/results/): `analysis_output.txt`, `summary.json`, per-run files in `main/`, logs in `logs/`; figure [`dyck_gen1.png`](companion_notes/figures/expressivity/dyck_gen1.png).
+- **Key finding:** as built, with the context computed from detached states, no Gen 1 model holds the stack. The original SPLM sits on the ceiling that bracket counts allow, and the R6 cells copy the top from recent positions, losing accuracy with distance where the baselines lose none. With the gradient through the context restored, R6.h.1 reaches 0.979, within 0.02 of the baselines. DY1 misses by 0.012, a sampling effect of an expected-value ceiling in the smallest depth bin; DY4 misses because R6.e comes within 0.091 of the baselines, not the 0.10 called.
+- **Written up in:** [The_Dyck_Test_of_the_Gen1_SPLM.md](companion_notes/expressivity/The_Dyck_Test_of_the_Gen1_SPLM.md). The mechanism is in [How_a_Detached_Context_Starves_the_Gen1_SPLM.md](companion_notes/expressivity/How_a_Detached_Context_Starves_the_Gen1_SPLM.md). Follow-ups: [The_Transformer_Cut_Test.md](companion_notes/expressivity/The_Transformer_Cut_Test.md) and [The_Writing_Gradient_Tests.md](companion_notes/expressivity/The_Writing_Gradient_Tests.md).
 
 ---
 

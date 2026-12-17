@@ -66,7 +66,7 @@ def main():
     ann = annotate(x)
     ceil = summarise(bag_bound_positions(ann), ann, ann["memory"])
 
-    fig, axes = plt.subplots(1, 3, figsize=(18, 5.2), gridspec_kw={"width_ratios": [1.15, 1.15, 0.9]})
+    fig, axes = plt.subplots(1, 3, figsize=(18, 5.6), layout="constrained", gridspec_kw={"width_ratios": [1.15, 1.15, 0.9]})
     panels = ((axes[0], "by_depth", DEPTH_BINS, "depth of the stack"),
               (axes[1], "by_back", LAG_BINS, "back distance (positions)"))
     for ax, key, bins, xlabel in panels:
@@ -111,10 +111,9 @@ def main():
     ax.grid(axis="y", visible=False)
 
     h, l = axes[0].get_legend_handles_labels()
-    fig.legend(h, l, loc="lower center", ncol=5, frameon=False, fontsize=10, bbox_to_anchor=(0.5, -0.06))
+    fig.legend(h, l, loc="outside lower center", ncol=5, frameon=False, fontsize=10)
     fig.suptitle("Dyck-2 to depth 12: which bracket must close next, at positions where it was opened earlier",
-                 fontsize=13, fontweight="bold", y=1.02)
-    fig.tight_layout()
+                 fontsize=13, fontweight="bold")
     path = OUT / "dyck_gen1.png"
     fig.savefig(path, bbox_inches="tight")
     print(f"wrote {path}")

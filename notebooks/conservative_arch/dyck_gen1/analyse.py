@@ -19,8 +19,8 @@ from arms import ARMS                                                           
 
 RES = HERE / 'results'
 GEN1 = ['splm', 'sarf', 'r6h1', 'r6e', 'r6i']
-NAMES = dict(splm='SPLM (original)', sarf='SARF', r6h1='R6.h.1 (K-EMA)', r6e='R6.e (LegT)', r6i='R6.i (S4D)',
-             sarfg='SARF, context trained', r6h1g='R6.h.1, context trained', gpt='transformer', lstm='LSTM', ceiling='counts-only ceiling')
+NAMES = dict(splm='SPLM (original)', sarf='SARF-faithful SPLM', r6h1='R6.h.1 (K-EMA)', r6e='R6.e (LegT)', r6i='R6.i (S4D)',
+             sarfg='SARF-faithful SPLM, context trained', r6h1g='R6.h.1, context trained', gpt='transformer', lstm='LSTM', ceiling='counts-only ceiling')
 lines = []
 
 
@@ -148,7 +148,7 @@ def main():
              f'(gaps: {", ".join(f"{a} {g:+.4f}" for a, g in gaps.items())})')
     if have('sarf'):
         call('DY5', med('sarf', 'acc') <= ceil['acc'] + 0.10,
-             f'SARF at most 0.10 above the counts-only ceiling ({med("sarf", "acc"):.4f} vs {ceil["acc"]:.4f})')
+             f'SARF-faithful SPLM at most 0.10 above the counts-only ceiling ({med("sarf", "acc"):.4f} vs {ceil["acc"]:.4f})')
     if have('r6h1'):
         drops = [s['lag2_3'] - s['lag16_64'] for s in S['r6h1']]
         call('DY6', np.median(drops) >= 0.10, f'R6.h.1 falls by at least 0.10 from lags 2-3 to lags 16-64 '
@@ -167,7 +167,7 @@ def main():
         diff = med('r6h1g', 'acc') - med('r6h1', 'acc')
         call('DY10', diff >= 0.10, f'training the context lifts R6.h.1 by at least 0.10 ({diff:+.4f})')
     if have('sarfg'):
-        call('DY11', med('sarfg', 'acc') >= 0.90, f'SARF with the context trained reaches 0.90 '
+        call('DY11', med('sarfg', 'acc') >= 0.90, f'SARF-faithful SPLM with the context trained reaches 0.90 '
                                                   f'({med("sarfg", "acc"):.4f})')
 
     summary = dict(chosen_lr=chosen, ceiling=ceil, calls=calls,

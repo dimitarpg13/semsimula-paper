@@ -105,7 +105,8 @@ def bag_bound_positions(ann: dict) -> np.ndarray:
     type j) items of type j on the stack, every order of the stack items is equally likely given the counts
     (each opening bracket's type is drawn independently), so the best guess, the more frequent type, is right
     with probability max(c_0, c_1) / d. Averaged over a set of positions this is the exact ceiling of any
-    counts-only model on that set, up to the randomness of the orders (a binomial spread, below 0.005 here)."""
+    counts-only model on that set, up to the randomness of the orders: on the deep test the realised accuracy of the
+    best guess differs from this expectation by 0.001 overall, but by 0.022 in the smallest depth bin (10 to 12)."""
     c = ann['counts']
     held = np.stack([c[..., 2 * j] - c[..., 2 * j + 1] for j in range(N_TYPES)], axis=-1)
     d = np.maximum(ann['depth'], 1)

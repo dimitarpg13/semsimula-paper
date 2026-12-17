@@ -14,7 +14,7 @@ Every SPLM arm: d = 64, L = 8 integration steps, dt = 1, a V_theta MLP of depth 
          trained (the horizon 100 of TinyStories scaled to the 64-token strings).
   r6e    R6.e: four HiPPO-LegT coefficients, learnable step, window theta = 64.
   r6i    R6.i: S4D, four learnable complex diagonal modes, LegT initialisation, theta = 64.
-  sarfg  SARF with the context trained: the mean reads the states with their gradient, and the force is
+  sarfg  the SARF-faithful SPLM with the context trained: the mean reads the states with their gradient, and the force is
          taken at fixed context (the force on h_t never passes through the context), which keeps it causal.
   r6h1g  R6.h.1 with the context trained, the same way.
          Both are diagnostics: is the detached context what limits the Gen 1 cells? (note section 2.6)
@@ -67,7 +67,7 @@ class CausalSPLM(ScalarPotentialLM):
 
 
 class TrainedContextSARF(ScalarPotentialLMSARF):
-    """SARF with the gradient through the context: xi from h (not detached), force at fixed xi."""
+    """The SARF-faithful SPLM with the gradient through the context: xi from h (not detached), force at fixed xi."""
 
     def integrate(self, emb, return_trajectory=False, return_xi_trajectory=False):
         cfg = self.cfg

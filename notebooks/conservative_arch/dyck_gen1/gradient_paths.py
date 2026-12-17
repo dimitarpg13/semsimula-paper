@@ -3,7 +3,7 @@ What training sees of the path between positions: the true dependence of each po
 against the gradient autograd hands to the optimiser (note: companion_notes/expressivity/
 How_a_Detached_Context_Starves_the_Gen1_SPLM.md, section 4).
 
-For one Dyck string of T = 24 positions and four implementations of the same SARF step (width 64, 8 steps) plus
+For one Dyck string of T = 24 positions and four implementations of the same SARF-faithful SPLM step (width 64, 8 steps) plus
 the matched transformer, with random weights of ordinary size, in float64:
 
   true   J_true[t, s] = d loss_t / d e_s . u_s   by central finite differences (eps = 1e-4) on the forward pass
@@ -11,8 +11,8 @@ the matched transformer, with random weights of ordinary size, in float64:
 
 where e_s is the input (token plus position embedding) at position s and u_s a fixed random unit direction.
 
-  leaky     SARF with causal_force = False: xi from live h, the force differentiated through xi (the old bug)
-  detached  SARF as built (causal_force = True): xi from h.detach()
+  leaky     the SARF-faithful SPLM with causal_force = False: xi from live h, the force differentiated through xi (the old bug)
+  detached  the SARF-faithful SPLM as built (causal_force = True): xi from h.detach()
   live      the same forward as detached, xi from live h, the force taken at fixed xi (an alias of h)
   gpt       the matched transformer
 
