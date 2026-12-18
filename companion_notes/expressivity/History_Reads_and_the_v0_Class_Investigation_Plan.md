@@ -1,6 +1,6 @@
 # Does Reading the Whole History Take a Model Out of the v0 Class? An Investigation Plan
 
-**Status 2026-12-01: plan only, nothing run.** **2026-12-15:** M1 for SR2-NP-L8, the one mechanism it has, is set up as a direct test of the class question, with a copy test: [The_v0_Class_Test.md](The_v0_Class_Test.md), run on SR2-NP-L8 and SR2-NP-L8-2B with calls V1 to V6 scored: neither trained model is a v0 simulator in effect; the read they need reaches beyond 256 of their 512 positions, and they copy by content over every distance tested.
+**Status 2026-12-01: plan only, nothing run.** **2026-12-15:** M1 for SR2-NP-L8, the one mechanism it has, is set up as a direct test of the class question, with a copy test: [The_v0_Class_Test.md](The_v0_Class_Test.md), run on SR2-NP-L8 and SR2-NP-L8-2B with calls V1 to V6 scored: neither trained model is a v0 simulator in effect; the read they need reaches beyond 256 of their 512 positions, and they copy by content over every distance tested. **2026-12-18:** T3 done: [Upper_Bounds_for_History_Reads.md](Upper_Bounds_for_History_Reads.md). Both mechanisms meet the assumptions of the transformer bound (uniform $\mathrm{TC}^0$ at log precision); the channels' fixed decay gives their read a finite reach (about 10,400 positions per layer step at float32 for SR2-NP-L8, 16,500 for SR2-NP-L8-2B), while the top-k pair force has none; and the v0 bound and the history-read bound are not nested.
 
 ## Contents
 

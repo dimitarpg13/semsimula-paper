@@ -1,0 +1,28 @@
+model: fock_cfc_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_nophi_xilive_sr2_L8probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_lr0p0012_noattn_best.pt (built tag xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_nophi_xilive_sr2_L8probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_lr0p0012_noattn)
+windows: 8 of 512 tokens (OpenWebText validation)
+decays alpha_j: 0.3963, 0.5240, 0.8639, 0.9836, 0.9957
+channel calls per forward (layer steps): 8
+
+content spread D_j = c_j(t, s) - c_j(t, t), s < t, over all layer steps (nats):
+  channel   alpha    max |c|   max D    99.99th pct D
+        1   0.3963     44.20     6.02     3.13
+        2   0.5240     13.98    22.79    17.98
+        3   0.8639     18.10    19.25    14.93
+        4   0.9836     20.37    19.83    13.72
+        5   0.9957     31.25    22.21    16.00
+
+weight on positions Delta or more back, at positions 448-511, largest over layer steps (mean over positions / max over positions; the decay alone in brackets):
+  channel 1: 32: 7.09e-14/3.84e-13 [1.37e-13]  64: 9.62e-27/9.31e-26 [1.88e-26]  128: 1.84e-52/1.61e-51 [3.54e-52]  256: 6.57e-104/2.61e-102 [1.25e-103]  384: 2.28e-155/2.55e-154 [4.42e-155]
+  channel 2: 32: 8.10e-08/3.17e-05 [1.04e-09]  64: 4.14e-17/1.16e-14 [1.09e-18]  128: 1.51e-35/1.97e-33 [1.19e-36]  256: 2.58e-71/5.49e-69 [1.41e-72]  384: 5.05e-107/7.71e-105 [1.67e-108]
+  channel 3: 32: 4.23e-02/9.82e-01 [9.26e-03]  64: 6.25e-03/9.61e-01 [8.58e-05]  128: 1.89e-06/4.02e-04 [7.36e-09]  256: 5.77e-16/6.20e-14 [5.42e-17]  384: 1.01e-22/1.89e-20 [3.99e-25]
+  channel 4: 32: 6.63e-01/1.00e+00 [5.88e-01]  64: 4.15e-01/9.84e-01 [3.46e-01]  128: 1.80e-01/9.68e-01 [1.20e-01]  256: 3.17e-02/1.82e-01 [1.40e-02]  384: 6.18e-03/1.06e-01 [1.36e-03]
+  channel 5: 32: 8.57e-01/1.00e+00 [8.53e-01]  64: 7.64e-01/1.00e+00 [7.25e-01]  128: 6.25e-01/9.99e-01 [5.16e-01]  256: 4.10e-01/9.98e-01 [2.36e-01]  384: 2.11e-01/8.99e-01 [7.46e-02]
+
+reach: the distance beyond which alpha_j^Delta exp(S_j) < 2^-24 (S_j = the measured max spread; with S_j = 0 in brackets):
+  channel 1:        24 positions  [     18]
+  channel 2:        61 positions  [     26]
+  channel 3:       245 positions  [    114]
+  channel 4:      2201 positions  [   1004]
+  channel 5:      9089 positions  [   3892]
+
+34s

@@ -24,8 +24,14 @@ figures/expressivity/where_fail_stage_c1.png
   two SPLMs by depth range, one line per range of the distance back to the opening bracket on top of the stack,
   darker = further back (an analysis added after the results, c1_by_distance.py).
 
+figures/expressivity/where_fail_stage_c2.png  (for expressivity/The_Width_Sweep_on_Dyck.md)
+  stage C2, the width sweep: top accuracy on the C1 test by depth range (median over the three seeds), one line per
+  width (8, 16, 32 and 64; darker = wider; width 64 is C1). First three panels: R6.h.1 at distances 8 to 15, 16 to 31
+  and 32 to 63 back to the top of the stack. Last panel: the LSTM at distances 32 to 63 (c2_by_seed.py, an analysis
+  added after the results).
+
 Reads notebooks/conservative_arch/dyck_where_fail/results/stage_a.json, stage_a_split.json and stage_b_split.json,
-and results_c1/score.json and by_distance.json.
+results_c1/score.json and by_distance.json, and results_c2/by_seed.json.
 """
 import json
 from pathlib import Path
@@ -214,7 +220,52 @@ def stage_c1():
     print("wrote", OUT / "where_fail_stage_c1.png")
 
 
+WIDTHS = [8, 16, 32, 64]
+WIDTH_RAMP = {"r6h1g": ["#9fd8bf", "#4fb38a", "#059669", "#04533b"],     # one hue per arm, light to dark = narrow
+              "lstm": ["#c9c8c2", "#9a9993", "#5f5e5a", "#0b0b0b"]}       # to wide
+
+
+def stage_c2():
+    bs = json.loads((WF / "results_c2/by_seed.json").read_text())["cells"]
+    panels = [("r6h1g", (8, 15)), ("r6h1g", (16, 31)), ("r6h1g", (32, 63)), ("lstm", (32, 63))]
+    fig, axes = plt.subplots(1, 4, figsize=(19, 5.2), sharey=True)
+    cx = np.arange(len(C1_DEPTH_BINS))
+    for ax, (arm, (lo, hi)) in zip(axes, panels):
+        lab, _, mk = ARMS[arm]
+        ax.axhline(0.90, color=MUTED, lw=1, ls=(0, (1, 2)))
+        ends = []
+        for w, shade in zip(WIDTHS, WIDTH_RAMP[arm]):
+            pts = [(i, bs[f"{w}|{arm}|{dlo}-{dhi}|{lo}-{hi}"][1]) for i, (dlo, dhi) in enumerate(C1_DEPTH_BINS)]
+            pts = [(i, a) for i, a in pts if a is not None]
+            ax.plot([i for i, _ in pts], [a for _, a in pts], color=shade, lw=2, marker=mk, ms=5,
+                    label=f"width {w}")
+            ends.append([pts[-1][1], w, pts[-1][0]])
+        ends.sort()                                   # direct labels at the line ends, pushed apart where they meet
+        for k in range(1, len(ends)):
+            ends[k][0] = max(ends[k][0], ends[k - 1][0] + 0.022)
+        for y, w, x in ends:
+            ax.text(x + 0.12, y, f"{w}", color=MUTED, fontsize=8.5, va="center")
+        ax.set_xticks(cx)
+        ax.set_xticklabels([f"{a}–{b}" for a, b in C1_DEPTH_BINS])
+        ax.set_xlim(-0.3, len(C1_DEPTH_BINS) - 0.4)
+        ax.set_ylim(0.5, 1.01)
+        ax.set_xlabel("depth at the memory position")
+        ax.set_title(f"{'R6.h.1' if arm == 'r6h1g' else 'LSTM'}, distance {lo} to {hi}", fontsize=11)
+        style(ax)
+        ax.legend(loc="lower left", fontsize=8.5, frameon=False)
+    axes[0].set_ylabel("top accuracy (median of 3 seeds)")
+    axes[0].text(-0.2, 0.895, "fails below 0.90", color=MUTED, fontsize=9, ha="left", va="top")
+    fig.tight_layout()
+    fig.savefig(OUT / "where_fail_stage_c2.png", bbox_inches="tight")
+    print("wrote", OUT / "where_fail_stage_c2.png")
+
+
 if __name__ == "__main__":
-    main()
-    stage_b()
-    stage_c1()
+    import sys
+    if sys.argv[1:] == ["c2"]:
+        stage_c2()
+    else:
+        main()
+        stage_b()
+        stage_c1()
+        stage_c2()

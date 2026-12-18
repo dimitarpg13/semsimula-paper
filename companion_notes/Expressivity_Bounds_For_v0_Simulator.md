@@ -270,6 +270,7 @@ Two CPU tests have measured Dyck-2 depth by depth on v0 simulators of width 64: 
 - **The estimate is refuted wherever it could be tested inside the trained depth.** R6.h.1, a v0 simulator with four moving-average context channels, holds the stack through depth 11 at damping 1.0, where the estimate gives 4.6.
 - **Trained on strings nested up to 32 deep,** R6.h.1 at damping 0.30 first falls below 0.90 at depth 7, against an estimate of 14.8. It fails only where a deep stack must be held over a long distance, a quantity the estimate does not contain.
 - **The qualitative claim of §6 holds at width 64.** Where R6.h.1 fails, a transformer and an LSTM of the same size do not. The LSTM is itself a recursion of fixed size, so the comparison is between mechanisms inside the class.
+- **R6.h.1's failure does not follow the width of its state** ([expressivity/The_Width_Sweep_on_Dyck.md](expressivity/The_Width_Sweep_on_Dyck.md)). Trained again at widths 32, 16 and 8, it scores about the same at widths 64 and 32, loses up to 0.08 at long distances at width 8, and does best at width 16. An LSTM with the same memory gains steadily with width, and a transformer of each width holds wherever R6.h.1 fails. The estimate is two to two and a half times the measured failure depth at widths 8, 32 and 64, and it falls with width by a factor of only 0.80, against nothing measured from width 64 to width 32.
 
 ---
 
