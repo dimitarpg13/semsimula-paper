@@ -1,0 +1,17 @@
+[lstm_s0_lr0.03] step 250 train 1.1681 val 1.0373 14s
+[lstm_s0_lr0.03] step 500 train 1.0272 val 1.0110 28s
+[lstm_s0_lr0.03] step 750 train 1.0063 val 0.9965 42s
+[lstm_s0_lr0.03] step 1000 train 0.9944 val 0.9906 56s
+[lstm_s0_lr0.03] step 1250 train 0.9872 val 0.9836 71s
+[lstm_s0_lr0.03] step 1500 train 0.9840 val 0.9765 86s
+[lstm_s0_lr0.03] step 1750 train 0.9790 val 0.9692 100s
+[lstm_s0_lr0.03] step 2000 train 0.9756 val 0.9723 115s
+[lstm_s0_lr0.03] step 2250 train 0.9713 val 0.9697 131s
+[lstm_s0_lr0.03] step 2500 train 0.9671 val 0.9661 147s
+[lstm_s0_lr0.03] step 2750 train 0.9636 val 0.9617 163s
+[lstm_s0_lr0.03] step 3000 train 0.9591 val 0.9545 178s
+[lstm_s0_lr0.03] step 3250 train 0.9624 val 0.9537 192s
+[lstm_s0_lr0.03] step 3500 train 0.9569 val 0.9512 207s
+[lstm_s0_lr0.03] step 3750 train 0.9527 val 0.9493 222s
+[lstm_s0_lr0.03] step 4000 train 0.9534 val 0.9489 237s
+[lstm_s0_lr0.03] done: val loss 0.9528, deep top acc 0.9987

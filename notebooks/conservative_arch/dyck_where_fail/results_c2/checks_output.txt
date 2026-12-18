@@ -1,0 +1,62 @@
+K1 width 64 is C1: same parameter names, shapes and initial values at the same seed
+  r6h1g  13 tensors  PASS
+  gpt    28 tensors  PASS
+  lstm   7 tensors  PASS
+  sarfg  10 tensors  PASS
+
+K2 the widths
+  d= 8 r6h1g  parameters  46,223  positions (130, 8), potential 40 -> 192, decays 0.000, 0.802, 0.961, 0.992  PASS
+  d= 8 gpt    parameters   2,856  width 8, 2 heads of 4  PASS
+  d= 8 lstm   parameters   1,839  embedding 8, units 16, state 32 numbers  PASS
+  d= 8 sarfg  parameters  71,499  positions (130, 8), potential 16 -> 256  PASS
+  d=16 r6h1g  parameters  54,999  positions (130, 16), potential 80 -> 192, decays 0.000, 0.802, 0.961, 0.992  PASS
+  d=16 gpt    parameters   8,784  width 16, 4 heads of 4  PASS
+  d=16 lstm   parameters   6,743  embedding 16, units 32, state 64 numbers  PASS
+  d=16 sarfg  parameters  76,691  positions (130, 16), potential 32 -> 256  PASS
+  d=32 r6h1g  parameters  72,551  positions (130, 32), potential 160 -> 192, decays 0.000, 0.802, 0.961, 0.992  PASS
+  d=32 gpt    parameters  29,856  width 32, 4 heads of 8  PASS
+  d=32 lstm   parameters  25,767  embedding 32, units 64, state 128 numbers  PASS
+  d=32 sarfg  parameters  87,075  positions (130, 32), potential 64 -> 256  PASS
+  d=64 r6h1g  parameters 107,655  positions (130, 64), potential 320 -> 192, decays 0.000, 0.802, 0.961, 0.992  PASS
+  d=64 gpt    parameters 108,864  width 64, 4 heads of 16  PASS
+  d=64 lstm   parameters 100,679  embedding 64, units 128, state 256 numbers  PASS
+  d=64 sarfg  parameters 107,843  positions (130, 64), potential 128 -> 256  PASS
+
+K3 causality at full length: max |logit change| at positions <= k after changing every token after k
+  d= 8 r6h1g  train 0.00e+00  eval 0.00e+00  PASS
+  d= 8 gpt    train 0.00e+00  eval 0.00e+00  PASS
+  d= 8 lstm   train 0.00e+00  eval 0.00e+00  PASS
+  d= 8 sarfg  train 0.00e+00  eval 0.00e+00  PASS
+  d=16 r6h1g  train 0.00e+00  eval 0.00e+00  PASS
+  d=16 gpt    train 0.00e+00  eval 0.00e+00  PASS
+  d=16 lstm   train 0.00e+00  eval 0.00e+00  PASS
+  d=16 sarfg  train 0.00e+00  eval 0.00e+00  PASS
+  d=32 r6h1g  train 0.00e+00  eval 0.00e+00  PASS
+  d=32 gpt    train 0.00e+00  eval 0.00e+00  PASS
+  d=32 lstm   train 0.00e+00  eval 0.00e+00  PASS
+  d=32 sarfg  train 0.00e+00  eval 0.00e+00  PASS
+
+K4 the training path between positions: |d loss(last position) / d P[1]| for the two SPLMs
+  d= 8 r6h1g  6.07e-04  expected nonzero  PASS
+  d= 8 sarfg  2.51e-03  expected nonzero  PASS
+  d=16 r6h1g  5.06e-04  expected nonzero  PASS
+  d=16 sarfg  1.41e-03  expected nonzero  PASS
+  d=32 r6h1g  2.10e-04  expected nonzero  PASS
+  d=32 sarfg  7.40e-04  expected nonzero  PASS
+
+K5 cost: seconds per training step (batch 64, 2 threads, under the current load), after one warm-up step
+  d= 8 r6h1g  0.90 s per step  -> 1,000 steps 0.25 h, 4,000 steps 1.00 h
+  d= 8 gpt    0.03 s per step  -> 1,000 steps 0.01 h, 4,000 steps 0.03 h
+  d= 8 lstm   0.01 s per step  -> 1,000 steps 0.00 h, 4,000 steps 0.01 h
+  d= 8 sarfg  0.86 s per step  -> 1,000 steps 0.24 h, 4,000 steps 0.96 h
+  d=16 r6h1g  0.99 s per step  -> 1,000 steps 0.28 h, 4,000 steps 1.10 h
+  d=16 gpt    0.07 s per step  -> 1,000 steps 0.02 h, 4,000 steps 0.07 h
+  d=16 lstm   0.02 s per step  -> 1,000 steps 0.01 h, 4,000 steps 0.02 h
+  d=16 sarfg  0.95 s per step  -> 1,000 steps 0.26 h, 4,000 steps 1.05 h
+  d=32 r6h1g  1.25 s per step  -> 1,000 steps 0.35 h, 4,000 steps 1.39 h
+  d=32 gpt    0.10 s per step  -> 1,000 steps 0.03 h, 4,000 steps 0.12 h
+  d=32 lstm   0.04 s per step  -> 1,000 steps 0.01 h, 4,000 steps 0.05 h
+  d=32 sarfg  1.01 s per step  -> 1,000 steps 0.28 h, 4,000 steps 1.12 h
+  peak memory of this process 2.44 GB
+
+ALL CHECKS PASS

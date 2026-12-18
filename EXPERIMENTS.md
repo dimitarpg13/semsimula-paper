@@ -31,7 +31,7 @@ hyphens) and the name exactly as the book writes it.
 | [D1–D9](#d1d9) | Table 98 | FockPARF v2 debug cells on TinyStories | completed |
 | [D6–D10](#d6d10) | Table 98 | Planned QFT v2.1 incremental tests | planned |
 | [DY1–DY11](#dyck-gen1) | not yet in the book | Dyck-2 per depth on the Gen 1 SPLMs, against a matched transformer and LSTM | done (9 of 11 calls hit) |
-| [WF1–WF6, WC1–WC10](#dyck-where-fail) | not yet in the book | Where the Gen 1 SPLMs with the context trained fail on Dyck-2: damping, position, training to depth 32, width | stages A, B and C1 done (WF1–WF6: 3 of 6 hit; WC1–WC5: 4 of 5 hit); C2 proposed |
+| [WF1–WF6, WC1–WC10](#dyck-where-fail) | not yet in the book | Where the Gen 1 SPLMs with the context trained fail on Dyck-2: damping, position, training to depth 32, width | stages A, B, C1 and C2 done (WF1–WF6: 3 of 6 hit; WC1–WC10: 7 of 10 hit) |
 | [E-init / E15](#einit) | §13.7 | Forward integration of Euler–Lagrange from GPT-2 initial conditions | completed |
 | [E1](#e1ms) | Table 7 | Multi-seed SPLM validation with LN-after-step rescue | completed |
 | [E1–E3](#e1e3) | §16.6 | Scalar-potential fits (seven functional forms) | completed |
@@ -1011,7 +1011,7 @@ Six experiments testing the v0 lower-bound staircase and MCS bounds.
 | **F5** | Bounded copy ww | Confirms MCS reach via different construction |
 | **F6** | 2-counter machine simulation | Falsifies the upper bound (intentional over-strong) |
 
-- **Status:** F1's language, plain Dyck-2, has been run twice: by the May 2026 FockPARF runs, named F2 by mistake, which do not count ([F2 arms](#dyck-2-falsifier-f2)), and per depth on the Gen 1 SPLMs ([DY1–DY11](#dyck-gen1), below). A follow-up looked for where those with the context trained fail ([WF1–WF6, WC1–WC10](#dyck-where-fail)); trained to depth 32, F1's first prediction holds at width 64. F1's prediction is closed-form. F2 to F6 are post-M2 deliverables: planned, no notebooks yet.
+- **Status:** F1's language, plain Dyck-2, has been run twice: by the May 2026 FockPARF runs, named F2 by mistake, which do not count ([F2 arms](#dyck-2-falsifier-f2)), and per depth on the Gen 1 SPLMs ([DY1–DY11](#dyck-gen1), below). A follow-up looked for where those with the context trained fail ([WF1–WF6, WC1–WC10](#dyck-where-fail)); trained to depth 32, F1's first prediction holds at width 64; across widths 8 to 32 its call WC10 misses only at width 16, where R6.h.1 does not fail. F1's prediction is closed-form. F2 to F6 are post-M2 deliverables: planned, no notebooks yet.
 
 ### Dyck-2 per depth on the Gen 1 SPLMs
 
@@ -1052,12 +1052,12 @@ Where do the two Gen 1 SPLMs with the context trained, the single-channel SARF-f
   - A: the Gen 1 models scored by position, and on strings nested up to 32 deep without retraining.
   - B: the damping swapped between the two models (0.30 and 1.0), with a learning rate added above the Gen 1 grid.
   - C1: the two SPLMs, the transformer and the LSTM retrained on strings nested up to 32 deep and up to 128 brackets long.
-  - C2: a sweep of the width (8, 16 and 32), proposed.
+  - C2: the same four arms retrained as in C1 at widths 8, 16 and 32, scored by the distance back to the top of the stack.
 - **Score:** top-of-stack accuracy at closing brackets, as in DY1 to DY11, at each depth, median of three seeds. A depth fails when it is below 0.90.
 - **Calls:**
   - WF1 to WF6: confirmed 2026-12-16, scored 2026-12-16 and 2026-12-17. WF3, WF4 and WF6 hit; WF1, WF2 and WF5 miss.
   - WC1 to WC5: confirmed 2026-12-16, scored 2026-12-17. WC1, WC2, WC3 and WC5 hit; WC4 misses.
-  - WC6 to WC10 (stage C2): proposed.
+  - WC6 to WC10 (stage C2): confirmed 2026-12-17, scored 2026-12-18. WC7, WC8 and WC9 hit; WC6 and WC10 miss.
 
 | Model | Stage | Result |
 |-------|-------|--------|
@@ -1067,19 +1067,25 @@ Where do the two Gen 1 SPLMs with the context trained, the single-channel SARF-f
 | single-channel SARF-faithful SPLM | C1 | fails at depth 4 (estimate 3.0); falls with depth at every distance back to the top, and with position at a fixed depth |
 | matched transformer | C1 | at least 0.996 at every depth up to 31 |
 | LSTM | C1 | at least 0.975 at every depth up to 31 |
+| R6.h.1, widths 8, 16, 32 | C2 | fails at depths 5, none, 7 (estimates 11.9, 13.4, 14.3); at depths 9 to 16 and distances 32 to 63: 0.713, 0.867, 0.762 (width 64: 0.765) |
+| LSTM, widths 8, 16, 32 | C2 | fails at depths 1, 10, none; at depths 9 to 16 and distances 32 to 63: 0.651, 0.764, 0.896 (width 64: 0.977) |
+| matched transformer, widths 8, 16, 32 | C2 | at least 0.978 in every cell of depth and distance where R6.h.1 fails |
+| single-channel SARF-faithful SPLM, widths 8, 16, 32 | C2 | fails at depths 4, 6, 7 (width 64: 4); learns damping about 3.0 at width 8 |
 
 - **Code:** [`notebooks/conservative_arch/dyck_where_fail/`](notebooks/conservative_arch/dyck_where_fail/), CPU:
   - stage A: `stage_a.py`, `stage_a_split.py`;
   - stage B: `wf_arms.py`, `train_wf.py`, `queue_wf.py`, `score_b.py`, `stage_b_split.py`;
   - stage C1: `c1_data.py`, `c1_arms.py`, `train_c1.py`, `queue_c1.py`, `queue_c1_extra.py`, `score_c1.py`, `c1_by_distance.py`;
-  - checks: `checks_wf.py`, `checks_c1.py`.
-- **Results:** `dyck_where_fail/results/` (stages A and B), `dyck_where_fail/results_c1/` (stage C1). Figures: [`where_fail_stage_a.png`](companion_notes/figures/expressivity/where_fail_stage_a.png), [`where_fail_stage_b.png`](companion_notes/figures/expressivity/where_fail_stage_b.png), [`where_fail_stage_c1.png`](companion_notes/figures/expressivity/where_fail_stage_c1.png).
+  - stage C2: `c2_arms.py`, `train_c2.py`, `queue_c2.py`, `score_c2.py`, `c2_by_seed.py`;
+  - checks: `checks_wf.py`, `checks_c1.py`, `checks_c2.py`.
+- **Results:** `dyck_where_fail/results/` (stages A and B), `dyck_where_fail/results_c1/` (stage C1), `dyck_where_fail/results_c2/` (stage C2). Figures: [`where_fail_stage_a.png`](companion_notes/figures/expressivity/where_fail_stage_a.png), [`where_fail_stage_b.png`](companion_notes/figures/expressivity/where_fail_stage_b.png), [`where_fail_stage_c1.png`](companion_notes/figures/expressivity/where_fail_stage_c1.png), [`where_fail_stage_c2.png`](companion_notes/figures/expressivity/where_fail_stage_c2.png).
 - **Key findings:**
   - Beyond the trained depth every model fails, the transformer included, so extrapolation in depth cannot locate a limit of the class.
   - Inside the trained depth the estimate is refuted wherever it can be tested. The damping decides how deep the single-channel SARF-faithful SPLM holds the stack, but not R6.h.1. The one agreement came from too low a learning rate.
   - Trained to depth 32, R6.h.1 fails at depth 7, and only when a deep stack must be held over a long distance, a quantity the estimate has no term for.
   - The transformer and the LSTM hold there, so F1's first prediction holds at width 64. The LSTM is itself a recursion of fixed size.
-- **Written up in:** [Where_the_v0_Models_Fail_on_Dyck.md](companion_notes/expressivity/Where_the_v0_Models_Fail_on_Dyck.md).
+  - Narrowing the width, R6.h.1's failure does not follow its memory. Widths 64 and 32 agree, width 8 loses up to 0.08 at long distances, and width 16 is the best width, for two of three seeds. The LSTM, with the same memory, gains steadily with width. The transformer holds wherever R6.h.1 fails, at every width.
+- **Written up in:** [Where_the_v0_Models_Fail_on_Dyck.md](companion_notes/expressivity/Where_the_v0_Models_Fail_on_Dyck.md); stage C2 in [The_Width_Sweep_on_Dyck.md](companion_notes/expressivity/The_Width_Sweep_on_Dyck.md).
 
 ---
 

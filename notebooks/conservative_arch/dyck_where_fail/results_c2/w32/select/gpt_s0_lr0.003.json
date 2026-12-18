@@ -1,0 +1,39 @@
+{
+ "arm": "gpt",
+ "seed": 0,
+ "lr": 0.003,
+ "steps": 1000,
+ "phase": "select",
+ "status": "ok",
+ "n_params": 29856,
+ "train_seconds": 99.4,
+ "log": [
+  {
+   "step": 250,
+   "train_loss": 1.3296309304237366,
+   "val_loss_500": 1.165135383605957,
+   "elapsed_s": 24.3
+  },
+  {
+   "step": 500,
+   "train_loss": 1.13249085521698,
+   "val_loss_500": 1.104516863822937,
+   "elapsed_s": 48.3
+  },
+  {
+   "step": 750,
+   "train_loss": 1.088352282524109,
+   "val_loss_500": 1.073710322380066,
+   "elapsed_s": 74.4
+  },
+  {
+   "step": 1000,
+   "train_loss": 1.0687621049880982,
+   "val_loss_500": 1.0599483251571655,
+   "elapsed_s": 99.4
+  }
+ ],
+ "val": {
+  "loss": 1.062747597694397
+ }
+}

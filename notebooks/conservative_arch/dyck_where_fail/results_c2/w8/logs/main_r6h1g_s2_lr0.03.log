@@ -1,0 +1,17 @@
+[r6h1g_s2_lr0.03] step 250 train 1.3592 val 1.1495 745s
+[r6h1g_s2_lr0.03] step 500 train 1.1392 val 1.0996 1570s
+[r6h1g_s2_lr0.03] step 750 train 1.0979 val 1.0806 2286s
+[r6h1g_s2_lr0.03] step 1000 train 1.0785 val 1.0788 2972s
+[r6h1g_s2_lr0.03] step 1250 train 1.0713 val 1.0529 3607s
+[r6h1g_s2_lr0.03] step 1500 train 1.0616 val 1.0506 4215s
+[r6h1g_s2_lr0.03] step 1750 train 1.0523 val 1.0460 4863s
+[r6h1g_s2_lr0.03] step 2000 train 1.0489 val 1.0367 5546s
+[r6h1g_s2_lr0.03] step 2250 train 1.0432 val 1.0390 5952s
+[r6h1g_s2_lr0.03] step 2500 train 1.0387 val 1.0298 6346s
+[r6h1g_s2_lr0.03] step 2750 train 1.0323 val 1.0235 6743s
+[r6h1g_s2_lr0.03] step 3000 train 1.0266 val 1.0206 7133s
+[r6h1g_s2_lr0.03] step 3250 train 1.0234 val 1.0157 7539s
+[r6h1g_s2_lr0.03] step 3500 train 1.0175 val 1.0131 7941s
+[r6h1g_s2_lr0.03] step 3750 train 1.0145 val 1.0121 8347s
+[r6h1g_s2_lr0.03] step 4000 train 1.0118 val 1.0076 8754s
+[r6h1g_s2_lr0.03] done: val loss 1.0099, deep top acc 0.9593

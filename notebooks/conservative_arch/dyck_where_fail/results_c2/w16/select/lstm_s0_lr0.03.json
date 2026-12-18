@@ -1,0 +1,39 @@
+{
+ "arm": "lstm",
+ "seed": 0,
+ "lr": 0.03,
+ "steps": 1000,
+ "phase": "select",
+ "status": "ok",
+ "n_params": 6743,
+ "train_seconds": 16.9,
+ "log": [
+  {
+   "step": 250,
+   "train_loss": 1.2427848687171936,
+   "val_loss_500": 1.079998254776001,
+   "elapsed_s": 4.3
+  },
+  {
+   "step": 500,
+   "train_loss": 1.0664534573554993,
+   "val_loss_500": 1.0514243841171265,
+   "elapsed_s": 8.3
+  },
+  {
+   "step": 750,
+   "train_loss": 1.043933307647705,
+   "val_loss_500": 1.0362905263900757,
+   "elapsed_s": 12.7
+  },
+  {
+   "step": 1000,
+   "train_loss": 1.0301107931137086,
+   "val_loss_500": 1.023926854133606,
+   "elapsed_s": 16.9
+  }
+ ],
+ "val": {
+  "loss": 1.0266547203063965
+ }
+}

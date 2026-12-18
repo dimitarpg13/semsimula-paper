@@ -1,0 +1,5 @@
+[gpt_s0_lr0.03] step 250 train 1.2348 val 1.1383 29s
+[gpt_s0_lr0.03] step 500 train 1.1278 val 1.0914 59s
+[gpt_s0_lr0.03] step 750 train 1.0737 val 1.0447 90s
+[gpt_s0_lr0.03] step 1000 train 0.9973 val 0.9567 119s
+[gpt_s0_lr0.03] done: val loss 0.9606

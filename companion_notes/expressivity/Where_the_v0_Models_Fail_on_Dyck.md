@@ -1,6 +1,6 @@
 # Where the v0 Models Fail on Dyck: Damping, Position and the Analytical Estimate
 
-**Status 2026-12-16: calls WF1 to WF6 confirmed by the author before any run; checks pass (§4.4). Stage A done (§6.1): WF1 and WF2 miss, WF3 hits. Going beyond the trained depth breaks every model, the transformer included, so extrapolation in depth cannot locate a limit of the v0 class. Stage B done (§6.2): WF4 and WF6 hit, WF5 misses. The damping decides how deep the single-channel SARF-faithful SPLM holds the stack, but not R6.h.1, which holds through depth 11 at damping 1.0, where the estimate puts its failure at 4.6. The single-channel SARF-faithful SPLM's agreement with the estimate in stage A came from a learning rate that was too low: at 1e-2 it fails at depth 10 against an estimate of 3.0. Stage C1 done (§6.3): trained on strings nested up to 32 deep and up to 128 brackets long, WC1, WC2, WC3 and WC5 hit and WC4 misses. R6.h.1 fails at depth 7 against an estimate of 14.8, and only when a deep stack is held over a long distance: when the top was opened 2 to 7 positions back it scores at least 0.987 at every depth up to 31. The transformer and the LSTM hold at depth 7, so F1's first prediction holds at width 64. Stage C2, the width sweep, is designed and its calls WC6 to WC10 await confirmation (§7.2).**
+**Status 2026-12-18: calls WF1 to WF6 confirmed by the author before any run; checks pass (§4.4). Stage A done (§6.1): WF1 and WF2 miss, WF3 hits. Going beyond the trained depth breaks every model, the transformer included, so extrapolation in depth cannot locate a limit of the v0 class. Stage B done (§6.2): WF4 and WF6 hit, WF5 misses. The damping decides how deep the single-channel SARF-faithful SPLM holds the stack, but not R6.h.1, which holds through depth 11 at damping 1.0, where the estimate puts its failure at 4.6. The single-channel SARF-faithful SPLM's agreement with the estimate in stage A came from a learning rate that was too low: at 1e-2 it fails at depth 10 against an estimate of 3.0. Stage C1 done (§6.3): trained on strings nested up to 32 deep and up to 128 brackets long, WC1, WC2, WC3 and WC5 hit and WC4 misses. R6.h.1 fails at depth 7 against an estimate of 14.8, and only when a deep stack is held over a long distance: when the top was opened 2 to 7 positions back it scores at least 0.987 at every depth up to 31. The transformer and the LSTM hold at depth 7, so F1's first prediction holds at width 64. Stage C2 done (§6.4, written up in [The_Width_Sweep_on_Dyck.md](The_Width_Sweep_on_Dyck.md)): trained at widths 8, 16 and 32, WC7, WC8 and WC9 hit and WC6 and WC10 miss. R6.h.1's failure does not follow its memory. From width 64 to width 32 its accuracy barely changes, at width 8 it loses up to 0.08 at long distances, and width 16 is the best width. The LSTM, with the same memory, gains steadily with width, and the transformer holds wherever R6.h.1 fails, at every width.**
 
 ## Contents
 
@@ -420,6 +420,24 @@ The two failures therefore differ in kind. R6.h.1 fails only when the stack is d
 
 **What this means for stage C2.** The failure depth of §2.1 pools all distances, so it changes with the test strings. A width sweep scored by it alone would mix the width with the distances in the strings. C2 therefore scores the failure depth separately at short and at long distances (§7.2).
 
+### 6.4 Stage C2 (done 2026-12-18)
+
+The full results are in [The_Width_Sweep_on_Dyck.md](The_Width_Sweep_on_Dyck.md), with figure 4. The design and the calls are in §7.2. Output in `results_c2/score_output.txt`. The values seed by seed, and by depth and distance, are in `results_c2/by_seed_output.txt`, from `c2_by_seed.py`, an analysis added after the results.
+
+| call | measured | outcome |
+|---|---|---|
+| WC6 | R6.h.1 at width 8 fails at distances 8 to 15 at depth 20 (width 64: 25) | miss (called: by depth 12) |
+| WC7 | at distances 16 to 31 at depth 3 (width 64: 6) | hit |
+| WC8 | at distances 2 to 7 no failure up to depth 31; lowest 0.971 | hit |
+| WC9 | the LSTM at width 8: lowest 0.814 | hit |
+| WC10 | the transformer holds at R6.h.1's failure depth at widths 8 and 32; at width 16 R6.h.1 does not fail pooled (lowest 0.926) | miss |
+
+- **R6.h.1's long-distance accuracy does not follow its memory.** Widths 64 and 32 agree within 0.015 in 21 of 24 cells of depth and distance. Width 8 loses up to 0.08 at distances of 16 and more. Width 16 is the best width, for two of three seeds, and in test loss as well.
+- **The LSTM, with the same memory of $4d$ numbers, gains steadily with width.** At depths 9 to 16 and distances 32 to 63 it scores 0.651, 0.764, 0.896 and 0.977 at widths 8 to 64. At widths 8 and 16 it fails in the same cells as R6.h.1, by more. At widths 32 and 64 it holds where R6.h.1 fails.
+- **The transformer scores at least 0.978 wherever R6.h.1 fails,** at every width, so F1's first prediction holds cell by cell. This reading by cell was made after the results.
+- **The single-channel SARF-faithful SPLM does not move with width.** Its failure depths are 4, 6, 7 and 4 at widths 8 to 64, and it learns a larger damping at smaller widths (about 3.0 at width 8).
+- **The estimate stays refuted.** It is two to two and a half times the measured failure depth at widths 8, 32 and 64. Its level shape fits only from width 64 to width 32.
+
 ## 7. Stage C: deeper training, then width
 
 Stage A showed that a failure depth can be read only inside the trained depth, because every model, the transformer included, fails just beyond it. The author agreed on 2026-12-16 to change stage C accordingly. Stage C1 trains the models on strings nested up to 32 deep. Stage C2, the width sweep, follows B and C1 and uses the same deeper training.
@@ -498,7 +516,7 @@ How to read the outcomes:
 
 Stage B settled part of this before C1 was scored: WF5 missed (§6.2), so the second reading above could not occur in full. C1 then found R6.h.1 failing at depth 7, below its band, and failing only when a deep stack is held over a long distance (§6.3).
 
-### 7.2 Stage C2: the width sweep (proposed; the calls await confirmation)
+### 7.2 Stage C2: the width sweep (calls confirmed 2026-12-17)
 
 **The question.** Does the depth at which R6.h.1 fails shrink with its width, as a limit of memory would, or stay nearly level, as the estimate of §2.2 says? Stage C1 found that R6.h.1 fails only when a deep stack is held over a long distance (§6.3). A stack has to be stored only in that case. When the top was opened a few positions back, the model can read it from the recent tokens. C2 therefore measures the failure depth separately for each range of the distance back to the top.
 
@@ -513,13 +531,13 @@ Stage B settled part of this before C1 was scored: WF5 missed (§6.2), so the se
 
 | arm | how the width enters | parameters at widths 8, 16, 32 and 64 |
 |---|---|---|
-| R6.h.1, context trained | the width of the state and of each of the four channels; horizons 1, 5, 25 and 128 at initialisation; the potential's hidden width stays 192 | 46,224; 55,000; 72,552; 107,656 |
+| R6.h.1, context trained | the width of the state and of each of the four channels; horizons 1, 5, 25 and 128 at initialisation; the potential's hidden width stays 192 | 46,223; 54,999; 72,551; 107,655 |
 | LSTM | the embedding has the width, and the units number twice the width, so its state between positions holds four times the width in numbers, as many as R6.h.1's channels | 1,839; 6,743; 25,767; 100,679 |
 | transformer | the width of the model; 2 blocks, 4 heads (2 at width 8, to keep 4 numbers per head) | 2,856; 8,784; 29,856; 108,864 |
 
 At the smaller widths R6.h.1 has many more parameters than the references. That favours R6.h.1 in every comparison with them: a reference that still holds is the stronger result for F1.
 
-The single-channel SARF-faithful SPLM is not in the sweep. Its failure depth moves with its learning rate (§6.2), and C1 found it failing with depth and with position even at short distances (§6.3), so a width sweep of it would mix those effects. It can be added for about 6 more hours.
+**The single-channel SARF-faithful SPLM is reported without calls.** Its failure depth moves with its learning rate (§6.2), and C1 found it failing with depth and with position even at short distances (§6.3), so its width sweep mixes those effects and carries no call. It is trained at the same widths after the arms the calls are about, with its one context channel of width $d$ and its potential's hidden width kept at 256: 71,499, 76,691, 87,075 and 107,843 parameters at widths 8, 16, 32 and 64.
 
 **Training.** As in C1: the C1 strings, 4,000 steps, three seeds, the learning rate chosen per arm and width from 1e-3, 3e-3 and 1e-2 on 1,000-step runs at seed 0. If 1e-2 wins, 3e-2 is tried as well and kept if its loss is lower.
 
@@ -530,7 +548,7 @@ The single-channel SARF-faithful SPLM is not in the sweep. Its failure depth mov
 
 At width 64 these failure depths are 7 pooled and, by distance, none, 25 and 6 (C1; the split by distance is from `c1_by_distance.py`, an analysis added after the C1 results).
 
-**Calls, proposed.** A depth fails when the median top accuracy there is below 0.90; a reference holds when it scores at least 0.95.
+**Calls, confirmed by the author on 2026-12-17 before any C2 run.** Scored in §6.4: WC7, WC8 and WC9 hit, WC6 and WC10 miss. A depth fails when the median top accuracy there is below 0.90; a reference holds when it scores at least 0.95.
 
 | call | prediction | probability |
 |---|---|---:|
@@ -550,13 +568,24 @@ How to read the outcomes:
 
 The estimate itself predicts misses for WC6 and WC7. Widths 16 and 32 give the shape of the dependence and are reported without calls.
 
-**Cost.** Timed on this machine without load, a training step of R6.h.1 costs 0.9 s at width 8, 1.1 s at 16 and 1.3 s at 32, against 1.8 s at width 64; under the load of four jobs it was 1.8 times slower in C1. The selection runs take about 6 hours of CPU and the main runs about 20, and the references about 2 more. Four jobs at a time, at about 2.5 GB each, that is about 7 to 8 hours.
+**Checks** (`checks_c2.py`, run 2026-12-17, all pass; output in `results_c2/checks_output.txt`):
+
+- **K1 width 64 is C1:** at width 64 every arm has exactly the parameters and initial values of its C1 arm at the same seed.
+- **K2 the widths:** at widths 8, 16 and 32, R6.h.1's potential reads 40, 80 and 160 numbers into its hidden width of 192, with the decays of C1 at initialisation (0, 0.802, 0.961 and 0.992); the LSTM has 16, 32 and 64 units; the transformer keeps at least 4 numbers per head.
+- **K3 causality** at full length, 129 inputs, for every arm at every width, in training and evaluation mode (largest change 0).
+- **K4 the training path between positions** is nonzero for both SPLMs at every width.
+- A 10-step training run of R6.h.1 and of the transformer at width 8 went through the training script and its evaluation.
+
+**Code.** `c2_arms.py` (the arms at a width), `train_c2.py` (the Gen 1 training script with the C2 arms), `checks_c2.py`, `queue_c2.py` and `score_c2.py` (the calls, and every failure depth by distance at each width, width 64 read from C1). Results in `dyck_where_fail/results_c2/`, one folder per width.
+
+**Cost.** Timed by the checks, a training step of R6.h.1 costs 0.9 s at width 8, 1.0 s at 16 and 1.3 s at 32, and of the single-channel SARF-faithful SPLM 0.9 to 1.0 s. Under the load of four jobs C1 ran 1.8 times slower. The arms the calls are about take about 28 hours of CPU, and the single-channel SARF-faithful SPLM about 23 more. Four jobs at a time at about 2.5 GB each, that is about 7 to 8 hours for the calls and 13 to 14 hours in all.
 
 ## 8. Files
 
 - Code: [`notebooks/conservative_arch/dyck_where_fail/`](../../notebooks/conservative_arch/dyck_where_fail/), listed in §4.5.
 - Results: `dyck_where_fail/results/`: `checks_output.txt`; `stage_a.json`, `stage_a_output.txt`, `stage_a_split.json` and `stage_a_split_output.txt` (stage A); `select/`, `main/`, `chosen_lr.json`, `queue.log`, `stage_b.json`, `stage_b_output.txt`, `stage_b_split.json` and `stage_b_split_output.txt` (stage B; the last two from `stage_b_split.py`).
 - Stage C1: code `c1_data.py`, `c1_arms.py`, `train_c1.py`, `checks_c1.py`, `queue_c1.py`, `queue_c1_extra.py` (the selection runs at 3e-2 and the repeated run of §7.1), `score_c1.py` (the calls), `c1_by_distance.py` (the split by distance and by position in §6.3, an analysis added after the results); results in `dyck_where_fail/results_c1/` (`data.npz`, `checks_output.txt`, `select/`, `main/`, `chosen_lr.json`, `queue.log`, `queue_extra.log`, `score.json`, `score_output.txt`, `by_distance.json`, `by_distance_output.txt`).
-- Figures 1, 2 and 3: `companion_notes/figures/expressivity/where_fail_stage_a.png`, `where_fail_stage_b.png` and `where_fail_stage_c1.png`, drawn by `companion_notes/figures/_make_where_fail_figs.py`.
+- Stage C2: code `c2_arms.py`, `train_c2.py`, `checks_c2.py`, `queue_c2.py`, `score_c2.py` (the calls) and `c2_by_seed.py` (the values seed by seed and by depth and distance, an analysis added after the results); results in `dyck_where_fail/results_c2/` (`checks_output.txt`, `chosen_lr.json`, `queue.log`, `w8/`, `w16/` and `w32/` with `select/`, `main/` and `logs/`, `score.json`, `score_output.txt`, `by_seed.json`, `by_seed_output.txt`); written up in [The_Width_Sweep_on_Dyck.md](The_Width_Sweep_on_Dyck.md).
+- Figures 1, 2, 3 and 4: `companion_notes/figures/expressivity/where_fail_stage_a.png`, `where_fail_stage_b.png`, `where_fail_stage_c1.png` and `where_fail_stage_c2.png`, drawn by `companion_notes/figures/_make_where_fail_figs.py`.
 - The Gen 1 test this builds on: [The_Dyck_Test_of_the_Gen1_SPLM.md](The_Dyck_Test_of_the_Gen1_SPLM.md), code in [`notebooks/conservative_arch/dyck_gen1/`](../../notebooks/conservative_arch/dyck_gen1/).
 - The estimate: [../Expressivity_Bounds_For_v0_Simulator.md](../Expressivity_Bounds_For_v0_Simulator.md) §7.

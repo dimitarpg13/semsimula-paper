@@ -1,0 +1,5 @@
+[sarfg_s0_lr0.03] step 250 train 1.4278 val 1.3386 490s
+[sarfg_s0_lr0.03] step 500 train 1.3018 val 1.1857 946s
+[sarfg_s0_lr0.03] step 750 train 1.1771 val 1.1445 1332s
+[sarfg_s0_lr0.03] step 1000 train 1.1357 val 1.1236 1727s
+[sarfg_s0_lr0.03] done: val loss 1.1264

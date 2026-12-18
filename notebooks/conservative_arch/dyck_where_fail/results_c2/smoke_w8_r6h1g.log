@@ -1,0 +1,2 @@
+[r6h1g_s0_lr0.01] step 10 train 1.9262 val 1.9147 16s
+[r6h1g_s0_lr0.01] done: val loss 1.9148, deep top acc 0.5014

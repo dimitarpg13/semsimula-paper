@@ -1,0 +1,95 @@
+17:28:16 part 1 (the called arms): select
+17:58:31 w16 select r6h1g_s0_lr0.001 rc=0 1814s
+18:03:20 w32 select r6h1g_s0_lr0.001 rc=0 2104s
+18:03:56 w32 select r6h1g_s0_lr0.003 rc=0 2140s
+18:10:42 w32 select r6h1g_s0_lr0.01 rc=0 2546s
+18:30:42 w16 select r6h1g_s0_lr0.003 rc=0 1931s
+18:33:29 w8 select r6h1g_s0_lr0.001 rc=0 1773s
+18:35:17 w32 select gpt_s0_lr0.001 rc=0 108s
+18:35:41 w16 select r6h1g_s0_lr0.01 rc=0 1940s
+18:37:03 w32 select gpt_s0_lr0.003 rc=0 106s
+18:37:26 w32 select gpt_s0_lr0.01 rc=0 106s
+18:38:16 w16 select gpt_s0_lr0.001 rc=0 73s
+18:38:38 w16 select gpt_s0_lr0.003 rc=0 71s
+18:39:01 w8 select r6h1g_s0_lr0.003 rc=0 1699s
+18:39:19 w8 select gpt_s0_lr0.001 rc=0 41s
+18:39:26 w16 select gpt_s0_lr0.01 rc=0 70s
+18:39:42 w8 select gpt_s0_lr0.003 rc=0 40s
+18:40:01 w8 select gpt_s0_lr0.01 rc=0 42s
+18:40:09 w32 select lstm_s0_lr0.001 rc=0 43s
+18:40:26 w32 select lstm_s0_lr0.003 rc=0 44s
+18:40:31 w16 select lstm_s0_lr0.001 rc=0 22s
+18:40:46 w32 select lstm_s0_lr0.01 rc=0 45s
+18:40:49 w16 select lstm_s0_lr0.003 rc=0 22s
+18:40:54 w16 select lstm_s0_lr0.01 rc=0 22s
+18:41:02 w8 select lstm_s0_lr0.001 rc=0 15s
+18:41:03 w8 select lstm_s0_lr0.003 rc=0 15s
+18:41:08 w8 select lstm_s0_lr0.01 rc=0 14s
+18:50:45 w8 select r6h1g_s0_lr0.01 rc=0 1203s
+18:50:45 part 1 (the called arms): 1e-2 wins for [(8, 'r6h1g'), (8, 'gpt'), (8, 'lstm'), (16, 'r6h1g'), (16, 'gpt'), (16, 'lstm'), (32, 'r6h1g'), (32, 'gpt'), (32, 'lstm')]; trying 3e-2
+18:52:49 w32 select gpt_s0_lr0.03 rc=0 124s
+18:54:15 w16 select gpt_s0_lr0.03 rc=0 86s
+18:54:59 w8 select gpt_s0_lr0.03 rc=0 44s
+18:55:49 w32 select lstm_s0_lr0.03 rc=0 50s
+18:56:11 w16 select lstm_s0_lr0.03 rc=0 22s
+18:56:28 w8 select lstm_s0_lr0.03 rc=0 16s
+19:20:07 w8 select r6h1g_s0_lr0.03 rc=0 1762s
+19:24:50 w16 select r6h1g_s0_lr0.03 rc=0 2045s
+19:28:31 w32 select r6h1g_s0_lr0.03 rc=0 2266s
+19:28:31 part 1 (the called arms): chosen {8: {'r6h1g': 0.03, 'gpt': 0.03, 'lstm': 0.03}, 16: {'r6h1g': 0.01, 'gpt': 0.03, 'lstm': 0.03}, 32: {'r6h1g': 0.01, 'gpt': 0.03, 'lstm': 0.03}}
+19:28:31 part 1 (the called arms): main
+21:51:19 w16 main r6h1g_s0_lr0.01 rc=0 8568s
+23:02:06 w32 main r6h1g_s0_lr0.01 rc=0 12815s
+23:03:08 w32 main r6h1g_s1_lr0.01 rc=0 12877s
+23:04:09 w32 main r6h1g_s2_lr0.01 rc=0 12938s
+00:54:13 w16 main r6h1g_s1_lr0.01 rc=0 10974s
+01:23:36 w8 main r6h1g_s1_lr0.03 rc=0 8367s
+01:34:07 w32 main gpt_s0_lr0.03 rc=0 631s
+01:44:14 w32 main gpt_s1_lr0.03 rc=0 607s
+01:53:59 w32 main gpt_s2_lr0.03 rc=0 585s
+02:01:09 w16 main gpt_s0_lr0.03 rc=0 430s
+02:08:24 w16 main gpt_s1_lr0.03 rc=0 435s
+02:10:41 w16 main r6h1g_s2_lr0.01 rc=0 11315s
+02:14:49 w8 main gpt_s0_lr0.03 rc=0 249s
+02:15:41 w16 main gpt_s2_lr0.03 rc=0 437s
+02:18:55 w8 main gpt_s1_lr0.03 rc=0 246s
+02:20:00 w8 main gpt_s2_lr0.03 rc=0 259s
+02:22:09 w8 main r6h1g_s0_lr0.03 rc=0 11941s
+02:23:09 w32 main lstm_s0_lr0.03 rc=0 254s
+02:24:13 w32 main lstm_s1_lr0.03 rc=0 253s
+02:25:06 w16 main lstm_s0_lr0.03 rc=0 117s
+02:26:09 w16 main lstm_s1_lr0.03 rc=0 116s
+02:26:18 w32 main lstm_s2_lr0.03 rc=0 250s
+02:26:59 w16 main lstm_s2_lr0.03 rc=0 113s
+02:27:25 w8 main lstm_s0_lr0.03 rc=0 76s
+02:27:33 w8 main lstm_s1_lr0.03 rc=0 75s
+02:28:02 w8 main lstm_s2_lr0.03 rc=0 63s
+03:20:51 w8 main r6h1g_s2_lr0.03 rc=0 8798s
+03:20:51 part 1 (the called arms): done
+03:20:51 part 2 (the single-channel SARF-faithful SPLM, reported without calls): select
+03:58:36 w32 select sarfg_s0_lr0.001 rc=0 2266s
+03:58:59 w32 select sarfg_s0_lr0.003 rc=0 2289s
+04:01:27 w16 select sarfg_s0_lr0.001 rc=0 2436s
+04:10:40 w32 select sarfg_s0_lr0.01 rc=0 2989s
+04:40:39 w16 select sarfg_s0_lr0.003 rc=0 2522s
+04:41:29 w16 select sarfg_s0_lr0.01 rc=0 2550s
+04:44:28 w8 select sarfg_s0_lr0.001 rc=0 2581s
+04:49:25 w8 select sarfg_s0_lr0.003 rc=0 2324s
+05:08:14 w8 select sarfg_s0_lr0.01 rc=0 1655s
+05:08:14 part 2 (the single-channel SARF-faithful SPLM, reported without calls): 1e-2 wins for [(8, 'sarfg'), (16, 'sarfg'), (32, 'sarfg')]; trying 3e-2
+05:37:17 w8 select sarfg_s0_lr0.03 rc=0 1743s
+05:42:00 w16 select sarfg_s0_lr0.03 rc=0 2027s
+05:44:23 w32 select sarfg_s0_lr0.03 rc=0 2170s
+05:44:23 part 2 (the single-channel SARF-faithful SPLM, reported without calls): chosen {8: {'sarfg': 0.03}, 16: {'sarfg': 0.03}, 32: {'sarfg': 0.01}}
+05:44:23 part 2 (the single-channel SARF-faithful SPLM, reported without calls): main
+08:39:53 w16 main sarfg_s0_lr0.03 rc=0 10530s
+08:58:01 w32 main sarfg_s2_lr0.01 rc=0 11618s
+08:59:31 w32 main sarfg_s0_lr0.01 rc=0 11708s
+09:33:05 w32 main sarfg_s1_lr0.01 rc=0 13722s
+11:38:27 w8 main sarfg_s0_lr0.03 rc=0 9536s
+11:54:54 w16 main sarfg_s1_lr0.03 rc=0 11701s
+12:09:24 w8 main sarfg_s1_lr0.03 rc=0 9379s
+12:14:18 w16 main sarfg_s2_lr0.03 rc=0 11778s
+13:20:44 w8 main sarfg_s2_lr0.03 rc=0 6137s
+13:20:44 part 2 (the single-channel SARF-faithful SPLM, reported without calls): done
+13:20:44 all done
