@@ -458,6 +458,54 @@ class MultiXiPARFConfig(SparsePARFConfig):
     vphi_grad_path: str = "default"
     xi_grad_path: str = "default"
 
+    # Router-free pair force (2026-12-19; companion_notes/mean_field/
+    # Repairing_the_Kernel_Mean_Field_Surrogate.md, tests KM-A, KM-R, KT-D):
+    #   'routed' -- the sparse top-k V_phi, as above (default);
+    #   'dense'  -- the same structural V_phi heads averaged over EVERY
+    #       earlier token, with no router:
+    #           f_t = -s_l (min(t, k) / t) sum_{s<t} grad_{h_t} V_phi(h_t, h_s),
+    #       k = vphi_field_k. A mean over t sources weighted like a sum over
+    #       min(t, k) of them, as the routed force sums over its k sources
+    #       (KM-R: the per-position scale). Sources are held fixed in the
+    #       force, as in the routed force; with vphi_grad_path='live' the loss
+    #       still reaches them. Built by a memory-bounded recompute: no graph
+    #       is kept in the forward, and the backward rebuilds it for
+    #       vphi_field_chunk query rows at a time. The score head (router) is
+    #       left in the model unused. Needs the closed-form V_theta force (the
+    #       BAOAB/CfC integrators). Check: scaleup/debug/verify_router_free_force.py.
+    vphi_field: str = "routed"
+    vphi_field_k: int = 16
+    vphi_field_chunk: int = 128
+    #   'mixrff' (2026-12-19; companion_notes/mean_field/Random_Features_for_
+    #       the_Kernel_Mean_Field_Mixture.md, KM-R2 and its §7): the pair
+    #       potential is a separable mixture of vphi_mix_terms Gaussians per head,
+    #           V(h, h') = -C th~^T A th~' sum_m w_m exp(-c_m |l - l'|^2 - a_m |u - u'|^2),
+    #       th~ = [W_theta h, 1] and l = W_l h with the heads' own maps, u the
+    #       distance vector of vphi_mix_proj ('learned': a trained projection of
+    #       vphi_mix_proj_dim rows, each of unit length; 'random': a fixed one;
+    #       'full': the whole of LN(h)). It is carried by ONE fixed draw of
+    #       vphi_mix_features random Fourier features per head and term, trained
+    #       through: the frequencies are the draw scaled by the bandwidths. The
+    #       force is that of 'dense', f_t = -s_l (min(t, k)/t) sum_{s<t}
+    #       grad_{h_t} V(h_t, h_s), in linear time (a causal linear attention in
+    #       chunks of vphi_mix_chunk positions), sources held fixed in the force.
+    #       At the first forward the bandwidths are set from that batch so that
+    #       term m has narrowness vphi_mix_nu[m] (its Gaussian's exponent at the
+    #       median distances), a vphi_mix_type_share of it from the type distance;
+    #       the weights start at vphi_mix_w0 and A at vphi_mix_A_init ('const':
+    #       the constant-constant entry 1; 'eye': the identity; 'small': normal
+    #       with std v_phi_init_scale). Check: scaleup/debug/verify_mix_field.py.
+    vphi_mix_terms: int = 3
+    vphi_mix_features: int = 256
+    vphi_mix_proj: str = "learned"
+    vphi_mix_proj_dim: int = 32
+    vphi_mix_nu: tuple = (0.05, 0.5, 2.0)
+    vphi_mix_type_share: float = 0.5
+    vphi_mix_w0: float = 0.05
+    vphi_mix_A_init: str = "const"
+    vphi_mix_seed: int = 0
+    vphi_mix_chunk: int = 64
+
     # 'sparse_topk' (V_phi, the PARF pair potential) | 'xi_attention' |
     # 'none' (2026-10-01): no pair potential at all -- V_phi, its score head
     # and its per-layer scale leave the model, the state_dict and the
@@ -566,6 +614,325 @@ class MultiXiPARFConfig(SparsePARFConfig):
 # ---------------------------------------------------------------------------
 # Model
 # ---------------------------------------------------------------------------
+def _router_free_v(heads, hq: torch.Tensor, hs: torch.Tensor) -> torch.Tensor:
+    """V_phi(h_t, h_s) of structural heads on every pair (t, s): (B, Tq, Ts), summed over heads.
+
+    The plain structural form -C Theta Phi / r that the routed path evaluates
+    (forward_gathered, _pair_force_analytic); not V_phi.forward, which in the
+    competitive heads normalises the type gate over the sources. Squared
+    distances by the Gram expansion, so no (B, Tq, Ts, d) tensor is built.
+    """
+    d = hq.shape[-1]
+    if heads[0].ln_before_distance:
+        uq, us = F.layer_norm(hq, (d,)), F.layer_norm(hs, (d,))
+    else:
+        uq, us = hq, hs
+    rr = ((uq * uq).sum(-1, keepdim=True) + (us * us).sum(-1).unsqueeze(1)
+          - 2.0 * uq @ us.transpose(1, 2)).clamp_min(0.0)
+    V = 0.0
+    for hd in heads:
+        lq, ls = hd.W_l(hq), hd.W_l(hs)
+        D = ((lq * lq).sum(-1, keepdim=True) + (ls * ls).sum(-1).unsqueeze(1)
+             - 2.0 * lq @ ls.transpose(1, 2)).clamp_min(0.0)
+        lin1, lin2 = hd.phi_c_net[0], hd.phi_c_net[2]
+        c = F.softplus(lin2(F.gelu(lin1(D.unsqueeze(-1)))).squeeze(-1))
+        tq, ts = hd.W_theta(hq), hd.W_theta(hs)
+        hid = ((hd.theta_w_q(tq) + hd.theta_w_d(tq) + hd.theta_b1).unsqueeze(2)
+               + (hd.theta_w_s(ts) - hd.theta_w_d(ts)).unsqueeze(1))
+        Theta = torch.tanh(hd.theta_w2(F.gelu(hid)).squeeze(-1))
+        V = V + (-hd.C) * Theta * torch.exp(-c * D) / torch.sqrt(rr + hd.eps2)
+    return V
+
+
+def _router_free_weights(r0: int, r1: int, T: int, k: int, dtype, device) -> torch.Tensor:
+    """W[t, s] = min(t, k) / t for s < t (rows r0..r1-1), else 0; row t = 0 is zero."""
+    W = torch.tril(torch.ones(r1 - r0, T, dtype=dtype, device=device), r0 - 1)
+    t = torch.arange(r0, r1, dtype=dtype, device=device).unsqueeze(1)
+    return W * (torch.clamp(t, max=float(k)) / t.clamp_min(1.0))
+
+
+class _RouterFreeForce(torch.autograd.Function):
+    """f_t = -grad_{h_t} sum_{s<t} W_ts V_phi(h_t, h_s), sources held fixed.
+
+    Forward keeps no graph; backward rebuilds it one block of query rows at a
+    time and takes that block's vector-Jacobian product (the recompute of
+    FlashAttention, Dao et al. 2022). Gradients reach the query states, the
+    head parameters and, when h_src requires grad (vphi_grad_path='live'),
+    the sources. Computed in float32 with autocast off.
+    """
+
+    @staticmethod
+    def forward(ctx, h_q, h_src, heads, k, chunk, *params):
+        ctx.heads, ctx.k, ctx.chunk = heads, int(k), int(chunk)
+        ctx.src_grad = h_src.requires_grad
+        ctx.save_for_backward(h_q, h_src)
+        B, T, _ = h_q.shape
+        out = []
+        with torch.enable_grad(), torch.autocast(device_type=h_q.device.type, enabled=False):
+            hs = h_src.detach().float()
+            for r0 in range(0, T, ctx.chunk):
+                r1 = min(T, r0 + ctx.chunk)
+                hq = h_q[:, r0:r1].detach().float().requires_grad_(True)
+                W = _router_free_weights(r0, r1, T, ctx.k, hq.dtype, hq.device)
+                U = (W * _router_free_v(heads, hq, hs)).sum()
+                g, = torch.autograd.grad(U, hq)
+                out.append(-g)
+        return torch.cat(out, 1).to(h_q.dtype)
+
+    @staticmethod
+    def backward(ctx, gf):
+        h_q, h_src = ctx.saved_tensors
+        params = [p for hd in ctx.heads for p in hd.parameters()]
+        B, T, _ = h_q.shape
+        gq = torch.zeros_like(h_q, dtype=torch.float32)
+        gs = torch.zeros_like(h_src, dtype=torch.float32) if ctx.src_grad else None
+        gp = [torch.zeros_like(p, dtype=torch.float32) for p in params]
+        with torch.enable_grad(), torch.autocast(device_type=h_q.device.type, enabled=False):
+            hs = h_src.detach().float().requires_grad_(ctx.src_grad)
+            for r0 in range(0, T, ctx.chunk):
+                r1 = min(T, r0 + ctx.chunk)
+                hq = h_q[:, r0:r1].detach().float().requires_grad_(True)
+                W = _router_free_weights(r0, r1, T, ctx.k, hq.dtype, hq.device)
+                U = (W * _router_free_v(ctx.heads, hq, hs)).sum()
+                g, = torch.autograd.grad(U, hq, create_graph=True)
+                live_p = [i for i, p in enumerate(params) if p.requires_grad]
+                targets = [hq] + ([hs] if ctx.src_grad else []) + [params[i] for i in live_p]
+                gr = torch.autograd.grad(-g, targets, gf[:, r0:r1].float(), allow_unused=True)
+                gq[:, r0:r1] += gr[0]
+                off = 1
+                if ctx.src_grad:
+                    if gr[1] is not None:
+                        gs += gr[1]
+                    off = 2
+                for i, b in zip(live_p, gr[off:]):
+                    if b is not None:
+                        gp[i] += b
+        out_p = tuple(a.to(p.dtype) if p.requires_grad else None for p, a in zip(params, gp))
+        return (gq.to(h_q.dtype), None if gs is None else gs.to(h_src.dtype), None, None, None) + out_p
+
+
+class _MixField(nn.Module):
+    """The mixture pair potential carried by one fixed draw of random features (cfg.vphi_field='mixrff').
+
+    Per head j (the structural heads' own W_theta and W_l) and term m:
+
+        V_j(h, h') = -C_j th~^T A_j th~' sum_m w_jm k_jm(x, x'),   x = [W_l h; u(h)],
+        k_jm(x, x') ~ z_jm(x) . z_jm(x'),  z_jm(x) = sqrt(2/R) cos(Omega_jm x + beta_jm),
+        Omega_jm = G_jm diag(sqrt(2 c_jm) 1_{d_l}, sqrt(2 a_jm) 1_p),
+
+    with G (standard normal) and beta (uniform on [0, 2 pi)) drawn once from vphi_mix_seed and kept as buffers, so a
+    checkpoint keeps its draw. The force on token t, sources s < t held fixed,
+
+        f_t = C_j grad_{h_t} [ th~_t^T M_t z_t ],   M_t = W_t sum_{s<t} w (A th~_s) z_s^T,  W_t = min(t, k) / t,
+
+    is written in closed form, with the two contractions it needs, M_t z_t and M_t^T th~_t, taken as one causal
+    linear attention in chunks: no (T, T) tensor and no per-position M_t is built. Autograd differentiates it in
+    training like any other forward, so gradients reach the parameters and, through M_t, the sources.
+
+    Every random draw (G, beta, the starting projection, a 'small' A) comes from generators seeded with
+    vphi_mix_seed, never from torch's global stream, so a model with this field starts its other parameters exactly
+    as the routed model built from the same seed does. NO_WEIGHT_DECAY names the parameters an optimizer split
+    should keep out of weight decay: the log-bandwidths (decay would pull them toward c = a = 1), the term weights
+    (scales) and the projection (its rows are normalised in use, so decay would only shrink their raw norm).
+    """
+
+    NO_WEIGHT_DECAY = ("logc", "loga", "w", "P")
+
+    def __init__(self, heads, d: int, cfg):
+        super().__init__()
+        H, M, R = len(heads), int(cfg.vphi_mix_terms), int(cfg.vphi_mix_features)
+        K1 = heads[0].W_theta.out_features + 1
+        dl = heads[0].W_l.out_features
+        proj = str(cfg.vphi_mix_proj)
+        p = d if proj == "full" else int(cfg.vphi_mix_proj_dim)
+        self.H, self.M, self.R, self.K1, self.dl, self.p, self.proj = H, M, R, K1, dl, p, proj
+        self.ln = bool(heads[0].ln_before_distance)
+        self.nu = tuple(float(x) for x in cfg.vphi_mix_nu)
+        self.type_share = float(cfg.vphi_mix_type_share)
+        self.chunk = int(cfg.vphi_mix_chunk)
+        self.register_buffer("C", torch.tensor([float(hd.C) for hd in heads]))
+        A = torch.zeros(H, K1, K1)
+        kind = str(cfg.vphi_mix_A_init)
+        if kind == "const":
+            A[:, -1, -1] = 1.0
+        elif kind == "eye":
+            A[:] = torch.eye(K1)
+        else:
+            A.normal_(0.0, float(cfg.v_phi_init_scale),
+                      generator=torch.Generator().manual_seed(int(cfg.vphi_mix_seed) + 1))
+        self.A = nn.Parameter(A)
+        self.logc = nn.Parameter(torch.zeros(H, M))
+        self.loga = nn.Parameter(torch.zeros(H, M))
+        self.w = nn.Parameter(torch.full((H, M), float(cfg.vphi_mix_w0)))
+        g = torch.Generator().manual_seed(int(cfg.vphi_mix_seed))
+        self.register_buffer("G", torch.randn(H, M, R, dl + p, generator=g))
+        self.register_buffer("beta", torch.rand(H, M, R, generator=g) * (2.0 * math.pi))
+        if proj == "full":
+            self.P = None
+        else:
+            Q, Rr = torch.linalg.qr(torch.randn(d, p, generator=g))
+            P0 = (Q * torch.sign(torch.diagonal(Rr)).unsqueeze(0)).t().contiguous()   # (p, d), orthonormal rows
+            if proj == "learned":
+                self.P = nn.Parameter(P0)
+            else:
+                self.register_buffer("P", P0)
+        self.register_buffer("initialised", torch.zeros((), dtype=torch.bool))
+
+    # ---- pieces
+    def proj_matrix(self) -> Optional[torch.Tensor]:
+        if self.P is None:
+            return None
+        if self.proj == "learned":     # unit rows: the projection's scale would duplicate the distance bandwidth
+            return self.P / self.P.norm(dim=1, keepdim=True).clamp_min(1e-8)
+        return self.P
+
+    def _maps(self, heads):
+        Wt = torch.stack([hd.W_theta.weight for hd in heads]).float()      # (H, K, d)
+        Wl = torch.stack([hd.W_l.weight for hd in heads]).float()          # (H, dl, d)
+        return Wt, Wl
+
+    def _inputs(self, h, Wt, Wl, Pn):
+        """th~ (B,T,H,K1), l (B,T,H,dl), u (B,T,p), and the normalised state used by u."""
+        th = torch.einsum("btd,hkd->bthk", h, Wt)
+        th = torch.cat([th, torch.ones_like(th[..., :1])], -1)
+        l = torch.einsum("btd,hld->bthl", h, Wl)
+        un = F.layer_norm(h, (h.shape[-1],)) if self.ln else h
+        u = un if Pn is None else un @ Pn.t()
+        return th, l, u
+
+    def _phase(self, l, u):
+        """Omega x + beta: (B, T, H, M, R)."""
+        sc = torch.sqrt(2.0 * torch.exp(self.logc.float())).unsqueeze(-1)   # (H, M, 1)
+        sa = torch.sqrt(2.0 * torch.exp(self.loga.float())).unsqueeze(-1)
+        G = self.G.float()
+        return (torch.einsum("bthl,hmrl->bthmr", l, G[..., :self.dl]) * sc
+                + torch.einsum("btp,hmrp->bthmr", u, G[..., self.dl:]) * sa + self.beta.float())
+
+    @staticmethod
+    def _pair_dists(a: torch.Tensor) -> torch.Tensor:
+        """squared distances over the pairs s < t of a (T, n) or (H, T, n) tensor, flattened per leading index."""
+        a2 = (a * a).sum(-1)
+        D = (a2.unsqueeze(-1) + a2.unsqueeze(-2) - 2.0 * a @ a.transpose(-1, -2)).clamp_min(0.0)
+        Tn = a.shape[-2]
+        iu = torch.tril_indices(Tn, Tn, -1, device=a.device)
+        return D[..., iu[0], iu[1]]
+
+    @torch.no_grad()
+    def medians(self, heads, h: torch.Tensor, max_pos: int = 256):
+        """median squared type distance per head (H,) and median squared distance on u, over the pairs s < t of the
+        first sequence of h (at most max_pos positions, evenly spaced)."""
+        hf = h[0].float()
+        if hf.shape[0] > max_pos:
+            hf = hf[torch.linspace(0, hf.shape[0] - 1, max_pos, device=hf.device).long()]
+        Wt, Wl = self._maps(heads)
+        Pn = self.proj_matrix()
+        th, l, u = self._inputs(hf.unsqueeze(0), Wt, Wl, None if Pn is None else Pn.float())
+        Dl = self._pair_dists(l[0].transpose(0, 1))                          # (H, pairs)
+        Du = self._pair_dists(u[0])
+        return Dl.median(-1).values, Du.median()
+
+    @torch.no_grad()
+    def narrowness(self, heads, h: torch.Tensor) -> torch.Tensor:
+        """nu_jm = c_jm Dl_j + a_jm Du at the medians of h: (H, M)."""
+        Dl, Du = self.medians(heads, h)
+        return torch.exp(self.logc.float()) * Dl.unsqueeze(-1) + torch.exp(self.loga.float()) * Du
+
+    @torch.no_grad()
+    def init_bandwidths(self, heads, h: torch.Tensor):
+        """set log c, log a so that term m has narrowness nu[m] at the medians of h, a type_share of it from the type
+        distance."""
+        Dl, Du = self.medians(heads, h)
+        nu = torch.tensor([max(x, 1e-4) for x in self.nu], device=Dl.device)           # (M,)
+        ts = min(max(self.type_share, 1e-6), 1.0 - 1e-6)
+        self.logc.copy_(torch.log(nu * ts).unsqueeze(0) - torch.log(Dl.clamp_min(1e-12)).unsqueeze(-1))
+        self.loga.copy_((torch.log(nu * (1.0 - ts)) - torch.log(Du.clamp_min(1e-12))).expand(self.H, self.M))
+        self.initialised.fill_(True)
+
+    # ---- the force
+    def force(self, heads, h_q: torch.Tensor, h_src: torch.Tensor, k: int) -> torch.Tensor:
+        dt_out = h_q.dtype
+        with torch.autocast(device_type=h_q.device.type, enabled=False):
+            hq, hs = h_q.float(), h_src.float()
+            B, T, d = hq.shape
+            Wt, Wl = self._maps(heads)
+            Pn = self.proj_matrix()
+            Pn = None if Pn is None else Pn.float()
+            A = self.A.float()
+            wC = self.w.float()                                            # (H, M)
+            R = self.R
+            thq, lq, uq = self._inputs(hq, Wt, Wl, Pn)
+            ths, ls, us = self._inputs(hs, Wt, Wl, Pn)
+            phq = self._phase(lq, uq)
+            zq = math.sqrt(2.0 / R) * torch.cos(phq)                         # (B,T,H,M,R)
+            zs = math.sqrt(2.0 / R) * torch.cos(self._phase(ls, us))
+            vs = torch.einsum("bthk,hjk->bthj", ths, A).unsqueeze(3) * wC.view(1, 1, self.H, self.M, 1)  # (B,T,H,M,K1)
+            # causal linear attention over s < t, in chunks of C positions
+            C = max(1, min(self.chunk, T))
+            nc = (T + C - 1) // C
+            pad = nc * C - T
+            if pad:
+                padf = lambda x: F.pad(x, (0,) * (2 * (x.dim() - 2)) + (0, pad))   # noqa: E731
+                zq_, zs_, vs_, thq_ = padf(zq), padf(zs), padf(vs), padf(thq)
+            else:
+                zq_, zs_, vs_, thq_ = zq, zs, vs, thq
+            sh = lambda x: x.reshape(B, nc, C, *x.shape[2:])                   # noqa: E731
+            zq_, zs_, vs_, thq_ = sh(zq_), sh(zs_), sh(vs_), sh(thq_)
+            S = torch.einsum("bnchmr,bnchmk->bnhmrk", zs_, vs_)              # per chunk
+            S = torch.cat([torch.zeros_like(S[:, :1]), torch.cumsum(S, 1)[:, :-1]], 1)   # earlier chunks only
+            mask = torch.tril(torch.ones(C, C, device=hq.device, dtype=hq.dtype), -1)
+            A1 = torch.einsum("bnchmr,bnshmr->bnhmcs", zq_, zs_) * mask
+            A2 = torch.einsum("bnchk,bnshmk->bnhmcs", thq_, vs_) * mask
+            out1 = (torch.einsum("bnchmr,bnhmrk->bnchmk", zq_, S)
+                    + torch.einsum("bnhmcs,bnshmk->bnchmk", A1, vs_))          # M_t z_t
+            out2 = (torch.einsum("bnchk,bnhmrk->bnchmr", thq_, S)
+                    + torch.einsum("bnhmcs,bnshmr->bnchmr", A2, zs_))          # M_t^T th~_t
+            out1 = out1.reshape(B, nc * C, *out1.shape[3:])[:, :T]
+            out2 = out2.reshape(B, nc * C, *out2.shape[3:])[:, :T]
+            t = torch.arange(T, device=hq.device, dtype=hq.dtype)
+            Wrow = (torch.clamp(t, max=float(k)) / t.clamp_min(1.0)).view(1, T, 1, 1, 1)
+            Cj = self.C.float().view(1, 1, self.H, 1, 1)
+            out1 = out1 * Wrow * Cj
+            out2 = out2 * Wrow * Cj
+            # through th~_t
+            f = torch.einsum("bthk,hkd->btd", out1.sum(3)[..., :-1], Wt)
+            # through z_t: d z / d phase = -sqrt(2/R) sin(phase)
+            gph = -math.sqrt(2.0 / R) * torch.sin(phq) * out2                  # (B,T,H,M,R)
+            sc = torch.sqrt(2.0 * torch.exp(self.logc.float())).view(1, 1, self.H, self.M, 1)
+            sa = torch.sqrt(2.0 * torch.exp(self.loga.float())).view(1, 1, self.H, self.M, 1)
+            G = self.G.float()
+            gl = torch.einsum("bthmr,hmrl->bthl", gph * sc, G[..., :self.dl])
+            f = f + torch.einsum("bthl,hld->btd", gl, Wl)
+            gu = torch.einsum("bthmr,hmrp->btp", gph * sa, G[..., self.dl:])
+            if Pn is not None:
+                gu = gu @ Pn
+            if self.ln:
+                mu = hq.mean(-1, keepdim=True)
+                sd = torch.sqrt(hq.var(-1, unbiased=False, keepdim=True) + 1e-5)
+                uh = (hq - mu) / sd
+                gu = (gu - gu.mean(-1, keepdim=True) - uh * (gu * uh).mean(-1, keepdim=True)) / sd
+            f = f + gu
+        return f.to(dt_out)
+
+    def potential(self, heads, h_q: torch.Tensor, h_src: torch.Tensor, k: int) -> torch.Tensor:
+        """sum_t W_t sum_{s<t} V(h_t, h_s) with the features, densely: (B,). For checks only (quadratic in T)."""
+        hq, hs = h_q.float(), h_src.float()
+        Wt, Wl = self._maps(heads)
+        Pn = self.proj_matrix()
+        Pn = None if Pn is None else Pn.float()
+        thq, lq, uq = self._inputs(hq, Wt, Wl, Pn)
+        ths, ls, us = self._inputs(hs, Wt, Wl, Pn)
+        zq = math.sqrt(2.0 / self.R) * torch.cos(self._phase(lq, uq))
+        zs = math.sqrt(2.0 / self.R) * torch.cos(self._phase(ls, us))
+        T = hq.shape[1]
+        Th = torch.einsum("bthk,hkj,bshj->bhts", thq, self.A.float(), ths)
+        Kz = torch.einsum("bthmr,bshmr,hm->bhts", zq, zs, self.w.float())
+        t = torch.arange(T, dtype=hq.dtype, device=hq.device)
+        W = torch.tril(torch.ones(T, T, dtype=hq.dtype, device=hq.device), -1) * (
+            torch.clamp(t, max=float(k)) / t.clamp_min(1.0)).unsqueeze(1)
+        V = -(self.C.float().view(1, -1, 1, 1) * Th * Kz) * W
+        return V.sum((1, 2, 3))
+
+
 class _RelaxationField(nn.Module):
     """``(xi, h) -> R^out``.  out = d for Arm N, out = 1 for Arm C.
 
@@ -876,6 +1243,48 @@ class MultiXiPARFLM(SparsePARFLM):
             raise ValueError(
                 "vphi_grad_path='live' is defined for the sparse top-k V_phi "
                 f"only, not pair_potential={cfg.pair_potential!r}.")
+        _vf = getattr(cfg, "vphi_field", "routed")
+        if _vf not in ("routed", "dense", "mixrff"):
+            raise ValueError(f"vphi_field must be 'routed', 'dense' or 'mixrff', got {_vf!r}")
+        if _vf in ("dense", "mixrff"):
+            if self.V_attn is not None or self.V_phi is None:
+                raise ValueError(f"vphi_field={_vf!r} needs the structural V_phi "
+                                 f"(pair_potential='sparse_topk'), got {cfg.pair_potential!r}")
+            if not cfg.causal_force:
+                raise ValueError(f"vphi_field={_vf!r} holds the sources fixed: it needs causal_force=True")
+            if getattr(cfg, "v_phi_add_value_transport", False):
+                raise ValueError(f"vphi_field={_vf!r} does not carry the value-transport term")
+            if int(getattr(cfg, "vphi_field_k", 16)) < 1 or int(getattr(cfg, "vphi_field_chunk", 128)) < 1:
+                raise ValueError("vphi_field_k and vphi_field_chunk must be positive")
+        _vheads = (list(self.V_phi.heads) if hasattr(self.V_phi, "heads") else [self.V_phi]) \
+            if self.V_phi is not None else []
+        if _vf == "dense":
+            for _hd in _vheads:
+                if (not isinstance(_hd, StructuralVPhi) or _hd.theta_form != "mlp"
+                        or _hd.theta_activation != "tanh"):
+                    raise ValueError("vphi_field='dense' supports structural V_phi heads with "
+                                     "theta_form='mlp' and theta_activation='tanh'")
+        if _vf == "mixrff":
+            if not all(isinstance(_hd, StructuralVPhi) for _hd in _vheads):
+                raise ValueError("vphi_field='mixrff' needs structural V_phi heads (their W_theta and W_l)")
+            if len({(_hd.W_theta.out_features, _hd.W_l.out_features, bool(_hd.ln_before_distance))
+                    for _hd in _vheads}) != 1:
+                raise ValueError("vphi_field='mixrff' needs heads of one shape and one distance convention")
+            if str(getattr(cfg, "vphi_mix_proj", "learned")) not in ("learned", "random", "full"):
+                raise ValueError(f"vphi_mix_proj must be 'learned', 'random' or 'full', "
+                                 f"got {cfg.vphi_mix_proj!r}")
+            if str(getattr(cfg, "vphi_mix_A_init", "const")) not in ("const", "eye", "small"):
+                raise ValueError(f"vphi_mix_A_init must be 'const', 'eye' or 'small', "
+                                 f"got {cfg.vphi_mix_A_init!r}")
+            if len(tuple(cfg.vphi_mix_nu)) != int(cfg.vphi_mix_terms):
+                raise ValueError("vphi_mix_nu needs one narrowness per term (vphi_mix_terms)")
+            if not 0.0 <= float(cfg.vphi_mix_type_share) <= 1.0:
+                raise ValueError("vphi_mix_type_share must be in [0, 1]")
+            if min(int(cfg.vphi_mix_terms), int(cfg.vphi_mix_features), int(cfg.vphi_mix_proj_dim),
+                   int(cfg.vphi_mix_chunk)) < 1:
+                raise ValueError("vphi_mix_terms, _features, _proj_dim and _chunk must be positive")
+            # Under V_phi, so it shares V_phi's clip group and its parameters in model.V_phi.parameters().
+            self.V_phi.mix = _MixField(_vheads, cfg.d, cfg)
 
         if getattr(cfg, "lowrank_damped_flow", False) and getattr(cfg, "integrator", "verlet") != "baoab_cfc_lowrank":
             raise ValueError("lowrank_damped_flow (SR2) needs integrator='baoab_cfc_lowrank'")
@@ -1607,6 +2016,41 @@ class MultiXiPARFLM(SparsePARFLM):
         f_router = -(s_ell * float(k) / tau) * (inner @ (sh.w_q.weight + sh.w_d.weight))
         return f_pair + f_router
 
+    def _pair_force_field(
+        self, h_in: torch.Tensor, layer_idx: int,
+        h_src_live: Optional[torch.Tensor] = None,
+    ) -> torch.Tensor:
+        """The router-free pair force (cfg.vphi_field='dense', or 'mixrff' for the mixture's features):
+
+            f_t = -s_l (min(t, k) / t) sum_{s<t} grad_{h_t} V_phi(h_t, h_s),
+
+        every earlier token a source, no router, sources held fixed in the
+        force (a live alias of h_in under vphi_grad_path='live', so the loss
+        reaches them; else detached). The exchange potentials that ride in
+        U_pair are not carried.
+        """
+        cfg = self.cfg
+        _mode = getattr(cfg, "force_relaxation", "none")
+        if (self.relax_field is not None and _mode in ("potential", "attention_potential")
+                and not (_mode == "attention_potential"
+                         and getattr(cfg, "relax_grad_path", "default") == "live")):
+            raise ValueError("vphi_field='dense': an exchange potential rides in U_pair; "
+                             "use relax_grad_path='live' or the routed force")
+        heads = list(self.V_phi.heads) if hasattr(self.V_phi, "heads") else [self.V_phi]
+        h_src = h_src_live if h_src_live is not None else h_in.detach()
+        s_ell = self.per_layer_scale(layer_idx)
+        if getattr(cfg, "vphi_field", "routed") == "mixrff":
+            mix = self.V_phi.mix
+            if not bool(mix.initialised):
+                # the bandwidths are set from the first batch the field sees (one pair potential for every layer)
+                mix.init_bandwidths(heads, h_in.detach())
+            f = mix.force(heads, h_in, h_src, int(getattr(cfg, "vphi_field_k", 16)))
+            return f if s_ell is None else s_ell * f
+        params = [p for hd in heads for p in hd.parameters()]
+        f = _RouterFreeForce.apply(h_in, h_src, heads, int(getattr(cfg, "vphi_field_k", 16)),
+                                   int(getattr(cfg, "vphi_field_chunk", 128)), *params)
+        return f if s_ell is None else s_ell * f
+
     def _pair_potential(
         self, h_in: torch.Tensor, layer_idx: int,
         xis: Optional[torch.Tensor] = None,
@@ -1738,7 +2182,11 @@ class MultiXiPARFLM(SparsePARFLM):
         if getattr(cfg, "vphi_grad_path", "default") == "live":
             h_src_live = h_in
             h_in = h_in.view_as(h_in)
-        _vphi_closed = (getattr(cfg, "vphi_analytic_force", False)
+        _vphi_field = getattr(cfg, "vphi_field", "routed") != "routed"
+        if _vphi_field and not self._use_analytic_vtheta():
+            raise RuntimeError(f"vphi_field={cfg.vphi_field!r} needs the closed-form V_theta force "
+                               "(a BAOAB/CfC integrator and an anisotropic-Gaussian V_theta)")
+        _vphi_closed = ((getattr(cfg, "vphi_analytic_force", False) or _vphi_field)
                         and self._use_analytic_vtheta())
         if not _vphi_closed:
             U_pair = self._pair_potential(
@@ -1758,6 +2206,8 @@ class MultiXiPARFLM(SparsePARFLM):
                 # closed form, no autograd (cfg.vphi_analytic_force)
                 if self.V_phi is None:
                     f_phi = torch.zeros_like(h_in)
+                elif _vphi_field:
+                    f_phi = self._pair_force_field(h_in, layer_idx, h_src_live=h_src_live)
                 elif getattr(cfg, "vphi_force_checkpoint", False) and torch.is_grad_enabled():
                     f_phi = torch.utils.checkpoint.checkpoint(
                         self._pair_force_analytic, h_in, layer_idx,
