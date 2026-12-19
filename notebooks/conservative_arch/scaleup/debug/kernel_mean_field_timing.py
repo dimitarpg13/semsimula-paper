@@ -1,20 +1,29 @@
 #!/usr/bin/env python3
 """Test KM-T of the kernel mean-field pair force: what does it save on a CPU, in training and at inference?
-(2026-12-18; companion_notes/mean_field/Kernel_Mean_Field_Pair_Force.md, calls KT1-KT3.)
+(2026-12-18; companion_notes/mean_field/Kernel_Mean_Field_Pair_Force.md, calls KT1-KT3; the variants mfmix and dense
+added 2026-12-19 for test KT-D, calls KD1-KD3.)
 
     python3 kernel_mean_field_timing.py OUT FOLDER [ckpt=<file>] [val=<tokens.npy>] [threads=8] [name=<stem>] [R=64]
                                         [train_batch=2] [train_T=512] [train_blocks=6] [lengths=512,2048] [reps=4]
+                                        [vars=routed,routed_cf,mf,none] [M=3] [proj=32] [chunk=512] [train_chunk=128]
                                         [rss_gb=40] [smoke=1]
 
-Four variants of one trained model's pair force, everything else in the step unchanged:
+Variants of one trained model's pair force, everything else in the step unchanged (`vars` picks them; the default is
+KM-T's four):
   routed     the trained routed (top-16) force by autograd, as the ladder notebook trains it and as its evaluate() runs
              it (VPHI_ANALYTIC_FORCE = False; under enable_grad at inference);
   routed_cf  the same force in closed form (VPHI_ANALYTIC_FORCE = True; under no_grad at inference);
   mf         the kernel mean-field force with R random Fourier features per head (kernel_mean_field.py), in closed form,
              its bilinear aligner A a trainable parameter and the heads' own W_theta and W_l (under no_grad at
              inference);
+  mfmix      the repaired surrogate of test KM-R (kernel_mean_field.MixHead): M Gaussian terms per head over the type
+             vector and a proj-dimensional projection of LN(h), R random features per term, in closed form, A
+             trainable, times the per-position scale min(t, 16) / 16;
+  dense      the router-free trained kernel: the trained V_phi averaged over every earlier token with weight 1/t, by
+             autograd (kernel_mean_field.dense_force_t; double backward in training, query rows in chunks of `chunk`
+             at inference), times the same per-position scale: O(T^2), no router;
   none       no pair force.
-Timing only: the mean-field surrogate is not fitted (A small and random, one bandwidth 1, 1/r -> 1), so its losses mean
+Timing only: the mean-field surrogates are not fitted (A small and random, one bandwidth 1, 1/r -> 1), so its losses mean
 nothing; the arithmetic per token is that of a fitted one. Past the trained context the position tables are tiled, as
 cpu_throughput_benchmark.py does.
 
@@ -45,7 +54,9 @@ NBLK = 1 if SMOKE else int(OPTS.get('train_blocks', 6))
 LENGTHS = [512] if SMOKE else [int(x) for x in OPTS.get('lengths', '512,2048').split(',')]
 REPS = 1 if SMOKE else int(OPTS.get('reps', 4))
 RSS_GB = float(OPTS.get('rss_gb', 40))
-VARS = ['routed', 'routed_cf', 'mf', 'none']
+VARS = OPTS.get('vars', 'routed,routed_cf,mf,none').split(',')
+assert VARS[0] == 'routed', 'speedups are against routed: list it first'
+MTERMS, PROJ, CHUNK = int(OPTS.get('M', 3)), int(OPTS.get('proj', 32)), int(OPTS.get('chunk', 512))
 t0 = time.time()
 
 
@@ -89,6 +100,36 @@ gA = torch.Generator().manual_seed(5)
 SUR = [KMF.KMFHead(hd, torch.nn.Parameter(0.01 * torch.randn(K1, K1, generator=gA)), 1.0, 1.0, R, seed=17 + j)
        for j, hd in enumerate(heads)]
 n_mf = sum(k.A.numel() for k in SUR)
+d_model = heads[0].W_l.in_features
+gP = torch.Generator().manual_seed(23)
+PROJ_M = torch.linalg.qr(torch.randn(d_model, PROJ, generator=gP))[0].T.contiguous() if PROJ > 0 else None
+MIX = []
+for j, hd in enumerate(heads):
+    mh = KMF.MixHead(hd, torch.nn.Parameter(0.01 * torch.randn(K1, K1, generator=gA)),
+                     torch.log(torch.tensor([0.1, 0.1, 1e-4])[:MTERMS]), torch.log(torch.tensor([1e-4, 0.03, 1e-4])[:MTERMS]),
+                     torch.tensor([1.0, 0.5, 0.1])[:MTERMS], P=PROJ_M).draw(R, 31 + j)
+    mh.Af = mh.A                                   # A trainable through the moments, as in mf
+    MIX.append(mh)
+n_mix = sum(k.A.numel() for k in MIX)
+KERNEL = KMF.trained_dense(heads)
+HEAD_PARAMS = [p_ for hd in heads for p_ in hd.parameters()]
+TCHUNK = int(OPTS.get('train_chunk', 128))
+
+
+def check_recompute():
+    """the recompute force against plain autograd with create_graph on 1 x 96 tokens: the force, and the gradients of
+    a random projection of it in the input and in every head weight."""
+    g = torch.Generator().manual_seed(3)
+    h = (torch.randn(1, 96, d_model, generator=g)).requires_grad_(True)
+    rr = torch.randn(1, 96, d_model, generator=g)
+    f0 = KMF.dense_force_t(KERNEL, h, 1.0, create_graph=True)
+    g0 = torch.autograd.grad((f0 * rr).sum(), [h] + HEAD_PARAMS, allow_unused=True)
+    f1 = KMF.dense_force_recompute(KERNEL, h, HEAD_PARAMS, chunk=40)
+    g1 = torch.autograd.grad((f1 * rr).sum(), [h] + HEAD_PARAMS, allow_unused=True)
+    num = sum(float((a - b).pow(2).sum()) for a, b in zip(g0, g1) if a is not None)
+    den = sum(float(a.pow(2).sum()) for a in g0 if a is not None)
+    return float((f1 - f0).norm() / f0.norm()), (num / den) ** 0.5
+S_T = KMF.source_scale(max(LENGTHS + [TT]), 16)
 orig_pf = m._pair_force_analytic
 st = {'v': 'routed'}
 
@@ -99,6 +140,14 @@ def pf(h_in, layer_idx, *a, **k):
     if st['v'] == 'mf':
         s = m.per_layer_scale(int(layer_idx)); s = 1.0 if s is None else s
         return KMF.mf_force(SUR, h_in, KMF.source_moments(SUR, h_in.detach()), s)
+    if st['v'] in ('mfmix', 'dense'):
+        s = m.per_layer_scale(int(layer_idx)); s = 1.0 if s is None else s
+        sc = s * S_T[:h_in.shape[1]].view(1, -1, 1)
+        if st['v'] == 'mfmix':
+            return KMF.mix_force(MIX, h_in, KMF.mix_moments(MIX, h_in.detach()), sc)
+        if m.training:
+            return sc * KMF.dense_force_recompute(KERNEL, h_in, HEAD_PARAMS, chunk=TCHUNK)
+        return KMF.dense_force_t(KERNEL, h_in, sc.view(-1), chunk=CHUNK)
     return orig_pf(h_in, layer_idx, *a, **k)
 m._pair_force_analytic = pf
 
@@ -116,7 +165,7 @@ xb = torch.from_numpy(np.stack([vv[s:s + TT] for s in s0])); yb = torch.from_num
 def train_step(vname):
     set_variant(vname)
     m.zero_grad(set_to_none=True)
-    for k in SUR:
+    for k in SUR + MIX:
         k.A.grad = None
     t1 = time.perf_counter()
     with torch.enable_grad():
@@ -139,7 +188,7 @@ def infer(vname, x):
 
 
 def rotations(n):
-    return [VARS[i % 4:] + VARS[:i % 4] for i in range(n)]
+    return [VARS[i % len(VARS):] + VARS[:i % len(VARS)] for i in range(n)]
 
 
 bs = np.random.default_rng(1)
@@ -150,7 +199,11 @@ def ci(x):
     return [float(np.percentile(mm, 2.5)), float(np.percentile(mm, 97.5))]
 
 
-res = {'folder': FOLDER, 'model': desc, 'threads': THREADS, 'R': R, 'mf_extra_parameters': n_mf, 'smoke': SMOKE}
+CHECK = check_recompute() if 'dense' in VARS else None
+if CHECK:
+    print(f'check: recompute force against autograd: force {CHECK[0]:.2e}, gradients {CHECK[1]:.2e}', flush=True)
+res = {'folder': FOLDER, 'model': desc, 'check_recompute': CHECK, 'threads': THREADS, 'R': R, 'vars': VARS, 'M': MTERMS, 'proj': PROJ,
+       'chunk': CHUNK, 'mf_extra_parameters': n_mf, 'mfmix_extra_parameters': n_mix, 'smoke': SMOKE}
 # ---- training step
 m.train()
 losses = {}
@@ -166,7 +219,8 @@ TS = {k: np.array(x) for k, x in TS.items()}
 res['train'] = {'batch': NB, 'T': TT, 'warmup_loss': losses, 'times': {k: x.tolist() for k, x in TS.items()},
                 'median_s': {k: float(np.median(x)) for k, x in TS.items()},
                 'speedup_vs_routed': {k: [float(np.median(TS['routed'] / x))] + ci(TS['routed'] / x) for k, x in TS.items()},
-                'mf_over_none': [float(np.median(TS['mf'] / TS['none']))] + ci(TS['mf'] / TS['none'])}
+                'over_none': {k: [float(np.median(x / TS['none']))] + ci(x / TS['none']) for k, x in TS.items()}
+                if 'none' in TS else {}}
 # ---- inference
 m.eval()
 INF = {}
@@ -189,16 +243,22 @@ res['peak_rss_gb'] = rss_gb()
 
 stem = OPTS.get('name', FOLDER[-40:]) + ('_smoke' if SMOKE else '')
 L = [f'Kernel mean-field pair force, test KM-T (CPU timing): {FOLDER}', f'model {desc}',
-     f'{n_par:,} parameters (+{n_mf} for the mean-field aligners); {THREADS} threads; float32; R = {R} features per head, '
-     f'{len(heads)} heads' + ('; SMOKE RUN: plumbing only' if SMOKE else ''), '',
+     f'{n_par:,} parameters (+{n_mf} for the mean-field aligners, +{n_mix} for the mixture\'s); {THREADS} threads; '
+     f'float32; R = {R} features per head (mf) and per term (mfmix, {MTERMS} terms, projection {PROJ}); '
+     f'{len(heads)} heads; variants {VARS}' + ('; SMOKE RUN: plumbing only' if SMOKE else '')]
+if CHECK:
+    L.append(f'dense in training: memory-bounded recompute, query rows in chunks of {TCHUNK} (check against plain '
+             f'autograd: force {CHECK[0]:.2e}, gradients {CHECK[1]:.2e}); at inference chunks of {CHUNK}')
+L += ['',
      f'training step (forward with targets + backward), batch {NB} x {TT}, {NBLK} blocks in rotated order; '
      'median seconds; speedup = routed time / variant time, median over blocks [bootstrap 95%]']
 for k in VARS:
     sp = res['train']['speedup_vs_routed'][k]
     L.append(f'  {k:9s} {res["train"]["median_s"][k]:7.3f} s   speedup {sp[0]:.2f} [{sp[1]:.2f}, {sp[2]:.2f}]   '
              f'warm-up loss {losses[k]:.4f}')
-mo = res['train']['mf_over_none']
-L.append(f'  mf / none: {mo[0]:.3f} [{mo[1]:.3f}, {mo[2]:.3f}]')
+for k, mo in res['train']['over_none'].items():
+    if k != 'none':
+        L.append(f'  {k} / none: {mo[0]:.3f} [{mo[1]:.3f}, {mo[2]:.3f}]')
 L += ['', 'inference, one sequence per forward (routed under enable_grad, as evaluate() runs it; the rest under no_grad); '
       'median seconds, tokens per second, speedup against routed']
 for Tn, r_ in INF.items():

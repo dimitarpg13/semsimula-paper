@@ -234,3 +234,204 @@ def corr(a, b):
     """Pearson correlation: the fit of a surrogate up to one scale, which the probe fits separately (lambda)."""
     a = a - a.mean(); b = b - b.mean()
     return float((a * b).sum() / (a.norm() * b.norm()).clamp_min(1e-30))
+
+
+# ---- the repaired surrogate (test KM-R, 2026-12-19): a sum of Gaussian terms over the type and the distance
+
+class MixHead:
+    """A separable surrogate of one structural head with M Gaussian terms over x = [l; u], l = W_l h and u the vector
+    the head measures its distance r on (LN(h) if ln_before_distance, else h):
+
+        V^(h, h') = -C theta~^T A theta~'  sum_m w_m exp(-c_m |l - l'|^2 - a_m |u - u'|^2).
+
+    The trained head is -C Theta Phi(D) / r; the terms with a_m > 0 let the surrogate carry the 1/r factor (a sum of
+    Gaussians in r, as 1/sqrt(r^2 + eps^2) is an integral of them), which a constant rho drops together with its force.
+    A term with c_m = a_m = 0 is a constant. Parameters (A, log c, log a, w) are tensors, so they can be fitted by
+    gradient descent; features are drawn by draw(R, seed).
+
+    P (p, d), orthonormal rows, optional: the distance is measured on the projection u = P LN(h). Random features of a
+    Gaussian over n input dimensions give its gradient, the force, with a relative noise of about sqrt(n / R); over the
+    full width the features cannot carry the force at any affordable R, over p ~ 32 dimensions they can."""
+
+    def __init__(self, hd, A, logc, loga, w, P=None):
+        self.hd, self.A, self.logc, self.loga, self.w, self.P = hd, A, logc, loga, w, P
+        self.C = float(hd.C); self.ln = bool(getattr(hd, 'ln_before_distance', False)); self.R = None
+
+    def th(self, h):
+        t = self.hd.W_theta(h)
+        return torch.cat([t, torch.ones_like(t[..., :1])], -1)
+
+    def u(self, h):
+        u = F.layer_norm(h, (h.shape[-1],)) if self.ln else h
+        return u if self.P is None else u @ self.P.T
+
+    def dense_v(self, hq, hs):
+        """the exact surrogate on all (t, s): (B, T, T)."""
+        Th = torch.einsum('bti,ij,bsj->bts', self.th(hq), self.A, self.th(hs))
+        lq, ls = self.hd.W_l(hq), self.hd.W_l(hs)
+        D = ((lq * lq).sum(-1, keepdim=True) + (ls * ls).sum(-1).unsqueeze(1) - 2 * lq @ ls.transpose(1, 2)).clamp_min(0)
+        uq, us = self.u(hq), self.u(hs)
+        rr = ((uq * uq).sum(-1, keepdim=True) + (us * us).sum(-1).unsqueeze(1) - 2 * uq @ us.transpose(1, 2)).clamp_min(0)
+        G = 0.0
+        for m in range(len(self.w)):
+            G = G + self.w[m] * torch.exp(-torch.exp(self.logc[m]) * D - torch.exp(self.loga[m]) * rr)
+        return -self.C * Th * G
+
+    @torch.no_grad()
+    def draw(self, R, seed):
+        """fix the parameters and draw R random Fourier features per term (one feature for a constant term)."""
+        g = torch.Generator().manual_seed(seed)
+        dl = self.hd.W_l.out_features
+        du = self.hd.W_l.in_features if self.P is None else self.P.shape[0]
+        self.R, self.feats = R, []
+        Af = self.A.detach().clone()
+        for m in range(len(self.w)):
+            c, a, w = float(torch.exp(self.logc[m])), float(torch.exp(self.loga[m])), float(self.w[m])
+            if c < 1e-8 and a < 1e-8:
+                self.feats.append((None, None, w)); continue
+            Om = torch.cat([torch.randn(R, dl, generator=g) * math.sqrt(2 * c), torch.randn(R, du, generator=g) * math.sqrt(2 * a)], 1)
+            self.feats.append((Om, torch.rand(R, generator=g) * (2 * math.pi), w))
+        self.Af = Af
+        return self
+
+    def x(self, h):
+        return torch.cat([self.hd.W_l(h), self.u(h)], -1)
+
+    def zs(self, h):
+        """the features of every term: list of (B, T, R_m)."""
+        xx = self.x(h); out = []
+        for Om, beta, w in self.feats:
+            if Om is None:
+                out.append(torch.ones_like(xx[..., :1]))
+            else:
+                out.append(math.sqrt(2.0 / self.R) * torch.cos(xx @ Om.T + beta))
+        return out
+
+
+def mix_moments(heads, h_src, keep=None):
+    """per head and term, the mean field M_t = (1/n_t) sum_{s<t, kept} w_m (A theta~_s) z_m(x_s)^T: (B, T, K+1, R_m)."""
+    out = []
+    for k in heads:
+        th = k.th(h_src) @ k.Af.T; per = []
+        for (Om, beta, w), z in zip(k.feats, k.zs(h_src)):
+            b = w * th.unsqueeze(-1) * z.unsqueeze(-2)
+            if keep is None:
+                per.append(exclusive_mean(b))
+            else:
+                kf = keep.to(b.dtype).view(1, -1, 1, 1)
+                cs = torch.cumsum(b * kf, 1); cs = torch.cat([torch.zeros_like(cs[:, :1]), cs[:, :-1]], 1)
+                n = torch.cumsum(kf, 1); n = torch.cat([torch.zeros_like(n[:, :1]), n[:, :-1]], 1).clamp_min(1)
+                per.append(cs / n)
+        out.append(per)
+    return out
+
+
+def mix_force(heads, h_q, moments, scale):
+    """closed-form f_t = scale * C * grad_{h_t} [sum_m theta~_t^T M_t^m z_m(x_t)], summed over heads; scale may be a
+    tensor broadcasting over (B, T, 1). The gradient through u = LN(h) uses the layer norm's Jacobian."""
+    f = 0.0
+    for k, Ms in zip(heads, moments):
+        th = k.th(h_q); xx = k.x(h_q); dl = k.hd.W_l.out_features
+        g_th = 0.0; g_x = 0.0
+        for (Om, beta, w), M in zip(k.feats, Ms):
+            if Om is None:
+                g_th = g_th + M[..., 0]
+                continue
+            ph = xx @ Om.T + beta
+            z = math.sqrt(2.0 / k.R) * torch.cos(ph)
+            g_th = g_th + torch.einsum('btkr,btr->btk', M, z)
+            Mth = torch.einsum('btkr,btk->btr', M, th)
+            g_x = g_x + (-math.sqrt(2.0 / k.R) * torch.sin(ph) * Mth) @ Om
+        g = g_th[..., :-1] @ k.hd.W_theta.weight
+        if not isinstance(g_x, float):
+            g = g + g_x[..., :dl] @ k.hd.W_l.weight
+            gu = g_x[..., dl:]
+            if k.P is not None:
+                gu = gu @ k.P
+            if k.ln:
+                d = h_q.shape[-1]
+                mu = h_q.mean(-1, keepdim=True); sd = torch.sqrt(h_q.var(-1, unbiased=False, keepdim=True) + 1e-5)
+                uh = (h_q - mu) / sd
+                gu = (gu - gu.mean(-1, keepdim=True) - uh * (gu * uh).mean(-1, keepdim=True)) / sd
+            g = g + gu
+        f = f + k.C * g
+    return scale * f
+
+
+def mix_potential(heads, h_q, moments, scale):
+    """sum over tokens of U_t = -C sum_m theta~_t^T M_t^m z_m(x_t), for the autograd check of mix_force."""
+    U = 0.0
+    for k, Ms in zip(heads, moments):
+        th = k.th(h_q)
+        for z, M in zip(k.zs(h_q), Ms):
+            U = U + (-k.C) * torch.einsum('btk,btkr,btr->', th, M, z)
+    return scale * U
+
+
+def dense_force_t(v_dense, h_in, scale_t, create_graph=False, chunk=None):
+    """f_t = -grad_{h_t} (1/n_t) sum_{s<t} V(h_t, h_s), sources detached, times scale_t (a (T,) tensor or a float).
+    create_graph keeps the force differentiable in the parameters (training); chunk splits the query rows (memory)."""
+    B, T, d = h_in.shape
+    hs = h_in.detach()
+    st_ = scale_t.view(1, T, 1) if torch.is_tensor(scale_t) else scale_t
+    rows = range(0, T, chunk or T); out = []
+    for r0 in rows:
+        r1 = min(T, r0 + (chunk or T))
+        with torch.enable_grad():
+            hq = h_in[:, r0:r1]
+            if not hq.requires_grad:
+                hq = hq.detach().requires_grad_(True)
+            Wt = torch.tril(torch.ones(r1 - r0, T, dtype=h_in.dtype), r0 - 1)
+            Wt = Wt / Wt.sum(-1, keepdim=True).clamp_min(1)
+            U = (Wt * v_dense(hq, hs)).sum()
+            g, = torch.autograd.grad(U, hq, create_graph=create_graph)
+        out.append(-g)
+    f = torch.cat(out, 1) if len(out) > 1 else out[0]
+    return st_ * f
+
+
+def source_scale(T, k, dtype=torch.float32):
+    """the per-position scale min(t, k) / k: the routed force sums over min(t, k) sources, the field is a mean."""
+    t = torch.arange(T, dtype=dtype)
+    return torch.clamp(t, max=k) / k
+
+
+class _DenseForceRecompute(torch.autograd.Function):
+    """The field force of a dense kernel, -grad_{h_t} (1/n_t) sum_{s<t} V(h_t, h_s) with the sources detached, with
+    memory bounded by one chunk of query rows in training: the forward keeps no graph, the backward rebuilds each
+    chunk's graph and takes its vector-Jacobian product (the recompute FlashAttention uses). Plain autograd with
+    create_graph keeps every (B, T, T, hidden) intermediate of both passes until the step's backward."""
+
+    @staticmethod
+    def forward(ctx, h_in, chunk, v_dense, *params):
+        ctx.chunk, ctx.v_dense, ctx.params = chunk, v_dense, params
+        ctx.save_for_backward(h_in)
+        return dense_force_t(v_dense, h_in.detach(), 1.0, create_graph=False, chunk=chunk).detach()
+
+    @staticmethod
+    def backward(ctx, gf):
+        h_in, = ctx.saved_tensors
+        B, T, _ = h_in.shape
+        c = ctx.chunk or T
+        hs = h_in.detach()
+        gh = torch.zeros_like(h_in); gp = [torch.zeros_like(p) for p in ctx.params]
+        for r0 in range(0, T, c):
+            r1 = min(T, r0 + c)
+            with torch.enable_grad():
+                hq = h_in[:, r0:r1].detach().requires_grad_(True)
+                Wt = torch.tril(torch.ones(r1 - r0, T, dtype=h_in.dtype), r0 - 1)
+                Wt = Wt / Wt.sum(-1, keepdim=True).clamp_min(1)
+                U = (Wt * ctx.v_dense(hq, hs)).sum()
+                g, = torch.autograd.grad(U, hq, create_graph=True)
+                gr = torch.autograd.grad(-g, [hq] + list(ctx.params), gf[:, r0:r1], allow_unused=True)
+            gh[:, r0:r1] += gr[0]
+            for a, b in zip(gp, gr[1:]):
+                if b is not None:
+                    a += b
+        return (gh, None, None) + tuple(a if p.requires_grad else None for p, a in zip(ctx.params, gp))
+
+
+def dense_force_recompute(v_dense, h_in, params, chunk=128):
+    """the unscaled field force with recompute in the backward (training); params: every tensor v_dense uses that
+    needs a gradient (the heads' weights), passed as inputs so that autograd accumulates their gradients."""
+    return _DenseForceRecompute.apply(h_in, chunk, v_dense, *params)

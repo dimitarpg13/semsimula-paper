@@ -319,7 +319,7 @@ The rule set before the run for "KM1 hits, KM2 misses" applies: the router is no
 
 ## 11. What would follow
 
-The plan before the run went to a GPU arm only if KM1, KM2 and KT1 all hit; KM2 and KT1 missed. What the results point to instead, none of it run, and the GPU steps only if the author reopens the field arm:
+The plan before the run went to a GPU arm only if KM1, KM2 and KT1 all hit; KM2 and KT1 missed. What the results point to instead, the GPU steps only if the author reopens the field arm. Steps 1 and 2 are tests KM-R and KT-D of [Repairing the Kernel Mean-Field Surrogate](Repairing_the_Kernel_Mean_Field_Surrogate.md): a fit to the force, a mixture of Gaussians that also carries the force of $1/r$, a per-position scale, and the step time of the router-free kernel with a memory-bounded recompute.
 
 1. **Two CPU repairs of the surrogate, on the same harness.** The first fits $A$, $c$ and $\rho$ to the force rather than to the pair values. The second gives each head a sum of two or three Gaussians in place of one bandwidth: still separable, with two or three times the features. Either would come with a scale that follows the number of sources at the first positions (reading 3). Both are scored again by KM-A's $\rho_{\mathrm{rec}}$, against the exact kernel's 1.34.
 2. **The step time of the router-free dense kernel** (reading 1), as a fifth variant of KM-T. It decides whether dropping the router alone is worth a GPU arm.
