@@ -368,7 +368,7 @@ $$
 \iota : \mathbb{R}^L \to \mathcal{S}(\mathcal{H}) \subset L^2(\mathbb{R}^L),\qquad a \mapsto \phi_a \qquad (6.1)
 $$
 
-embeds semantic space into the unit sphere of $L^2$. Because all overlaps are positive, the image lies inside a "positive orthant" of the sphere: no two images are more than $90°$ apart.
+embeds semantic space into the unit sphere of $L^2$. It is an embedding in the sense of differential geometry, an immersion that is a homeomorphism onto its image. Its derivative is injective because the pullback metric (6.3) below is nonsingular. And the overlap distance $d_{\mathrm{ov}} = \Phi(d_\Sigma)$ of (4.5) is strictly increasing in $d_\Sigma$, so distinct centroids give distinct states and states close in $L^2$ have centroids close in $\Sigma$. The embedding does not preserve distances: by (4.5) the chord $d_{\mathrm{ov}}$ stays below $\sqrt2$, while by (6.4) the length along the image grows linearly in $d_\Sigma$ (§6.3 compares the two). Because all overlaps are positive, the image lies inside a "positive orthant" of the sphere: no two images are more than $90°$ apart.
 
 ### 6.2 Pullback metric: $\iota$ is flat
 
@@ -611,7 +611,7 @@ Since $[N, a_u^\dagger] = a_u^\dagger$ by the same computation, $N$ counts corre
 The field operator $\hat{\phi}(x)$ must satisfy $a_u = \int\phi_u(x)\hat{\phi}(x)dx$ (mode functions are real). Trying $\hat{\phi}(x) = \sum\_{v,w}\phi\_v(x)C\_{vw}a\_w$:
 
 $$
-\int\phi_u\hat{\phidx} = \sum_{v,w}G_{uv}C_{vw}a_w = a_u \iff GC = I \iff C = G^{-1}.
+\int\phi_u\hat{\phi}dx = \sum_{v,w}G_{uv}C_{vw}a_w = a_u \iff GC = I \iff C = G^{-1}.
 $$
 
 $$

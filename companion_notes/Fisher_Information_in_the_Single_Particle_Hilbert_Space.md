@@ -697,6 +697,8 @@ Standard references for the results above.
 
 This appendix derives (SP 1.2b) and its matrix form (F.10) step by step, computes the remainder of (SP 1.2b) exactly, and gives a second route through the overlap. The family $p_\vartheta$, with $\vartheta \in \mathbb{R}^k$, satisfies the conditions of §2.1; §A.5 says how much of them the argument needs. The root densities $\phi_\vartheta = \sqrt{p_\vartheta}$ lie in $L^2(\Sigma)$, whose inner product and norm are used throughout, and $v = d\vartheta$ is a step in the parameter. Every root density is a unit vector, $\lVert\phi_\vartheta\rVert^2 = \int p_\vartheta dx = 1$, and the score $s_\vartheta$ of (F.5) has mean zero by (F.6).
 
+**The root-density map.** Write $F : \vartheta \mapsto \phi_\vartheta = \sqrt{p_\vartheta}$ for the map from parameter space into the unit sphere of $L^2(\Sigma)$, as in §7.3. The derivation expands the **increment** of this map over a step $v$, the vector $F(\vartheta + v) - F(\vartheta) = \phi_{\vartheta+v} - \phi_\vartheta$ of $L^2(\Sigma)$; the map itself is $F$. For the modes of SP §1, parametrized by the centroid, $F$ is the map that the overlap-distance note calls an embedding (OD 6.1), and it is one in the sense of differential geometry: an immersion that is a homeomorphism onto its image. It is an immersion because its derivative is injective: the derivative along the $i$-th centroid coordinate is $\partial_i\phi_\mu$, by (A.1) the root density times half the score component $(x_i - \mu_i)/\sigma^2$, and these $L$ functions are linearly independent, which by §7.3 is the statement that the Fisher information $\sigma^{-2}\mathbf{1}\_L$ is nonsingular. It is a homeomorphism onto its image because the squared distance between two modes, $2(1 - e^{-\kappa^2 d^2})$ by (SP 1.2a) and (SP 1.4), with $d$ the distance between their centroids, is strictly increasing in $d$: distinct centroids give distinct root densities, and root densities close in $L^2(\Sigma)$ have centroids close in $\Sigma$. For a general family neither property is guaranteed. Where $\mathcal{I}$ is singular, $F$ is not an immersion (§7.3), and where the model is not identifiable, $F$ is not injective (§7.1). Nothing below uses either property, so the appendix speaks of the root-density map, not of an embedding.
+
 ### A.1 The tangent vectors
 
 Where $p_\vartheta \gt 0$, the chain rule gives $\partial_i\sqrt{p} = \partial_i p/(2\sqrt{p})$, and writing $\partial_i p = p\partial_i\log p$,
@@ -705,17 +707,17 @@ $$
 \partial_i\phi_\vartheta = \tfrac12\sqrt{p_\vartheta}\partial_i\log p_\vartheta = \tfrac12\phi_\vartheta s_{\vartheta,i}. \qquad (A.1)
 $$
 
-Each tangent vector of the map $\vartheta \mapsto \phi_\vartheta$ is the root density multiplied by half a component of the score.
+Each tangent vector of $F$, a partial derivative $\partial_i\phi_\vartheta$, is the root density multiplied by half a component of the score.
 
 ### A.2 The squared distance to second order
 
-In $L^2(\Sigma)$ the step has the Taylor expansion
+The increment of $F$ over the step $v$ has the Taylor expansion, in $L^2(\Sigma)$,
 
 $$
 \phi_{\vartheta+v} - \phi_\vartheta = A + B + O(\lVert v\rVert^3), \qquad A = \sum_i v_i\partial_i\phi_\vartheta, \qquad B = \tfrac12\sum_{i,j} v_i v_j\partial_{ij}\phi_\vartheta, \qquad (A.2)
 $$
 
-with $A$ of first order in $v$ and $B$ of second order. In the square of its norm, $\lVert B\rVert^2$ and the inner product of $A$ with the third-order term are of fourth order, so
+Here $A = DF(\vartheta)v$ is the derivative of $F$ applied to the step, of first order in $v$, and $B = \tfrac12 D^2F(\vartheta)[v, v]$ is half the second derivative applied to the step twice, of second order. In the square of its norm, $\lVert B\rVert^2$ and the inner product of $A$ with the third-order term are of fourth order, so
 
 $$
 \lVert\phi_{\vartheta+v} - \phi_\vartheta\rVert^2 = \lVert A\rVert^2 + 2\langle A, B\rangle + O(\lVert v\rVert^4). \qquad (A.3)
@@ -727,7 +729,7 @@ $$
 \lVert A\rVert^2 = \sum_{i,j} v_i v_j g_{ij}(\vartheta), \qquad g_{ij}(\vartheta) = \langle\partial_i\phi_\vartheta, \partial_j\phi_\vartheta\rangle. \qquad (A.4)
 $$
 
-The matrix $g$ is the Gram matrix of the tangent vectors: the round metric of the unit sphere of $L^2(\Sigma)$, pulled back to parameter space. It is not the Gram matrix $G$ of §8.3 and §8.11, whose entries are inner products of the modes themselves.
+The matrix $g$ is the Gram matrix of the tangent vectors: the round metric of the unit sphere of $L^2(\Sigma)$, pulled back to parameter space. It is not the Gram matrix $G$ of §8.3 and §8.11, whose entries are inner products of the modes themselves. For the modes, $g = 2\kappa^2\mathbf{1}\_L$, the pullback metric of (OD 6.3).
 
 Substituting (A.1) into each entry, the two factors of one half give one quarter and the two factors of $\phi_\vartheta$ give $\phi_\vartheta^2 = p_\vartheta$:
 
