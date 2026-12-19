@@ -4,7 +4,7 @@
 
 **The question.** The depth-knob screen trains SR2-NP-L8-LN0 so that its step count over a fixed depth becomes a knob: fewer steps should cost a little perplexity and more steps give a little back. Can it be proved that training for a higher perplexity at lower step counts and a lower one at higher counts is optimal, or efficient, in some sense? What follows from the objective alone, and what does not?
 
-**The answer, measured.** Trained so, the model coarsens gracefully; it does not refine. Fewer steps cost little at the counts it was trained at: every count from 4 to 28 steps except 7 is within 0.016 nats of the model it branched from. More steps give nothing back: walks finer than the trained one are level with it. What the knob buys is a cheap end, at the counts training draws, not a better prediction from more steps (part 9). Transformers trained to drop layers or to exit early buy the same, so the knob is not claimed as an advantage of the conservative design ([The_Depth_Knob_Screen.md](../The_Depth_Knob_Screen.md), §5.5).
+**The answer, measured.** Trained so, the model coarsens gracefully, and finer walks gain nothing. Fewer steps cost little at the counts it was trained at: every count from 4 to 28 steps except 7 is within 0.016 nats of the model it branched from. More steps give nothing back: walks finer than the trained one are level with it, invariant under refinement but no better. What the knob buys is a cheap end, at the counts training draws, not a better prediction from more steps (part 9). Transformers trained to drop layers or to exit early buy the same, so the knob is not claimed as an advantage of the conservative design ([The_Depth_Knob_Screen.md](../The_Depth_Knob_Screen.md), §5.5).
 
 ## In brief
 
