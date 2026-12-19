@@ -50,6 +50,7 @@ hyphens) and the name exactly as the book writes it.
 | [H6](#h6) | Table 21 | Substack-restricted shared-V_ψ separator test | completed |
 | [HR0–HR4](#hr) | Table 33 | Hybrid V_theta regularisation sweep | completed |
 | [KM1–KM6, KT1–KT3](#kernel-mean-field) | — | Kernel mean-field pair force in place of the routed (top-16) one: substitution on F3.1 and FO-b-PMX-K16, convergence with the number of sources, CPU timing | done (1 of 9 calls hit) |
+| [KR1–KR6, KT-D](#kernel-mean-field-repair) | — | Repairs of the kernel mean-field surrogate (per-position scale, force fit, Gaussian mixture, distance projection, random features) on F3.1 and FO-b-PMX-K16; CPU step time of the router-free kernel | done (3 of 6 calls hit) |
 | [L1–L3](#l1l3) | Table 99 | TinyStories Phase 2 large-scale architecture comparison | completed |
 | [M1–M4](#m1) | Table 56 | First-order vs second-order ODE trajectory fitting on GPT-2 | completed |
 | [multixi_buggy_2k / multixi_pilot_fixed](#multi-ξ-leak-fix-forensics) | §15.14.3, Tab 26 (June 2026) | Multi-ξ K-channel SPLM leak-fix forensic runs | completed |
@@ -624,6 +625,33 @@ Can a mean-field pair force, a separable kernel averaged over every earlier toke
   - After the first positions the routed force no longer changes as sources are added, while the fields keep converging.
   - On the CPU the pair force is a third of the training step, and the field removes 59% of that.
 - **Written up in:** [Kernel_Mean_Field_Pair_Force.md](companion_notes/mean_field/Kernel_Mean_Field_Pair_Force.md).
+
+### Repairs of the kernel mean-field surrogate (KM-R, KT-D)
+
+<a name="kernel-mean-field-repair"></a>**KR1–KR6, KT-D** — Book: not yet in the book
+
+KM-A's separable surrogate of the router-free kernel recovered about half of the pair force's value. Which of its causes loses the rest, and can a linear-time surrogate carry the value? What does the router-free kernel cost in a training step?
+
+- **Tests:**
+  - KM-R: a ladder of variants in place of the routed force in every layer, each with its own scale fitted to the routed force. The router-free kernel at a constant scale and with a per-position scale (min(t, 16)/16). KM-A's one-Gaussian surrogate fitted to the pair values and fitted to the kernel's force. A mixture of three Gaussians over the type distance and the distance (which carries the force of one over the distance), at full width and on 32 principal directions. The projected mixture with 64 and 256 random features per term, three draws each. Fitted on 35 windows between Probe A's, scored on Probe A's 64 windows of 512 OpenWebText tokens, overall and by position band.
+  - KT-D: the CPU training step and inference time of F3.1 with the routed force, the one-Gaussian field, the three-term mixture, the router-free kernel (with a memory-bounded recompute in training) and no pair force.
+- **Calls:** KR1 to KR6 confirmed 2026-12-19, scored 2026-12-19. KR1, KR2 and KR3 hit; KR4, KR5 and KR6 miss. KT-D is a measurement without calls.
+
+| Model | Test | Result |
+|-------|------|--------|
+| F3.1 | KM-R | router-free kernel 1.43 (per-position scale 1.39); one Gaussian fitted to pair values 0.67, to the force 1.33; three-term mixture 1.66 at full width, 1.19 projected; 256 random features per term -0.41 (worse than no pair force) |
+| FO-b-PMX-K16 | KM-R | router-free kernel 1.32 (1.32); one Gaussian 0.65 and 0.74; three-term mixture 1.06 and 1.02; 256 random features per term 0.81 (draws 0.58 to 0.93) |
+| F3.1 | KT-D | training step 15.8 s routed, 15.1 s mixture, 35.5 s router-free kernel, 10.5 s without the pair force; inference over 2,048 tokens 8.1 s routed, 5.1 s mixture, 41.5 s router-free kernel, 4.7 s without |
+
+- **Code:** [`kernel_mean_field.py`](notebooks/conservative_arch/scaleup/debug/kernel_mean_field.py), [`kernel_mean_field_repair.py`](notebooks/conservative_arch/scaleup/debug/kernel_mean_field_repair.py) (KM-R), [`kernel_mean_field_timing.py`](notebooks/conservative_arch/scaleup/debug/kernel_mean_field_timing.py) (KT-D), CPU.
+- **Results:** [`scaleup/results/mean_field_kernel/`](notebooks/conservative_arch/scaleup/results/mean_field_kernel/). Figures: [`kr_ladder.png`](companion_notes/figures/mean_field_kernel/kr_ladder.png), [`kr_bands.png`](companion_notes/figures/mean_field_kernel/kr_bands.png), [`kt_timing.png`](companion_notes/figures/mean_field_kernel/kt_timing.png).
+- **Key findings:**
+  - Fitting the surrogate to the force rather than to the pair values is the repair that matters on F3.1; on FO-b-PMX-K16 the mixture's extra terms are needed as well.
+  - Evaluated exactly, the three-term mixture recovers more than the kernel it was fitted to on F3.1 (not on FO-b-PMX-K16; not explained).
+  - Its random features fail on F3.1's layer 1, with a force error of 1.5 at 256 per term; the features, not the projection, lose most of the value.
+  - The per-position scale removes the field's cost at the first positions on F3.1.
+  - On the CPU the router-free kernel makes the training step 2.25 times the routed one, and its inference cost grows with the square of the length.
+- **Written up in:** [Repairing_the_Kernel_Mean_Field_Surrogate.md](companion_notes/mean_field/Repairing_the_Kernel_Mean_Field_Surrogate.md).
 ---
 
 ## V_theta regularisation sweeps (§17b)

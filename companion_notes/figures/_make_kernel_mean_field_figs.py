@@ -12,6 +12,19 @@ Generates PNGs into figures/mean_field_kernel/:
 
 Numbers are read from notebooks/conservative_arch/scaleup/results/mean_field_kernel/kernel_mean_field_probe_<name>.json
 (debug/kernel_mean_field_probe.py).
+
+Figures for mean_field/Repairing_the_Kernel_Mean_Field_Surrogate.md (tests KM-R and KT-D, 2026-12-19):
+
+  kr_ladder.png     -- rho per variant of KM-R's ladder, for F3.1 and FO-b-PMX-K16; for the random features the bar is
+                       the mean over three draws and the dots are the draws; error bars as in km_rho.png.
+  kr_bands.png      -- the cost against the trained model by position band (0-31, 32-127, 128-511) of the pair force
+                       switched off, of the router-free kernel at one constant scale and of the same kernel with the
+                       per-position scale; one panel per model; error bars one standard error over windows.
+  kt_timing.png     -- KT-D: median seconds of a training step (2 x 512 tokens) and of inference over one sequence of
+                       512 and of 2,048 tokens, per variant, on F3.1; one panel per measurement.
+
+Numbers are read from kernel_mean_field_repair_<name>.json (debug/kernel_mean_field_repair.py) and
+kernel_mean_field_timing_f31_owt_ktd.json (debug/kernel_mean_field_timing.py).
 """
 
 import json
@@ -86,6 +99,108 @@ def subsample():
     fig.tight_layout(rect=(0, 0.1, 1, 1)); fig.savefig(OUT / "km_subsample.png"); plt.close(fig)
 
 
+KR = {n: json.loads((RES / f"kernel_mean_field_repair_{s}.json").read_text()) for n, s, _ in MODELS}
+LADDER = [("kernel", "kernel,\nconstant\nscale"), ("kernel_t", "kernel,\nper-position\nscale"),
+          ("pair1_t", "one\nGaussian,\npair fit"), ("force1_t", "one\nGaussian,\nforce fit"),
+          ("forceM_full_t", "three\nterms,\nfull width"), ("forceM_t", "three\nterms,\n32 directions"),
+          ("rff_64", "64\nfeatures\nper term"), ("rff_256", "256\nfeatures\nper term")]
+
+
+def ladder():
+    fig, ax = plt.subplots(figsize=(11.6, 5.6))
+    x = np.arange(len(LADDER)); w = 0.36
+    for k, (name, _, col) in enumerate(MODELS):
+        sub, c_off = KR[name]["substitution"], KR[name]["off"]["all"][0]
+        xs = x + (k - 0.5) * w
+        for xi, (v, _) in zip(xs, LADDER):
+            if v.startswith("rff_"):
+                draws = [sub[f"{v}_{sd}"] for sd in range(KR[name]["seeds"])]
+                ys = [d["rho"]["all"] for d in draws]
+                y, e = float(np.mean(ys)), float(np.mean([d["cost"]["all"][1] for d in draws])) / c_off
+                ax.bar(xi, y, w - 0.04, color=col, alpha=0.55, yerr=e, capsize=3, ecolor="#374151",
+                       error_kw={"lw": 1})
+                ax.scatter([xi] * len(ys), ys, s=22, color=col, edgecolor="white", linewidth=1.2, zorder=3)
+            else:
+                y, e = sub[v]["rho"]["all"], sub[v]["cost"]["all"][1] / c_off
+                ys = [y]
+                ax.bar(xi, y, w - 0.04, color=col, yerr=e, capsize=3, ecolor="#374151", error_kw={"lw": 1})
+            off = 0.06 if v.startswith("rff_") else 0.03
+            if y >= 0:
+                ax.text(xi, max(y + e, max(ys)) + off, f"{y:.2f}", ha="center", va="bottom", fontsize=8.5)
+            else:
+                ax.text(xi, min(y - e, min(ys)) - off, f"{y:.2f}", ha="center", va="top", fontsize=8.5)
+    from matplotlib.patches import Patch
+    ax.legend(handles=[Patch(color=c, label=n) for n, _, c in MODELS], loc="upper left", frameon=False,
+              ncol=2)
+    ax.axhline(1.0, color="black", lw=1)
+    ax.text(len(LADDER) - 0.42, 1.0, "the trained\nrouted force", ha="left", va="center", fontsize=9)
+    ax.axhline(0.0, color="#6B7280", lw=0.8)
+    ax.text(len(LADDER) - 0.42, 0.0, "the pair force\nswitched off", ha="left", va="center", fontsize=9,
+            color="#374151")
+    ax.set_xlim(-0.55, len(LADDER) + 0.45)
+    ax.axvline(5.5, color="#9CA3AF", lw=0.8, ls=":")
+    ax.text(5.6, 2.08, "linear time", ha="left", va="top", fontsize=9, color="#374151")
+    ax.text(5.4, 2.08, "evaluated exactly", ha="right", va="top", fontsize=9, color="#374151")
+    ax.set_xticks(x, [lab for _, lab in LADDER], fontsize=9)
+    ax.set_ylabel("fraction of the switch-off cost recovered")
+    ax.set_ylim(-1.0, 2.15)
+    ax.set_title("KM-R: each repair in place of the routed pair force, every layer (64 windows of 512 tokens)")
+    for s_ in ("top", "right"):
+        ax.spines[s_].set_visible(False)
+    fig.tight_layout(); fig.savefig(OUT / "kr_ladder.png"); plt.close(fig)
+
+
+def bands():
+    B = ["0-31", "32-127", "128-511"]
+    rows = [("off", "pair force switched off", "#9CA3AF"), ("kernel", "kernel, constant scale", "#2563EB"),
+            ("kernel_t", "kernel, per-position scale", "#D97706")]
+    fig, axes = plt.subplots(1, 2, figsize=(11.0, 4.6), sharey=True)
+    x = np.arange(len(B)); w = 0.26
+    for ax, (name, _, _) in zip(axes, MODELS):
+        for k, (key, lab, col) in enumerate(rows):
+            src = KR[name]["off"] if key == "off" else KR[name]["substitution"][key]["cost"]
+            y = [src[b][0] for b in B]; e = [src[b][1] for b in B]
+            ax.bar(x + (k - 1) * w, y, w - 0.03, color=col, yerr=e, capsize=3, ecolor="#374151",
+                   error_kw={"lw": 1}, label=lab if name == MODELS[0][0] else None)
+        ax.axhline(0.0, color="black", lw=0.8)
+        ax.set_xticks(x, [f"positions {b.replace('-', '–')}" for b in B])
+        ax.set_title(name)
+        ax.grid(True, axis="y", color="#E5E7EB", lw=0.6); ax.set_axisbelow(True)
+        for s_ in ("top", "right"):
+            ax.spines[s_].set_visible(False)
+    axes[0].set_ylabel("cost against the trained model\n(nats per token; below 0 is better)")
+    fig.legend(loc="lower center", ncol=3, frameon=False, fontsize=9, bbox_to_anchor=(0.5, -0.01))
+    fig.tight_layout(rect=(0, 0.08, 1, 1)); fig.savefig(OUT / "kr_bands.png"); plt.close(fig)
+
+
+def timing():
+    T = json.loads((RES / "kernel_mean_field_timing_f31_owt_ktd.json").read_text())
+    V = [("routed", "routed\n(trained)"), ("mf", "one\nGaussian,\n64 features"),
+         ("mfmix", "three terms,\n64 features\nper term"), ("dense", "router-free\nkernel"),
+         ("none", "no pair\nforce")]
+    cols = {"routed": "#6B7280", "mf": "#0EA5E9", "mfmix": "#D97706", "dense": "#2563EB", "none": "#D1D5DB"}
+    panels = [("training step, 2 × 512 tokens", T["train"]["times"]),
+              ("inference, 512 tokens", T["inference"]["512"]["times"]),
+              ("inference, 2,048 tokens", T["inference"]["2048"]["times"])]
+    fig, axes = plt.subplots(1, 3, figsize=(13.0, 4.6))
+    for ax, (title, tt) in zip(axes, panels):
+        x = np.arange(len(V))
+        y = [float(np.median(tt[v])) for v, _ in V]
+        ax.bar(x, y, 0.7, color=[cols[v] for v, _ in V])
+        for xi, (v, _) in zip(x, V):
+            ax.scatter([xi] * len(tt[v]), tt[v], s=10, color="#111827", zorder=3)
+        for xi, (v, _), yi in zip(x, V, y):
+            ax.text(xi, max(tt[v]) + 0.03 * max(y), f"{yi:.1f}", ha="center", va="bottom", fontsize=9)
+        ax.set_xticks(x, [lab for _, lab in V], fontsize=8.5)
+        ax.set_title(title)
+        ax.set_ylim(0, max(y) * 1.18)
+        for s_ in ("top", "right"):
+            ax.spines[s_].set_visible(False)
+    axes[0].set_ylabel("seconds (median; dots are blocks)")
+    fig.suptitle("KT-D on F3.1, CPU, 8 threads, float32", fontweight="bold")
+    fig.tight_layout(); fig.savefig(OUT / "kt_timing.png"); plt.close(fig)
+
+
 if __name__ == "__main__":
-    rho(); subsample()
+    rho(); subsample(); ladder(); bands(); timing()
     print("wrote", sorted(p.name for p in OUT.glob("*.png")))

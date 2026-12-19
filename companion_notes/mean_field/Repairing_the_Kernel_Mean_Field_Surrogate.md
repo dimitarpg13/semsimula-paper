@@ -2,7 +2,7 @@
 
 **What this note is.** Two CPU tests that follow [The Kernel Mean-Field Pair Force](Kernel_Mean_Field_Pair_Force.md) (the parent note, tests KM-A and KM-T). KM-A found that the trained pair potential, averaged over every earlier token with weight $1/t$ and with no router, does better than the routed force the model was trained with. The linear-time separable surrogate of that kernel recovered only about half of the value. Test KM-R repairs the surrogate in three ways and scores each repair on the same harness. Test KT-D times the router-free kernel and the repaired surrogate in a CPU training step and at inference. Together they decide which variant a GPU arm would train. (Written 2026-12-19.)
 
-**Status 2026-12-19: calls KR1 to KR6 confirmed by the author before any scored run; running.** Both scripts passed their plumbing runs (§6). KT-D is a measurement without calls (§4).
+**Status 2026-12-19: scored; three calls of six hit (KR1, KR2, KR3).** Fitting the surrogate to the force, not to the pair values, is what repairs it, and a mixture of three Gaussians evaluated exactly recovers more than the kernel it was fitted to on F3.1. The random features of the mixture fail on F3.1, in layer 1. The router-free kernel more than doubles the CPU training step. By the rules set before the run, the next step is on the CPU and aimed at the features (§7.4). KT-D is a measurement without calls (§4).
 
 ---
 
@@ -14,9 +14,10 @@
 4. [Test KT-D: the step time of the router-free kernel](#4-test-kt-d-the-step-time-of-the-router-free-kernel)
 5. [Calls](#5-calls)
 6. [Scripts, checks and plumbing runs](#6-scripts-checks-and-plumbing-runs)
-7. [What follows](#7-what-follows)
-8. [Limits](#8-limits)
-9. [References](#9-references)
+7. [Results](#7-results)
+8. [What follows](#8-what-follows)
+9. [Limits](#9-limits)
+10. [References](#10-references)
 
 ---
 
@@ -162,7 +163,7 @@ As in KM-T, the surrogates are not fitted for timing; their arithmetic per token
 
 ## 5. Calls
 
-**Calls (proposed 2026-12-19 and confirmed by the author the same day, before any scored run).** All are on F3.1 unless stated otherwise. A "fraction" is a ratio of $\rho_{\mathrm{rec}}$; for `rff_256`, $\rho_{\mathrm{rec}}$ is the mean over its three draws.
+**Calls (proposed 2026-12-19 and confirmed by the author the same day, before any scored run; scored the same day, §7.2).** All are on F3.1 unless stated otherwise. A "fraction" is a ratio of $\rho_{\mathrm{rec}}$; for `rff_256`, $\rho_{\mathrm{rec}}$ is the mean over its three draws.
 
 | id | call | proposed at |
 | --- | --- | ---: |
@@ -220,19 +221,128 @@ python3 kernel_mean_field_repair.py $OUT $FOB name=fobk16_owt rss_gb=20
 python3 kernel_mean_field_timing.py $OUT $F31 name=f31_owt_ktd vars=routed,mf,mfmix,dense,none rss_gb=20
 ```
 
-## 7. What follows
+## 7. Results
 
-The reading of §5 picks the variant. The GPU arm itself is the one in [parent §11](Kernel_Mean_Field_Pair_Force.md#11-what-would-follow): F3.1's recipe with the router dropped, paired against VF0, the twin without the pair force, and scored on the value earned back and on the step time. It would carry the per-position scale if KR1 hits. The arm's code would go into the ladder notebook once the variant is chosen.
+Scored on 2026-12-19. KM-R ran in 33 minutes on F3.1 and 36 on FO-b-PMX-K16, at a peak of 13.4 and 14.3 GB; KT-D ran in 17 minutes at a peak of 15.1 GB. Outputs: `scaleup/results/mean_field_kernel/kernel_mean_field_repair_<model>.{txt,json}` and `kernel_mean_field_timing_f31_owt_ktd.{txt,json}`, with the logs beside them.
 
-## 8. Limits
+### 7.1 Checks
+
+Every check of §6 passed:
+
+- the closed-form mixture force against autograd of its potential: relative difference $1.8 \times 10^{-7}$ (F3.1) and $1.4 \times 10^{-7}$ (FO-b-PMX-K16);
+- the cumulative mean of the features against the dense sum: $2.6 \times 10^{-7}$ and $1.8 \times 10^{-7}$;
+- the scaled dense force at $s_t = 1$ against KM-A's: identical on both models;
+- causality of the mixture field: no change at positions 0 to 299 on either model;
+- KT-D, the recompute against plain autograd: force $7.2 \times 10^{-9}$, gradients $2.3 \times 10^{-7}$.
+
+### 7.2 Scores
+
+Three calls of six hit. KR1 to KR5 are on F3.1; KR6 is on both models.
+
+| id | measured | result |
+| --- | --- | --- |
+| KR1 | in the positions 0–31, `kernel` costs +0.057 nats per token and `kernel_t` +0.003: 0.053 less | hit |
+| KR2 | `force1_t` recovers 1.33 and `pair1_t` 0.67: 0.65 more | hit |
+| KR3 | `forceM_full_t` recovers 1.66, which is 119% of the 1.39 of `kernel_t` | hit |
+| KR4 | `forceM_t` recovers 1.19, which is 72% of the 1.66 of `forceM_full_t` | miss |
+| KR5 | `rff_256` recovers -0.41, the mean of its draws -0.55, -0.42 and -0.28: below zero, against the 1.19 of `forceM_t` | miss |
+| KR6 | `rff_256` recovers -0.41 on F3.1 and 0.81 on FO-b-PMX-K16 | miss, by F3.1 |
+
+The standard error of $\rho_{\mathrm{rec}}$ (that of the cost over the 64 windows, divided by the cost of switching the force off) is 0.06 to 0.10 for each variant on F3.1 and 0.09 to 0.12 on FO-b-PMX-K16.
+
+The same comparisons on FO-b-PMX-K16, which the calls did not cover: in the positions 0–31 the per-position scale lowers the cost by 0.003; the force fit adds 0.09; the full-width mixture reaches 80.1% of `kernel_t`; the projection keeps 96% of it; and the features at 256 per term keep 79.6% of `forceM_t`.
+
+![rho per variant of KM-R](../figures/mean_field_kernel/kr_ladder.png)
+
+*Figure 1. The fraction of the cost of switching the pair force off that each variant recovers, standing in for the routed force in every layer, on 64 windows of 512 tokens. Above 1, the variant does better than the force the model was trained with; below 0, worse than no pair force. For the random features the bar is the mean over three draws and the dots are the draws. Error bars: one standard error of the cost over windows, divided by the cost of switching the force off.*
+
+### 7.3 Readings
+
+1. **Fitting to the force is the repair that matters on F3.1.** KM-A's form, one Gaussian with a constant in place of $1/r$, recovers 1.33 when fitted to the force and 0.67 when fitted to the pair values: twice as much, and 95% of what the teacher recovers. On this model, what lost half of the value in KM-A was the fit, not the form. On FO-b-PMX-K16 the force fit gains less (0.65 to 0.74), and the three terms bring the rest (1.06, 80% of the teacher).
+2. **On F3.1 the three-term mixture does better than the kernel it was fitted to.** `forceM_full_t` recovers 1.66 against the 1.39 of `kernel_t`: a loss 0.038 nats per token lower. The standard errors of the two costs are 0.014 and 0.008. Both are measured on the same windows, but the script keeps no per-window costs, so the error of the difference cannot be given. On FO-b-PMX-K16 the mixture recovers less than its teacher (1.06 against 1.32). This was read after the fact, on one model, and is not explained. The mixture can be smoother than the kernel at small $r$, where $1/r$ is steepest; whether that is the cause was not tested.
+3. **The fit's held-out error does not order the variants by value.** On F3.1 the held-out relative error of the force, in layers 0 and 1, is 0.070 and 0.070 for `force1_t`, 0.028 and 0.051 for `forceM_full_t`, and 0.035 and 0.063 for `forceM_t`. Their values are 1.33, 1.66 and 1.19. The projection adds 0.7 and 1.2 points of force error, and it loses 0.47 of value. Differences in the force too small to show in the fit's error move the loss, so the fit's error is a weak guide; only the substitution scores a variant.
+4. **The features fail on F3.1, in layer 1.** The table gives the relative error of the features' field force against the exact mixture, the mean over three draws (window 0):
+
+   | model | layer | 64 features per term | 256 features per term |
+   | --- | ---: | ---: | ---: |
+   | F3.1 | 0 | 0.29 | 0.16 |
+   | F3.1 | 1 | 2.92 | 1.47 |
+   | FO-b-PMX-K16 | 0 | 0.51 | 0.25 |
+   | FO-b-PMX-K16 | 1 | 1.06 | 0.47 |
+
+   From 64 to 256 features the error halves, as the square root of the number of features predicts. With the force in layer 1 of F3.1 mostly noise, the scale $\lambda_\ell$ fitted to the routed force shrinks it: 5.2 to 5.8 at 256 features and 1.6 to 2.0 at 64, against 16.9 for the exact mixture. Every draw on F3.1 then costs more than switching the pair force off (Figure 1). KM-A's features, at 256 and on the type dimensions only, had a force error of 0.27 in this layer.
+
+   The cause was not tested. One candidate, read after the fact, is the bandwidths the force fit chose:
+   - In layer 1 of F3.1, head 2's two main terms have type bandwidths $c$ of 3.1 and 2.8 (2.3 and 2.0 at full width).
+   - KM-A's fit to the pair values gave 0.26 for that head, so the gate falls off at a type distance about 3.5 times smaller.
+   - No other head of either model has a type bandwidth above 0.61 in the projected fit.
+
+   The gradient of one feature has a length of the order of $\sqrt{2 c d_l + 2 a p}$, whatever the distance between the pair. The exact force of a narrow Gaussian vanishes for all but the nearest pairs. A narrow term thus adds noise from every pair and signal from few. The distance bandwidths can make a term narrow as well. The script did not record the typical distances, so which terms are narrow for the data is not known. The per-term error that KM-R2 would report (§8) would show it.
+5. **Draws of the features still differ as much as variants do.** On FO-b-PMX-K16, three draws of 64 features per term recover 0.97, 0.43 and 0.38, and three draws of 256 recover 0.93, 0.58 and 0.93. As in KM-A ([parent §10.3](Kernel_Mean_Field_Pair_Force.md#103-readings), reading 2), one draw says little about another.
+6. **The per-position scale removes the cost at the first positions, and changes little else** (KR1, Figure 2). On F3.1, in the positions 0–31, the router-free kernel's cost falls from +0.057 to +0.003 nats per token; switching the force off still does better there (-0.053). Overall, $\rho_{\mathrm{rec}}$ moves from 1.43 to 1.39, within a standard error, because the positions 128–511 lose a little (-0.072 to -0.062). On FO-b-PMX-K16 the constant scale cost nothing at the first positions, and the per-position scale changes nothing (1.32 both).
+7. **KT-D: the router-free kernel more than doubles the CPU training step, and the mixture saves almost nothing** (Figure 3).
+   - **Training step** (2 × 512 tokens): `routed` 15.8 s, `mf` 12.5 s, `mfmix` 15.1 s, `dense` 35.5 s, `none` 10.5 s. Over the step without a pair force, the routed force adds 5.3 s and the single-bandwidth field 2.0 s. The three-term mixture adds 4.6 s and the router-free kernel, with the recompute, 25.0 s: 4.7 times the routed force's share. The step with the router-free kernel takes 2.25 times as long as the routed one (bootstrap interval of the speedup 0.44 to 0.45).
+   - **Inference.** The router-free kernel takes 3.3 s at 512 tokens and 41.5 s at 2,048, against 1.4 s and 8.1 s for the routed force. Its share over no pair force grows from 2.3 s to 36.8 s: 16 times for 4 times the length, the quadratic cost. The mixture's share at 2,048 tokens is 0.40 s, against the routed force's 3.3 s.
+
+   Three cautions:
+   - `routed` keeps its sources live in training: the gradient of the loss reaches the source states through the routed force, as in F3.1's training (`vplive`). `mf`, `mfmix` and `dense` hold their sources fixed, so their backward does less than a trained arm's would, and their times flatter them.
+   - The routed step took 15.8 s here and 18.1 s in KM-T a day earlier, on the same machine, and the step without a pair force 10.5 s and 11.9 s. Every variant moved by about the same share; the ratio of routed to none agrees (1.50 and 1.53).
+   - The surrogates were not fitted for timing (warm-up loss 11.5). The router-free kernel uses the trained weights, and its warm-up loss, 7.93, is close to the routed force's 7.89.
+
+![cost by position band](../figures/mean_field_kernel/kr_bands.png)
+
+*Figure 2. The cost against the trained model by position band, of the pair force switched off and of the router-free kernel at one constant scale and with the per-position scale. Below 0 the substitution does better than the trained model. Error bars: one standard error over the 64 windows.*
+
+![KT-D timing](../figures/mean_field_kernel/kt_timing.png)
+
+*Figure 3. KT-D on F3.1, on the CPU (8 threads, float32): the median seconds of a training step of 2 × 512 tokens (6 blocks) and of inference over one sequence of 512 and of 2,048 tokens (4 blocks); the dots are the blocks. The surrogates are unfitted; their arithmetic per token is that of fitted ones.*
+
+### 7.4 What the decision rules say
+
+The rule for "KR3 hits, KR6 misses" applies: the form is right, and the features or the projection lose it. KR4 and KR5 both miss. On F3.1 the features lose far more (from 1.19 to -0.41) than the projection (from 1.66 to 1.19). On FO-b-PMX-K16 the projection loses 4% and the features 20%. The next step is therefore on the CPU and aimed at the features, before a GPU arm trains the mixture.
+
+Reading 4 makes "more features" the costliest repair. The error halves from 64 to 256 features, so bringing layer 1 of F3.1 to the 0.27 of KM-A's features would need about 30 times more, some 7,600 per term.
+
+KR1 hit: the per-position scale goes into the arm's design, whichever arm it is. It removes the cost at the first positions on F3.1 and changes nothing on FO-b-PMX-K16.
+
+## 8. What follows
+
+1. **Test KM-R2, on the CPU** ([Random Features for the Kernel Mean-Field Mixture](Random_Features_for_the_Kernel_Mean_Field_Mixture.md), where it is designed). It would keep KM-R's harness, fit windows and teacher, with the features as its target, and its calls are confirmed before it runs. Candidates:
+   - **A fit through the features.** The mixture's parameters would be fitted to the teacher's force with one fixed draw of features in the loop. The rows of $\Omega_m$ would be scaled by the bandwidths, so that the gradient reaches $c_m$ and $a_m$. The fit then sees the noise and can choose bandwidths the features carry. A GPU arm that trains the mixture with its draw fixed would do the same.
+   - **A cap on the type bandwidths in the exact fit.** It tests reading 4's cause directly.
+   - **Orthogonal random features** (Yu et al., 2016), which lower the variance at the same number of features.
+   - **1,024 features per term**, the plain control for "more features".
+
+   The features' force error per head and per term would show whether the narrow terms carry the noise.
+2. **The GPU arm.** The arm itself is the one in [parent §11](Kernel_Mean_Field_Pair_Force.md#11-what-would-follow): F3.1's recipe with the router dropped, paired against VF0, the twin without the pair force, and scored on the value earned back and on the step time. It would carry the per-position scale (KR1). If KM-R2 finds a linear-time variant that carries most of the value on both models, the arm trains that variant. If not, the arm is the router-free kernel itself; on the CPU its training step is 2.25 times the routed one, and it would be timed on the GPU first.
+3. **Live sources.** F3.1 trains its pair force with the gradient reaching the source states. The recompute's backward and the mixture's moments both hold the sources fixed now. The arm's code would add the source branch to both, and KT-D's times would be taken again with it.
+
+**The router-free kernel's arm code (2026-12-19).** It is in place, and off by default:
+
+- `cfg.vphi_field = 'dense'` in `parf/model_parf_multixi.py`, with `vphi_field_k` (16) and `vphi_field_chunk` (128). It computes the force $-s_\ell \frac{\min(t, k)}{t} \sum_{s \lt t} \nabla V_\varphi$ with the recompute, whose backward also reaches the sources under `vphi_grad_path = 'live'`.
+- `VPHI_FIELD` in Cell 0 of the ladder notebook, with the tag component `vfdense`, a guard in Cell 5b, and the setting passed in Cell 5.
+
+`scaleup/debug/verify_router_free_force.py` checks it on F3.1's step-500 checkpoint (two windows of 128 tokens). All 7 checks pass:
+
+- the force against plain autograd: $3.9 \times 10^{-8}$; two chunk sizes: $1.7 \times 10^{-7}$;
+- the gradients of a projection of the force against a double backward, with the sources detached and with them live: $1.7 \times 10^{-5}$ at worst; the source path changes the state gradient by 62%;
+- the model's pair force against KM-A's dense kernel force with the per-position scale, times $s_\ell$: $1.1 \times 10^{-6}$;
+- a training-mode step: finite loss and gradients, no gradient in the router, gradient in the heads;
+- causality: the logits before position 64 do not change when the later tokens are replaced.
+
+The mixture's arm code waits for KM-R2, whose results set its form.
+
+## 9. Limits
 
 - Every variant is evaluated in a model trained with the routed force. A model trained with the field may do better or worse; only the arm can say.
 - The surrogates are fitted to the router-free kernel, which is itself a stand-in. A surrogate that matched it exactly would inherit its gains and its faults.
 - $k = 16$ in the per-position scale is the routed source count, not a fitted number. The projection is fixed by the principal directions, not learned. 300 steps may underfit the mixture; the held-out errors are reported so that this can be seen.
+- The scripts keep no per-window costs, so differences between variants have no paired standard error (reading 2). Each fit is one run from one initialisation.
 - The timings are CPU timings. On a GPU, the dense kernel's cost depends on how its pair tensors are tiled. The recompute here is the plain PyTorch form, not a fused kernel.
 
-## 9. References
+## 10. References
 
 - Chen, T., Xu, B., Zhang, C. and Guestrin, C. (2016). Training deep nets with sublinear memory cost. arXiv:1604.06174.
 - Dao, T., Fu, D. Y., Ermon, S., Rudra, A. and Ré, C. (2022). FlashAttention: fast and memory-efficient exact attention with IO-awareness. *Advances in Neural Information Processing Systems* 35.
 - Rahimi, A. and Recht, B. (2007). Random features for large-scale kernel machines. *Advances in Neural Information Processing Systems* 20.
+- Yu, F. X., Suresh, A. T., Choromanski, K., Holtmann-Rice, D. and Kumar, S. (2016). Orthogonal random features. *Advances in Neural Information Processing Systems* 29.
