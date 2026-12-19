@@ -1,19 +1,28 @@
 # Fisher Information, the Fisher–Rao Line Element, and Identifiability in the Single-Particle Hilbert Space
 
-**Supplementary material for §1.2 of the single-particle note, prepared for merging**
+**What Fisher information is, why its metric is canonical, when it identifies parameters, and what it says about the Gaussian modes of the Semantic Simulation framework**
 
-Companion to [The Single-Particle Hilbert Space in the Semantic Simulation Framework](Single_Particle_Hilbert_Space_in_Semantic_Simulation.md) and to [Overlap Distance in the Semantic Simulation Framework](Overlap_Distance_in_Semantic_Simulation.md). Notation follows those notes: semantic space $\Sigma = (\mathbb{R}^L, d_\Sigma)$, the Gaussian well with shape parameter $\kappa$ and inflection radius $x^{\ast} = 1/(\kappa\sqrt2)$, and the modes $\phi_v = \sqrt{p_v}$ with $p_v = \mathcal{N}(\mu_v, \sigma^2 I)$ and $\sigma = x^{\ast}/2 = 1/(2\sqrt2\kappa)$.
+[The single-particle note](Single_Particle_Hilbert_Space_in_Semantic_Simulation.md) represents each semantic particle type by a **mode**: the square root of a Gaussian density on semantic space, centred on the type's centroid. Two modes are compared by their inner product, the overlap, and the note calls the distance this induces canonical because, for nearby modes, its square is a quarter of the Fisher–Rao line element. This note sets out what that statement rests on and what follows from it:
 
-Equation numbers such as (1.2b) refer to the single-particle note. Numbers prefixed OD, such as (OD 6.3), refer to the overlap-distance note. New equations are numbered (F.1), (F.2), and so on.
+- the line element of the modes, and the three different lengths that can be measured between two of them (§1);
+- the definition of Fisher information, its structural properties and its foundational theorems, including the one that makes the metric canonical (§2–§6);
+- the link between a nonsingular Fisher matrix and parameters that the distribution determines, called identifiability (§7);
+- the Fisher geometry of the modes themselves: the toy vocabulary, free and mismatched widths, anisotropic wells, banks of modes, and Poisson occupations (§8);
+- what these results do not cover (§9).
 
-**Symbols used here, chosen to avoid clashes with the main note.** A generic parameter vector is $\vartheta$, so that $\theta_{ab}$ keeps its meaning as the angle of (1.2c). The Fisher information matrix is $\mathcal{I}$ and the identity matrix is $\mathbf{1}\_L$. A generic covariance matrix is $C$, so that $\Sigma$ keeps its meaning as semantic space; the overlap-distance note writes $\Sigma_v$ for the covariance of type $v$, which is $C_v$ here.
+Several results also appear in [the overlap-distance note](Overlap_Distance_in_Semantic_Simulation.md), in its §6.2–§6.4 and §7.2–§7.4. Where they do, this note cites them and adds the Fisher-information reading.
+
+**Setting.** Semantic space is $\Sigma = (\mathbb{R}^L, d_\Sigma)$, with $d_\Sigma$ the Euclidean distance and $L$ the dimension. The framework's Gaussian well $V(x) = m\upsilon^2(1 - e^{-\kappa^2 x^2})$ has depth $m\upsilon^2$, shape parameter $\kappa$ and inflection radius $x^{\ast} = 1/(\kappa\sqrt2)$. The mode of type $v$ is $\phi_v = \sqrt{p_v}$, where $p_v$ is the Gaussian density with mean $\mu_v$, the type's centroid, and covariance $\sigma^2\mathbf{1}\_L$. Here $\mathbf{1}\_L$ is the $L \times L$ identity, and the width $\sigma = x^{\ast}/2 = 1/(2\sqrt2\kappa)$ is half an inflection radius. The inner product of two modes is the **Bhattacharyya coefficient** $\mathrm{BC}(p_a, p_b)$, the integral of $\sqrt{p_a p_b}$ over $\Sigma$. For modes whose centroids are a distance $d$ apart it equals $e^{-\kappa^2 d^2}$, and its arccosine $\theta_{ab}$ is the angle between the two modes on the unit sphere of $L^2(\Sigma)$. The **toy vocabulary** of the single-particle note has three types, cat, kitten and tax, with two-dimensional centroids $(0.90, 0.40)$, $(0.85, 0.50)$ and $(-0.30, 0.95)$.
+
+**References to the companion notes.** Equation and section numbers prefixed SP, such as (SP 1.2b) or SP §2.3, refer to the single-particle note. Numbers prefixed OD, such as (OD 6.3) or OD §7.3, refer to the overlap-distance note. Equations of this note are numbered (F.1), (F.2), and so on.
+
+**Symbols.** A generic parameter vector is $\vartheta$, kept distinct from the angle $\theta_{ab}$. The Fisher information matrix is $\mathcal{I}$. A generic covariance matrix is $C$, so that $\Sigma$ keeps its meaning as semantic space; the overlap-distance note writes $\Sigma_v$ for the covariance of type $v$, which is $C_v$ here.
 
 ---
 
 ## Contents
 
-0. [Purpose and merge map](#0-purpose-and-merge-map)
-1. [Proposed edits to Section 1.2](#1-proposed-edits-to-section-12)
+1. [The line element of the modes and three lengths between them](#1-the-line-element-of-the-modes-and-three-lengths-between-them)
 2. [Foundations: definitions](#2-foundations-definitions)
 3. [Structural properties](#3-structural-properties)
 4. [Foundational theorems](#4-foundational-theorems)
@@ -22,62 +31,36 @@ Equation numbers such as (1.2b) refer to the single-particle note. Numbers prefi
 7. [Identifiability and the rank of the Fisher matrix](#7-identifiability-and-the-rank-of-the-fisher-matrix)
 8. [Fisher information of the Gaussian modes](#8-fisher-information-of-the-gaussian-modes)
 9. [Scope: the mode family is not the language model](#9-scope-the-mode-family-is-not-the-language-model)
-10. [Additions to the Section 8 dictionary](#10-additions-to-the-section-8-dictionary)
-11. [Numerical checks](#11-numerical-checks)
-12. [References](#12-references)
+10. [Numerical checks](#10-numerical-checks)
+11. [References](#11-references)
 
 ---
 
-## 0. Purpose and merge map
+## 1. The line element of the modes and three lengths between them
 
-Section 1.2 of the single-particle note uses the Fisher–Rao line element in its third bullet and in (1.2b), and calls the induced distance canonical. This supplement collects everything needed to state those claims precisely: the definition and foundational theorems of Fisher information, the identifiability question behind a nonsingular Fisher matrix, and the Fisher geometry of the framework's Gaussian modes, with worked numbers on the toy vocabulary of §2.
+### 1.1 The line element
 
-Several results here already appear in the overlap-distance note (§6.2–§6.4 and §7.2–§7.4). Where they do, this supplement cites them and adds only the Fisher-information reading.
-
-| Part of this supplement | Suggested destination in the single-particle note |
-|---|---|
-| §1.1, explicit line element (F.1)–(F.2) | §1.2, directly after (1.2b) |
-| §1.2, three lengths and the replacement sentence | §1.2, the paragraph after (1.2c) |
-| §1.3, notation clashes | global edit |
-| §2–§6, foundations, theorems, curvature | new appendix, "Fisher information" |
-| §7, identifiability | same appendix, or a subsection of §2.3 |
-| §8.2–§8.4, modes and toy example | §1.2 and §2.3 (the conditioning paragraph) |
-| §8.5–§8.8, free widths, anisotropy, banks | §1.3, after "In the trained models" |
-| §8.9, Poisson occupations | §7.2 |
-| §8.10, least informative location family | §1.3, after (1.4b) |
-| §8.11, two kinds of linear independence | §2.3, "Dimension and conditioning" |
-| §9, scope | §1.3, closing paragraph |
-| §10, dictionary rows | §8 |
-
----
-
-## 1. Proposed edits to Section 1.2
-
-### 1.1 Make the line element explicit
-
-The third bullet of §1.2 refers to "the Fisher–Rao line element", and (1.2b) uses it implicitly, but the note never displays it. For a smooth family $p_\vartheta$ the line element is
+For a smooth family of densities $p_\vartheta$, the **Fisher–Rao line element**, the squared length of an infinitesimal change $d\vartheta$ of the parameter, is
 
 $$
 ds_{\mathrm{FR}}^2 = d\vartheta^\top \mathcal{I}(\vartheta) d\vartheta, \qquad \mathcal{I}_{ij}(\vartheta) = \mathbb{E}_{\vartheta}\big[\partial_i \log p_\vartheta \partial_j \log p_\vartheta\big], \qquad (F.1)
 $$
 
-so (1.2b) is the statement $\lVert d\phi\rVert^2 = \tfrac14 ds_{\mathrm{FR}}^2$. For the modes of (1.3) the parameter is the centroid, $\vartheta = \mu \in \mathbb{R}^L$, and the Fisher information is the constant matrix $\sigma^{-2}\mathbf{1}\_L$, so
+where $\mathcal{I}$ is the Fisher information matrix of §2.2. By (SP 1.2b) the squared change of the root density is a quarter of it, $\lVert d\phi\rVert^2 = \tfrac14 ds_{\mathrm{FR}}^2$. For the modes the parameter is the centroid, $\vartheta = \mu \in \mathbb{R}^L$, and the Fisher information is the constant matrix $\sigma^{-2}\mathbf{1}\_L$ (§8.2), so
 
 $$
 ds_{\mathrm{FR}}^2 = \frac{\lVert d\mu\rVert^2}{\sigma^2} = 8\kappa^2\lVert d\mu\rVert^2 = \frac{4\lVert d\mu\rVert^2}{(x^{\ast})^2}. \qquad (F.2)
 $$
 
-One unit of Fisher–Rao length is one width $\sigma$, half an inflection radius. A quarter of (F.2) is the overlap pullback metric $\delta_{ij}/(x^{\ast})^2$ of (OD 6.3), which is how the overlap-distance note reaches the same result.
-
-Suggested insertion after (1.2b): "Written out, the Fisher–Rao line element is (F.1); for the modes of (1.3) it is the flat metric (F.2), and (1.2b) says $\lVert d\phi\rVert^2 = \tfrac14 ds_{\mathrm{FR}}^2$."
+One unit of Fisher–Rao length is one width $\sigma$, half an inflection radius. A quarter of (F.2) is the metric $\delta_{ij}/(x^{\ast})^2$ that the overlap distance induces on centroid space (OD 6.3), which is how the overlap-distance note reaches the same result.
 
 ### 1.2 Three lengths and two meanings of "arc"
 
 Between two modes $\phi_a$ and $\phi_b$ there are three natural lengths, and the two companion notes use the word "arc" for different ones.
 
-1. **The chord** in $L^2(\Sigma)$, the overlap distance of (1.2a): $d_{\mathrm{ov}} = \lVert\phi_a - \phi_b\rVert = 2\sin(\theta_{ab}/2)$.
-2. **The great-circle angle** $\theta_{ab}$ of (1.2c), the shortest path on the unit sphere of $L^2(\Sigma)$. The single-particle note calls this the arc.
-3. **The path length within the mode family**, the length of the curve $t \mapsto \phi_{\mu(t)}$ along the straight segment of centroids: $\ell_{\mathrm{ov}} = d_\Sigma/x^{\ast}$ by (OD 6.4). The overlap-distance note calls this the arc (§6.3 there).
+1. **The chord** in $L^2(\Sigma)$, the overlap distance (SP 1.2a): $d_{\mathrm{ov}} = \lVert\phi_a - \phi_b\rVert = 2\sin(\theta_{ab}/2)$.
+2. **The great-circle angle** $\theta_{ab}$ of (SP 1.2c), the length of the shortest path on the unit sphere of $L^2(\Sigma)$. The single-particle note calls this the arc.
+3. **The path length within the mode family**, the length of the curve $t \mapsto \phi_{\mu(t)}$ as the centroid moves along the straight segment from $a$ to $b$: $\ell_{\mathrm{ov}} = d_\Sigma/x^{\ast}$ by (OD 6.4). The overlap-distance note calls this the arc (OD §6.3).
 
 Because the chord is the shortest path in $L^2$ and the great circle the shortest path on the sphere,
 
@@ -90,35 +73,23 @@ The Fisher–Rao metric is four times the round metric on root densities, so its
 - the **ambient** Fisher–Rao distance $2\theta_{ab} = 2\arccos \mathrm{BC}(p_a, p_b)$, the geodesic distance on the space of all densities, bounded by $\pi$;
 - the **intrinsic** Fisher–Rao distance $2\ell_{\mathrm{ov}} = d_\Sigma/\sigma = 2\sqrt2\kappa d_\Sigma$, obtained by integrating (F.2) along a path of modes, unbounded.
 
-The statement in (1.2c) that "the Fisher–Rao distance is the arc, exactly $2\theta_{ab}$" is correct for the first. A reader who integrates the line element (1.2b) obtains the second. The two agree to leading order, since $\arccos(e^{-\kappa^2 d^2}) = \sqrt2\kappa d + O(d^3)$, and separate as the modes move apart. The ambient geodesic leaves the Gaussian family: it is the great-circle interpolation
+The Fisher–Rao distance of the single-particle note, exactly $2\theta_{ab}$, is the ambient one; integrating its line element (SP 1.2b) along modes gives the intrinsic one. The two agree to leading order, since $\arccos(e^{-\kappa^2 d^2}) = \sqrt2\kappa d + O(d^3)$, and separate as the modes move apart. The ambient geodesic leaves the Gaussian family: it is the great-circle interpolation
 
 $$
 \phi_t = \frac{\sin((1-t)\theta_{ab})\phi_a + \sin(t\theta_{ab})\phi_b}{\sin\theta_{ab}}, \qquad 0 \le t \le 1, \qquad (F.4)
 $$
 
-whose square is a non-Gaussian density for $0 \lt t \lt 1$, with the cross term of (1.6). This is the extrinsic curling of the mode family that (OD 6.5) describes.
+whose square is a non-Gaussian density for $0 \lt t \lt 1$, with the cross term $\phi_a\phi_b$ of (SP 1.6). The mode family curls away from the great circle, as (OD 6.5) quantifies. The single-particle note states (F.3) and (F.4) as (SP 1.2d) and (SP 1.2e).
 
-At the separations used in the two notes, with distance in inflection radii and $\sigma = x^{\ast}/2$:
+The table gives the overlap $\mathrm{BC}$, the chord $d_{\mathrm{ov}}$, the ambient distance $2\theta_{ab}$ and the intrinsic distance $d_\Sigma/\sigma$ at five separations, measured in inflection radii; two of them are the pairs of SP Figure 2.
 
-| separation d / x* | overlap BC | chord | ambient FR, 2θ | intrinsic FR, d / σ |
+| separation, in inflection radii | overlap | chord | ambient Fisher–Rao | intrinsic Fisher–Rao |
 |---|---|---|---|---|
 | 0.25 | 0.969 | 0.248 | 0.497 | 0.5 |
-| 0.6 (Figure 2, right) | 0.835 | 0.574 | 1.164 | 1.2 |
+| 0.6 (SP Figure 2, right) | 0.835 | 0.574 | 1.164 | 1.2 |
 | 1 | 0.607 | 0.887 | 1.838 | 2 |
 | 2 | 0.135 | 1.315 | 2.870 | 4 |
-| 4 (Figure 2, left) | 0.0003 | 1.414 | 3.141 | 8 |
-
-Suggested replacement for the end of the paragraph after (1.2c):
-
-> Here "Fisher–Rao distance" means the geodesic distance on the space of all densities, where the shortest path between two modes leaves the Gaussian family. Integrating the line element (1.2b) along a path of modes gives instead $\lVert a-b\rVert/\sigma = 2\sqrt2\kappa\lVert a-b\rVert$, twice the path length $\ell_{\mathrm{ov}}$ of the overlap-distance note (§6.3 there). The two agree to leading order but the second grows without bound, because the mode family is not a great circle of the sphere.
-
-### 1.3 Notation clashes
-
-Three symbols carry two meanings within a few lines of the main note. None is an error, but each will confuse a reader who follows the derivations.
-
-- $\theta$ is the parameter vector in (1.2b) and the angle $\theta_{ab}$ in (1.2c), four lines later. The book also uses bold $\boldsymbol{\theta}$ for the internal angles of an aspect, which §1.3 quotes. Since the note only ever uses the location family, (1.2b) can be written directly in $\mu$.
-- $\mathcal{I}$ (Fisher information) and $I$ (the identity) meet in the sentence "the Fisher information is the identity divided by $\sigma^2$". Writing the identity as $\mathbf{1}\_L$, or stating $\mathcal{I}(\mu) = \sigma^{-2}\mathbf{1}\_L$ in words, removes the ambiguity.
-- $m$ is the mass in $m\upsilon^2$ and the midpoint of $a$ and $b$ in the derivation of (1.4a).
+| 4 (SP Figure 2, left) | 0.0003 | 1.414 | 3.141 | 8 |
 
 ---
 
@@ -174,7 +145,7 @@ It estimates $n\mathcal{I}$. Efron and Hinkley (1978) argued that it is often th
 
 ### 2.3 Equivalent forms
 
-Two further forms connect the definition to the single-particle note.
+Two further forms connect the definition to the root densities of the single-particle note.
 
 **Root-density form.** Since $\partial_i \sqrt{p} = \tfrac12 \sqrt{p} \partial_i \log p$,
 
@@ -182,7 +153,7 @@ $$
 \mathcal{I}_{ij}(\vartheta) = 4\int \partial_i\sqrt{p_\vartheta} \partial_j\sqrt{p_\vartheta} dx = 4\langle \partial_i\phi_\vartheta, \partial_j\phi_\vartheta\rangle. \qquad (F.10)
 $$
 
-This is (1.2b): the Fisher information is four times the Gram matrix of the tangent vectors of the root-density embedding.
+This is (SP 1.2b) in matrix form: the Fisher information is four times the Gram matrix, the matrix of inner products, of the tangent vectors $\partial_i\phi_\vartheta$ of the map $\vartheta \mapsto \phi_\vartheta$.
 
 **Divergence form.** Expanding the Kullback–Leibler divergence to second order,
 
@@ -190,7 +161,7 @@ $$
 \mathrm{KL}(p_\vartheta \parallel p_{\vartheta + d\vartheta}) = \tfrac12 d\vartheta^\top \mathcal{I}(\vartheta) d\vartheta + O(\lVert d\vartheta\rVert^3). \qquad (F.11)
 $$
 
-The same holds for every smooth $f$-divergence $D_f(p \parallel q) = \int q f(p/q) dx$ with $f(1) = 0$, with the constant $\tfrac12$ replaced by $\tfrac12 f''(1)$. Hellinger is the case $f(t) = \tfrac12(\sqrt{t} - 1)^2$, for which $f''(1) = \tfrac14$ and $\mathrm{He}^2 = \tfrac18 d\vartheta^\top \mathcal{I} d\vartheta$, which is (OD 6.8). Locally all reasonable divergences agree with one metric. They part ways at finite separation, where the Fisher–Rao distance, as the length of a geodesic, keeps the triangle inequality that KL lacks.
+The same holds for every smooth $f$-divergence, $D_f(p \parallel q) = \int q f(p/q) dx$ for a convex function $f$ with $f(1) = 0$, with the constant $\tfrac12$ replaced by $\tfrac12 f''(1)$. Hellinger is the case $f(t) = \tfrac12(\sqrt{t} - 1)^2$, for which $f''(1) = \tfrac14$ and $\mathrm{He}^2 = \tfrac18 d\vartheta^\top \mathcal{I} d\vartheta$, which is (OD 6.8). Locally all reasonable divergences agree with one metric. They part ways at finite separation, where the Fisher–Rao distance, as the length of a geodesic, keeps the triangle inequality that KL lacks.
 
 ---
 
@@ -234,7 +205,7 @@ In the mean parameters $\chi = \nabla \log Z(\eta)$ the information is the inver
 
 ## 4. Foundational theorems
 
-### 4.1 The Cramér-Rao bound
+### 4.1 The Cramér–Rao bound
 
 Let $T$ be an unbiased estimator of a scalar function $g(\vartheta)$. Differentiating $\mathbb{E}\_\vartheta[T] = g(\vartheta)$ under the integral gives
 
@@ -260,7 +231,7 @@ $$
 \sqrt{n}(\hat\vartheta_n - \vartheta_0) \stackrel{d}{\longrightarrow} \mathcal{N}\big(0, \mathcal{I}(\vartheta_0)^{-1}\big). \qquad (F.18)
 $$
 
-The maximum-likelihood estimator attains the Cramér-Rao bound asymptotically, even where it cannot at finite $n$.
+The maximum-likelihood estimator attains the Cramér–Rao bound asymptotically, even where it cannot at finite $n$.
 
 **Misspecification.** If the data come from a distribution $q$ outside the model, the estimator converges to the pseudo-true value $\vartheta^\dagger$ that minimizes $\mathrm{KL}(q \parallel p_\vartheta)$, and the limit covariance becomes the sandwich $H^{-1} S H^{-1}$, with
 
@@ -272,7 +243,7 @@ Under correct specification $H = S = \mathcal{I}$ by (F.7) and (F.8). Testing th
 
 ### 4.3 Why the inverse Fisher information is the true limit: Hájek and Le Cam
 
-The Cramér-Rao bound covers unbiased estimators only, and its naive asymptotic version is false: Hodges' estimator beats $\mathcal{I}^{-1}$ at a single parameter value, and in general superefficiency is possible on a set of Lebesgue measure zero. Le Cam's theory gives the correct statement.
+The Cramér–Rao bound covers unbiased estimators only, and its naive asymptotic version, that no estimator has asymptotic variance below $\mathcal{I}^{-1}$, is false. Hodges' estimator for the mean of $\mathcal{N}(\vartheta, 1)$ takes the sample mean, but replaces it by zero whenever it lies within $n^{-1/4}$ of zero. Its asymptotic variance is zero at $\vartheta = 0$ and equals the bound $1$ elsewhere. Beating the bound in this way, called superefficiency, can happen only on a set of parameter values of Lebesgue measure zero. Le Cam's theory gives the correct statement.
 
 **Local asymptotic normality.** In a neighbourhood of size $1/\sqrt{n}$ the log-likelihood ratio behaves like that of a Gaussian shift experiment with covariance $\mathcal{I}(\vartheta_0)$:
 
@@ -280,9 +251,9 @@ $$
 \log \frac{dP^n_{\vartheta_0 + h/\sqrt{n}}}{dP^n_{\vartheta_0}} = h^\top \Delta_n - \tfrac12 h^\top \mathcal{I}(\vartheta_0) h + o_P(1), \qquad \Delta_n \stackrel{d}{\longrightarrow} \mathcal{N}\big(0, \mathcal{I}(\vartheta_0)\big). \qquad (F.20)
 $$
 
-**Hájek's convolution theorem.** The limit law of any regular estimator is $\mathcal{N}(0, \mathcal{I}^{-1}) \ast M$ for some distribution $M$. An estimator can only add noise to the efficient limit.
+**Hájek's convolution theorem.** An estimator sequence $T_n$ is **regular** at $\vartheta_0$ if, when the true parameter is $\vartheta_n = \vartheta_0 + h/\sqrt{n}$, the limit law of $\sqrt{n}(T_n - \vartheta_n)$ exists and does not depend on $h$: small moves of the true parameter do not change the error distribution. The limit law of any regular estimator is $\mathcal{N}(0, \mathcal{I}^{-1}) \ast M$ for some distribution $M$, where $\ast$ is convolution, the law of the sum of two independent variables with those laws. An estimator can only add noise to the efficient limit.
 
-**Local asymptotic minimax theorem.** For any estimator sequence $T_n$ and any bowl-shaped loss $r$,
+**Local asymptotic minimax theorem.** For any estimator sequence $T_n$ and any bowl-shaped loss $r$, one whose sublevel sets $\lbrace z : r(z) \le c \rbrace$ are convex and symmetric about the origin, such as squared error,
 
 $$
 \lim_{c \to \infty} \liminf_{n \to \infty} \sup_{\lVert h \rVert \le c} \mathbb{E}_{\vartheta_0 + h/\sqrt{n}} r\big(\sqrt{n}(T_n - \vartheta_0) - h\big) \ge \mathbb{E} r(Z), \qquad Z \sim \mathcal{N}\big(0, \mathcal{I}(\vartheta_0)^{-1}\big). \qquad (F.21)
@@ -302,9 +273,9 @@ Bayesian credible sets and frequentist confidence sets therefore agree asymptoti
 
 ### 4.5 Čencov's theorem: uniqueness of the metric
 
-On finite sample spaces Čencov (1972; English translation 1982) proved that the Riemannian metrics on the probability simplex that are invariant under Markov morphisms, the congruent embeddings that formalize sufficient statistics, are exactly the constant multiples of the Fisher metric. Campbell (1986) extended the result to positive measures, and Ay, Jost, Lê and Schwachhöfer (2015) to general sample spaces.
+On finite sample spaces Čencov (1972; English translation 1982) proved that the Riemannian metrics on the probability simplex that are invariant under Markov morphisms are exactly the constant multiples of the Fisher metric. A Markov morphism refines each outcome into several by a fixed probability rule that does not depend on the parameter, so the original outcome is a sufficient statistic for the refined one; invariance under these maps is the geometric form of respecting sufficiency. Campbell (1986) extended the result to positive measures, and Ay, Jost, Lê and Schwachhöfer (2015) to general sample spaces.
 
-This is the theorem behind the word canonical in the third bullet of §1.2. Any metric on densities that respects sufficiency is a multiple of Fisher–Rao, so once a particle is modelled as a density the distance is not a modelling choice.
+This is the theorem behind the single-particle note's statement that the distance between modes is canonical (SP §1.2). Any metric on densities that respects sufficiency is a multiple of Fisher–Rao, so once a particle type is modelled as a density, the distance between types is not a modelling choice.
 
 ### 4.6 Jeffreys prior and model volume
 
@@ -326,7 +297,7 @@ so the Fisher volume of a region counts the number of distinguishable models in 
 
 For a location family $f(x - \mu)$ on $\mathbb{R}$ the Fisher information does not depend on $\mu$ and is a functional of the shape alone, $J(f) = \int f'(x)^2 / f(x) dx$. Three results single out the Gaussian.
 
-**Cramér-Rao for the shape.** Integrating by parts, $\int (x - \bar{x}) f'(x) dx = -1$, and Cauchy–Schwarz gives
+**Cramér–Rao for the shape.** Integrating by parts, $\int (x - \bar{x}) f'(x) dx = -1$, and Cauchy–Schwarz gives
 
 $$
 J(f) \ge \frac{1}{\mathrm{Var}(f)}, \qquad (F.25)
@@ -354,18 +325,16 @@ Fisher information is the rate at which entropy grows under Gaussian smoothing. 
 
 ## 5. Reference values
 
-| family | parameter | Fisher information | remark |
-|---|---|---|---|
-| Bernoulli | p | 1 / (p(1 − p)) | |
-| Poisson | rate λ | 1 / λ | the estimator k attains the bound |
-| Exponential | rate λ | 1 / λ² | |
-| Gaussian N(μ, σ²) | mean μ | 1 / σ² | equals 1 / Var: least informative |
-| Gaussian N(μ, σ²) | standard deviation σ | 2 / σ² | orthogonal to μ |
-| Gaussian N(μ, σ²) | variance σ² | 1 / (2σ⁴) | |
-| Laplace, scale b | location | 1 / b² | twice the bound 1 / Var = 1 / (2b²) |
-| Cauchy, scale γ | location | 1 / (2γ²) | finite although the variance is infinite |
+The Fisher information of some common one-parameter families:
 
-The Laplace row illustrates §4.7: at the same variance it carries twice the Gaussian's location information.
+- **Bernoulli** with success probability $p$: $1/(p(1-p))$.
+- **Poisson** with rate $\lambda$: $1/\lambda$. The observed count is an unbiased estimator of $\lambda$ that attains the Cramér–Rao bound.
+- **Exponential** with rate $\lambda$: $1/\lambda^2$.
+- **Gaussian** $\mathcal{N}(\mu, \sigma^2)$: $1/\sigma^2$ for the mean $\mu$, which equals one over the variance, the least possible (§4.7); $2/\sigma^2$ for the standard deviation $\sigma$, which is orthogonal to the mean; and $1/(2\sigma^4)$ for the variance $\sigma^2$.
+- **Laplace** with scale $b$, for its location: $1/b^2$, twice the bound $1/(2b^2)$ set by its variance.
+- **Cauchy** with scale $\gamma$, for its location: $1/(2\gamma^2)$, finite although the variance is infinite.
+
+The Laplace entry illustrates §4.7: at the same variance it carries twice the Gaussian's location information.
 
 ---
 
@@ -377,18 +346,16 @@ Two different curvatures appear in this subject, and the relation between curvat
 
 **Surfaces and higher-dimensional manifolds.** The Gaussian curvature of a surface is the product of its two principal curvatures, so a sphere of radius $R$ has $K = 1/R^2$. A space of constant sectional curvature $K$ has radius $R$ with $K = 1/R^2$ for the sphere and $K = -1/R^2$ for hyperbolic space. Scaling a metric by a factor $c$ divides the curvature by $c$ and multiplies the radius by $\sqrt{c}$.
 
-The Fisher manifolds of this supplement, read in the second sense:
+The manifolds of this note, read in the second sense:
 
-| manifold | metric | sectional curvature K | radius R |
-|---|---|---|---|
-| unit sphere of root densities | round, the norm of dφ squared | 1 | 1 |
-| same sphere | Fisher–Rao, four times round | 1/4 | 2 |
-| modes, centroid only | (F.2) | 0 | flat |
-| 1-D Gaussians, centroid and width | Fisher–Rao, (F.31) | −1/2 | √2 |
-| isotropic Gaussians in L dimensions, centroid and width | Fisher–Rao, (F.32) | −1/(2L) | √(2L), 39.2 at L = 768 |
-| same | overlap pullback, a quarter of Fisher–Rao | −2/L, (OD 7.8) | √(L/2), 19.6 at L = 768 |
+- the unit sphere of root densities with its round metric $\lVert d\phi\rVert^2$: curvature $1$, radius $1$;
+- the same sphere with the Fisher–Rao metric, four times the round one: curvature $1/4$, radius $2$;
+- the modes with the centroid as the only parameter, metric (F.2): flat;
+- one-dimensional Gaussians with centroid and width, the Fisher–Rao metric (F.31) at $L = 1$: curvature $-1/2$, radius $\sqrt2$;
+- isotropic Gaussians in $L$ dimensions with centroid and width, the Fisher–Rao metric (F.32): curvature $-1/(2L)$, radius $\sqrt{2L}$, which is 39.2 at $L = 768$;
+- the same family with the metric the overlap distance induces, a quarter of Fisher–Rao: curvature $-2/L$ (OD 7.8), radius $\sqrt{L/2}$, which is 19.6 at $L = 768$.
 
-The radius-2 sphere is why the ambient Fisher–Rao distance of (1.2c) is $2\theta_{ab}$: arc length on a sphere of radius $R$ is $R\theta$.
+The radius-2 sphere is why the ambient Fisher–Rao distance of §1.2 is $2\theta_{ab}$: arc length on a sphere of radius $R$ is $R\theta$.
 
 **The curvature of the log-likelihood is the first kind.** The graph of $\ell(\vartheta) = \sum_i \log p_\vartheta(x_i)$ is a curve, with curvature $\lvert \ell'' \rvert / (1 + \ell'^2)^{3/2}$. At the maximum the slope vanishes, so the curvature there is $\lvert \ell''(\hat\vartheta) \rvert$, the observed information (F.9). Its radius is the osculating radius at the peak, and by (F.18) that radius is the asymptotic variance $1/(n\mathcal{I})$. A broad peak has a large radius and a large variance.
 
@@ -447,13 +414,13 @@ Regular points are generic. Rank is lower semicontinuous, so the set where it is
 
 ### 7.5 One-dimensional Gaussian examples
 
-| model | Fisher information | at ϑ = 0 | locally identifiable at 0? |
-|---|---|---|---|
-| N(ϑ, 1) | 1 | nonsingular, regular | yes |
-| N(ϑ², 1) | 4ϑ² | singular, not regular | no: ϑ and −ϑ agree |
-| N(ϑ³, 1) | 9ϑ⁴ | singular, not regular | yes: ϑ³ is injective |
+Three models with one parameter, each examined at $\vartheta = 0$:
 
-The last two rows have the same Fisher behaviour at the origin, zero with the rank jumping from one, and opposite answers. For $\mathcal{N}(\vartheta^3, 1)$ the divergence from the origin is $\vartheta^6/2$, positive but invisible to the quadratic term (F.11). This is why the regular-point hypothesis cannot be dropped.
+- $\mathcal{N}(\vartheta, 1)$ has $\mathcal{I}(\vartheta) = 1$, nonsingular and regular at $0$. It is locally identifiable.
+- $\mathcal{N}(\vartheta^2, 1)$ has $\mathcal{I}(\vartheta) = 4\vartheta^2$, singular at $0$, which is not a regular point. It is not locally identifiable there: $\vartheta$ and $-\vartheta$ give the same distribution.
+- $\mathcal{N}(\vartheta^3, 1)$ has $\mathcal{I}(\vartheta) = 9\vartheta^4$, singular at $0$, which is not a regular point. It is locally identifiable there, because $\vartheta^3$ is injective.
+
+The last two models have the same Fisher behaviour at the origin, zero with the rank jumping from one, and opposite answers. For $\mathcal{N}(\vartheta^3, 1)$ the divergence from the origin is $\vartheta^6/2$, positive but invisible to the quadratic term (F.11). This is why the regular-point hypothesis cannot be dropped.
 
 **A constant-rank failure.** In $\mathcal{N}(\vartheta_1 + \vartheta_2, 1)$ both score components equal $x - \vartheta_1 - \vartheta_2$, so the Fisher matrix is the all-ones $2 \times 2$ matrix at every point. Its rank is one everywhere, every point is regular, and the lines on which $\vartheta_1 + \vartheta_2$ is constant are exactly the level sets the constant-rank theorem predicts.
 
@@ -495,7 +462,7 @@ The first term is the location part and the second the shape part. They never mi
 
 ### 8.2 The modes of the note: a constant metric
 
-In (1.3) the covariance is frozen at $C = \sigma^2 \mathbf{1}\_L$ and the parameter is the centroid. The shape term drops out and $\partial_i\mu = e_i$, so
+In the modes (SP 1.3) the covariance is frozen at $C = \sigma^2 \mathbf{1}\_L$ and the parameter is the centroid. The shape term drops out and $\partial_i\mu = e_i$, so
 
 $$
 \mathcal{I}(\mu) = \frac{1}{\sigma^2}\mathbf{1}_L = 8\kappa^2 \mathbf{1}_L. \qquad (F.2a)
@@ -505,14 +472,14 @@ This is the Gaussian location row of §5. The matrix does not depend on $\mu$: t
 
 Two readings of (F.2a) follow from §4.
 
-- **Cramér-Rao.** One draw from a type's density pins its centroid to within covariance $\sigma^2\mathbf{1}\_L$, and $n$ draws to within $\sigma^2\mathbf{1}\_L/n$. This is the precise sense of "the resolution its well sets" in §1.2.
+- **Cramér–Rao.** One draw from a type's density pins its centroid to within covariance $\sigma^2\mathbf{1}\_L$, and $n$ draws to within $\sigma^2\mathbf{1}\_L/n$. This is the precise sense of the single-particle note's phrase "the resolution its well sets" (SP §1.2).
 - **Distinguishability.** With equal priors, the best classifier of a single draw from one of two modes errs with probability $\Phi(-d_\Sigma/(2\sigma))$, where $\Phi$ is the standard normal distribution function. This depends only on the intrinsic Fisher–Rao distance $ds = d_\Sigma/\sigma$, as $\Phi(-ds/2)$. The Bhattacharyya bound gives the weaker but general statement that the error is at most $\tfrac12 \mathrm{BC}$.
 
 ### 8.3 Three faces of one matrix
 
 **Score.** The score of the location family is $(x - \mu)/\sigma^2$, and its covariance is $\sigma^2\mathbf{1}\_L/\sigma^4$, which is (F.2a).
 
-**Hermite tangent vectors.** By (F.10) the Fisher information is four times the Gram matrix of the tangent vectors of the mode family. Equation (2.3) of the main note already gives these tangent vectors: $\partial_\mu\phi_v = \psi_1/(2\sigma)$ in one dimension, so $\mathcal{I} = 4 \cdot 1/(4\sigma^2) = 1/\sigma^2$. Moving a centroid excites the first-order Hermite function along the direction of motion, and the Fisher information measures how strongly.
+**Hermite tangent vectors.** By (F.10) the Fisher information is four times the Gram matrix of the tangent vectors of the mode family. (SP 2.3) gives these tangent vectors: $\partial_\mu\phi_v = \psi_1/(2\sigma)$ in one dimension, with $\psi_1$ the first-order Hermite function centred on the mode, so $\mathcal{I} = 4 \cdot 1/(4\sigma^2) = 1/\sigma^2$. Moving a centroid excites the first-order Hermite function along the direction of motion, and the Fisher information measures how strongly.
 
 **Gram kernel.** Differentiating the overlap kernel once in each argument also gives the Fisher information:
 
@@ -520,13 +487,13 @@ $$
 \mathcal{I}_{ij}(\mu) = 4 \frac{\partial^2}{\partial a_i \partial b_j}\langle\phi_a, \phi_b\rangle \Big|_{a = b = \mu}. \qquad (F.10a)
 $$
 
-With (1.4) the mixed derivative at the diagonal is $2\kappa^2\delta_{ij}$, which is the pullback metric (OD 6.3), and four times it is $8\kappa^2\delta_{ij}$. The Gram matrix $G_{vw}$ that §5 uses in the commutator and the Fisher metric are therefore one structure: the Fisher metric is the curvature of the Gram kernel along its diagonal.
+With (SP 1.4) the mixed derivative at the diagonal is $2\kappa^2\delta_{ij}$, which is the metric the overlap distance induces on centroid space (OD 6.3), and four times it is $8\kappa^2\delta_{ij}$. The Gram matrix $G_{vw}$ of overlaps between modes, which SP §5 uses in the commutator of creation and annihilation operators, and the Fisher metric are therefore one structure: the Fisher metric is the curvature of the Gram kernel along its diagonal.
 
 ### 8.4 Worked example: the toy vocabulary
 
-With the toy embeddings of §2 and $\sigma = 0.25$, so that $\kappa^2 = 2$ and $x^{\ast} = 0.5$, the Fisher information is $16 \cdot \mathbf{1}\_2$:
+For the toy vocabulary with $\sigma = 0.25$, so that $\kappa^2 = 2$ and $x^{\ast} = 0.5$, the Fisher information is $16 \cdot \mathbf{1}\_2$. The table gives, for each pair, the distance $d$ between the centroids, the chord $d_{\mathrm{ov}}$, the angle $\theta_{ab}$ in radians, the ambient and intrinsic Fisher–Rao distances $2\theta_{ab}$ and $d/\sigma$, and the error of the best classifier of a single draw (§8.2):
 
-| pair | d | chord | great-circle θ, rad | ambient FR, 2θ | intrinsic FR, d / σ | Bayes error |
+| pair | distance | chord | angle, in radians | ambient Fisher–Rao | intrinsic Fisher–Rao | Bayes error |
 |---|---|---|---|---|---|---|
 | cat–kitten | 0.112 | 0.222 | 0.223 | 0.445 | 0.447 | 41.2% |
 | kitten–tax | 1.235 | 1.380 | 1.523 | 3.047 | 4.940 | 0.68% |
@@ -535,14 +502,14 @@ With the toy embeddings of §2 and $\sigma = 0.25$, so that $\kappa^2 = 2$ and $
 Three observations.
 
 - **The ordering (F.3) holds row by row.** For cat–tax the chord is 1.392, the great-circle angle 1.540 and the path length within the family $d/x^{\ast} = 2.64$. The ambient and intrinsic Fisher–Rao distances agree to 0.4% for cat–kitten and differ by more than 40% for the far pairs.
-- **"The same state, to within what the well can resolve" becomes a number.** A single draw from cat or kitten is classified correctly only 59% of the time, close to a coin flip, against more than 99.5% for cat–tax. By Cramér-Rao a single draw locates a centroid only to within $\sigma = 0.25$, more than twice the cat–kitten separation.
-- **The condition number of §2.3 is a Fisher–Rao quantity.** The main note gives the condition number of a two-mode Gram matrix as $(1+c)/(1-c)$, approximately $2/(\kappa^2 d^2)$. Since $\kappa^2 d^2 = ds_{\mathrm{FR}}^2/8$ by (F.2), this is
+- **"The same state, to within what the well can resolve" becomes a number.** A single draw from cat or kitten is classified correctly only 59% of the time, close to a coin flip, against more than 99.5% for cat–tax. By Cramér–Rao a single draw locates a centroid only to within $\sigma = 0.25$, more than twice the cat–kitten separation.
+- **The condition number of SP §2.3 is a Fisher–Rao quantity.** SP §2.3 gives the condition number of a two-mode Gram matrix as $(1+c)/(1-c)$, approximately $2/(\kappa^2 d^2)$. Since $\kappa^2 d^2 = ds_{\mathrm{FR}}^2/8$ by (F.2), this is
 
 $$
 \mathrm{cond}(G) \approx \frac{16}{ds_{\mathrm{FR}}^2}. \qquad (F.10b)
 $$
 
-For cat–kitten, $ds_{\mathrm{FR}}^2 = 0.2$ and the formula gives 80.0, the value quoted in §2.3. The approximation requires $ds_{\mathrm{FR}} \ll 1$ and does not apply to the far pairs.
+For cat–kitten, $ds_{\mathrm{FR}}^2 = 0.2$ and the formula gives 80.0, the value quoted in SP §2.3. The approximation requires $ds_{\mathrm{FR}} \ll 1$ and does not apply to the far pairs.
 
 ### 8.5 Freeing the width: hyperbolic geometry
 
@@ -552,9 +519,9 @@ $$
 \mathcal{I}(\mu, \sigma) = \begin{pmatrix} \sigma^{-2}\mathbf{1}_L & 0 \cr 0 & 2L\sigma^{-2} \end{pmatrix}. \qquad (F.31)
 $$
 
-In the main note's shape parameter, $\sigma = 1/(2\sqrt2\kappa)$ gives $d\sigma/\sigma = -d\kappa/\kappa$, so the width entry is $2L/\kappa^2$ and the centroid entry is $8\kappa^2$.
+In the well's shape parameter $\kappa$, the relation $\sigma = 1/(2\sqrt2\kappa)$ gives $d\sigma/\sigma = -d\kappa/\kappa$, so the width entry is $2L/\kappa^2$ and the centroid entry is $8\kappa^2$.
 
-The block-diagonal form is (2.3) again. The width derivative $\partial_\sigma\phi$ is a sum of second-order Hermite functions, orthogonal to the first-order functions excited by a shift. In $L$ dimensions an isotropic widening excites the second-order function along every axis, with squared norm $L/(2\sigma^2)$, and four times that is the entry $2L/\sigma^2$.
+The block-diagonal form is (SP 2.3) again. The width derivative $\partial_\sigma\phi$ is a sum of second-order Hermite functions, orthogonal to the first-order functions excited by a shift. In $L$ dimensions an isotropic widening excites the second-order function along every axis, with squared norm $L/(2\sigma^2)$, and four times that is the entry $2L/\sigma^2$.
 
 The line element
 
@@ -562,20 +529,20 @@ $$
 ds_{\mathrm{FR}}^2 = \frac{\lVert d\mu\rVert^2 + 2L d\sigma^2}{\sigma^2} \qquad (F.32)
 $$
 
-is (OD 7.6). The overlap-distance note shows that it is $2L$ times the upper half-space model of hyperbolic space of dimension $L + 1$ (§7.4 there), so its sectional curvature is $-1/(2L)$ and its radius $\sqrt{2L}$ (§6 above). The geodesic distance has the closed form
+is (OD 7.6). The overlap-distance note shows that it is $2L$ times the upper half-space model of hyperbolic space of dimension $L + 1$ (OD §7.4), so its sectional curvature is $-1/(2L)$ and its radius $\sqrt{2L}$ (§6 above). The geodesic distance has the closed form
 
 $$
 d_{\mathrm{FR}} = \sqrt{2L} \mathrm{arccosh}\Big(1 + \frac{\lVert\mu_1 - \mu_2\rVert^2/(2L) + (\sigma_1 - \sigma_2)^2}{2\sigma_1\sigma_2}\Big). \qquad (F.33)
 $$
 
-**A third Fisher–Rao distance between two modes.** With the widths free, the geodesic between two modes of equal width may pass through modes of larger width, which are cheaper to move. This gives a distance between the fixed-width intrinsic distance $d/\sigma$ and the ambient distance $2\theta_{ab}$. The L = 768 column places the same separations, measured in widths, in a space of that dimension:
+**A third Fisher–Rao distance between two modes.** With the widths free, the geodesic between two modes of equal width may pass through modes of larger width, which are cheaper to move. This gives a distance between the fixed-width intrinsic distance $d/\sigma$ and the ambient distance $2\theta_{ab}$. The table compares the ambient distance, the free-width distance (F.33) in $L = 2$ and in $L = 768$ dimensions, and the fixed-width distance, for two toy pairs and two separations in inflection radii. The $L = 768$ column places the same separations, measured in widths, in a space of that dimension:
 
-| pair or separation | ambient 2θ | free-width (F.33), L = 2 | free-width (F.33), L = 768 | fixed width, d / σ |
+| pair or separation | ambient | free width, 2 dimensions | free width, 768 dimensions | fixed width |
 |---|---|---|---|---|
 | cat–kitten | 0.445 | 0.446 | 0.447 | 0.447 |
 | cat–tax | 3.080 | 4.362 | 5.276 | 5.280 |
-| 1 x* | 1.838 | 1.925 | 2.000 | 2 |
-| 4 x* | 3.141 | 5.775 | 7.986 | 8 |
+| 1 inflection radius | 1.838 | 1.925 | 2.000 | 2 |
+| 4 inflection radii | 3.141 | 5.775 | 7.986 | 8 |
 
 In high dimension the free-width geodesic hugs the fixed-width slice, because width is the expensive direction: a relative width change $\varepsilon$ costs $ds^2 = 2L\varepsilon^2$, since every one of the $L$ axes registers it.
 
@@ -589,9 +556,9 @@ $$
 \ln \mathrm{BC} \approx -\frac{L\varepsilon^2}{4}, \qquad (F.34)
 $$
 
-which is (OD 7.5). The exact prefactor $(2r/(1+r^2))^{L/2}$ with width ratio $r = 1 + \varepsilon$, extending the table of OD §7.3 to small mismatches:
+which is (OD 7.5). The table gives the exact prefactor $(2r/(1+r^2))^{L/2}$, with width ratio $r = 1 + \varepsilon$, by dimension $L$ (rows) and relative width difference $\varepsilon$ (columns), extending the table of OD §7.3 to small mismatches:
 
-| L | 1% | 5% | 10% | 20% |
+| dimension | 1% | 5% | 10% | 20% |
 |---|---|---|---|---|
 | 2 | 0.99995 | 0.9988 | 0.9955 | 0.984 |
 | 64 | 0.998 | 0.963 | 0.865 | 0.589 |
@@ -601,7 +568,7 @@ which is (OD 7.5). The exact prefactor $(2r/(1+r^2))^{L/2}$ with width ratio $r 
 
 At $L = 768$, two modes at the same centroid whose widths differ by 1% overlap at 0.981, about as little as cat and kitten (0.975). Width agreement is the most sensitive coordinate of the mode geometry.
 
-**Consequence for §1.3.** The main note derives each type's $\kappa$ from its own scaled feasibility ellipsoid, and the PM banks carry a per-mode width $\kappa_v$. Equations (1.3)–(1.4), however, assume one common $\sigma$, which is what allows (1.4a) to state that there is no dimension-dependent prefactor. If $\kappa$ varies by type, the prefactor of (OD 7.3) returns and at realistic $L$ dominates (1.4), and the identity $\langle\phi_a, \phi_b\rangle = 1 - V/(m\upsilon^2)$ then holds only between modes of equal width. The common-width assumption should be stated where (1.3) is introduced, or (1.4) restricted to a width class. This is the single-particle counterpart of OD §9.6.
+**What this means for the overlap formula.** The modes (SP 1.3) give every type one common width $\sigma$, and that is what lets (SP 1.4a) hold with no dimension-dependent prefactor. The book, however, derives each type's $\kappa$ from its own scaled feasibility ellipsoid, and the Poisson-mode banks of the trained models carry a width $\kappa_v$ per mode. Where $\kappa$ varies by type, the prefactor of (OD 7.3) returns and at realistic $L$ dominates the overlap (SP 1.4). The identity between the overlap and one minus the normalized well potential, $1 - V/(m\upsilon^2)$, then holds only between modes of equal width. This is the single-particle counterpart of OD §9.6, and the single-particle note states the restriction after (SP 1.4a).
 
 ### 8.7 Anisotropic and low-rank wells
 
@@ -619,7 +586,7 @@ $$
 \mathcal{I} = C^{-1} = \sigma^{-2}\big(\mathbf{1}_L - U(\sigma^2\mathbf{1}_r + U^\top U)^{-1}U^\top\big), \qquad (F.36)
 $$
 
-isotropic except for a discount along the $r$ directions spanned by $U$. If the low-rank matcher of the trained arms has this form, (F.36) is its Fisher geometry; the parametrization used in the code has not been checked here.
+isotropic except for a discount along the $r$ directions spanned by $U$. If the low-rank matcher of the trained models (SP §1.3) has this form, (F.36) is its Fisher geometry; whether the implemented parametrization has it has not been checked here.
 
 **The rotational null space.** If $U$ itself is a parameter, then for any skew-symmetric $r \times r$ matrix $A$ the perturbation $\delta U = UA$ changes the covariance by $U(A + A^\top)U^\top = 0$. By §7.6, the Fisher matrix in $U$ therefore has a kernel of dimension at least $r(r-1)/2$ at every point, and exactly that when $U$ has full column rank and $r \lt L$. The rank is constant, so every point is regular, and by Rothenberg's theorem the orbits $U \mapsto UQ$ with $Q$ orthogonal are unidentifiable. This is the rotation problem of factor analysis (Anderson and Rubin, 1956). Only $UU^\top$ is identified. The distribution is unaffected, but any analysis that reads the columns of $U$ as meaningful directions, or preconditions with $\mathcal{I}^{-1}$, must work modulo rotations, use a pseudo-inverse, or parametrize $UU^\top$ directly.
 
@@ -630,29 +597,29 @@ isotropic except for a discount along the $r$ directions spanned by $U$. If the 
 A finite Gaussian mixture fails identifiability in two distinct ways.
 
 - **Label switching.** Permuting components leaves the distribution unchanged. The permuted parameters are isolated points, so this is a failure of global identifiability only (§7.7).
-- **Merging.** When two components coincide in centroid and width, the derivative with respect to their mixing weight vanishes and their centroid derivatives become proportional, so the Fisher rank drops. These are non-regular points: the model there is singular in the sense of Watanabe (2009), and Rothenberg's theorem says nothing. Estimation degrades; for over-fitted mixtures the best achievable rate for the mixing distribution falls to $n^{-1/4}$ (Chen, 1995).
+- **Merging.** When two components coincide in centroid and width, the derivative with respect to their mixing weight vanishes and their centroid derivatives become proportional, so the Fisher rank drops. These are non-regular points: the model there is singular in the sense of Watanabe (2009), meaning that the Fisher matrix degenerates and the usual asymptotics such as (F.18) fail, and Rothenberg's theorem says nothing. Estimation degrades; for over-fitted mixtures the best achievable rate for the mixing distribution falls to $n^{-1/4}$ (Chen, 1995).
 
-**For the framework.** If two entries of a learned bank, such as the $V_\theta$ wells or the PM centres `pm_mu` with their widths, collapse onto the same centre and width, the model sits at such a singularity, and only the sum of their weights or occupations is identified. The smallest eigenvalue of the bank's Fisher block, or more cheaply the largest pairwise overlap (1.4) within the bank, is a direct diagnostic of collapse.
+**For the framework.** If two entries of a learned bank, such as two wells of the learned potential $V_\theta$ in one context, or two Poisson-mode centres `pm_mu` with their widths, collapse onto the same centre and width, the model sits at such a singularity, and only the sum of their weights or occupations is identified. The smallest eigenvalue of the bank's Fisher block, or more cheaply the largest pairwise overlap (SP 1.4) within the bank, is a direct diagnostic of collapse.
 
 ### 8.9 The Fock level: Poisson occupations
 
-The square-root construction reappears one level up. By §7.2 of the main note the coherent states are Poisson distributions, and a Poisson rate $\lambda_v$ has Fisher information $1/\lambda_v$, so
+The square-root construction reappears one level up. By SP §7.2 the Doi–Peliti coherent states are Poisson distributions, and a Poisson rate $\lambda_v$ has Fisher information $1/\lambda_v$, so
 
 $$
 ds^2 = \frac{d\lambda_v^2}{\lambda_v} = 4\big(d\sqrt{\lambda_v}\big)^2. \qquad (F.37)
 $$
 
-In the root coordinates $\sqrt{\lambda_v}$ the occupation geometry is flat, with the same factor four as (1.2b). For independent modes the Fisher matrix is diagonal with entries $1/\lambda_v$. The Poisson family is exponential, so the observed occupation count is an unbiased estimator of $\lambda_v$ that attains the Cramér-Rao bound exactly (§4.1). The single-particle space and the Doi–Peliti states share their information geometry, not only their formalism.
+In the root coordinates $\sqrt{\lambda_v}$ the occupation geometry is flat, with the same factor four as (SP 1.2b). For independent modes the Fisher matrix is diagonal with entries $1/\lambda_v$. The Poisson family is exponential, so the observed occupation count is an unbiased estimator of $\lambda_v$ that attains the Cramér–Rao bound exactly (§4.1). The single-particle space and the Doi–Peliti states share their information geometry, not only their formalism.
 
 ### 8.10 Why Gaussian modes: the least informative location family
 
 By (F.25), among all mode shapes with covariance $\sigma^2\mathbf{1}\_L$ the Gaussian has the smallest location Fisher information, $\sigma^{-2}\mathbf{1}\_L$. Since $\mathrm{BC} \approx 1 - ds_{\mathrm{FR}}^2/8$ for nearby modes, Gaussian modes are, to second order in the separation, the least distinguishable and the most overlapping shapes of a given spread. They represent type-level uncertainty without claiming more resolution than the spread supports.
 
-This is a second justification for (1.3), independent of the calibration $\sigma = x^{\ast}/2$ of (1.4b). The calibration fixes the width from the well; the extremal property fixes the shape from the width.
+This is a second justification for the modes (SP 1.3), independent of the calibration $\sigma = x^{\ast}/2$ of (SP 1.4b). The calibration fixes the width from the well; the extremal property fixes the shape from the width.
 
 ### 8.11 Two kinds of linear independence and the Gram eigenvalue
 
-Section 2.3 of the main note observes that the modes $\lbrace\phi_v\rbrace$ are linearly independent because the Gaussian kernel is strictly positive definite. That is independence across types: it fixes $\dim\mathcal{H}$ and is governed by the Gram matrix $G$. Section 7 above concerns independence of the tangent vectors $\lbrace\partial_i\phi\rbrace$ at a single mode, governed by $\mathcal{I}$. The two meet in the near-synonym limit.
+SP §2.3 observes that the modes $\lbrace\phi_v\rbrace$ are linearly independent because the Gaussian kernel is strictly positive definite. That is independence across types: it fixes $\dim\mathcal{H}$ and is governed by the Gram matrix $G$. Section 7 concerns independence of the tangent vectors $\lbrace\partial_i\phi\rbrace$ at a single mode, governed by $\mathcal{I}$. The two meet in the near-synonym limit.
 
 Take two modes at $a$ and $b = a + d u$ with $u$ a unit vector and overlap $c$. Their Gram matrix has eigenvalues $1 + c$ and $1 - c$, and the small one is
 
@@ -660,7 +627,7 @@ $$
 1 - c = \tfrac12 \lVert\phi_a - \phi_b\rVert^2 \approx \kappa^2 d^2 = \tfrac18 ds_{\mathrm{FR}}^2. \qquad (F.38)
 $$
 
-The corresponding normalized function, $(\phi_b - \phi_a)/\lVert\phi_b - \phi_a\rVert$, tends to the normalized tangent vector, which by (2.3) is the first-order Hermite function along $u$. As two types approach each other their pair of states degenerates into one state and one tangent direction, and how close the Gram matrix is to singular is measured by the Fisher–Rao distance between them. At $d = 0$ the two types are literally unidentifiable from their modes, the type-level version of the merging singularity of §8.8.
+The corresponding normalized function, $(\phi_b - \phi_a)/\lVert\phi_b - \phi_a\rVert$, tends to the normalized tangent vector, which by (SP 2.3) is the first-order Hermite function along $u$. As two types approach each other their pair of states degenerates into one state and one tangent direction, and how close the Gram matrix is to singular is measured by the Fisher–Rao distance between them. At $d = 0$ the two types are literally unidentifiable from their modes, the type-level version of the merging singularity of §8.8.
 
 **The coreference tolerance is a Fisher–Rao resolution.** The overlap-distance note regularizes the number operator with $(G + \varepsilon\mathbf{1})^{-1}$ and reads $\varepsilon$ as a coreference tolerance (OD 9.5). By (F.38), two modes are counted as one when $1 - c$ falls below $\varepsilon$, that is, when
 
@@ -672,47 +639,29 @@ $$
 
 ## 9. Scope: the mode family is not the language model
 
-Everything in this supplement is the Fisher information of the mode family, a statement about the type-level construction of §1.3, which the main note is careful to separate from the trained models. It is not the Fisher information of the language model's predictive distribution over the next token, which is the matrix a natural-gradient optimizer for Fock-PARFLM training would use. The two coincide only if the training loss is a likelihood of the mode densities themselves.
+Everything in this note is the Fisher information of the mode family, a statement about the type-level construction of SP §1.3, which the single-particle note keeps separate from the trained models. It is not the Fisher information of a language model's predictive distribution over the next token. That is the matrix a natural-gradient optimizer, one that multiplies the loss gradient by the inverse Fisher matrix, would use to train a Fock-PARFLM model. The two coincide only if the training loss is a likelihood of the mode densities themselves.
 
 Where the mode-family geometry is wanted as a preconditioner, for instance for a learned bank of centres with per-mode widths, (F.31) gives the natural-gradient steps directly: the centroid gradient of mode $v$ is multiplied by $\sigma_v^2 = 1/(8\kappa_v^2)$, and the gradient in $\kappa_v$ by $\kappa_v^2/(2L)$. Whether this helps depends on how the bank enters the loss, which has not been examined here.
 
----
-
-## 10. Additions to the Section 8 dictionary
-
-| Abstract object | SemSimula meaning |
-|---|---|
-| Fisher information of the modes | 8κ² times the identity on centroid space; one Fisher–Rao unit is one width σ, half an inflection radius |
-| Fisher–Rao line element | four times the squared norm of dφ, (1.2b) and (F.1); flat for the modes |
-| Ambient Fisher–Rao distance | 2θ, twice the great-circle angle of (1.2c); bounded by π |
-| Intrinsic Fisher–Rao distance | d / σ, the integral of (1.2b) along a path of modes; unbounded |
-| Gram kernel and Fisher metric | the Fisher metric is four times the mixed second derivative of the overlap kernel on its diagonal |
-| Condition number of a close pair | approximately 16 divided by the squared Fisher–Rao distance |
-| Coreference tolerance ε | a Fisher–Rao resolution, the square root of 8ε |
-| Free width | hyperbolic geometry, curvature −1/(2L); width is the stiff direction |
-| Width mismatch | suppresses overlap as exp(−Lε²/4); 1% at L = 768 matches cat–kitten |
-| Low-rank well parameter U | identified only up to rotation; Fisher kernel of dimension r(r − 1)/2 |
-| Bank collapse | a singular point of the mixture model; only summed weights identified |
-| Poisson occupation | Fisher information 1/λ, flat in the root coordinate √λ |
-| Gaussian shape | the least informative location family of a given spread |
+The dictionary of the single-particle note (SP §8) gives the Fisher reading of each object treated here in one line.
 
 ---
 
-## 11. Numerical checks
+## 10. Numerical checks
 
-The following were verified numerically by one-dimensional quadrature on a fine grid, with σ = 0.7 and μ = 0.3 unless stated otherwise:
+The following were verified numerically by one-dimensional quadrature on a fine grid, with $\sigma = 0.7$ and $\mu = 0.3$ unless stated otherwise:
 
-- the centroid and width entries of (F.31) for L = 1, 1/σ² and 2/σ², and the vanishing of the cross term, both from the score (F.7) and from the root-density form (F.10);
-- the Hermite projections (2.3), 1/(2σ) and 1/(√2 σ);
+- the centroid and width entries of (F.31) for $L = 1$, $1/\sigma^2$ and $2/\sigma^2$, and the vanishing of the cross term, both from the score (F.7) and from the root-density form (F.10);
+- the norms of the tangent vectors (SP 2.3), $1/(2\sigma)$ and $1/(\sqrt2\sigma)$;
 - the Gram-kernel identity (F.10a), by finite differences of the overlap integral;
-- the Laplace, Cauchy and Poisson rows of §5;
+- the Laplace, Cauchy and Poisson entries of §5;
 - the closed form (F.33) against its small-displacement limits, pure translation and pure widening.
 
-The tables of §1.2, §8.4, §8.5 and §8.6 were computed from (1.4), (F.33) and (OD 7.3) with the toy embeddings of §2. This file passes `_ghlint.py` with no hits, and every math span parses under KaTeX 0.16 in strict mode.
+The tables of §1.2, §8.4, §8.5 and §8.6 were computed from (SP 1.4), (F.33) and (OD 7.3) and the toy vocabulary. This file passes `_ghlint.py` with no hits, and every math span parses under KaTeX in strict mode.
 
 ---
 
-## 12. References
+## 11. References
 
 Standard references for the results above.
 

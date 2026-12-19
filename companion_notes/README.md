@@ -53,6 +53,7 @@
 - [On_The_Existence_of_Acceleration_in_Semantic_Structures](On_The_Existence_of_Acceleration_in_Semantic_Structures.md): evidence for acceleration (deceleration) in hidden-state trajectories, against the first-order STP picture
 - [STP_Loss_Is_An_Emergent_Property_Of_The_Energy_Landscape_Defined_By_Gaussian_Well_Potential](STP_Loss_Is_An_Emergent_Property_Of_The_Energy_Landscape_Defined_By_Gaussian_Well_Potential.md): the STP loss as an emergent property of a Gaussian-well energy landscape
 - [Single_Particle_Hilbert_Space_in_Semantic_Simulation](Single_Particle_Hilbert_Space_in_Semantic_Simulation.md): from semantic densities to Fock space under the classical (Doi–Peliti) commitment
+- [Fisher_Information_in_the_Single_Particle_Hilbert_Space](Fisher_Information_in_the_Single_Particle_Hilbert_Space.md): Fisher information and the Fisher–Rao line element: foundations, identifiability, and the Fisher geometry of the Gaussian modes
 - [Overlap_Distance_in_Semantic_Simulation](Overlap_Distance_in_Semantic_Simulation.md): the overlap distance: definition, geometry, and what it means for the Fock-space (v2) formalism
 - [Pairwise_vs_Aggregate_Decay_in_Semantic_Space](Pairwise_vs_Aggregate_Decay_in_Semantic_Space.md): why the pair force needs a partner cap and the Gaussian well does not
 - [Potential_Wells_Temperature_and_Boltzmann-Gibbs_Theory](Potential_Wells_Temperature_and_Boltzmann-Gibbs_Theory.md): statistical-mechanical foundations of the structured potential: wells, temperature, Boltzmann–Gibbs
@@ -174,6 +175,7 @@
 ## Doi–Peliti dynamics and the registers
 
 - [Single_Particle_Hilbert_Space_in_Semantic_Simulation](Single_Particle_Hilbert_Space_in_Semantic_Simulation.md): from semantic densities to Fock space under the classical (Doi–Peliti) commitment
+- [Fisher_Information_in_the_Single_Particle_Hilbert_Space](Fisher_Information_in_the_Single_Particle_Hilbert_Space.md): Fisher information and the Fisher–Rao line element: foundations, identifiability, and the Fisher geometry of the Gaussian modes
 - [Overlap_Distance_in_Semantic_Simulation](Overlap_Distance_in_Semantic_Simulation.md): the overlap distance: definition, geometry, and what it means for the Fock-space (v2) formalism
 - [Quantum_Formalism_Behind_Doi_Peliti_in_Semantic_Simulation](Quantum_Formalism_Behind_Doi_Peliti_in_Semantic_Simulation.md): a primer on the quantum-mechanical formalism that Doi–Peliti borrows
 - [Doi_Peliti_Dynamics_of_Semantic_Particles_and_Registers](Doi_Peliti_Dynamics_of_Semantic_Particles_and_Registers.md): the stochastic process the Fock registers implement, derived from the master equation and measured

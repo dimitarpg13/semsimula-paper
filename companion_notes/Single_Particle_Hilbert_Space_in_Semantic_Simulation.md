@@ -4,6 +4,8 @@
 
 Companion note to Section 10.5.2 of the book and to [*Overlap Distance in the Semantic Simulation Framework*](Overlap_Distance_in_Semantic_Simulation.md). Notation follows the book: semantic space $\Sigma = (\mathbb{R}^L, d_\Sigma)$ with $d_\Sigma(x,y) = \lVert x-y\rVert_2$ (Definition 1), and the Gaussian semantic energy well $V(x) = m\upsilon^2\left(1 - e^{-\kappa^2x^2}\right)$ with inflection radius $x^{\ast} = 1/(\kappa\sqrt2)$ (Definition 13). Here $L$ is the dimension of semantic space, as in the book, not a layer count.
 
+The Fisher information behind §1.2, its foundational theorems, and the identifiability of mode parameters are worked out in the companion note [*Fisher Information, the Fisher–Rao Line Element, and Identifiability in the Single-Particle Hilbert Space*](Fisher_Information_in_the_Single_Particle_Hilbert_Space.md), cited below as the Fisher note.
+
 ---
 
 ## Contents
@@ -93,7 +95,7 @@ $$
 \langle\phi_a,\phi_b\rangle = \int_\Sigma\sqrt{p_a p_b} dx = \mathrm{BC}(p_a,p_b). \qquad (1.2)
 $$
 
-- **The induced distance is canonical.** The distance $\lVert\phi_a-\phi_b\rVert$ is $\sqrt2$ times the Hellinger distance between $p_a$ and $p_b$. Locally its square is one quarter of the Fisher–Rao line element, so $\lVert\phi_a-\phi_b\rVert$ is about half the Fisher–Rao distance (overlap-distance note, §6.4).
+- **The induced distance is canonical.** The distance $\lVert\phi_a-\phi_b\rVert$ is $\sqrt2$ times the Hellinger distance between $p_a$ and $p_b$. Locally its square is one quarter of the Fisher–Rao line element, so $\lVert\phi_a-\phi_b\rVert$ is about half the Fisher–Rao distance (overlap-distance note, §6.4). *Canonical* has a precise sense here: by Čencov's theorem the Fisher–Rao metric is, up to a constant factor, the only Riemannian metric on densities that does not change when the data are replaced by a sufficient statistic (Fisher note, §4.5).
 
 **What the two arguments are.** The labels $a$ and $b$ in (1.2) range over **types**, not over particles: $\phi_a$ and $\phi_b$ are the mode functions of two entries of $\mathcal{V}$, each centred on its own centroid (1.3). A particle in the dynamics has a definite position $h\in\Sigma$, so (1.2) compares two type-level descriptions. An overlap near 1 says that the two wells barely distinguish each other's neighbourhoods — not that a particle's position is uncertain. The coefficient is also a **one-body** quantity, built from two one-particle densities; by itself it says nothing about a joint state of two particles. That lives in the two-particle sector of §5, where the same number reappears as the Gram element $G_{vw}$ in the commutator and fixes the norms (5.5a).
 
@@ -103,13 +105,25 @@ $$
 \lVert\phi_a-\phi_b\rVert^2 = \int\left(\phi_a^2+\phi_b^2-2\phi_a\phi_b\right)dx = 2\left(1-\mathrm{BC}(p_a,p_b)\right) = 2\mathrm{He}^2(p_a,p_b). \qquad (1.2a)
 $$
 
-For a smooth family of densities, with the parameter shifted from $\theta$ to $\theta+d\theta$, write $\partial\sqrt p = \tfrac12\sqrt p\partial\log p$. Squaring and integrating turns the expected squared score into the Fisher information $\mathcal{I}(\theta)$:
+For a smooth family of densities $p_\vartheta$, with the parameter shifted from $\vartheta$ to $\vartheta+d\vartheta$, write $\partial\sqrt p = \tfrac12\sqrt p\partial\log p$. Squaring and integrating turns the expected squared score, the gradient of $\log p_\vartheta$, into the Fisher information matrix $\mathcal{I}(\vartheta)$:
 
 $$
-\lVert\phi_{\theta+d\theta}-\phi_\theta\rVert^2 = \tfrac14 d\theta^\top\mathcal{I}(\theta)d\theta + O(\lVert d\theta\rVert^3). \qquad (1.2b)
+\lVert\phi_{\vartheta+d\vartheta}-\phi_\vartheta\rVert^2 = \tfrac14 d\vartheta^\top\mathcal{I}(\vartheta)d\vartheta + O(\lVert d\vartheta\rVert^3). \qquad (1.2b)
 $$
 
-For the location family of (1.3) below, the Fisher information is the identity divided by $\sigma^2$. Then (1.2b) reads $\lVert d\mu\rVert^2/(4\sigma^2) = 2\kappa^2\lVert d\mu\rVert^2$, which is exactly the small-distance expansion of $2(1-e^{-\kappa^2d^2})$ from (1.4). The local and the exact pictures agree.
+The quadratic form on the right, without the factor one quarter, is the **Fisher–Rao line element**
+
+$$
+ds_{\mathrm{FR}}^2 = d\vartheta^\top\mathcal{I}(\vartheta)d\vartheta,
+$$
+
+so (1.2b) says $\lVert d\phi\rVert^2 = \tfrac14 ds_{\mathrm{FR}}^2$. For the location family of (1.3) below the parameter is the centroid $\mu$, and the Fisher information is the constant matrix $\mathcal{I}(\mu) = \sigma^{-2}\mathbf{1}\_L = 8\kappa^2\mathbf{1}\_L$, where $\mathbf{1}\_L$ is the $L\times L$ identity. The line element is then flat:
+
+$$
+ds_{\mathrm{FR}}^2 = \frac{\lVert d\mu\rVert^2}{\sigma^2} = 8\kappa^2\lVert d\mu\rVert^2.
+$$
+
+One unit of Fisher–Rao length is one width $\sigma$, half an inflection radius. A quarter of it, $2\kappa^2\lVert d\mu\rVert^2$, is exactly the small-distance expansion of $2(1-e^{-\kappa^2d^2})$ from (1.4). The local and the exact pictures agree.
 
 **The overlap is a cosine.** Because root densities are unit vectors, (1.2) is the cosine of the angle between them on the unit sphere of $L^2(\Sigma)$:
 
@@ -117,7 +131,37 @@ $$
 \mathrm{BC}(p_a,p_b) = \cos\theta_{ab}, \qquad \theta_{ab} = \arccos\langle\phi_a,\phi_b\rangle. \qquad (1.2c)
 $$
 
-The three quantities are then the three ways of measuring one angle. The overlap is its cosine; the distance (1.2a) is the **chord**, $\lVert\phi_a-\phi_b\rVert = 2\sin(\theta_{ab}/2)$; and the Fisher–Rao distance is the **arc**, exactly $2\theta_{ab}$. The last is the global form of the local statement (1.2b): the sphere of root densities carries the Fisher–Rao metric at twice the round metric, which is why $\lVert\phi_a-\phi_b\rVert$ is about half the Fisher–Rao distance for nearby states. Identical states sit at $\theta = 0$, states with disjoint support a quarter turn apart at $\theta = 90^{\circ}$. The angle is between the **root densities** in $L^2(\Sigma)$, not between the centroids in $\Sigma$; it is not the cosine similarity of normalized embeddings weighed and rejected in §2.2, which is a different quantity on a different space.
+The three quantities are then the three ways of measuring one angle. The overlap is its cosine; the distance (1.2a) is the **chord**, $\lVert\phi_a-\phi_b\rVert = 2\sin(\theta_{ab}/2)$; and the Fisher–Rao distance is the **arc**, exactly $2\theta_{ab}$. The last is the global form of the local statement (1.2b): on root densities the Fisher–Rao metric is four times the round metric of the unit sphere, so Fisher–Rao lengths are twice the round ones, which is why $\lVert\phi_a-\phi_b\rVert$ is about half the Fisher–Rao distance for nearby states. Here "Fisher–Rao distance" means the geodesic distance on the space of all densities, where the shortest path between two modes leaves the Gaussian family. Integrating the line element along a path of modes gives instead $\lVert a-b\rVert/\sigma = 2\sqrt2\kappa\lVert a-b\rVert$, which grows without bound; the next paragraph separates the two. Identical states sit at $\theta = 0$, states with disjoint support a quarter turn apart at $\theta = 90^{\circ}$. The angle is between the **root densities** in $L^2(\Sigma)$, not between the centroids in $\Sigma$; it is not the cosine similarity of normalized embeddings weighed and rejected in §2.2, which is a different quantity on a different space.
+
+**Three lengths between two modes.** Between $\phi_a$ and $\phi_b$ there are three natural lengths, and this note and the overlap-distance note use the word *arc* for different ones.
+
+1. The **chord** in $L^2(\Sigma)$, the overlap distance (1.2a): $d_{\mathrm{ov}} = \lVert\phi_a-\phi_b\rVert = 2\sin(\theta_{ab}/2)$.
+2. The **great-circle angle** $\theta_{ab}$ of (1.2c), the length of the shortest path on the unit sphere of $L^2(\Sigma)$. This note calls it the arc.
+3. The **path length within the mode family**: the length of the curve traced by the mode as its centroid moves along the straight segment from $a$ to $b$. By (6.4) of the overlap-distance note it is $\ell_{\mathrm{ov}} = d_\Sigma(a,b)/x^{\ast}$, and that note calls it the arc (§6.3 there).
+
+The chord is the shortest path in $L^2(\Sigma)$ and the great circle the shortest path on the sphere, so
+
+$$
+d_{\mathrm{ov}} \le \theta_{ab} \le \ell_{\mathrm{ov}}. \qquad (1.2d)
+$$
+
+Doubling the last two gives two Fisher–Rao distances. The **ambient** one, $2\theta_{ab} = 2\arccos\mathrm{BC}(p_a,p_b)$, is the geodesic distance on the space of all densities and is bounded by $\pi$. The **intrinsic** one, $2\ell_{\mathrm{ov}} = d_\Sigma/\sigma$, is the integral of the line element along a path of modes and is unbounded. They agree to leading order, since $\arccos(e^{-\kappa^2d^2}) = \sqrt2\kappa d + O(d^3)$, and separate as the modes move apart. The ambient geodesic is the great-circle interpolation
+
+$$
+\phi_t = \frac{\sin((1-t)\theta_{ab})\phi_a + \sin(t\theta_{ab})\phi_b}{\sin\theta_{ab}}, \qquad 0 \le t \le 1, \qquad (1.2e)
+$$
+
+whose square is not a Gaussian for $0 \lt t \lt 1$: it carries the cross term $\phi_a\phi_b$ of (1.6). The mode family curls away from the great circle, as (6.5) of the overlap-distance note quantifies. The table gives the overlap $\mathrm{BC}$, the chord $d_{\mathrm{ov}}$, the ambient distance $2\theta_{ab}$ and the intrinsic distance $d_\Sigma/\sigma$ at five separations, measured in inflection radii; two of them are the pairs of Figure 2.
+
+| separation, in inflection radii | overlap | chord | ambient Fisher–Rao | intrinsic Fisher–Rao |
+|---|---|---|---|---|
+| 0.25 | 0.969 | 0.248 | 0.497 | 0.5 |
+| 0.6 (Figure 2, right) | 0.835 | 0.574 | 1.164 | 1.2 |
+| 1 | 0.607 | 0.887 | 1.838 | 2 |
+| 2 | 0.135 | 1.315 | 2.870 | 4 |
+| 4 (Figure 2, left) | 0.0003 | 1.414 | 3.141 | 8 |
+
+The Fisher note gives the same lengths for the toy vocabulary of §2 (§8.4 there), and a third Fisher–Rao distance for modes whose width is free to vary (§8.5 there).
 
 All scalars here are real and all root densities are non-negative, so a **real** Hilbert space suffices.
 
@@ -155,9 +199,9 @@ The distinction is sharper than a difference of level, because an aspect type is
 - The $V_\theta$ bank supplies wells, but *context-generated* ones. Its projections map a token's context $\xi$ to centres, precisions and weights, rebuilt at every token and every layer; the scale-up runs use a single joint bank of 8 wells reading all five context channels at once. The generator slot is stable across tokens, the centre it emits is not. A mode of $\mathcal{H}$ needs a fixed centre, because $\langle\phi_a,\phi_b\rangle$ has to be a number: §5 uses it as the Gram element $G_{vw}$ in the commutator, where it fixes the two-particle norms. Centres that move with context would make that Gram matrix move with context too.
 - The Poisson modes (PM1/PMX) do have the right structure — `pm_mu` is a fixed learned bank of centres with widths $\kappa_v$ and survival probabilities $\lambda_v$, and the Doi–Peliti formalism acts on them directly — but the bank holds 16 or 64 modes, not one per type. The book calls them "shared modes" and computes their overlap "with the token's state in place of a centroid", which is the same concession stated from the other side.
 
-So the modes of this note are the framework's **theoretical index set**: the thing one needs in order to build $\mathcal{H}$ and the Fock space over it. The overlap geometry of (1.4), and the angle apparatus of (1.2c) that rests on it, are statements about that construction rather than measurables of a trained model. This is the same gap the book records for the expressivity claim, which "concerns the architecture family ... not the trained instances".
+So the modes of this note are the framework's **theoretical index set**: the thing one needs in order to build $\mathcal{H}$ and the Fock space over it. The overlap geometry of (1.4), and the angle apparatus of (1.2c) that rests on it, are statements about that construction rather than measurables of a trained model. This is the same gap the book records for the expressivity claim, which "concerns the architecture family ... not the trained instances". The same holds for the Fisher information of §1.2. It belongs to the family of modes, not to a trained model's predictive distribution over the next token, which is the matrix a natural-gradient optimizer would use (Fisher note, §9).
 
-For a type $v$ with centroid $\mu_v$, take $p_v = \mathcal{N}(\mu_v,\sigma^2I)$:
+For a type $v$ with centroid $\mu_v$, take $p_v$ to be the Gaussian with mean $\mu_v$ and covariance $\sigma^2\mathbf{1}\_L$:
 
 $$
 \phi_v(x) = (2\pi\sigma^2)^{-L/4}\exp\left(-\frac{\lVert x-\mu_v\rVert^2}{4\sigma^2}\right),\qquad \sigma = \frac{1}{2\sqrt2\kappa} = \frac{x^{\ast}}{2}. \qquad (1.3)
@@ -169,13 +213,15 @@ $$
 \langle\phi_a,\phi_b\rangle = e^{-\kappa^2\lVert a-b\rVert^2} = 1 - \frac{V(\lVert a-b\rVert)}{m\upsilon^2}. \qquad (1.4)
 $$
 
-**Where (1.4) comes from.** The product of two root densities (1.3) is a single Gaussian. Complete the square: $\lVert x-a\rVert^2+\lVert x-b\rVert^2 = 2\lVert x-m\rVert^2 + \tfrac12\lVert a-b\rVert^2$, with $m$ the midpoint of $a$ and $b$. Then
+**Where (1.4) comes from.** The product of two root densities (1.3) is a single Gaussian. Complete the square: $\lVert x-a\rVert^2+\lVert x-b\rVert^2 = 2\lVert x-\bar{\mu}\rVert^2 + \tfrac12\lVert a-b\rVert^2$, with $\bar{\mu}$ the midpoint of $a$ and $b$. Then
 
 $$
-\langle\phi_a,\phi_b\rangle = (2\pi\sigma^2)^{-L/2}e^{-\lVert a-b\rVert^2/(8\sigma^2)}\int e^{-\lVert x-m\rVert^2/(2\sigma^2)}dx = e^{-\lVert a-b\rVert^2/(8\sigma^2)}, \qquad (1.4a)
+\langle\phi_a,\phi_b\rangle = (2\pi\sigma^2)^{-L/2}e^{-\lVert a-b\rVert^2/(8\sigma^2)}\int e^{-\lVert x-\bar{\mu}\rVert^2/(2\sigma^2)}dx = e^{-\lVert a-b\rVert^2/(8\sigma^2)}, \qquad (1.4a)
 $$
 
 with no dimension-dependent prefactor, because both states have the same width.
+
+**The common width is an assumption.** Equations (1.3)–(1.4) give every type the same width $\sigma$. The book, however, derives each type's $\kappa$ from its own scaled feasibility ellipsoid, and the Poisson-mode banks of the trained models carry a width $\kappa_v$ per mode. Between modes of different widths the prefactor of (7.3) in the overlap-distance note returns, and at realistic $L$ it dominates (1.4): at $L = 768$, two modes at the same centroid whose widths differ by 1% overlap at 0.981, about as little as cat and kitten (0.975). So (1.4), and with it the identity between overlap and normalized well potential, holds between modes of equal width (Fisher note, §8.6).
 
 **What "fixed by the well" means.** Equation (1.4a) has the Gaussian shape of the well for every width; the width only sets its scale. For any $\sigma$,
 
@@ -183,7 +229,7 @@ $$
 \langle\phi_a,\phi_b\rangle = \left(1 - \frac{V(\lVert a-b\rVert)}{m\upsilon^2}\right)^{1/(8\sigma^2\kappa^2)}, \qquad (1.4b)
 $$
 
-a monotone reparametrization that keeps the ordering of pairs. The calibration $\sigma = x^{\ast}/2$ is the unique width that makes the exponent 1, so that the overlap equals one minus the normalized well potential exactly. It is a choice, made so that a single shape parameter governs both the dynamics and the geometry of $\mathcal{H}$. It is not a consequence of the dynamics. The overlap-distance note derives (1.3) and (1.4) in full (§3.2–§3.3 there).
+a monotone reparametrization that keeps the ordering of pairs. The calibration $\sigma = x^{\ast}/2$ is the unique width that makes the exponent 1, so that the overlap equals one minus the normalized well potential exactly. It is a choice, made so that a single shape parameter governs both the dynamics and the geometry of $\mathcal{H}$. It is not a consequence of the dynamics. The overlap-distance note derives (1.3) and (1.4) in full (§3.2–§3.3 there). The Gaussian shape has a justification of its own: among all mode shapes of a given spread, the Gaussian carries the least information about its centroid, so Gaussian modes claim no more resolution than the spread supports (Fisher note, §8.10).
 
 ![Three Gaussian root densities in a two-dimensional semantic space, and the overlap and overlap distance against semantic distance](figures/single_particle_space/sps_root_densities.png)
 
@@ -208,10 +254,10 @@ The scaled sum differs from the mixture by the cross term $\phi_a\phi_b$, whose 
 - When the two states have **nearly disjoint support** (overlap near 0), the scaled sum is approximately the root of the mixture, and the bimodal shape is a faithful picture of "either $a$ or $b$."
 - When they **overlap**, the linear structure of $\mathcal{H}$ should not be read as probabilistic combination. The scaled sum is not a unit vector, its norm being the square root of $1+\mathrm{BC}$. Coefficients no longer translate into mixture weights. The cross term moves mass toward the region between the two states.
 
-**How good is "approximately"?** Normalize the squared scaled sum to a density, $q = (\phi_a+\phi_b)^2/(2(1+\mathrm{BC}))$, and let $m = \tfrac12(p_a+p_b)$ be the mixture. By (1.6), $q - m = (\phi_a\phi_b - \mathrm{BC}\cdot m)/(1+\mathrm{BC})$, and both terms in the numerator integrate to BC. So the total-variation distance obeys (1.7):
+**How good is "approximately"?** Normalize the squared scaled sum to a density, $q = (\phi_a+\phi_b)^2/(2(1+\mathrm{BC}))$, and let $\bar{p} = \tfrac12(p_a+p_b)$ be the mixture. By (1.6), $q - \bar{p} = (\phi_a\phi_b - \mathrm{BC}\cdot\bar{p})/(1+\mathrm{BC})$, and both terms in the numerator integrate to BC. So the total-variation distance obeys (1.7):
 
 $$
-\tfrac12\int\lvert q-m\rvert dx \le \frac{\mathrm{BC}}{1+\mathrm{BC}}. \qquad (1.7)
+\tfrac12\int\lvert q-\bar{p}\rvert dx \le \frac{\mathrm{BC}}{1+\mathrm{BC}}. \qquad (1.7)
 $$
 
 The overlap controls the error. For the separated pair of Figure 2 (overlap 0.0003) the mixture reading holds to within 0.0003. For the overlapping pair (overlap 0.84) the bound is 0.46, while the actual distance is only 0.037. Two strongly overlapping Gaussians and their mixture are all nearly the same bump, so the shapes differ little. What fails there is the bookkeeping (norm and weights), not the shape.
@@ -263,7 +309,7 @@ The last two columns are the chord and the arc of the same angle, so each row is
 
 The inner product of $\mathcal{H}$ now reflects semantic geometry, and by (1.4) it is fixed by the well. **This is the recommended choice.**
 
-**Dimension and conditioning.** Unlike §2.2, the dimension of $\mathcal{H}$ is not capped by $L$. The Gaussian kernel is strictly positive definite, so root densities at distinct centroids are linearly independent and $\dim\mathcal{H}$ equals the size of the vocabulary even at $L = 2$. The price is conditioning: near-synonyms make the Gram matrix nearly singular. For two modes with overlap $c$, the Gram matrix has eigenvalues $1+c$ and $1-c$, so its condition number is $(1+c)/(1-c)$. For a close pair $1-c$ is about $\kappa^2d^2$, so the condition number is about $2/(\kappa^2d^2)$, growing as the inverse square of the distance. Cat–kitten has $c = 0.9753$ and condition number 80.0. The third mode, tax, raises the toy triple's only to 81.
+**Dimension and conditioning.** Unlike §2.2, the dimension of $\mathcal{H}$ is not capped by $L$. The Gaussian kernel is strictly positive definite, so root densities at distinct centroids are linearly independent and $\dim\mathcal{H}$ equals the size of the vocabulary even at $L = 2$. The price is conditioning: near-synonyms make the Gram matrix nearly singular. For two modes with overlap $c$, the Gram matrix has eigenvalues $1+c$ and $1-c$, so its condition number is $(1+c)/(1-c)$. For a close pair $1-c$ is about $\kappa^2d^2$, so the condition number is about $2/(\kappa^2d^2)$, growing as the inverse square of the distance. Cat–kitten has $c = 0.9753$ and condition number 80.0. The third mode, tax, raises the toy triple's only to 81. Since $\kappa^2d^2 = (d/\sigma)^2/8$, the condition number of a close pair is about $16/(d/\sigma)^2$: it is set by the intrinsic Fisher–Rao distance $d/\sigma$ of §1.2 between the two modes (Fisher note, §8.4). As the pair merges, the two modes degenerate into one mode and its tangent direction, the first Hermite function of (2.3) below (Fisher note, §8.11).
 
 **Relation between A and B.** As $\sigma\to0$, every overlap between distinct centroids tends to 0 and Choice B tends to Choice A. Choice A is the infinite-resolution limit, in which every distinction between types is perfect and no similarity survives. As $\sigma$ grows, overlaps rise and nearby meanings blend. In the framework $\sigma$ is not free: $\sigma = x^{\ast}/2$.
 
@@ -609,7 +655,7 @@ $$
 \lvert\alpha\rangle_v = e^{\alpha(\tilde a_v^\dagger - 1)}\lvert 0\rangle = \sum_{n\geq0}e^{-\alpha}\frac{\alpha^n}{n!}(\tilde a_v^\dagger)^n\lvert 0\rangle, \qquad (7.5)
 $$
 
-which by (7.2) is exactly the Poisson distribution with mean $\alpha$. Product coherent states over modes are product Poisson distributions. This is the classical meaning of the mean-field approximation, and the reason the Doi field of a mode is a Poisson mean. Whether a model's register salience is that field is an empirical question; for the trained models it is not (§5.5). The stationary state of the creation–decay process in §6.3 is such a coherent state, with $\alpha = c/d$.
+which by (7.2) is exactly the Poisson distribution with mean $\alpha$. Product coherent states over modes are product Poisson distributions. This is the classical meaning of the mean-field approximation, and the reason the Doi field of a mode is a Poisson mean. Whether a model's register salience is that field is an empirical question; for the trained models it is not (§5.5). The stationary state of the creation–decay process in §6.3 is such a coherent state, with $\alpha = c/d$. The square root of §1.2 reappears at this level. A Poisson mean $\alpha$ has Fisher information $1/\alpha$, so its line element $d\alpha^2/\alpha = 4(d\sqrt{\alpha})^2$ is flat in the root coordinate $\sqrt{\alpha}$, with the same factor four as (1.2b) (Fisher note, §8.9).
 
 ### 7.3 "Bank" at the Fock level
 
@@ -700,6 +746,19 @@ For cat and kitten, $c = 0.9753$, so $\alpha = 3.538$ and $\beta = -2.826$. The 
 | Unit vector $\phi = \sqrt p$ | State of one semantic particle at the resolution its well sets |
 | $\langle\phi_a,\phi_b\rangle$ | Bhattacharyya coefficient, equal to one minus the normalized well potential |
 | $\lVert\phi_a-\phi_b\rVert$ | Overlap distance, √2 times the Hellinger distance |
+| Fisher information of the modes | Constant on centroid space, $8\kappa^2$ times the identity; one Fisher–Rao unit is one width $\sigma$, half an inflection radius (§1.2) |
+| Fisher–Rao line element | Four times the squared change of the root density, (1.2b); flat for the modes |
+| Ambient Fisher–Rao distance | Twice the angle $\theta_{ab}$ of (1.2c); at most $\pi$ |
+| Intrinsic Fisher–Rao distance | Distance between centroids in widths, the length of a path of modes; unbounded (§1.2) |
+| Gram kernel and Fisher metric | The Fisher metric is four times the mixed second derivative of the overlap kernel on its diagonal (Fisher note, §8.3) |
+| Condition number of a close pair | About 16 over the squared intrinsic Fisher–Rao distance (§2.3) |
+| Coreference tolerance $\varepsilon$ | A Fisher–Rao resolution: modes whose Fisher–Rao distance is below the square root of $8\varepsilon$ count as one (Fisher note, §8.11) |
+| Free width | Hyperbolic geometry, flatter as $L$ grows; width is the stiff direction (Fisher note, §8.5) |
+| Width mismatch | Suppresses overlap exponentially in $L$; 1% at $L = 768$ costs as much overlap as cat against kitten (§1.3) |
+| Low-rank well parameter $U$ | Identified only up to a rotation of its columns, so the Fisher matrix in $U$ is singular everywhere (Fisher note, §8.7) |
+| Bank collapse | A singular point of the mixture model; only the summed weights are identified (Fisher note, §8.8) |
+| Poisson occupation | Fisher information one over the mean; flat in the square root of the mean (§7.2) |
+| Gaussian shape | The least informative location family of a given spread (§1.3) |
 | Hermite functions around a centroid | Computational basis; deformations of a semantic density |
 | $\mathcal{H}^{\otimes n}$ | Labeled particles; product states mean independence, others correlation |
 | $S^n\mathcal{H}$ | Indistinguishable particles; configurations by occupation number. Justified by the framework's symmetric force law; the causal models break it |
