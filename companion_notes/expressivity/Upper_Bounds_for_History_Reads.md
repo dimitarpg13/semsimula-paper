@@ -6,7 +6,9 @@
 
 1. **Both mechanisms meet the assumptions of the transformer bound.** A model whose only paths between positions are these two, with a fixed number of layer steps, solves only problems in uniform $\mathrm{TC}^0$ when its numbers carry a number of bits of the order of the logarithm of the input length (§4). That is the bound for transformers. The pair force on its own is of the hard-attention kind, inside $\mathrm{AC}^0$ for each layer step (§4.3).
 2. **The channels differ from attention in their reach.** Each channel has a fixed decay below 1, and its content term is bounded. So the weight a channel puts on a position $\Delta$ back is at most the decay to the power $\Delta$ times a fixed factor, and the read reaches only a bounded distance back as inputs grow (§5). Measured at the relative precision of float32, the reach of one layer step is about 10,400 positions for SR2-NP-L8 and 16,500 for SR2-NP-L8-2B. Both are far beyond the 512-token context (§6). The pair force has no such limit.
-3. **The two bounds are not nested.** The bound of the v0 class comes from counting the states of a fixed-size state at a fixed precision. The bound of history reads comes from the depth of a circuit. Each admits languages the other excludes. The book's ladder from v0 to v3 is one axis; reading the stored history in a fixed number of layer steps is a second axis beside it (§7).
+3. **The two bounds are not nested.** The bound of the v0 class comes from counting the states of a fixed-size state at a fixed precision. The bound of history reads comes from the depth of a circuit. Each admits languages the other excludes, and the same holds for the context-free and mildly context-sensitive classes higher in the book's staging v0 to v3. Reading the stored history in a fixed number of layer steps is a second way past the v0 class, outside the staging (§7).
+
+**The proofs are on paper.** The arguments of this note are written out by hand and checked against the literature and the code; none has been checked by a proof assistant. They will be revisited, together with the book's other claims about classes of computation (the v0 class, the bound on the collapse depth, the staging v0 to v3), and formalised in Lean 4 where that can be done; the plan, with the inventory of claims, is [Formalising_the_Computation_Claims_in_Lean_4.md](Formalising_the_Computation_Claims_in_Lean_4.md).
 
 ## Contents
 
@@ -16,7 +18,7 @@
 4. [The bounds and their assumptions](#4-the-bounds-and-their-assumptions)
 5. [Where the channels differ from attention: the decay](#5-where-the-channels-differ-from-attention-the-decay)
 6. [The measured reach](#6-the-measured-reach)
-7. [Two axes](#7-two-axes)
+7. [Two ceilings: the staging and the history read](#7-two-ceilings-the-staging-and-the-history-read)
 8. [Limits](#8-limits)
 9. [Files](#9-files)
 10. [References](#10-references)
@@ -193,9 +195,11 @@ Reach is in positions, per layer step. With the content spread set to zero, the 
 - **Longer training lengthens the reach.** The longest decay is 0.9957 at 0.5B tokens and 0.9973 at 2B. In the 4B run's log it is 0.998 at step 109,300 of 260,000.
 - **The content spread is a few tens of nats.** The largest spread is 6 to 23 nats at 0.5B and 21 to 46 at 2B. The largest absolute content score, 383 nats in SR2-NP-L8-2B's channel 1, is mostly shared by all sources and cancels in the softmax.
 
-## 7. Two axes
+## 7. Two ceilings: the staging and the history read
 
-**The ladder.** The book's staging v0, v1, v1.5, v2, v3 is one axis: what a simulator keeps from one token to the next, and what it can do with it. Every rung computes serially: each token's step starts from the state the previous step left.
+**Names.** The book calls v0 to v3 "the staging" (§11). The other way past the v0 class is called here "the history read".
+
+**The staging.** The book's staging v0, v1, v1.5, v2, v3 orders simulators by what they keep from one token to the next, and by what they can do with it. Every stage computes serially: each token's step starts from the state the previous step left.
 
 - A state of fixed size at a fixed precision takes finitely many values, so v0, and v0 with v1 or v1.5, is at most a finite automaton.
 - A cast that grows (v2) is at most context-free.
@@ -203,14 +207,19 @@ Reach is in positions, per layer step. With the content spread set to zero, the 
 
 The bound comes from counting states.
 
-**The second axis.** How a step reaches the earlier positions: through the carried state only, or by reading the stored states of all earlier positions at each of a fixed number of layer steps. Its bound comes from circuit depth: $\mathrm{TC}^0$ at log precision (§4), whatever is stored.
+**The history read.** It changes how a step reaches the earlier positions: through the carried state only, or by reading the stored states of all earlier positions at each of a fixed number of layer steps. Its bound comes from circuit depth: $\mathrm{TC}^0$ at log precision (§4), whatever is stored.
 
 **The two bounds are not nested.**
 
 - Majority and the copy language lie inside $\mathrm{TC}^0$ and are not regular.
 - The word problem of $S_5$ is regular and lies outside $\mathrm{TC}^0$ unless $\mathrm{TC}^0 = \mathrm{NC}^1$.
 
-A model can therefore leave the v0 class without climbing the ladder, by moving along the second axis. It gains a read that grows with the history. It gains no serial state tracking.
+The classes higher in the staging relate to $\mathrm{TC}^0$ the same way.
+
+- The word problem of $S_5$ is regular, so it is context-free and mildly context-sensitive too.
+- The strings of one letter whose length is a perfect square lie inside uniform $\mathrm{TC}^0$: threshold circuits of constant depth count the input and multiply numbers of logarithmic length (Hesse, Allender and Barrington 2002), so a circuit can compare the count with the square of every candidate at once. They lie in no mildly context-sensitive class. Such a class has the constant-growth property: its string lengths, in increasing order, differ by bounded steps (Joshi 1985), and the gaps between squares grow without bound.
+
+A model can therefore leave the v0 class outside the staging, by the history read. It gains a read that grows with the history. It gains no serial state tracking.
 
 **Where the models sit.** For each: what it keeps, how its steps reach the past, and what bounds it.
 
@@ -224,11 +233,11 @@ A model can therefore leave the v0 class without climbing the ladder, by moving 
 
 **For F1 and the Dyck predictions.**
 
-- **The collapse depth (120) applies only on the ladder,** to models with a fixed-size state.
-- **On the second axis, the circuit bound does not exclude $\mathrm{Dyck}_{2}$,** which lies in uniform $\mathrm{TC}^0$. F1, as designed, compares v0 with v2 along the ladder. A v2 model that passes it would show that v2 is enough on the ladder, not that it is the only route past v0.
-- **Fixed-weight soft reads fade,** by dilution or by the decay. So no fixed network on the second axis is expected to hold arbitrarily deep stacks over arbitrarily long strings. The transformer of the where-fail test, trained to depth 12, holds to depth 11 and scores 0.672 at depth 14 ([Where_the_v0_Models_Fail_on_Dyck.md](Where_the_v0_Models_Fail_on_Dyck.md), stage A).
+- **The collapse depth (120) applies only within the staging,** to models with a fixed-size state.
+- **For the history read, the circuit bound does not exclude $\mathrm{Dyck}_{2}$,** which lies in uniform $\mathrm{TC}^0$. F1, as designed, compares v0 with v2 within the staging. A v2 model that passes it would show that v2 is enough within the staging, not that it is the only way past v0.
+- **Fixed-weight soft reads fade,** by dilution or by the decay. So no fixed network that reads its history is expected to hold arbitrarily deep stacks over arbitrarily long strings. The transformer of the where-fail test, trained to depth 12, holds to depth 11 and scores 0.672 at depth 14 ([Where_the_v0_Models_Fail_on_Dyck.md](Where_the_v0_Models_Fail_on_Dyck.md), stage A).
 
-**For the templates claim.** The trained Gen 3 models start on the second axis. A claim that templates lift expressivity beyond attention is measured against $\mathrm{TC}^0$ and the fading of fixed-weight reads, not against the regular languages (plan §5, outcome H-A).
+**For the templates claim.** The trained Gen 3 models already read their history, under attention's ceiling. What the templates would add is serial work on a memory that grows from token to token, the staging's way past v0. Since neither ceiling contains the other, a claim that templates lift expressivity beyond attention is measured against $\mathrm{TC}^0$ and the fading of fixed-weight reads, not against the regular languages (plan §5, outcome H-A).
 
 ## 8. Limits
 
@@ -251,7 +260,9 @@ A model can therefore leave the v0 class without climbing the ladder, by moving 
 - Barrington, D. A. M. (1989). Bounded-width polynomial-size branching programs recognize exactly those languages in $\mathrm{NC}^1$. *Journal of Computer and System Sciences* 38(1), 150–164.
 - Barrington, D. A. M., and Corbett, J. (1989). On the relative complexity of some languages in $\mathrm{NC}^1$. *Information Processing Letters* 32(5), 251–256.
 - Hahn, M. (2020). Theoretical limitations of self-attention in neural sequence models. *TACL* 8, 156–171.
+- Hesse, W., Allender, E., and Barrington, D. A. M. (2002). Uniform constant-depth threshold circuits for division and iterated multiplication. *Journal of Computer and System Sciences* 65(4), 695–716; corrigendum 80(2), 496–497 (2014).
 - Hao, Y., Angluin, D., and Frank, R. (2022). Formal language recognition by hard attention transformers: perspectives from circuit complexity. *TACL* 10, 800–810.
+- Joshi, A. K. (1985). Tree adjoining grammars: how much context-sensitivity is required to provide reasonable structural descriptions? In Dowty, Karttunen and Zwicky (eds.), *Natural Language Parsing*, Cambridge University Press, 206–250.
 - Merrill, W., and Sabharwal, A. (2023). The parallelism tradeoff: limitations of log-precision transformers. *TACL* 11, 531–545.
 - Merrill, W., Petty, J., and Sabharwal, A. (2024). The illusion of state in state-space models. *ICML 2024*, PMLR 235.
 - Merrill, W., and Sabharwal, A. (2025). Exact expressive power of transformers with padding. *NeurIPS 2025*; arXiv:2505.18948.
