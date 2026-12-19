@@ -307,7 +307,7 @@ KR1 hit: the per-position scale goes into the arm's design, whichever arm it is.
 
 ## 8. What follows
 
-1. **Test KM-R2, on the CPU** ([Random Features for the Kernel Mean-Field Mixture](Random_Features_for_the_Kernel_Mean_Field_Mixture.md), where it is designed). It would keep KM-R's harness, fit windows and teacher, with the features as its target, and its calls are confirmed before it runs. Candidates:
+1. **Test KM-R2, on the CPU** ([Random Features for the Kernel Mean-Field Mixture](Random_Features_for_the_Kernel_Mean_Field_Mixture.md), where it is designed and scored). It would keep KM-R's harness, fit windows and teacher, with the features as its target, and its calls are confirmed before it runs. Candidates:
    - **A fit through the features.** The mixture's parameters would be fitted to the teacher's force with one fixed draw of features in the loop. The rows of $\Omega_m$ would be scaled by the bandwidths, so that the gradient reaches $c_m$ and $a_m$. The fit then sees the noise and can choose bandwidths the features carry. A GPU arm that trains the mixture with its draw fixed would do the same.
    - **A cap on the type bandwidths in the exact fit.** It tests reading 4's cause directly.
    - **Orthogonal random features** (Yu et al., 2016), which lower the variance at the same number of features.
@@ -322,15 +322,15 @@ KR1 hit: the per-position scale goes into the arm's design, whichever arm it is.
 - `cfg.vphi_field = 'dense'` in `parf/model_parf_multixi.py`, with `vphi_field_k` (16) and `vphi_field_chunk` (128). It computes the force $-s_\ell \frac{\min(t, k)}{t} \sum_{s \lt t} \nabla V_\varphi$ with the recompute, whose backward also reaches the sources under `vphi_grad_path = 'live'`.
 - `VPHI_FIELD` in Cell 0 of the ladder notebook, with the tag component `vfdense`, a guard in Cell 5b, and the setting passed in Cell 5.
 
-`scaleup/debug/verify_router_free_force.py` checks it on F3.1's step-500 checkpoint (two windows of 128 tokens). All 7 checks pass:
+`scaleup/debug/verify_router_free_force.py` checks it on F3.1's step-500 checkpoint (two windows of 128 OpenWebText validation tokens). All 7 checks pass:
 
-- the force against plain autograd: $3.9 \times 10^{-8}$; two chunk sizes: $1.7 \times 10^{-7}$;
-- the gradients of a projection of the force against a double backward, with the sources detached and with them live: $1.7 \times 10^{-5}$ at worst; the source path changes the state gradient by 62%;
-- the model's pair force against KM-A's dense kernel force with the per-position scale, times $s_\ell$: $1.1 \times 10^{-6}$;
+- the force against plain autograd: $8.4 \times 10^{-8}$; two chunk sizes: $1.2 \times 10^{-7}$;
+- the gradients of a projection of the force against a double backward, with the sources detached and with them live: $6.3 \times 10^{-5}$ at worst; the source path changes the state gradient by 87%;
+- the model's pair force against KM-A's dense kernel force with the per-position scale, times $s_\ell$: $1.8 \times 10^{-7}$;
 - a training-mode step: finite loss and gradients, no gradient in the router, gradient in the heads;
 - causality: the logits before position 64 do not change when the later tokens are replaced.
 
-The mixture's arm code waits for KM-R2, whose results set its form.
+KM-R2 has set the mixture arm's form: one fixed draw of 256 features per term, trained through ([KM-R2 §6.4](Random_Features_for_the_Kernel_Mean_Field_Mixture.md#64-what-the-decision-rules-say)). Its code, its checks and the GPU probe that sets its projection and starting values are in [The Mixture Pair Force Arm](The_Mixture_Pair_Force_Arm.md).
 
 ## 9. Limits
 

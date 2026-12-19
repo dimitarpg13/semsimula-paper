@@ -1,0 +1,30 @@
+check: recompute force against autograd: force 7.18e-09, gradients 2.26e-07
+  train block 1: routed 15.79 s, mf 12.12 s, mfmix 15.05 s, dense 35.46 s, none 10.54 s  [186 s, peak 6.4 GB]
+  train block 2: routed 15.52 s, mf 12.46 s, mfmix 14.99 s, dense 35.51 s, none 10.05 s  [274 s, peak 6.4 GB]
+  train block 3: routed 15.72 s, mf 12.48 s, mfmix 15.10 s, dense 35.62 s, none 10.50 s  [364 s, peak 6.5 GB]
+  train block 4: routed 15.99 s, mf 12.67 s, mfmix 15.11 s, dense 35.21 s, none 10.40 s  [454 s, peak 6.5 GB]
+  train block 5: routed 15.62 s, mf 12.52 s, mfmix 14.94 s, dense 35.52 s, none 10.45 s  [543 s, peak 6.6 GB]
+  train block 6: routed 15.80 s, mf 12.12 s, mfmix 15.23 s, dense 36.01 s, none 10.53 s  [633 s, peak 6.6 GB]
+  inference T=512: routed 1.40 s, mf 1.10 s, mfmix 1.16 s, dense 3.29 s, none 0.99 s  [675 s, peak 7.5 GB]
+  inference T=2048: routed 8.07 s, mf 4.87 s, mfmix 5.13 s, dense 41.53 s, none 4.73 s  [997 s, peak 15.1 GB]
+Kernel mean-field pair force, test KM-T (CPU timing): semsimula_fock_cfc_baoab_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_vplive_xilive_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn
+model fock_cfc_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_vplive_xilive_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn_best.pt (built tag xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_vplive_xilive_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn)
+76,965,326 parameters (+1156 for the mean-field aligners, +1156 for the mixture's); 8 threads; float32; R = 64 features per head (mf) and per term (mfmix, 3 terms, projection 32); 4 heads; variants ['routed', 'mf', 'mfmix', 'dense', 'none']
+dense in training: memory-bounded recompute, query rows in chunks of 128 (check against plain autograd: force 7.18e-09, gradients 2.26e-07); at inference chunks of 512
+
+training step (forward with targets + backward), batch 2 x 512, 6 blocks in rotated order; median seconds; speedup = routed time / variant time, median over blocks [bootstrap 95%]
+  routed     15.755 s   speedup 1.00 [1.00, 1.00]   warm-up loss 7.8904
+  mf         12.470 s   speedup 1.26 [1.25, 1.30]   warm-up loss 11.5057
+  mfmix      15.077 s   speedup 1.04 [1.04, 1.05]   warm-up loss 11.5333
+  dense      35.515 s   speedup 0.44 [0.44, 0.45]   warm-up loss 7.9262
+  none       10.472 s   speedup 1.50 [1.50, 1.54]   warm-up loss 7.9528
+  routed / none: 1.499 [1.496, 1.541]
+  mf / none: 1.194 [1.150, 1.229]
+  mfmix / none: 1.443 [1.429, 1.472]
+  dense / none: 3.397 [3.374, 3.477]
+
+inference, one sequence per forward (routed under enable_grad, as evaluate() runs it; the rest under no_grad); median seconds, tokens per second, speedup against routed
+  T = 512: routed 1.404 s (365 tok/s, x1.00); mf 1.103 s (464 tok/s, x1.29); mfmix 1.155 s (443 tok/s, x1.22); dense 3.290 s (156 tok/s, x0.42); none 0.986 s (519 tok/s, x1.45)
+  T = 2048: routed 8.065 s (254 tok/s, x1.00); mf 4.873 s (420 tok/s, x1.66); mfmix 5.129 s (399 tok/s, x1.57); dense 41.527 s (49 tok/s, x0.19); none 4.732 s (433 tok/s, x1.72)
+
+time 997 s; peak resident memory 15.1 GB

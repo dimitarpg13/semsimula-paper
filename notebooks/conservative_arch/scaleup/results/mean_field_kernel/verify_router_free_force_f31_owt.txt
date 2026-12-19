@@ -1,0 +1,13 @@
+Router-free pair force check (cfg.vphi_field='dense'): semsimula_fock_cfc_baoab_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_vplive_xilive_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn
+model: fock_cfc_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_vplive_xilive_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn_step500_best.pt (built tag xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_vplive_xilive_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn)
+T 128, k 16, 2 windows
+
+PASS  1 force against plain autograd: relative difference 8.39e-08
+PASS  2 chunk 32 against chunk 64: relative difference 1.23e-07
+PASS  3 gradients, sources detached: query states 1.92e-07; largest over 48 head parameters 6.28e-05
+PASS  4 gradients, live sources: states 2.35e-07; largest over head parameters 6.28e-05; the source path changes the state gradient by 8.66e-01 relative
+PASS  5 model pair force against KM-A's dense kernel force (per-position scale) times s_l: largest relative difference over 2 layer calls 1.84e-07
+PASS  6 training-mode loss and gradients: loss 5.5772; all gradients finite True; score head without gradient True; V_phi head gradient norm (sum) 2.721e-02
+PASS  7 causality: logits before T/2 after replacing the tokens from T/2 on: max |d logit| 0.00e+00
+
+7 of 7 pass; time 20 s; peak 3.0 GB

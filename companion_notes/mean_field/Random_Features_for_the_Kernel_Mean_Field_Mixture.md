@@ -2,7 +2,7 @@
 
 **What this note is.** The design and calls of test KM-R2, the CPU step that follows [Repairing the Kernel Mean-Field Surrogate](Repairing_the_Kernel_Mean_Field_Surrogate.md) (tests KM-R and KT-D). KM-R found a surrogate of the router-free kernel that carries its value when it is evaluated exactly: a mixture of three Gaussians fitted to the kernel's force. Its random features, the part that makes it linear in time, lost all of that value on F3.1. KM-R2 asks why, and whether a fit, a cap, a better draw or more features lets the features carry it. Its answer picks the variant a GPU arm would train. (Written 2026-12-19.)
 
-**Status 2026-12-19: calls KF1 to KF8 confirmed by the author before any scored run; running.** The calls were written before any run of the script. The script then passed its plumbing runs (§5), which found one fault, in the start of the capped fit, fixed before any scored run.
+**Status 2026-12-19: scored; four calls of eight hit (KF1 to KF4).** The narrow terms of the force fit carry the features' noise and none of the value. Two linear-time variants recover at least 0.75 on both models: the features of a mixture capped in narrowness, and one fixed draw of 256 features per term with the mixture fitted through it. By the rule set before the run, the GPU arm trains the mixture with one fixed draw of 256 features per term (§6.4). The calls were written before any run of the script and confirmed by the author before any scored run. The plumbing runs found one fault, in the start of the capped fit, fixed before any scored run (§5). The arm's code is written and checked, and a short GPU probe sets its distance projection and starting values (§7).
 
 ---
 
@@ -13,8 +13,10 @@
 3. [Test KM-R2](#3-test-km-r2)
 4. [Calls](#4-calls)
 5. [Script, checks and commands](#5-script-checks-and-commands)
-6. [Limits](#6-limits)
-7. [References](#7-references)
+6. [Results](#6-results)
+7. [What follows](#7-what-follows)
+8. [Limits](#8-limits)
+9. [References](#9-references)
 
 ---
 
@@ -175,14 +177,107 @@ python3 kernel_mean_field_features.py $OUT $F31 name=f31_owt rss_gb=20
 python3 kernel_mean_field_features.py $OUT $FOB name=fobk16_owt rss_gb=20
 ```
 
-## 6. Limits
+## 6. Results
+
+Scored on 2026-12-19. F3.1 ran in 82 minutes at a peak of 9.6 GB, and FO-b-PMX-K16 in 113 minutes at 10.5 GB. Outputs: `scaleup/results/mean_field_kernel/kernel_mean_field_features_<model>.{txt,json}`, the fitted parameters in the `_params.pt` file beside them, and the logs `log_features_<model>.txt`.
+
+### 6.1 Checks
+
+Every check of §5 passed on both models (F3.1, then FO-b-PMX-K16):
+
+- the fixed draw against KM-R's: identical on both;
+- the orthogonal draw's closed-form force against autograd: $1.7 \times 10^{-7}$ and $1.3 \times 10^{-7}$;
+- orthogonality within a block: $2.5 \times 10^{-7}$ on both, with a mean squared row length of 64.0 against $n = 64$;
+- the cumulative mean against the dense sum: $2.5 \times 10^{-7}$ and $1.8 \times 10^{-7}$;
+- causality of a draw fitted through: no change at positions 0 to 299;
+- the fit-through gradient against a finite difference: $4.7 \times 10^{-6}$ and $2.2 \times 10^{-4}$;
+- the largest narrowness after the capped fit: 2.0000 on both.
+
+**The repeat of KM-R** is exact on F3.1: `kernel_t` recovers 1.391, `forceM_t` 1.191, and the draws of `rff_256` -0.546, -0.417 and -0.278, as in KM-R. On FO-b-PMX-K16 it gives KM-R's 1.32 and 1.02, and draws of 0.93, 0.58 and 0.93.
+
+### 6.2 Scores
+
+Four calls of eight hit. KF1 to KF3, KF6 and KF7 are on F3.1, KF4 and KF5 on both models, and KF8 on FO-b-PMX-K16.
+
+| id | measured | result |
+| --- | --- | --- |
+| KF1 | over the 24 terms of `forceM_t`, the Spearman correlation of the narrowness with the features' relative error is 0.96 | hit |
+| KF2 | `capM_t` recovers 1.346, which is 113% of the 1.191 of `forceM_t` | hit |
+| KF3 | in layer 1, the force error of `rffcap_256` against `capM_t` is 0.11 (draws 0.09, 0.14 and 0.10), against 1.47 for `rff_256` against `forceM_t` | hit |
+| KF4 | `rffit_256` recovers 1.296 on F3.1 and 1.030 on FO-b-PMX-K16 | hit |
+| KF5 | `rffit_64` recovers 0.240 on F3.1 (draws 0.74, 0.02 and -0.04) and 0.937 on FO-b-PMX-K16 | miss, by F3.1 |
+| KF6 | `orf_256` recovers 0.175 less than `rff_256` (standard error 0.016): -0.588 against -0.413 | miss |
+| KF7 | `rff_1024` recovers 0.026 | miss |
+| KF8 | the spread of `rffit_256`'s three draws is 0.212, against 0.348 for `rff_256`'s: 61% | miss |
+
+The same quantities on the other model, which the calls did not cover:
+
+- On FO-b-PMX-K16, the Spearman correlation is 0.94 and the capped mixture recovers 128% of the uncapped one. The features of the capped mixture have a layer-1 force error of 0.47, the same as those of the uncapped one. Orthogonal draws gain 0.137 (standard error 0.017), and 1,024 features recover 1.031.
+- On F3.1, the spread of KF8 is 98% of the unfitted one's.
+
+The standard error of $\rho_{\mathrm{rec}}$ is 0.05 to 0.10 for each variant on F3.1 and 0.09 to 0.14 on FO-b-PMX-K16. Paired differences over the same windows have standard errors of 0.006 to 0.12 (§2).
+
+![rho per variant of KM-R2](../figures/mean_field_kernel/kf_ladder.png)
+
+*Figure 1. The fraction of the cost of switching the pair force off that each variant recovers, standing in for the routed force in every layer, on 64 windows of 512 tokens. For the feature variants the bar is the mean over three draws and the dots are the draws. The dashed line is the 0.75 of KF4 and KF5. Error bars: one standard error of the cost over windows, divided by the cost of switching the force off.*
+
+![narrowness against the features' error](../figures/mean_field_kernel/kf_narrowness.png)
+
+*Figure 2. Per term of the mixture (two layers, four heads, three terms), the relative error of the force of 256 random features against the term's exact force, against the term's narrowness, for the force fit and the capped fit. The error is the mean over three draws, on scored window 0. The dotted line is the cap, 2.*
+
+### 6.3 Readings
+
+1. **The narrow terms carry the features' noise** (KF1, KF3; Figure 2).
+   - Over the 24 terms of `forceM_t`, the features' error rises with the narrowness. The Spearman correlation is 0.96 on F3.1 and 0.94 on FO-b-PMX-K16.
+   - Terms with $\nu_m$ below 0.2 are close to constants, and their features err by 0.3 at most.
+   - In layer 1 of F3.1, six terms have $\nu_m$ from 19 to 519. Their features' force errs by 10 to 197 times the term's exact force.
+   - Capped at $\kappa = 2$, no term's features err by more than 0.73 on F3.1, or 0.93 on FO-b-PMX-K16. In layer 1 of F3.1 the force error against the exact mixture falls from 1.47 to 0.11.
+
+   The error grows with $\nu_m$ far more slowly than the $e^{\nu_m}/\sqrt{R}$ of §2: 0.25 to 0.7 for $\nu_m$ from 0.9 to 1.6, 0.5 to 5 from 4 to 13, 12 to 55 near 60, and 180 to 200 near 500. The ordering holds and the size does not. A candidate, not tested: the narrowness is taken at the median pair, while a narrow term's force comes from the nearest pairs, where its Gaussian is not small. On FO-b-PMX-K16 the cap lowers the per-term errors, but layer 1's force error against the exact mixture stays at 0.47.
+2. **The narrow terms carry none of the value** (KF2). Evaluated exactly, the capped mixture recovers more than the uncapped one:
+   - F3.1: 1.346 against 1.191, a paired difference of +0.155 (standard error 0.119);
+   - FO-b-PMX-K16: 1.311 against 1.021, +0.290 (0.045), within 0.02 of the 1.325 of its teacher.
+
+   The capped fit's held-out force error is the larger: in layer 0 of F3.1, 0.075 against 0.035. This repeats [KM-R's reading 3](Repairing_the_Kernel_Mean_Field_Surrogate.md#73-readings): the fit's error does not order the variants by value. A candidate, not tested: the narrow terms fit the force of the nearest pairs in the fit windows, and that fit does not carry over to the scored windows. With KF1 to KF3 all hitting, the design question of §4, an exact path for the narrow terms, does not arise.
+3. **Two linear-time variants carry the value on both models** (KF4; Figure 1).
+   - The features of the capped mixture, `rffcap_256`, recover 1.062 on F3.1 and 1.327 on FO-b-PMX-K16.
+   - The fit through the features, `rffit_256`, recovers 1.296 and 1.030. Draw by draw, it adds 1.94, 1.77 and 1.42 on F3.1 (standard errors 0.08 to 0.11), and 0.10, 0.34 and 0.21 on FO-b-PMX-K16 (0.03), to the same draw unfitted.
+   - On F3.1, `rffit_256` recovers more than the exact mixture it started from (1.191), and 0.1 less than the teacher.
+
+   The fit through keeps narrow terms. Fitted through draw 0, head 2's main terms in layer 1 of F3.1 end at $\nu_m$ of 86 and 311. Yet that draw's force in layer 1 errs against the teacher by 0.05 (scored window 0), against 2.1 for the same draw unfitted. With the draw fixed, a term's features are a sum of 256 cosines whose frequencies the fit scales. The fit makes that sum match the teacher's force, and the sum no longer estimates the Gaussian whose bandwidths it carries. The narrowness of a term fitted through says nothing about its error.
+4. **More features, or orthogonal ones, do not rescue the uncapped mixture on F3.1** (KF6, KF7).
+   - At 1,024 features per term, layer 1's force error against the exact mixture halves, from 1.47 to 0.76, as the square root of the count predicts. The value rises from -0.41 to 0.03 (paired +0.44, standard error 0.04).
+   - Orthogonal draws lose 0.175 (0.016) on F3.1 and gain 0.137 (0.017) on FO-b-PMX-K16, whose terms are less narrow. On F3.1 their layer-1 error is 1.54, against 1.47 for plain draws. This is not explained.
+5. **One draw still decides much** (KF5, KF8).
+   - At 64 features fitted through, one draw of three carries F3.1's value (0.74) and two lose it (0.02 and -0.04). All three carry FO-b-PMX-K16's (0.82 to 1.07).
+   - At 256, the fit narrows the spread of FO-b-PMX-K16's draws from 0.35 to 0.21, not to half, and leaves F3.1's at 0.26 (0.27 unfitted).
+   - The worst of the six draws of `rffit_256` recovers 0.93.
+
+### 6.4 What the decision rules say
+
+KF4 hits and KF5 misses. The GPU arm therefore trains the mixture with one fixed draw of 256 features per term, with the per-position scale ([KM-R's KR1](Repairing_the_Kernel_Mean_Field_Surrogate.md#74-what-the-decision-rules-say)). Training through a fixed draw is what `rffit_256` stands in for. KF1 to KF3 all hit: the narrow terms carry the noise and none of the value, so no exact path for them is needed.
+
+The rules leave one choice open. `rffcap_256` also clears 0.75 on both models, and the two variants answer the noise in different ways:
+
+- the cap keeps each term a Gaussian that its features estimate;
+- the fit through lets the features become a function of their own.
+
+An arm could carry the cap as a constraint in training, at the cost of what the fit through gains on F3.1 (1.296 against 1.062). **Decided by the author on 2026-12-19:** the arm keeps the rule's variant, without the cap, for now.
+
+## 7. What follows
+
+1. **The arm's code** is written and checked ([The Mixture Pair Force Arm](The_Mixture_Pair_Force_Arm.md)). It is a field option beside the router-free kernel's, `cfg.vphi_field = 'mixrff'`. It holds the three-term mixture per head, with one draw of 256 features per term fixed at initialisation, the frequencies scaled by the trained bandwidths, and the per-position scale. Its sources are live: the gradient reaches the source states through the features' running sums. Two choices need a model trained with the field: the distance projection $P$ (learned, fixed at random, or the full width) and the starting values of the bandwidths, the weights and $A$. A short GPU probe sets them, Cell 6b-18 of the ladder notebook, with its pick rules stated before it runs ([§6 there](The_Mixture_Pair_Force_Arm.md#6-the-probe-cell-6b-18)). Its step times are the GPU timing against the routed force.
+2. **The GPU arm**, as in [parent §11](Kernel_Mean_Field_Pair_Force.md#11-what-would-follow): F3.1's recipe with the router dropped and the field above, paired against VF0 (the twin without the pair force) and against F3.1. It would be scored on the value earned back and on the step time, with its calls set before it runs.
+
+## 8. Limits
 
 - Every variant is evaluated in a model trained with the routed force, as in KM-R. A fit through the features on a frozen model is a stand-in for training with them; a trained model may adapt to its draw in ways a fit of the surrogate cannot.
 - $\kappa = 2$ is set from the noise argument of §2, not tuned. One value of the cap gives one point: a cap that is too tight costs value, and one that is too loose leaves the noise.
 - The narrowness uses medians from one fit window per layer.
 - The calls on the narrowness account (KF1 to KF3) are on F3.1, where the features fail. FO-b-PMX-K16 is reported beside it.
+- Each feature variant has three draws, and the draws of one variant differ by as much as some variants do (§6.3, reading 5).
 
-## 7. References
+## 9. References
 
 - Rahimi, A. and Recht, B. (2007). Random features for large-scale kernel machines. *Advances in Neural Information Processing Systems* 20.
 - Yu, F. X., Suresh, A. T., Choromanski, K., Holtmann-Rice, D. and Kumar, S. (2016). Orthogonal random features. *Advances in Neural Information Processing Systems* 29.

@@ -1,0 +1,329 @@
+model: fock_cfc_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_vplive_xilive_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn_best.pt (built tag xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_vplive_xilive_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn)
+base passes done (206 s, peak 9.3 GB); layers [0, 1]; fit windows 40 (35 fit, 5 held out)
+teacher done (290 s, peak 9.3 GB)
+medians: L0 type 12.1, 6.44, 11.5, 12.1, distance 245; L1 type 181, 66.8, 165, 211, distance 91
+    fit forceM_t L0 step 0: loss 0.2342 [300 s]
+    fit forceM_t L0 step 50: loss 0.0597 [326 s]
+    fit forceM_t L0 step 100: loss 0.0490 [351 s]
+    fit forceM_t L0 step 150: loss 0.0841 [378 s]
+    fit forceM_t L0 step 200: loss 0.0542 [403 s]
+    fit forceM_t L0 step 250: loss 0.0608 [428 s]
+    fit forceM_t L0 step 299: loss 0.0350 [449 s]
+    fit capM_t L0 step 0: loss 0.2356 [449 s]
+    fit capM_t L0 step 50: loss 0.0642 [472 s]
+    fit capM_t L0 step 100: loss 0.0589 [495 s]
+    fit capM_t L0 step 150: loss 0.1012 [516 s]
+    fit capM_t L0 step 200: loss 0.0705 [538 s]
+    fit capM_t L0 step 250: loss 0.0786 [553 s]
+    fit capM_t L0 step 299: loss 0.0532 [567 s]
+exact fits L0 done (567 s, peak 9.3 GB): forceM_t held-out rel err 0.035, largest nu 10.10; capM_t held-out rel err 0.075, largest nu 2.00
+    fit forceM_t L1 step 0: loss 0.1895 [574 s]
+    fit forceM_t L1 step 50: loss 0.0822 [598 s]
+    fit forceM_t L1 step 100: loss 0.0690 [621 s]
+    fit forceM_t L1 step 150: loss 0.0731 [647 s]
+    fit forceM_t L1 step 200: loss 0.0652 [669 s]
+    fit forceM_t L1 step 250: loss 0.0642 [691 s]
+    fit forceM_t L1 step 299: loss 0.0515 [711 s]
+    fit capM_t L1 step 0: loss 0.1911 [712 s]
+    fit capM_t L1 step 50: loss 0.0689 [734 s]
+    fit capM_t L1 step 100: loss 0.0739 [753 s]
+    fit capM_t L1 step 150: loss 0.0685 [769 s]
+    fit capM_t L1 step 200: loss 0.0687 [785 s]
+    fit capM_t L1 step 250: loss 0.0941 [806 s]
+    fit capM_t L1 step 299: loss 0.0549 [820 s]
+exact fits L1 done (820 s, peak 9.3 GB): forceM_t held-out rel err 0.063, largest nu 519.35; capM_t held-out rel err 0.060, largest nu 2.00
+    fit rffit_256_0 L0 step 0: loss 0.0439 [822 s]
+    fit rffit_256_0 L0 step 50: loss 0.0416 [861 s]
+    fit rffit_256_0 L0 step 100: loss 0.0394 [909 s]
+    fit rffit_256_0 L0 step 150: loss 0.0740 [960 s]
+    fit rffit_256_0 L0 step 200: loss 0.0515 [1013 s]
+    fit rffit_256_0 L0 step 250: loss 0.0602 [1059 s]
+    fit rffit_256_0 L0 step 299: loss 0.0386 [1098 s]
+    fit rffit_256_1 L0 step 0: loss 0.0342 [1099 s]
+    fit rffit_256_1 L0 step 50: loss 0.0432 [1138 s]
+    fit rffit_256_1 L0 step 100: loss 0.0395 [1178 s]
+    fit rffit_256_1 L0 step 150: loss 0.0750 [1218 s]
+    fit rffit_256_1 L0 step 200: loss 0.0527 [1257 s]
+    fit rffit_256_1 L0 step 250: loss 0.0616 [1296 s]
+    fit rffit_256_1 L0 step 299: loss 0.0393 [1335 s]
+    fit rffit_256_2 L0 step 0: loss 0.0394 [1336 s]
+    fit rffit_256_2 L0 step 50: loss 0.0435 [1376 s]
+    fit rffit_256_2 L0 step 100: loss 0.0397 [1415 s]
+    fit rffit_256_2 L0 step 150: loss 0.0741 [1454 s]
+    fit rffit_256_2 L0 step 200: loss 0.0519 [1494 s]
+    fit rffit_256_2 L0 step 250: loss 0.0603 [1534 s]
+    fit rffit_256_2 L0 step 299: loss 0.0380 [1575 s]
+    fit rffit_64_0 L0 step 0: loss 0.1006 [1576 s]
+    fit rffit_64_0 L0 step 50: loss 0.0620 [1589 s]
+    fit rffit_64_0 L0 step 100: loss 0.0556 [1601 s]
+    fit rffit_64_0 L0 step 150: loss 0.0928 [1613 s]
+    fit rffit_64_0 L0 step 200: loss 0.0679 [1623 s]
+    fit rffit_64_0 L0 step 250: loss 0.0771 [1634 s]
+    fit rffit_64_0 L0 step 299: loss 0.0533 [1645 s]
+    fit rffit_64_1 L0 step 0: loss 0.0733 [1646 s]
+    fit rffit_64_1 L0 step 50: loss 0.0599 [1656 s]
+    fit rffit_64_1 L0 step 100: loss 0.0558 [1668 s]
+    fit rffit_64_1 L0 step 150: loss 0.0949 [1680 s]
+    fit rffit_64_1 L0 step 200: loss 0.0701 [1691 s]
+    fit rffit_64_1 L0 step 250: loss 0.0794 [1703 s]
+    fit rffit_64_1 L0 step 299: loss 0.0559 [1714 s]
+    fit rffit_64_2 L0 step 0: loss 0.0751 [1714 s]
+    fit rffit_64_2 L0 step 50: loss 0.0616 [1726 s]
+    fit rffit_64_2 L0 step 100: loss 0.0567 [1737 s]
+    fit rffit_64_2 L0 step 150: loss 0.0947 [1747 s]
+    fit rffit_64_2 L0 step 200: loss 0.0704 [1759 s]
+    fit rffit_64_2 L0 step 250: loss 0.0799 [1769 s]
+    fit rffit_64_2 L0 step 299: loss 0.0561 [1780 s]
+fits through the features L0 done (1780 s, peak 9.3 GB): rffit_256_0 0.043; rffit_256_1 0.042; rffit_256_2 0.041; rffit_64_0 0.060; rffit_64_1 0.066; rffit_64_2 0.063
+    fit rffit_256_0 L1 step 0: loss 1.9522 [1781 s]
+    fit rffit_256_0 L1 step 50: loss 0.1343 [1820 s]
+    fit rffit_256_0 L1 step 100: loss 0.0773 [1860 s]
+    fit rffit_256_0 L1 step 150: loss 0.0842 [1901 s]
+    fit rffit_256_0 L1 step 200: loss 0.0668 [1941 s]
+    fit rffit_256_0 L1 step 250: loss 0.0673 [1981 s]
+    fit rffit_256_0 L1 step 299: loss 0.0553 [2019 s]
+    fit rffit_256_1 L1 step 0: loss 1.9045 [2021 s]
+    fit rffit_256_1 L1 step 50: loss 0.1114 [2060 s]
+    fit rffit_256_1 L1 step 100: loss 0.1058 [2100 s]
+    fit rffit_256_1 L1 step 150: loss 0.0817 [2140 s]
+    fit rffit_256_1 L1 step 200: loss 0.0626 [2180 s]
+    fit rffit_256_1 L1 step 250: loss 0.0668 [2219 s]
+    fit rffit_256_1 L1 step 299: loss 0.0626 [2262 s]
+    fit rffit_256_2 L1 step 0: loss 1.7893 [2265 s]
+    fit rffit_256_2 L1 step 50: loss 0.1518 [2309 s]
+    fit rffit_256_2 L1 step 100: loss 0.1164 [2352 s]
+    fit rffit_256_2 L1 step 150: loss 0.0802 [2397 s]
+    fit rffit_256_2 L1 step 200: loss 0.0638 [2441 s]
+    fit rffit_256_2 L1 step 250: loss 0.0733 [2485 s]
+    fit rffit_256_2 L1 step 299: loss 0.0579 [2531 s]
+    fit rffit_64_0 L1 step 0: loss 7.5571 [2532 s]
+    fit rffit_64_0 L1 step 50: loss 1.0833 [2550 s]
+    fit rffit_64_0 L1 step 100: loss 0.1608 [2568 s]
+    fit rffit_64_0 L1 step 150: loss 0.1446 [2584 s]
+    fit rffit_64_0 L1 step 200: loss 0.1082 [2597 s]
+    fit rffit_64_0 L1 step 250: loss 0.0974 [2611 s]
+    fit rffit_64_0 L1 step 299: loss 0.0692 [2628 s]
+    fit rffit_64_1 L1 step 0: loss 7.2458 [2629 s]
+    fit rffit_64_1 L1 step 50: loss 0.9922 [2643 s]
+    fit rffit_64_1 L1 step 100: loss 0.1849 [2659 s]
+    fit rffit_64_1 L1 step 150: loss 0.3097 [2674 s]
+    fit rffit_64_1 L1 step 200: loss 0.3901 [2691 s]
+    fit rffit_64_1 L1 step 250: loss 0.1511 [2706 s]
+    fit rffit_64_1 L1 step 299: loss 0.1235 [2720 s]
+    fit rffit_64_2 L1 step 0: loss 7.2453 [2721 s]
+    fit rffit_64_2 L1 step 50: loss 1.0813 [2734 s]
+    fit rffit_64_2 L1 step 100: loss 0.3158 [2750 s]
+    fit rffit_64_2 L1 step 150: loss 0.1975 [2766 s]
+    fit rffit_64_2 L1 step 200: loss 0.1634 [2782 s]
+    fit rffit_64_2 L1 step 250: loss 0.0901 [2794 s]
+    fit rffit_64_2 L1 step 299: loss 0.0758 [2813 s]
+fits through the features L1 done (2813 s, peak 9.3 GB): rffit_256_0 0.060; rffit_256_1 0.067; rffit_256_2 0.081; rffit_64_0 0.100; rffit_64_1 0.090; rffit_64_2 0.096
+lambda done (3105 s)
+  check: fixed draw (FitFeat) against KM-R's MixHead.draw with the same seed (R 256, layer 0): force relative difference 0.00e+00
+  check: closed-form force of an orthogonal draw against autograd of its potential (R 256, layer 0): relative difference 1.71e-07
+  check: orthogonal draw (head 0, term 0, first block): largest off-diagonal of the Gram matrix / mean squared row length 2.51e-07; mean squared row length over all rows 64.0 (n = 64)
+  check: cumulative mean of an orthogonal draw's features against the dense feature sum: relative difference 2.49e-07
+  check: causality: field force of a draw fitted through (rffit_256_0) at positions 0-299 after perturbing 300-511: max |d f| 0.00e+00
+  check: fit-through gradient in log c (head 0, term 0, layer 0) against a central finite difference (step 0.01): autograd -4.0376e-03, finite difference -4.0377e-03, relative difference 4.73e-06
+  check: capped fit: largest narrowness after the fit 2.0000 (kappa 2.0)
+  substitution kernel_t      : cost -0.0559 (0.0085) nats, rho 1.391 [3287 s, peak 9.6 GB]
+  substitution forceM_t      : cost -0.0273 (0.0120) nats, rho 1.191 [3342 s, peak 9.6 GB]
+  substitution capM_t        : cost -0.0495 (0.0096) nats, rho 1.346 [3397 s, peak 9.6 GB]
+  substitution rff_256_0     : cost +0.2210 (0.0138) nats, rho -0.546 [3475 s, peak 9.6 GB]
+  substitution rff_256_1     : cost +0.2026 (0.0128) nats, rho -0.417 [3548 s, peak 9.6 GB]
+  substitution rff_256_2     : cost +0.1827 (0.0124) nats, rho -0.278 [3633 s, peak 9.6 GB]
+  substitution orf_256_0     : cost +0.2304 (0.0126) nats, rho -0.611 [3722 s, peak 9.6 GB]
+  substitution orf_256_1     : cost +0.2307 (0.0138) nats, rho -0.613 [3808 s, peak 9.6 GB]
+  substitution orf_256_2     : cost +0.2200 (0.0134) nats, rho -0.539 [3893 s, peak 9.6 GB]
+  substitution rff_1024_0    : cost +0.1418 (0.0105) nats, rho 0.008 [4016 s, peak 9.6 GB]
+  substitution rff_1024_1    : cost +0.1415 (0.0099) nats, rho 0.011 [4139 s, peak 9.6 GB]
+  substitution rff_1024_2    : cost +0.1347 (0.0091) nats, rho 0.058 [4295 s, peak 9.6 GB]
+  substitution rffcap_256_0  : cost -0.0148 (0.0104) nats, rho 1.104 [4378 s, peak 9.6 GB]
+  substitution rffcap_256_1  : cost -0.0179 (0.0088) nats, rho 1.125 [4455 s, peak 9.6 GB]
+  substitution rffcap_256_2  : cost +0.0060 (0.0094) nats, rho 0.958 [4526 s, peak 9.6 GB]
+  substitution rffit_256_0   : cost -0.0571 (0.0113) nats, rho 1.399 [4596 s, peak 9.6 GB]
+  substitution rffit_256_1   : cost -0.0505 (0.0094) nats, rho 1.353 [4669 s, peak 9.6 GB]
+  substitution rffit_256_2   : cost -0.0196 (0.0078) nats, rho 1.137 [4734 s, peak 9.6 GB]
+  substitution rffit_64_0    : cost +0.0368 (0.0100) nats, rho 0.743 [4789 s, peak 9.6 GB]
+  substitution rffit_64_1    : cost +0.1406 (0.0095) nats, rho 0.017 [4844 s, peak 9.6 GB]
+  substitution rffit_64_2    : cost +0.1485 (0.0103) nats, rho -0.038 [4907 s, peak 9.6 GB]
+Kernel mean-field pair force, test KM-R2 (random features for the mixture): semsimula_fock_cfc_baoab_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_vplive_xilive_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn
+64 scored windows (Probe A's); 40 fit windows (35 fit, 5 held out); 300 Adam steps; M = 3; projection 32 (share kept L0 0.578, L1 0.605); R 256, Rsmall 64, Rbig 1024; 3 draws; kappa 2.0
+median squared distances over the pairs s < t of the first fit window: L0 type (per head) 12.1, 6.44, 11.5, 12.1, distance 245; L1 type (per head) 181, 66.8, 165, 211, distance 91
+
+checks:
+  fixed draw (FitFeat) against KM-R's MixHead.draw with the same seed (R 256, layer 0): force relative difference 0.00e+00
+  closed-form force of an orthogonal draw against autograd of its potential (R 256, layer 0): relative difference 1.71e-07
+  orthogonal draw (head 0, term 0, first block): largest off-diagonal of the Gram matrix / mean squared row length 2.51e-07; mean squared row length over all rows 64.0 (n = 64)
+  cumulative mean of an orthogonal draw's features against the dense feature sum: relative difference 2.49e-07
+  causality: field force of a draw fitted through (rffit_256_0) at positions 0-299 after perturbing 300-511: max |d f| 0.00e+00
+  fit-through gradient in log c (head 0, term 0, layer 0) against a central finite difference (step 0.01): autograd -4.0376e-03, finite difference -4.0377e-03, relative difference 4.73e-06
+  capped fit: largest narrowness after the fit 2.0000 (kappa 2.0)
+
+repeat of KM-R on this model (rho, KM-R then KM-R2): kernel_t 1.391, 1.391; forceM_t 1.191, 1.191; rff_256_0 -0.546, -0.546; rff_256_1 -0.417, -0.417; rff_256_2 -0.278, -0.278
+
+fits, held-out windows: relative error of the field force against the teacher (s_t^2-weighted), median cosine; terms (c, a, w, narrowness nu)
+  L0 forceM_t      : rel err 0.035, cos 0.992
+      head 0: (c 0.0928, a 0.000108, w +0.0539, nu 1.15), (c 0.04, a 0.00298, w +0.0297, nu 1.22), (c 1.98e-05, a 8.89e-07, w -0.00475, nu 0.00)
+      head 1: (c 0.0117, a 1.09e-06, w +0.0467, nu 0.08), (c 0.188, a 0.0362, w +0.0644, nu 10.10), (c 3.39e-06, a 0.000131, w -0.0108, nu 0.03)
+      head 2: (c 0.483, a 0.000149, w +0.0728, nu 5.60), (c 0.133, a 0.0186, w +0.0486, nu 6.10), (c 0.00056, a 2.66e-05, w -0.000494, nu 0.01)
+      head 3: (c 0.0276, a 3.05e-06, w +0.0546, nu 0.33), (c 0.0379, a 0.00184, w +0.0151, nu 0.91), (c 5.25e-06, a 7.53e-07, w -0.0144, nu 0.00)
+  L0 capM_t        : rel err 0.075, cos 0.991
+      head 0: (c 0.105, a 7.35e-05, w +0.0545, nu 1.29), (c 0.0262, a 0.00518, w +0.0315, nu 1.59), (c 0.000104, a 2.63e-06, w -0.00171, nu 0.00)
+      head 1: (c 0.00425, a 1.33e-06, w +0.0538, nu 0.03), (c 0.0161, a 0.00773, w +0.0232, nu 2.00), (c 4.71e-06, a 5.41e-05, w -0.00392, nu 0.01)
+      head 2: (c 0.173, a 5.48e-06, w +0.0337, nu 2.00), (c 0.0944, a 0.00372, w +0.0136, nu 2.00), (c 0.000182, a 2.68e-06, w -0.00237, nu 0.00)
+      head 3: (c 0.026, a 2.9e-05, w +0.0532, nu 0.32), (c 0.0152, a 0.00311, w +0.03, nu 0.95), (c 1.67e-05, a 5.61e-07, w -0.0108, nu 0.00)
+  L0 rffit_256_0   : rel err 0.043, cos 0.989
+      head 0: (c 0.124, a 3.88e-05, w +0.0544, nu 1.51), (c 0.0776, a 0.00201, w +0.0321, nu 1.43), (c 1.25e-05, a 3.39e-07, w -0.00425, nu 0.00)
+      head 1: (c 0.00476, a 1.33e-05, w +0.0467, nu 0.03), (c 0.187, a 0.0306, w +0.0721, nu 8.70), (c 3.6e-06, a 0.000574, w -0.0109, nu 0.14)
+      head 2: (c 0.322, a 0.00112, w +0.0635, nu 3.99), (c 0.0839, a 0.0257, w +0.0535, nu 7.27), (c 0.000908, a 1.24e-05, w -0.000827, nu 0.01)
+      head 3: (c 0.0226, a 3.72e-06, w +0.0487, nu 0.27), (c 0.0802, a 0.000643, w +0.0191, nu 1.13), (c 1.9e-05, a 2.35e-07, w -0.0152, nu 0.00)
+  L0 rffit_256_1   : rel err 0.042, cos 0.989
+  L0 rffit_256_2   : rel err 0.041, cos 0.989
+  L0 rffit_64_0    : rel err 0.060, cos 0.984
+  L0 rffit_64_1    : rel err 0.066, cos 0.984
+  L0 rffit_64_2    : rel err 0.063, cos 0.983
+  L1 forceM_t      : rel err 0.063, cos 0.983
+      head 0: (c 0.356, a 1.17e-05, w +0.0702, nu 64.20), (c 0.299, a 0.0674, w +0.0276, nu 60.16), (c 0.000164, a 1.15e-05, w -0.000228, nu 0.03)
+      head 1: (c 0.000199, a 0.000903, w +0.0644, nu 0.10), (c 0.000188, a 0.037, w +0.059, nu 3.38), (c 3.14e-07, a 1.76e-06, w -0.0204, nu 0.00)
+      head 2: (c 3.14, a 1.18e-05, w +0.0636, nu 519.35), (c 2.8, a 0.0715, w +0.0204, nu 468.91), (c 0.00117, a 1.24e-05, w -0.000153, nu 0.19)
+      head 3: (c 0.0905, a 2.41e-05, w +0.0685, nu 19.13), (c 0.154, a 0.0666, w +0.0254, nu 38.53), (c 6.4e-05, a 1.1e-05, w -0.000456, nu 0.01)
+  L1 capM_t        : rel err 0.060, cos 0.983
+      head 0: (c 0.011, a 7.47e-07, w +0.00151, nu 1.98), (c 0.00706, a 0.00776, w +0.000701, nu 1.98), (c 1.99e-05, a 7.7e-06, w -0.0004, nu 0.00)
+      head 1: (c 0.00023, a 0.000317, w +0.0621, nu 0.04), (c 3.47e-05, a 0.0219, w +0.0434, nu 2.00), (c 2.94e-07, a 2.35e-06, w -0.0224, nu 0.00)
+      head 2: (c 0.0121, a 8.04e-08, w +0.000675, nu 2.00), (c 0.0116, a 0.000878, w +0.000345, nu 2.00), (c 3.53e-05, a 7.66e-06, w -0.000161, nu 0.01)
+      head 3: (c 0.00946, a 2.86e-07, w +0.00478, nu 2.00), (c 0.00478, a 0.0107, w +0.00117, nu 1.99), (c 4.18e-05, a 6.32e-06, w -0.0011, nu 0.01)
+  L1 rffit_256_0   : rel err 0.060, cos 0.984
+      head 0: (c 0.0338, a 5.25e-05, w +0.0477, nu 6.11), (c 0.244, a 0.0825, w +0.00604, nu 51.49), (c 9.42e-05, a 1.28e-05, w -0.0021, nu 0.02)
+      head 1: (c 7.62e-05, a 0.00115, w +0.0624, nu 0.11), (c 1.4e-06, a 0.0392, w +0.0369, nu 3.57), (c 6.75e-07, a 5.46e-06, w -0.0226, nu 0.00)
+      head 2: (c 0.517, a 9.23e-06, w +0.0389, nu 85.54), (c 1.84, a 0.0737, w +0.00047, nu 311.27), (c 0.000589, a 6.82e-06, w +0.0022, nu 0.10)
+      head 3: (c 0.0342, a 1.15e-05, w +0.0409, nu 7.23), (c 0.0975, a 0.0617, w +0.00391, nu 26.21), (c 0.000133, a 1.05e-05, w -0.0018, nu 0.03)
+  L1 rffit_256_1   : rel err 0.067, cos 0.981
+  L1 rffit_256_2   : rel err 0.081, cos 0.973
+  L1 rffit_64_0    : rel err 0.100, cos 0.974
+  L1 rffit_64_1    : rel err 0.090, cos 0.974
+  L1 rffit_64_2    : rel err 0.096, cos 0.974
+
+features per term against the term's exact force (scored window 0): narrowness, relative error per draw
+  forceM_t (Spearman of nu against the mean relative error over its 24 terms: 0.964)
+    L0 head 0 term 0: nu   1.15; rel err 0.294, 0.309, 0.299
+    L0 head 0 term 1: nu   1.22; rel err 0.252, 0.244, 0.245
+    L0 head 0 term 2: nu   0.00; rel err 0.028, 0.038, 0.026
+    L0 head 1 term 0: nu   0.08; rel err 0.093, 0.036, 0.061
+    L0 head 1 term 1: nu  10.10; rel err 1.343, 1.310, 1.433
+    L0 head 1 term 2: nu   0.03; rel err 0.028, 0.020, 0.009
+    L0 head 2 term 0: nu   5.60; rel err 0.910, 0.890, 0.857
+    L0 head 2 term 1: nu   6.10; rel err 0.634, 0.678, 0.641
+    L0 head 2 term 2: nu   0.01; rel err 0.034, 0.010, 0.040
+    L0 head 3 term 0: nu   0.33; rel err 0.409, 0.457, 0.492
+    L0 head 3 term 1: nu   0.91; rel err 0.626, 0.637, 0.616
+    L0 head 3 term 2: nu   0.00; rel err 0.030, 0.050, 0.030
+    L1 head 0 term 0: nu  64.20; rel err 13.140, 12.558, 12.585
+    L1 head 0 term 1: nu  60.16; rel err 11.899, 12.077, 11.567
+    L1 head 0 term 2: nu   0.03; rel err 0.038, 0.037, 0.037
+    L1 head 1 term 0: nu   0.10; rel err 0.108, 0.045, 0.055
+    L1 head 1 term 1: nu   3.38; rel err 0.677, 0.688, 0.682
+    L1 head 1 term 2: nu   0.00; rel err 0.021, 0.039, 0.002
+    L1 head 2 term 0: nu 519.35; rel err 199.107, 193.810, 196.923
+    L1 head 2 term 1: nu 468.91; rel err 182.847, 177.084, 175.577
+    L1 head 2 term 2: nu   0.19; rel err 0.183, 0.164, 0.137
+    L1 head 3 term 0: nu  19.13; rel err 9.942, 9.965, 10.420
+    L1 head 3 term 1: nu  38.53; rel err 16.314, 16.117, 16.838
+    L1 head 3 term 2: nu   0.01; rel err 0.017, 0.053, 0.052
+  capM_t (Spearman of nu against the mean relative error over its 24 terms: 0.658)
+    L0 head 0 term 0: nu   1.29; rel err 0.356, 0.381, 0.356
+    L0 head 0 term 1: nu   1.59; rel err 0.284, 0.286, 0.287
+    L0 head 0 term 2: nu   0.00; rel err 0.033, 0.069, 0.069
+    L0 head 1 term 0: nu   0.03; rel err 0.031, 0.042, 0.087
+    L0 head 1 term 1: nu   2.00; rel err 0.200, 0.197, 0.213
+    L0 head 1 term 2: nu   0.01; rel err 0.010, 0.011, 0.007
+    L0 head 2 term 0: nu   2.00; rel err 0.262, 0.248, 0.246
+    L0 head 2 term 1: nu   2.00; rel err 0.230, 0.208, 0.213
+    L0 head 2 term 2: nu   0.00; rel err 0.034, 0.005, 0.011
+    L0 head 3 term 0: nu   0.32; rel err 0.457, 0.514, 0.502
+    L0 head 3 term 1: nu   0.95; rel err 0.713, 0.743, 0.719
+    L0 head 3 term 2: nu   0.00; rel err 0.032, 0.026, 0.083
+    L1 head 0 term 0: nu   1.98; rel err 0.507, 0.537, 0.523
+    L1 head 0 term 1: nu   1.98; rel err 0.554, 0.525, 0.491
+    L1 head 0 term 2: nu   0.00; rel err 0.032, 0.077, 0.073
+    L1 head 1 term 0: nu   0.04; rel err 0.028, 0.078, 0.055
+    L1 head 1 term 1: nu   2.00; rel err 0.412, 0.394, 0.406
+    L1 head 1 term 2: nu   0.00; rel err 0.017, 0.020, 0.009
+    L1 head 2 term 0: nu   2.00; rel err 0.478, 0.471, 0.532
+    L1 head 2 term 1: nu   2.00; rel err 0.489, 0.508, 0.535
+    L1 head 2 term 2: nu   0.01; rel err 0.026, 0.014, 0.025
+    L1 head 3 term 0: nu   2.00; rel err 0.511, 0.533, 0.501
+    L1 head 3 term 1: nu   1.99; rel err 0.512, 0.516, 0.480
+    L1 head 3 term 2: nu   0.01; rel err 0.015, 0.018, 0.080
+
+features per layer (scored window 0): relative error against the exact mixture of the same parameters; s_t^2-weighted relative error against the teacher
+  rff_main     L0: vs exact 0.168, 0.137, 0.161; vs teacher 0.044, 0.035, 0.041
+  rff_main     L1: vs exact 1.501, 1.443, 1.469; vs teacher 2.097, 1.957, 1.986
+  orf_main     L0: vs exact 0.128, 0.135, 0.169; vs teacher 0.036, 0.038, 0.044
+  orf_main     L1: vs exact 1.540, 1.529, 1.549; vs teacher 2.201, 2.146, 2.105
+  rff_big      L0: vs exact 0.074, 0.073, 0.074; vs teacher 0.027, 0.027, 0.027
+  rff_big      L1: vs exact 0.773, 0.752, 0.767; vs teacher 0.594, 0.572, 0.583
+  rffcap_main  L0: vs exact 0.078, 0.085, 0.113; vs teacher 0.062, 0.049, 0.042
+  rffcap_main  L1: vs exact 0.094, 0.142, 0.104; vs teacher 0.053, 0.059, 0.054
+  rffit_main   L0: vs exact -, -, -; vs teacher 0.028, 0.028, 0.029
+  rffit_main   L1: vs exact -, -, -; vs teacher 0.051, 0.051, 0.079
+  rffit_small  L0: vs exact -, -, -; vs teacher 0.041, 0.041, 0.041
+  rffit_small  L1: vs exact -, -, -; vs teacher 0.087, 0.089, 0.081
+
+pair force off: cost +0.1430 (0.0151) nats per token; by band 0-31 -0.0535, 32-127 +0.0791, 128-511 +0.1754
+
+substitution: the field force in every layer; cost against the trained model, nats per token (se); rho = 1 - cost / cost of the pair force off; lambda per layer; cost by band
+  variant              cost (all)     rho         lambda   cost    0-31   cost  32-127   cost 128-511
+  kernel_t       -0.0559 (0.0085)   1.391    16.18/16.17        +0.0034        -0.0511        -0.0621
+  forceM_t       -0.0273 (0.0120)   1.191    16.83/16.92        -0.0370        -0.0351        -0.0246
+  capM_t         -0.0495 (0.0096)   1.346    16.23/17.34        -0.0191        -0.0560        -0.0504
+  rff_256_0      +0.2210 (0.0138)  -0.546     18.21/5.22        +0.3268        +0.3022        +0.1919
+  rff_256_1      +0.2026 (0.0128)  -0.417     16.89/5.62        +0.3999        +0.3109        +0.1591
+  rff_256_2      +0.1827 (0.0124)  -0.278     17.75/5.76        +0.4267        +0.3039        +0.1321
+  orf_256_0      +0.2304 (0.0126)  -0.611     16.14/5.28        +0.3327        +0.3129        +0.2013
+  orf_256_1      +0.2307 (0.0138)  -0.613     16.42/5.46        +0.4055        +0.3383        +0.1893
+  orf_256_2      +0.2200 (0.0134)  -0.539     18.33/5.39        +0.3316        +0.3145        +0.1871
+  rff_1024_0     +0.1418 (0.0105)   0.008    17.26/11.31        +0.3866        +0.2928        +0.0837
+  rff_1024_1     +0.1415 (0.0099)   0.011    16.97/11.18        +0.3797        +0.2806        +0.0869
+  rff_1024_2     +0.1347 (0.0091)   0.058    16.34/11.04        +0.3740        +0.2810        +0.0781
+  rffcap_256_0   -0.0148 (0.0104)   1.104    15.77/17.55        -0.0005        -0.0261        -0.0132
+  rffcap_256_1   -0.0179 (0.0088)   1.125    16.74/19.45        +0.0051        -0.0128        -0.0211
+  rffcap_256_2   +0.0060 (0.0094)   0.958    17.59/18.13        +0.0036        -0.0136        +0.0111
+  rffit_256_0    -0.0571 (0.0113)   1.399    17.25/16.82        -0.0315        -0.0653        -0.0571
+  rffit_256_1    -0.0505 (0.0094)   1.353    17.10/17.64        -0.0177        -0.0504        -0.0532
+  rffit_256_2    -0.0196 (0.0078)   1.137    17.19/15.91        -0.0231        -0.0323        -0.0162
+  rffit_64_0     +0.0368 (0.0100)   0.743    16.94/14.95        +0.0143        +0.0163        +0.0438
+  rffit_64_1     +0.1406 (0.0095)   0.017    16.24/15.23        +0.0817        +0.1189        +0.1510
+  rffit_64_2     +0.1485 (0.0103)  -0.038    16.41/15.02        +0.1043        +0.1517        +0.1514
+
+families (rho, mean over draws; draws; spread)
+  rff_main    : -0.413; -0.546, -0.417, -0.278; spread 0.268
+  orf_main    : -0.588; -0.611, -0.613, -0.539; spread 0.075
+  rff_big     : 0.026; 0.008, 0.011, 0.058; spread 0.050
+  rffcap_main : 1.062; 1.104, 1.125, 0.958; spread 0.167
+  rffit_main  : 1.296; 1.399, 1.353, 1.137; spread 0.262
+  rffit_small : 0.240; 0.743, 0.017, -0.038; spread 0.781
+
+paired differences in rho over the scored windows (mean, se)
+  forceM_t - kernel_t         : -0.200 (0.099)
+  capM_t - forceM_t           : +0.155 (0.119)
+  rffcap - capM_t             : -0.284 (0.014)
+  rffit - rff                 : +1.710 (0.085)
+  rffit_small - rffit         : -1.056 (0.051)
+  orf - rff                   : -0.175 (0.016)
+  rff_big - rff               : +0.439 (0.044)
+  rffit_256_0 - rff_256_0     : +1.944 (0.107)
+  rffit_256_1 - rff_256_1     : +1.769 (0.087)
+  rffit_256_2 - rff_256_2     : +1.415 (0.075)
+
+the quantities of the calls (scored by hand against the note):
+  KF1 Spearman (forceM_t terms, nu vs rel err): 0.964
+  KF2 capM_t / forceM_t: 1.130
+  KF3 rffcap error vs capM_t, layer 1: 0.113
+  KF4 rffit_main rho: 1.296
+  KF5 rffit_small rho: 0.240
+  KF6 orf - rff: -0.175
+  KF7 rff_big rho: 0.026
+  KF8 spread rffit / spread rff: 0.977
+
+time 4907 s; peak resident memory 9.6 GB

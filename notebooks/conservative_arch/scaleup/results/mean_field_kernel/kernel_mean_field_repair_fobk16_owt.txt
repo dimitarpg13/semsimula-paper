@@ -1,0 +1,63 @@
+Kernel mean-field pair force, test KM-R (repairs of the surrogate): semsimula_fock_cfc_baoab_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_vplive_xilive_pm16_pmx16_sr2_fob_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn
+64 scored windows (Probe A's); 40 fit windows between them (35 fit, 5 held out); 300 Adam steps; M = 3 terms; R per term [64, 256], 3 draws; per-t scale s_t = min(t, 16) / 16
+distance r of the mixture on the top 32 principal directions of LN(h); share of E|u - u'|^2 kept: L0 0.542, L1 0.544
+lambda per variant (fitted to the routed force on the fit windows): kernel L0 11.13, L1 15.17; kernel_t L0 12.22, L1 15.48; pair1_t L0 12.36, L1 22.95; force1_t L0 13.72, L1 17.43; forceM_full_t L0 14.56, L1 15.75; forceM_t L0 13.89, L1 14.34; rff_64_0 L0 11.32, L1 7.14; rff_64_1 L0 10.80, L1 7.38; rff_64_2 L0 11.06, L1 6.68; rff_256_0 L0 13.71, L1 11.84; rff_256_1 L0 12.96, L1 12.21; rff_256_2 L0 12.74, L1 11.12
+
+checks:
+  closed-form mixture force against autograd of its potential (R 256, layer 0): relative difference 1.35e-07
+  cumulative mean of the features against the dense feature sum (R 256): relative difference 1.77e-07
+  scaled dense force at s_t = 1 against KM-A's dense_force (trained kernel): relative difference 0.00e+00
+  causality: mixture field force at positions 0-299 after perturbing 300-511: max |d f| 0.00e+00
+
+fits, held-out windows: relative error of the field force against the teacher (s_t^2-weighted), median cosine
+  L0 pair1_t      : rel err 0.324, cos 0.955
+  L0 force1_t     : rel err 0.149, cos 0.965
+  L0 forceM_full_t: rel err 0.100, cos 0.972
+  L0 forceM_t     : rel err 0.112, cos 0.970
+      L0 head 0 forceM_full_t terms: (c 0.608, a 3.46e-05, w +0.104), (c 0.253, a 0.0185, w +0.0704), (c 0.00117, a 0.00015, w +0.000803)
+      L0 head 1 forceM_full_t terms: (c 0.00263, a 0.000462, w +0.0564), (c 0.000657, a 0.0182, w +0.0681), (c 9.42e-06, a 2.42e-07, w -0.0129)
+      L0 head 2 forceM_full_t terms: (c 0.00135, a 0.000704, w +0.0439), (c 0.00395, a 0.174, w +0.0859), (c 6.74e-07, a 2.91e-07, w -0.0276)
+      L0 head 3 forceM_full_t terms: (c 0.0177, a 3.27e-05, w +0.059), (c 0.000547, a 0.0159, w +0.0781), (c 1.06e-06, a 7.3e-07, w -0.0113)
+      L0 head 0 forceM_t terms: (c 0.614, a 0.00182, w +0.104), (c 0.347, a 0.0384, w +0.0712), (c 0.0015, a 0.000265, w +0.000135)
+      L0 head 1 forceM_t terms: (c 0.00309, a 1.33e-06, w +0.0569), (c 0.00397, a 0.0841, w +0.0619), (c 5.39e-06, a 0.00132, w -0.0128)
+      L0 head 2 forceM_t terms: (c 0.00224, a 7.64e-07, w +0.0397), (c 0.0264, a 0.0625, w +0.0481), (c 4.78e-07, a 0.0026, w -0.0502)
+      L0 head 3 forceM_t terms: (c 0.0495, a 1.27e-06, w +0.0647), (c 0.00298, a 0.027, w +0.0679), (c 9.94e-07, a 0.0015, w -0.00742)
+  L1 pair1_t      : rel err 0.203, cos 0.943
+  L1 force1_t     : rel err 0.072, cos 0.975
+  L1 forceM_full_t: rel err 0.043, cos 0.986
+  L1 forceM_t     : rel err 0.074, cos 0.978
+      L1 head 0 forceM_full_t terms: (c 0.379, a 5.3e-05, w +0.0635), (c 0.474, a 0.00529, w +0.0437), (c 0.00933, a 5.1e-06, w +0.00727)
+      L1 head 1 forceM_full_t terms: (c 0.00286, a 0.000755, w +0.0503), (c 0.0023, a 0.101, w +0.0532), (c 2.34e-05, a 1.27e-06, w -0.0308)
+      L1 head 2 forceM_full_t terms: (c 0.039, a 5.84e-05, w +0.0633), (c 0.00941, a 0.0431, w +0.05), (c 8.39e-05, a 5.22e-06, w +0.000458)
+      L1 head 3 forceM_full_t terms: (c 0.0371, a 0.000458, w +0.0476), (c 0.00636, a 0.177, w +0.0519), (c 0.000323, a 4.78e-06, w +0.00193)
+      L1 head 0 forceM_t terms: (c 0.374, a 0.000534, w +0.0542), (c 0.244, a 0.0927, w +0.0313), (c 0.00232, a 2.05e-05, w +0.00462)
+      L1 head 1 forceM_t terms: (c 0.00268, a 0.000393, w +0.0541), (c 0.00513, a 0.116, w +0.0276), (c 4.86e-05, a 7.22e-07, w -0.0363)
+      L1 head 2 forceM_t terms: (c 0.0389, a 9.9e-05, w +0.0618), (c 0.234, a 0.0895, w +0.0436), (c 3.39e-05, a 1.15e-05, w +0.000313)
+      L1 head 3 forceM_t terms: (c 0.0371, a 0.00031, w +0.048), (c 0.0446, a 0.546, w +0.0364), (c 7.09e-05, a 2.17e-05, w -0.000493)
+
+features against the exact mixture (window 0, pairs s < t): relative error of the kernel, of the field force
+  R 64 L0: kernel 0.312, 0.285, 0.311; force 0.530, 0.494, 0.507
+  R 64 L1: kernel 0.476, 0.530, 0.592; force 1.017, 0.911, 1.248
+  R 256 L0: kernel 0.196, 0.174, 0.146; force 0.258, 0.246, 0.257
+  R 256 L1: kernel 0.309, 0.332, 0.286; force 0.461, 0.476, 0.475
+
+pair force off: cost +0.0995 (0.0106) nats per token; by band 0-31 +0.0138, 32-127 +0.0608, 128-511 +0.1163
+
+substitution: the field force in every layer; cost against the trained model, nats per token (se); rho = 1 - cost / cost of the pair force off; frac = rho / rho of kernel_t; cost by band
+  variant             cost (all)     rho   frac   cost    0-31   cost  32-127   cost 128-511
+  kernel        -0.0316 (0.0123)   1.318  0.995        -0.0252        -0.0776        -0.0206
+  kernel_t      -0.0323 (0.0105)   1.325  1.000        -0.0281        -0.0649        -0.0245
+  pair1_t       +0.0349 (0.0113)   0.650  0.490        -0.0338        -0.0225        +0.0549
+  force1_t      +0.0255 (0.0103)   0.744  0.562        -0.0280        -0.0282        +0.0433
+  forceM_full_t -0.0061 (0.0094)   1.061  0.801        -0.0310        -0.0500        +0.0070
+  forceM_t      -0.0021 (0.0099)   1.021  0.771        -0.0252        -0.0397        +0.0093
+  rff_64_0      +0.0028 (0.0107)   0.972  0.734        -0.0376        -0.0277        +0.0138
+  rff_64_1      +0.0567 (0.0112)   0.430  0.325        -0.0027        +0.0093        +0.0735
+  rff_64_2      +0.0616 (0.0099)   0.381  0.287        +0.0042        +0.0232        +0.0760
+  rff_256_0     +0.0075 (0.0093)   0.925  0.698        -0.0111        -0.0300        +0.0184
+  rff_256_1     +0.0415 (0.0092)   0.583  0.440        -0.0009        -0.0007        +0.0556
+  rff_256_2     +0.0069 (0.0106)   0.931  0.703        -0.0230        -0.0301        +0.0186
+  R 64 per term over 3 draws: rho mean 0.594, min 0.381, max 0.972; frac mean 0.449
+  R 256 per term over 3 draws: rho mean 0.813, min 0.583, max 0.931; frac mean 0.614
+
+time 2145 s; peak resident memory 14.3 GB
