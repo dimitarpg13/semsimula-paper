@@ -1,0 +1,16 @@
+Kernel mean-field pair force, test KM-T (CPU timing): semsimula_fock_cfc_baoab_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_vplive_xilive_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn
+model fock_cfc_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_vplive_xilive_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn_best.pt (built tag xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_vplive_xilive_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn)
+76,965,326 parameters (+1156 for the mean-field aligners); 8 threads; float32; R = 64 features per head, 4 heads
+
+training step (forward with targets + backward), batch 2 x 512, 6 blocks in rotated order; median seconds; speedup = routed time / variant time, median over blocks [bootstrap 95%]
+  routed     18.102 s   speedup 1.00 [1.00, 1.00]   warm-up loss 7.8914
+  routed_cf  18.884 s   speedup 0.95 [0.94, 0.98]   warm-up loss 7.8922
+  mf         14.452 s   speedup 1.25 [1.23, 1.27]   warm-up loss 11.5057
+  none       11.922 s   speedup 1.53 [1.49, 1.54]   warm-up loss 7.9528
+  mf / none: 1.213 [1.209, 1.221]
+
+inference, one sequence per forward (routed under enable_grad, as evaluate() runs it; the rest under no_grad); median seconds, tokens per second, speedup against routed
+  T = 512: routed 1.608 s (318 tok/s, x1.00); routed_cf 1.787 s (286 tok/s, x0.90); mf 1.189 s (430 tok/s, x1.35); none 1.108 s (462 tok/s, x1.46)
+  T = 2048: routed 8.279 s (247 tok/s, x1.00); routed_cf 10.986 s (186 tok/s, x0.76); mf 5.613 s (365 tok/s, x1.49); none 5.424 s (378 tok/s, x1.53)
+
+time 636 s; peak resident memory 9.0 GB

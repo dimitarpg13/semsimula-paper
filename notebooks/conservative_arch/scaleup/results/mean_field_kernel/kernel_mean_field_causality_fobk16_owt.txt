@@ -1,0 +1,4 @@
+End-to-end causality of the substituted model, KM-A (tokens from 300 on replaced at random):
+routed (trained)  max |d loss| at positions 0-298: 0.00e+00; at 300-511: 2.47e+01 (expected large)
+kernel            max |d loss| at positions 0-298: 0.00e+00; at 300-511: 2.49e+01 (expected large)
+rff64             max |d loss| at positions 0-298: 0.00e+00; at 300-511: 1.52e+01 (expected large)

@@ -1,0 +1,62 @@
+model: fock_cfc_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_vplive_xilive_pm16_pmx16_sr2_fob_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn_best.pt (built tag xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_vplive_xilive_pm16_pmx16_sr2_fob_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn)
+base pass done (212 s, peak 10.4 GB); layers [0, 1]
+fits done (231 s)
+checks:
+  closed-form field force against autograd of its potential (rff256, layer 0): relative difference 1.30e-07
+  cumulative mean against the dense sum over s < t with weight 1/t (rff256): relative difference 6.17e-07
+  dense trained kernel against the model's gathered V_phi on 64 pairs: relative difference 3.60e-07; the fit's head factors against it: 1.49e-07
+  causality: field force at positions 0-299 after perturbing 300-511: max |d f| 0.00e+00
+  routed force with the source mask patched, every source kept, against the force as recorded: max |d f| 0.00e+00
+fidelity done (392 s, peak 10.4 GB)
+  substitution kernel : cost -0.0413 (0.0112) nats, rho 1.415 [680 s, peak 11.4 GB]
+  substitution gauss  : cost +0.0309 (0.0121) nats, rho 0.689 [801 s, peak 11.4 GB]
+  substitution rff16  : cost +0.0274 (0.0123) nats, rho 0.725 [920 s, peak 11.4 GB]
+  substitution rff64  : cost +0.0646 (0.0116) nats, rho 0.351 [1035 s, peak 11.4 GB]
+  substitution rff256 : cost +0.0355 (0.0121) nats, rho 0.643 [1158 s, peak 11.4 GB]
+subsampling done (1523 s)
+Kernel mean-field pair force, test KM-A: semsimula_fock_cfc_baoab_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_vplive_xilive_pm16_pmx16_sr2_fob_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn
+model fock_cfc_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_vplive_xilive_pm16_pmx16_sr2_fob_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn_best.pt (built tag xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_vplive_xilive_pm16_pmx16_sr2_fob_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn)
+64 windows x 512 (Probe A's windows); variants ['kernel', 'gauss', 'rff16', 'rff64', 'rff256']; 4 heads; layers [0, 1]; 150000 sampled pairs per layer (2/3 fit, 1/3 held out)
+
+checks:
+  closed-form field force against autograd of its potential (rff256, layer 0): relative difference 1.30e-07
+  cumulative mean against the dense sum over s < t with weight 1/t (rff256): relative difference 6.17e-07
+  dense trained kernel against the model's gathered V_phi on 64 pairs: relative difference 3.60e-07; the fit's head factors against it: 1.49e-07
+  causality: field force at positions 0-299 after perturbing 300-511: max |d f| 0.00e+00
+  routed force with the source mask patched, every source kept, against the force as recorded: max |d f| 0.00e+00
+
+surrogate fits per layer and head, held-out pairs: R^2 of the bilinear aligner, R^2 of the one-bandwidth type gate (bandwidth c), mean and coefficient of variation of 1/r; then the correlation of the whole surrogate with the trained V_phi summed over heads
+  L0 head 0: Theta R2 0.721; Phi R2 0.954 (c 0.351); 1/r mean 0.0678, cv 0.781; V corr (factorised) 0.827
+  L0 head 1: Theta R2 0.972; Phi R2 0.864 (c 0.004); 1/r mean 0.0678, cv 0.781; V corr (factorised) 0.455
+  L0 head 2: Theta R2 0.573; Phi R2 0.303 (c 0.000708); 1/r mean 0.0678, cv 0.781; V corr (factorised) 0.069
+  L0 head 3: Theta R2 0.610; Phi R2 -0.088 (c 0.00131); 1/r mean 0.0678, cv 0.781; V corr (factorised) 0.757
+  L0 all heads, V corr: gauss 0.604, rff16 0.568, rff64 0.593, rff256 0.600
+  L1 head 0: Theta R2 0.759; Phi R2 -1.137 (c 0.0409); 1/r mean 0.0726, cv 0.450; V corr (factorised) 0.440
+  L1 head 1: Theta R2 0.810; Phi R2 0.829 (c 0.0071); 1/r mean 0.0726, cv 0.450; V corr (factorised) 0.662
+  L1 head 2: Theta R2 0.954; Phi R2 0.512 (c 0.0133); 1/r mean 0.0726, cv 0.450; V corr (factorised) 0.703
+  L1 head 3: Theta R2 0.849; Phi R2 0.629 (c 0.0171); 1/r mean 0.0726, cv 0.450; V corr (factorised) 0.667
+  L1 all heads, V corr: gauss 0.586, rff16 0.439, rff64 0.544, rff256 0.565
+
+pair force off: cost +0.0995 (0.0106) nats per token; by band 0-31 +0.0138, 32-127 +0.0608, 128-511 +0.1163
+
+force fidelity per layer: cosine (p10 / median / p90), relative error after lambda (median), lambda
+  kernel  L0: cos +0.91/+0.958/+0.98 err 0.32 lam 13.9  L1: cos +0.76/+0.926/+0.99 err 0.42 lam 15.8
+  gauss   L0: cos +0.77/+0.917/+0.95 err 0.46 lam 12.2  L1: cos +0.62/+0.846/+0.95 err 0.57 lam 23
+  rff16   L0: cos +0.77/+0.895/+0.94 err 0.51 lam 11.1  L1: cos +0.10/+0.465/+0.79 err 0.91 lam 8.76
+  rff64   L0: cos +0.75/+0.902/+0.94 err 0.49 lam 12.2  L1: cos +0.47/+0.742/+0.91 err 0.70 lam 16.7
+  rff256  L0: cos +0.77/+0.915/+0.95 err 0.47 lam 12.1  L1: cos +0.52/+0.802/+0.94 err 0.64 lam 17.8
+
+substitution: the field force (times lambda) in every layer; cost against the trained model, nats per token (se over windows); rho = 1 - cost / cost of the pair force off, overall and by position band
+  variant          cost (all)     rho      rho 0-31    rho 32-127   rho 128-511
+  kernel   -0.0413 (0.0112)   1.415         2.043         2.331         1.289
+  gauss    +0.0309 (0.0121)   0.689         3.297         1.479         0.560
+  rff16    +0.0274 (0.0123)   0.725         2.386         1.397         0.620
+  rff64    +0.0646 (0.0116)   0.351         1.857         0.993         0.252
+  rff256   +0.0355 (0.0121)   0.643         2.940         1.430         0.517
+
+subsampling: a fixed random half of the source positions removed; relative change of the force per token, median by position bin 16-31, 32-63, 64-127, 128-255, 256-511; slope of log median against log t
+  routed   L0: 0.237 0.106 0.086 0.084 0.078  slope -0.35  L1: 0.386 0.232 0.240 0.252 0.242  slope -0.12
+  kernel   L0: 0.096 0.066 0.064 0.056 0.037  slope -0.30  L1: 0.220 0.135 0.117 0.098 0.067  slope -0.39
+  rff256   L0: 0.068 0.035 0.035 0.030 0.019  slope -0.39  L1: 0.178 0.102 0.085 0.066 0.043  slope -0.47
+
+time 1523 s; peak resident memory 11.6 GB

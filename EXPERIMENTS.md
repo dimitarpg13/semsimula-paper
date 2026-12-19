@@ -30,8 +30,8 @@ hyphens) and the name exactly as the book writes it.
 | [Fock-SVT-A2](#focksvt) | §22.4.4 | Structured V_theta (SQ3) on Fock-PARFLM v2.1 — A2 arm, **10.36 PPL**, Fock paradox | completed |
 | [D1–D9](#d1d9) | Table 98 | FockPARF v2 debug cells on TinyStories | completed |
 | [D6–D10](#d6d10) | Table 98 | Planned QFT v2.1 incremental tests | planned |
-| [DY1–DY11](#dyck-gen1) | not yet in the book | Dyck-2 per depth on the Gen 1 SPLMs, against a matched transformer and LSTM | done (9 of 11 calls hit) |
-| [WF1–WF6, WC1–WC10](#dyck-where-fail) | not yet in the book | Where the Gen 1 SPLMs with the context trained fail on Dyck-2: damping, position, training to depth 32, width | stages A, B, C1 and C2 done (WF1–WF6: 3 of 6 hit; WC1–WC10: 7 of 10 hit) |
+| [DY1–DY11](#dyck-gen1) | §11.8 | Dyck-2 per depth on the Gen 1 SPLMs, against a matched transformer and LSTM | done (9 of 11 calls hit) |
+| [WF1–WF6, WC1–WC10](#dyck-where-fail) | §11.8 | Where the Gen 1 SPLMs with the context trained fail on Dyck-2: damping, position, training to depth 32, width | stages A, B, C1 and C2 done (WF1–WF6: 3 of 6 hit; WC1–WC10: 7 of 10 hit) |
 | [E-init / E15](#einit) | §13.7 | Forward integration of Euler–Lagrange from GPT-2 initial conditions | completed |
 | [E1](#e1ms) | Table 7 | Multi-seed SPLM validation with LN-after-step rescue | completed |
 | [E1–E3](#e1e3) | §16.6 | Scalar-potential fits (seven functional forms) | completed |
@@ -49,6 +49,7 @@ hyphens) and the name exactly as the book writes it.
 | [H2](#h2) | Table 20 | Hybrid paired confirmation at n=5 | completed |
 | [H6](#h6) | Table 21 | Substack-restricted shared-V_ψ separator test | completed |
 | [HR0–HR4](#hr) | Table 33 | Hybrid V_theta regularisation sweep | completed |
+| [KM1–KM6, KT1–KT3](#kernel-mean-field) | — | Kernel mean-field pair force in place of the routed (top-16) one: substitution on F3.1 and FO-b-PMX-K16, convergence with the number of sources, CPU timing | done (1 of 9 calls hit) |
 | [L1–L3](#l1l3) | Table 99 | TinyStories Phase 2 large-scale architecture comparison | completed |
 | [M1–M4](#m1) | Table 56 | First-order vs second-order ODE trajectory fitting on GPT-2 | completed |
 | [multixi_buggy_2k / multixi_pilot_fixed](#multi-ξ-leak-fix-forensics) | §15.14.3, Tab 26 (June 2026) | Multi-ξ K-channel SPLM leak-fix forensic runs | completed |
@@ -597,6 +598,32 @@ Five distinct CUDA OOM failure modes catalogued at scale-up.
 
 - **Paper (June 2026 numbering):** §17.9.2, Table 29
 
+
+### Kernel mean-field pair force (KM-A, KM-T)
+
+<a name="kernel-mean-field"></a>**KM1–KM6, KT1–KT3** — Book: not yet in the book
+
+Can a mean-field pair force, a separable kernel averaged over every earlier token with weight one over its position and computed as a cumulative mean in time linear in the context, stand in for the trained routed (top-16) pair force, and what does it save?
+
+- **Tests:**
+  - KM-A: the trained model's pair force replaced, in every layer, by five fields: the trained kernel averaged over every earlier token (no router), the separable surrogate with its Gaussian exact, and the surrogate with 16, 64 and 256 random features. Scored by the fraction of the cost of switching the pair force off that each recovers, overall and by position band, on Probe A's 64 windows of 512 OpenWebText tokens; and by how much each force changes when half the earlier positions are removed, against position.
+  - KM-T: the CPU training step and inference time of F3.1 with the routed force, its closed form, the field at 64 features, and no pair force.
+- **Calls:** KM1 to KM6 and KT1 to KT3 confirmed 2026-12-18, scored 2026-12-18. KM1 hits; the other eight miss.
+
+| Model | Test | Result |
+|-------|------|--------|
+| F3.1 | KM-A | the router-free trained kernel recovers 1.34 (loss 0.048 nats below the trained model); the surrogate with 64 features 0.46, with 256 features 0.53, with its Gaussian exact 0.57 |
+| FO-b-PMX-K16 | KM-A | the router-free trained kernel recovers 1.42 (0.041 nats below); 64 features 0.35, 256 features 0.64, Gaussian exact 0.69 |
+| F3.1 | KM-T | training step 18.1 s routed, 14.5 s field, 11.9 s without the pair force; inference over 2,048 tokens 8.3 s routed, 5.6 s field, 5.4 s without |
+
+- **Code:** [`kernel_mean_field.py`](notebooks/conservative_arch/scaleup/debug/kernel_mean_field.py), [`kernel_mean_field_probe.py`](notebooks/conservative_arch/scaleup/debug/kernel_mean_field_probe.py) (KM-A), [`kernel_mean_field_timing.py`](notebooks/conservative_arch/scaleup/debug/kernel_mean_field_timing.py) (KM-T), [`kernel_mean_field_causality.py`](notebooks/conservative_arch/scaleup/debug/kernel_mean_field_causality.py) (end-to-end causality), CPU.
+- **Results:** [`scaleup/results/mean_field_kernel/`](notebooks/conservative_arch/scaleup/results/mean_field_kernel/). Figures: [`km_rho.png`](companion_notes/figures/mean_field_kernel/km_rho.png), [`km_subsample.png`](companion_notes/figures/mean_field_kernel/km_subsample.png).
+- **Key findings:**
+  - The trained pair potential does better averaged over every earlier token than routed to 16 of them, on both models; the substituted models are causal end to end.
+  - The separable fit, not the number of features, loses about half of the pair force's value.
+  - After the first positions the routed force no longer changes as sources are added, while the fields keep converging.
+  - On the CPU the pair force is a third of the training step, and the field removes 59% of that.
+- **Written up in:** [Kernel_Mean_Field_Pair_Force.md](companion_notes/mean_field/Kernel_Mean_Field_Pair_Force.md).
 ---
 
 ## V_theta regularisation sweeps (§17b)
@@ -1015,7 +1042,7 @@ Six experiments testing the v0 lower-bound staircase and MCS bounds.
 
 ### Dyck-2 per depth on the Gen 1 SPLMs
 
-<a name="dyck-gen1"></a>**DY1–DY11** — not yet in the book
+<a name="dyck-gen1"></a>**DY1–DY11** — Book: §11.8 (`subsec:falsifiers`)
 
 Do the first-generation SPLMs learn Dyck-2 to nesting depth 12, against a transformer and an LSTM of the same size? Their only path between positions is a context recursion of fixed size, so they are v0 simulators by construction. This is the per-depth Dyck test that [Expressivity_Bounds_For_v0_Simulator.md](companion_notes/Expressivity_Bounds_For_v0_Simulator.md) (§6, §7) proposed for that class.
 
@@ -1044,7 +1071,7 @@ Do the first-generation SPLMs learn Dyck-2 to nesting depth 12, against a transf
 
 ### Where the v0 models fail on Dyck-2
 
-<a name="dyck-where-fail"></a>**WF1–WF6, WC1–WC10** — not yet in the book
+<a name="dyck-where-fail"></a>**WF1–WF6, WC1–WC10** — Book: §11.3 (`subsec:v0bound`), §11.5.2 (`subsubsec:apparatus-v2`) and §11.8 (`subsec:falsifiers`)
 
 Where do the two Gen 1 SPLMs with the context trained, the single-channel SARF-faithful SPLM and R6.h.1, fail on Dyck-2? Does the analytical estimate of the failure depth in [Expressivity_Bounds_For_v0_Simulator.md](companion_notes/Expressivity_Bounds_For_v0_Simulator.md) §7, about 4.6 divided by the damping, predict it? This follows the [Gen 1 Dyck test](#dyck-gen1). The codes WF1 to WF6 are not the well-frame calls WF1 to WF5 of the semantic-templates notes.
 
