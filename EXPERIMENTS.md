@@ -51,6 +51,7 @@ hyphens) and the name exactly as the book writes it.
 | [HR0–HR4](#hr) | Table 33 | Hybrid V_theta regularisation sweep | completed |
 | [KM1–KM6, KT1–KT3](#kernel-mean-field) | — | Kernel mean-field pair force in place of the routed (top-16) one: substitution on F3.1 and FO-b-PMX-K16, convergence with the number of sources, CPU timing | done (1 of 9 calls hit) |
 | [KR1–KR6, KT-D](#kernel-mean-field-repair) | — | Repairs of the kernel mean-field surrogate (per-position scale, force fit, Gaussian mixture, distance projection, random features) on F3.1 and FO-b-PMX-K16; CPU step time of the router-free kernel | done (3 of 6 calls hit) |
+| [KF1–KF8](#kernel-mean-field-features) | — | Random features for the kernel mean-field mixture: narrowness of the terms against the features' error, a cap on the narrowness, a fit through one fixed draw, orthogonal features, 1,024 features, on F3.1 and FO-b-PMX-K16 | done (4 of 8 calls hit) |
 | [L1–L3](#l1l3) | Table 99 | TinyStories Phase 2 large-scale architecture comparison | completed |
 | [M1–M4](#m1) | Table 56 | First-order vs second-order ODE trajectory fitting on GPT-2 | completed |
 | [multixi_buggy_2k / multixi_pilot_fixed](#multi-ξ-leak-fix-forensics) | §15.14.3, Tab 26 (June 2026) | Multi-ξ K-channel SPLM leak-fix forensic runs | completed |
@@ -652,6 +653,33 @@ KM-A's separable surrogate of the router-free kernel recovered about half of the
   - The per-position scale removes the field's cost at the first positions on F3.1.
   - On the CPU the router-free kernel makes the training step 2.25 times the routed one, and its inference cost grows with the square of the length.
 - **Written up in:** [Repairing_the_Kernel_Mean_Field_Surrogate.md](companion_notes/mean_field/Repairing_the_Kernel_Mean_Field_Surrogate.md).
+
+<a name="kernel-mean-field-features"></a>**KF1–KF8** — Book: not yet in the book
+
+KM-R's three-term mixture recovered the router-free kernel's value when evaluated exactly, but its random features lost all of it on F3.1. Is the cause the narrow terms of the force fit, and does a cap, a fit through one fixed draw, orthogonal draws or more features let the features carry the value?
+
+- **Tests:** KM-R2. Each variant stands in for the routed force in every layer, with its own scale fitted to the routed force and the per-position scale, on Probe A's 64 windows of 512 OpenWebText tokens. Fits use KM-R's 35 windows and teacher.
+  - The narrowness of a term is its Gaussian's exponent at the median distances of one fit window. Per term, the features' force error is read against that narrowness.
+  - The exact mixture is fitted again with every term capped at a narrowness of 2.
+  - The features are drawn in five ways, three draws each: 256 per term, 256 orthogonal, 1,024, 256 of the capped mixture, and 256 and 64 with the mixture fitted through one fixed draw (the CPU stand-in for training with it).
+  - Per-window costs give paired standard errors.
+- **Calls:** KF1 to KF8 confirmed 2026-12-19, before any scored run, and scored 2026-12-19. KF1, KF2, KF3 and KF4 hit; KF5, KF6, KF7 and KF8 miss.
+
+| Model | Result |
+|-------|--------|
+| F3.1 | kernel 1.39; three terms exactly 1.19, capped 1.35; 256 features -0.41, orthogonal -0.59, 1,024 features 0.03; capped mixture's features 1.06; fitted through 256 features 1.30, through 64 features 0.24 (draws 0.74, 0.02, -0.04); narrowness against the features' error, Spearman 0.96 |
+| FO-b-PMX-K16 | kernel 1.32; three terms 1.02, capped 1.31; 256 features 0.81, orthogonal 0.95, 1,024 features 1.03; capped mixture's features 1.33; fitted through 256 features 1.03, through 64 features 0.94; Spearman 0.94 |
+
+- **Code:** [`kernel_mean_field_features.py`](notebooks/conservative_arch/scaleup/debug/kernel_mean_field_features.py), CPU.
+- **Results:** [`scaleup/results/mean_field_kernel/`](notebooks/conservative_arch/scaleup/results/mean_field_kernel/). Figures: [`kf_ladder.png`](companion_notes/figures/mean_field_kernel/kf_ladder.png), [`kf_narrowness.png`](companion_notes/figures/mean_field_kernel/kf_narrowness.png).
+- **Key findings:**
+  - The narrow terms of the force fit carry the features' noise: the error per term rises with the narrowness on both models.
+  - They carry none of the value: capped, the exact mixture recovers more on both models.
+  - Two linear-time variants recover at least 0.75 on both models: the capped mixture's features, and one fixed draw of 256 features per term with the mixture fitted through it. The fitted terms stay narrow, so the draw computes a function of its own rather than estimating the Gaussian.
+  - Without a fit or a cap, neither 1,024 features nor orthogonal draws rescue F3.1.
+  - At 64 features fitted through, the outcome on F3.1 depends on the draw.
+  - By the confirmed rule, a GPU arm would train the mixture with one fixed draw of 256 features per term.
+- **Written up in:** [Random_Features_for_the_Kernel_Mean_Field_Mixture.md](companion_notes/mean_field/Random_Features_for_the_Kernel_Mean_Field_Mixture.md). The arm's code, its checks and the GPU probe that sets its projection and starting values: [The_Mixture_Pair_Force_Arm.md](companion_notes/mean_field/The_Mixture_Pair_Force_Arm.md).
 ---
 
 ## V_theta regularisation sweeps (§17b)
