@@ -123,7 +123,7 @@ $$
 ds_{\mathrm{FR}}^2 = \frac{\lVert d\mu\rVert^2}{\sigma^2} = 8\kappa^2\lVert d\mu\rVert^2.
 $$
 
-One unit of Fisher–Rao length is one width $\sigma$, half an inflection radius. A quarter of it, $2\kappa^2\lVert d\mu\rVert^2$, is exactly the small-distance expansion of $2(1-e^{-\kappa^2d^2})$ from (1.4). The local and the exact pictures agree.
+One unit of Fisher–Rao length is one width $\sigma$, half an inflection radius. A quarter of it, $2\kappa^2\lVert d\mu\rVert^2$, is exactly the small-distance expansion of $2(1-e^{-\kappa^2d^2})$ from (1.4). The local and the exact pictures agree, and beyond the leading order: because the Fisher information of the modes is constant, the error of (1.2b) is of fourth order in the step (Fisher note, Appendix A).
 
 **The overlap is a cosine.** Because root densities are unit vectors, (1.2) is the cosine of the angle between them on the unit sphere of $L^2(\Sigma)$:
 

@@ -8,13 +8,14 @@
 - the definition of Fisher information, its structural properties and its foundational theorems, including the one that makes the metric canonical (§2–§6);
 - the link between a nonsingular Fisher matrix and parameters that the distribution determines, called identifiability (§7);
 - the Fisher geometry of the modes themselves: the toy vocabulary, free and mismatched widths, anisotropic wells, banks of modes, and Poisson occupations (§8);
-- what these results do not cover (§9).
+- what these results do not cover (§9);
+- a step-by-step derivation of the root-density form, with the remainder of the line element computed exactly (Appendix A).
 
 Several results also appear in [the overlap-distance note](Overlap_Distance_in_Semantic_Simulation.md), in its §6.2–§6.4 and §7.2–§7.4. Where they do, this note cites them and adds the Fisher-information reading.
 
 **Setting.** Semantic space is $\Sigma = (\mathbb{R}^L, d_\Sigma)$, with $d_\Sigma$ the Euclidean distance and $L$ the dimension. The framework's Gaussian well $V(x) = m\upsilon^2(1 - e^{-\kappa^2 x^2})$ has depth $m\upsilon^2$, shape parameter $\kappa$ and inflection radius $x^{\ast} = 1/(\kappa\sqrt2)$. The mode of type $v$ is $\phi_v = \sqrt{p_v}$, where $p_v$ is the Gaussian density with mean $\mu_v$, the type's centroid, and covariance $\sigma^2\mathbf{1}\_L$. Here $\mathbf{1}\_L$ is the $L \times L$ identity, and the width $\sigma = x^{\ast}/2 = 1/(2\sqrt2\kappa)$ is half an inflection radius. The inner product of two modes is the **Bhattacharyya coefficient** $\mathrm{BC}(p_a, p_b)$, the integral of $\sqrt{p_a p_b}$ over $\Sigma$. For modes whose centroids are a distance $d$ apart it equals $e^{-\kappa^2 d^2}$, and its arccosine $\theta_{ab}$ is the angle between the two modes on the unit sphere of $L^2(\Sigma)$. The **toy vocabulary** of the single-particle note has three types, cat, kitten and tax, with two-dimensional centroids $(0.90, 0.40)$, $(0.85, 0.50)$ and $(-0.30, 0.95)$.
 
-**References to the companion notes.** Equation and section numbers prefixed SP, such as (SP 1.2b) or SP §2.3, refer to the single-particle note. Numbers prefixed OD, such as (OD 6.3) or OD §7.3, refer to the overlap-distance note. Equations of this note are numbered (F.1), (F.2), and so on.
+**References to the companion notes.** Equation and section numbers prefixed SP, such as (SP 1.2b) or SP §2.3, refer to the single-particle note. Numbers prefixed OD, such as (OD 6.3) or OD §7.3, refer to the overlap-distance note. Equations of this note are numbered (F.1), (F.2), and so on, and those of Appendix A (A.1), (A.2), and so on.
 
 **Symbols.** A generic parameter vector is $\vartheta$, kept distinct from the angle $\theta_{ab}$. The Fisher information matrix is $\mathcal{I}$. A generic covariance matrix is $C$, so that $\Sigma$ keeps its meaning as semantic space; the overlap-distance note writes $\Sigma_v$ for the covariance of type $v$, which is $C_v$ here.
 
@@ -33,6 +34,8 @@ Several results also appear in [the overlap-distance note](Overlap_Distance_in_S
 9. [Scope: the mode family is not the language model](#9-scope-the-mode-family-is-not-the-language-model)
 10. [Numerical checks](#10-numerical-checks)
 11. [References](#11-references)
+
+- [Appendix A. Derivation of the root-density form and its remainder](#appendix-a-derivation-of-the-root-density-form-and-its-remainder)
 
 ---
 
@@ -105,6 +108,8 @@ Let $\lbrace p_\vartheta : \vartheta \in \Theta \subseteq \mathbb{R}^k \rbrace$ 
 
 The first condition does real work. For $\mathrm{Uniform}(0, \vartheta)$ the support moves with the parameter, the Fisher information is not well defined, the Cramér–Rao bound of §4.1 fails, and the maximum-likelihood estimator converges at rate $1/n$ instead of $1/\sqrt{n}$.
 
+Appendix A.5 gives a weaker condition, differentiability in quadratic mean, under which (SP 1.2b) and the root-density form (F.10) of §2.3 still hold.
+
 ### 2.2 Score and Fisher information
 
 The **score** is the gradient of the log-density in the parameter:
@@ -153,7 +158,7 @@ $$
 \mathcal{I}_{ij}(\vartheta) = 4\int \partial_i\sqrt{p_\vartheta} \partial_j\sqrt{p_\vartheta} dx = 4\langle \partial_i\phi_\vartheta, \partial_j\phi_\vartheta\rangle. \qquad (F.10)
 $$
 
-This is (SP 1.2b) in matrix form: the Fisher information is four times the Gram matrix, the matrix of inner products, of the tangent vectors $\partial_i\phi_\vartheta$ of the map $\vartheta \mapsto \phi_\vartheta$.
+This is (SP 1.2b) in matrix form: the Fisher information is four times the Gram matrix, the matrix of inner products, of the tangent vectors $\partial_i\phi_\vartheta$ of the map $\vartheta \mapsto \phi_\vartheta$. Appendix A derives it step by step and computes the remainder of (SP 1.2b) exactly.
 
 **Divergence form.** Expanding the Kullback–Leibler divergence to second order,
 
@@ -657,7 +662,7 @@ The following were verified numerically by one-dimensional quadrature on a fine 
 - the Laplace, Cauchy and Poisson entries of §5;
 - the closed form (F.33) against its small-displacement limits, pure translation and pure widening.
 
-The tables of §1.2, §8.4, §8.5 and §8.6 were computed from (SP 1.4), (F.33) and (OD 7.3) and the toy vocabulary. This file passes `_ghlint.py` with no hits, and every math span parses under KaTeX in strict mode.
+The tables of §1.2, §8.4, §8.5 and §8.6 were computed from (SP 1.4), (F.33) and (OD 7.3) and the toy vocabulary. The remainder formula (A.10) was checked on $\mathcal{N}(0, \vartheta^2)$ against the closed-form overlap (§A.3). This file passes `_ghlint.py` with no hits, and every math span parses under KaTeX in strict mode.
 
 ---
 
@@ -685,3 +690,119 @@ Standard references for the results above.
 - Watanabe, S. (2009). Algebraic Geometry and Statistical Learning Theory. Cambridge University Press.
 - White, H. (1982). Maximum likelihood estimation of misspecified models. Econometrica 50.
 - Yakowitz, S. J. and Spragins, J. D. (1968). On the identifiability of finite mixtures. Annals of Mathematical Statistics 39.
+
+---
+
+## Appendix A. Derivation of the root-density form and its remainder
+
+This appendix derives (SP 1.2b) and its matrix form (F.10) step by step, computes the remainder of (SP 1.2b) exactly, and gives a second route through the overlap. The family $p_\vartheta$, with $\vartheta \in \mathbb{R}^k$, satisfies the conditions of §2.1; §A.5 says how much of them the argument needs. The root densities $\phi_\vartheta = \sqrt{p_\vartheta}$ lie in $L^2(\Sigma)$, whose inner product and norm are used throughout, and $v = d\vartheta$ is a step in the parameter. Every root density is a unit vector, $\lVert\phi_\vartheta\rVert^2 = \int p_\vartheta dx = 1$, and the score $s_\vartheta$ of (F.5) has mean zero by (F.6).
+
+### A.1 The tangent vectors
+
+Where $p_\vartheta \gt 0$, the chain rule gives $\partial_i\sqrt{p} = \partial_i p/(2\sqrt{p})$, and writing $\partial_i p = p\partial_i\log p$,
+
+$$
+\partial_i\phi_\vartheta = \tfrac12\sqrt{p_\vartheta}\partial_i\log p_\vartheta = \tfrac12\phi_\vartheta s_{\vartheta,i}. \qquad (A.1)
+$$
+
+Each tangent vector of the map $\vartheta \mapsto \phi_\vartheta$ is the root density multiplied by half a component of the score.
+
+### A.2 The squared distance to second order
+
+In $L^2(\Sigma)$ the step has the Taylor expansion
+
+$$
+\phi_{\vartheta+v} - \phi_\vartheta = A + B + O(\lVert v\rVert^3), \qquad A = \sum_i v_i\partial_i\phi_\vartheta, \qquad B = \tfrac12\sum_{i,j} v_i v_j\partial_{ij}\phi_\vartheta, \qquad (A.2)
+$$
+
+with $A$ of first order in $v$ and $B$ of second order. In the square of its norm, $\lVert B\rVert^2$ and the inner product of $A$ with the third-order term are of fourth order, so
+
+$$
+\lVert\phi_{\vartheta+v} - \phi_\vartheta\rVert^2 = \lVert A\rVert^2 + 2\langle A, B\rangle + O(\lVert v\rVert^4). \qquad (A.3)
+$$
+
+The leading term is a quadratic form in $v$:
+
+$$
+\lVert A\rVert^2 = \sum_{i,j} v_i v_j g_{ij}(\vartheta), \qquad g_{ij}(\vartheta) = \langle\partial_i\phi_\vartheta, \partial_j\phi_\vartheta\rangle. \qquad (A.4)
+$$
+
+The matrix $g$ is the Gram matrix of the tangent vectors: the round metric of the unit sphere of $L^2(\Sigma)$, pulled back to parameter space. It is not the Gram matrix $G$ of §8.3 and §8.11, whose entries are inner products of the modes themselves.
+
+Substituting (A.1) into each entry, the two factors of one half give one quarter and the two factors of $\phi_\vartheta$ give $\phi_\vartheta^2 = p_\vartheta$:
+
+$$
+g_{ij}(\vartheta) = \tfrac14\int_\Sigma p_\vartheta s_{\vartheta,i}s_{\vartheta,j} dx = \tfrac14\mathbb{E}_\vartheta\big[s_{\vartheta,i}s_{\vartheta,j}\big] = \tfrac14\mathcal{I}_{ij}(\vartheta), \qquad (A.5)
+$$
+
+by (F.7), since the score has mean zero. This is (F.10). The cross term $2\langle A, B\rangle$ in (A.3) is cubic in $v$, so
+
+$$
+\lVert\phi_{\vartheta+v} - \phi_\vartheta\rVert^2 = \tfrac14 v^\top\mathcal{I}(\vartheta)v + O(\lVert v\rVert^3), \qquad (A.6)
+$$
+
+which is (SP 1.2b). With $v = d\vartheta$ it says $ds_{\mathrm{FR}} = 2\lVert d\phi\rVert$, as in §1.1.
+
+### A.3 The remainder, exactly
+
+The cubic term of (A.3) has a closed form. Differentiate the entries of $g$ along $\partial_k$:
+
+$$
+\partial_k g_{ij} = \langle\partial_{ik}\phi, \partial_j\phi\rangle + \langle\partial_i\phi, \partial_{jk}\phi\rangle. \qquad (A.7)
+$$
+
+Contract with $v_i v_j v_k$ and sum over all three indices. Exchanging the names of $i$ and $j$ turns the first term into the second, so the two contribute equally:
+
+$$
+\sum_{i,j,k} v_i v_j v_k\partial_k g_{ij} = 2\sum_{i,j,k} v_i v_j v_k\langle\partial_i\phi, \partial_{jk}\phi\rangle. \qquad (A.8)
+$$
+
+By (A.2) the right side without its factor 2 is $2\langle A, B\rangle$. With (A.5),
+
+$$
+2\langle A, B\rangle = \tfrac12\sum_{i,j,k}\partial_k g_{ij} v_i v_j v_k = \tfrac18\sum_{i,j,k}\partial_k\mathcal{I}_{ij}(\vartheta) v_i v_j v_k. \qquad (A.9)
+$$
+
+This is exactly the first-order change of $\tfrac14 v^\top\mathcal{I}v$ when the Fisher information is evaluated at the midpoint of the step instead of its start. To third order, therefore,
+
+$$
+\lVert\phi_{\vartheta+v} - \phi_\vartheta\rVert^2 = \tfrac14 v^\top\mathcal{I}(\vartheta + v/2)v + O(\lVert v\rVert^4). \qquad (A.10)
+$$
+
+The whole third-order error of (SP 1.2b) comes from where $\mathcal{I}$ is evaluated. It vanishes when the Fisher information does not change along the step, and (SP 1.2b) then holds to fourth order.
+
+**A family where it does change.** For the one-dimensional Gaussian $\mathcal{N}(0, \vartheta^2)$, with the standard deviation as parameter, $\mathcal{I}(\vartheta) = 2/\vartheta^2$ (§5). The overlap of two members has the closed form $\mathrm{BC} = \sqrt{2\vartheta_1\vartheta_2/(\vartheta_1^2 + \vartheta_2^2)}$, so (SP 1.2a) gives the exact squared distance. At $\vartheta = 0.7$, halving the step from 0.1 to 0.05 and then to 0.025 shrinks the error of (A.6) by factors of 7.7 and 7.8, approaching the 8 of a cubic error, and the error of (A.10) by factors of 13.9 and 14.9, approaching the 16 of a quartic one.
+
+**The modes.** For the modes the Fisher information $\sigma^{-2}\mathbf{1}\_L$ does not depend on the centroid (§8.2), so the cubic term vanishes. The exact distance confirms it: by (SP 1.2a) and (SP 1.4), for a step $v$ of the centroid,
+
+$$
+\lVert\phi_{\mu+v} - \phi_\mu\rVert^2 = 2\big(1 - e^{-\kappa^2\lVert v\rVert^2}\big) = 2\kappa^2\lVert v\rVert^2 - \kappa^4\lVert v\rVert^4 + O(\lVert v\rVert^6). \qquad (A.11)
+$$
+
+The first term is $\tfrac14 \cdot 8\kappa^2\lVert v\rVert^2$, as (A.6) predicts, and the first correction is of fourth order, as (A.10) predicts. This is why the local and the exact pictures of SP §1.2 agree beyond the leading order.
+
+### A.4 A second route through the overlap
+
+By (SP 1.2a), the statement (A.6) is the same as an expansion of the overlap between nearby members of the family,
+
+$$
+\mathrm{BC}(p_\vartheta, p_{\vartheta+v}) = 1 - \tfrac18 v^\top\mathcal{I}(\vartheta)v + O(\lVert v\rVert^3), \qquad (A.12)
+$$
+
+which is the Hellinger case of (F.11). It also follows without expanding the squared distance. Differentiating $\langle\phi_\vartheta, \phi_\vartheta\rangle = 1$ once gives $\langle\phi_\vartheta, \partial_i\phi_\vartheta\rangle = 0$: every tangent vector is orthogonal to the state. Differentiating again,
+
+$$
+\langle\phi_\vartheta, \partial_{ij}\phi_\vartheta\rangle = -\langle\partial_i\phi_\vartheta, \partial_j\phi_\vartheta\rangle = -g_{ij}(\vartheta). \qquad (A.13)
+$$
+
+In the expansion of the overlap to second order, the first-order term vanishes by orthogonality, and by (A.13) and (A.5) the second-order term is
+
+$$
+\tfrac12\sum_{i,j} v_i v_j\langle\phi_\vartheta, \partial_{ij}\phi_\vartheta\rangle = -\tfrac12 v^\top g(\vartheta)v = -\tfrac18 v^\top\mathcal{I}(\vartheta)v,
+$$
+
+which is (A.12).
+
+### A.5 Regularity
+
+Formula (A.1) holds pointwise only where $p_\vartheta \gt 0$. The argument for (A.6) needs less: only that $\vartheta \mapsto \phi_\vartheta$ be differentiable as a map into $L^2(\Sigma)$, with derivative $\tfrac12\phi_\vartheta s_\vartheta$. This is Le Cam's condition of **differentiability in quadratic mean**. It is the standard sufficient condition for (SP 1.2b) with a remainder of order $o(\lVert d\vartheta\rVert^2)$, and the condition under which local asymptotic normality (F.20) holds (van der Vaart, 1998, chapter 7). The stronger remainder $O(\lVert d\vartheta\rVert^3)$ of (A.6), and the exact cubic term of (A.10), also need the second derivatives $\partial_{ij}\phi_\vartheta$ to exist in $L^2(\Sigma)$, as (A.2) assumes.
