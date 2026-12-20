@@ -2,7 +2,7 @@
 
 **What this note is.** The code of the GPU arm that [KM-R2](Random_Features_for_the_Kernel_Mean_Field_Mixture.md) chose, its checks, and the short GPU probe that sets the two choices no CPU test can make: the distance projection and the starting values. The arm trains F3.1's recipe with the router of the pair force dropped. In its place is a mixture of three Gaussian terms over every earlier token, each term carried by one fixed draw of 256 random features. (Written 2026-12-19.)
 
-**Status 2026-12-19: code written and checked; the probe has not run.** The field is `cfg.vphi_field = 'mixrff'` in `parf/model_parf_multixi.py`. All 22 CPU checks pass on F3.1's step-500 checkpoint (§5). Every routed arm is unchanged, bit for bit (§5.3). The probe is Cell 6b-18 of the ladder notebook, and its pick rules are stated in §6.4 before any run. The arm itself follows once the probe has been read and Cell 0 has been set (§7).
+**Status 2026-12-19: the probe has run and the arm is training.** The field is `cfg.vphi_field = 'mixrff'` in `parf/model_parf_multixi.py`. All 22 CPU checks pass on F3.1's step-500 checkpoint (§5). Every routed arm is unchanged, bit for bit (§5.3). The probe, Cell 6b-18 of the ladder notebook, ran on a Colab A100 under the pick rules of §6.4: it keeps Cell 0's projection and starting values, and at 2,000 steps the mixture ties the routed force at 0.74 times its step time (§6.6). The arm, F3.1's recipe with the mixture, started the same day, with its calls set before any result (§7.1). Three more arms follow, chosen by where the routed force earned its value against a twin trained without it (§7.2). The CPU checks pass on both of their recipes as well.
 
 ---
 
@@ -141,6 +141,8 @@ A CPU run of the notebook's own Cells 0 to 5b, through the harness of `verify_pm
 
 Cell 6b-18 ran end to end on the CPU with 4 steps per arm, 2 evaluation batches, three projections and two changes of starting value: Stage A, its pick, Stage B and the picked lines.
 
+Cell 6b-19 reads a trained mixture: each term's narrowness on each layer's inputs, split into what the bandwidths and what the spread of the states contribute; the term weights; the layer scales; and the validation loss with each term switched off. The split uses the bandwidths the field set at its first forward, which follow from the medians at a fresh model's layer-0 inputs. Fresh models give the same medians to within 2.3% (type distance) and 2.5% (distance) across two seeds and two sequences, so a fresh build stands in for the run's own start. The cell ran on the CPU on F3.1's best checkpoint with a fresh field attached, through the same harness. Its intact loss and its loss with every term off match independent forwards, the latter with $A$ zeroed in place of the weights, to $10^{-6}$ nats. The two parts add up to the narrowness, and the weights, the mode and the random state are restored.
+
 ### 5.3 The routed arms are unchanged
 
 F3.1 was built through the notebook and both model files twice: once from the committed tree (`a675f934`) and once from the working copy. The two give the same tag, and the same evaluation logits, training logits, loss and 73 parameter gradients, bit for bit. The working copy also carries the router-free kernel's code ([KM-R §8](Repairing_the_Kernel_Mean_Field_Surrogate.md#8-what-follows)).
@@ -187,11 +189,121 @@ The cell prints its picks as Cell 0 lines. Nothing changes until Cell 0 is edite
 
 Cell 0 at F3.1's settings with `VPHI_FIELD = 'routed'`, then Cells 1, 1b, 2, 3, 4, 5, 5b and 6b-18. A setting `MX_STEPS = 50` with `MX_OUT_NAME = 'mix_probe_smoke'` before the cell gives a short trial run. The first arm's time is printed with an estimate for all of them.
 
+### 6.6 What the probe found
+
+The probe ran on 2026-12-19 on a Colab A100-SXM4-80GB, with Cell 0 at F3.1's settings and layer checkpointing off: 15 arms of 2,000 steps, evaluated every 250 steps on the same 20 validation batches. The log is `Cell-6b-18_mix_probe_2000steps_output.txt` in F3.1's results folder. The losses below are the last evaluation's, in nats; the tie $\delta$ is 0.0158, the difference between Cell 0's settings from seeds 0 and 1.
+
+**Stage A, the projection.** Every arm at Cell 0's starting values.
+
+| arm | last loss | against routed | seconds per step | peak memory (GB) | largest gradient norm |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| routed (reference) | 4.9708 | 0 | 0.901 | 25.8 | 2.63 |
+| learned, 32 rows | 4.9823 | +0.0115 | 0.668 | 19.9 | 2.31 |
+| learned, 64 rows | 4.9832 | +0.0124 | 0.673 | 19.9 | 1.85 |
+| random, 32 rows | 4.9843 | +0.0135 | 0.669 | 19.9 | 1.80 |
+| full width | 4.9843 | +0.0135 | 0.677 | 19.9 | 1.46 |
+| learned, 32 rows, seed 1 | 4.9981 | +0.0273 | 0.668 | 19.9 | 1.94 |
+
+**Stage B, the starting values.** The learned 32-row projection, one value changed at a time. The last column is the narrowness of the narrowest term at layer 0 on the first evaluation batch at step 2,000, the mean over the heads; it starts at the narrowest target (2.0 at Cell 0's values).
+
+| change | last loss | against Cell 0's values | narrowest term at step 2,000 |
+| --- | ---: | ---: | ---: |
+| none (Cell 0's values) | 4.9823 | 0 | 7.8 |
+| narrowness (0.02, 0.2, 0.8) | 4.9818 | -0.0005 | 2.7 |
+| narrowness (0.1, 1.0, 4.0) | 4.9892 | +0.0069 | 20.3 |
+| type share 0.25 | 4.9877 | +0.0054 | 5.7 |
+| type share 0.75 | 4.9825 | +0.0002 | 10.4 |
+| starting weights 0.01 | 4.9748 | -0.0075 | 16.4 |
+| starting weights 0.2 | 5.0405 | +0.0582 | 9.6 |
+| form A the identity | 4.9932 | +0.0109 | 9.7 |
+| form A small | 4.9829 | +0.0006 | 23.5 |
+
+What it says:
+
+1. **The picks are Cell 0's values.** The four projections end within 0.002 nats of each other and within 1.4% in step time, so at this length the projection is a tie. The learned 32-row projection wins on the rule's tiebreak, by 0.0009 nats. No starting value beats Cell 0's by more than $\delta$, so Stage C did not run. Cell 0 and `VPHI_MIX_DEFAULTS` stay as they are.
+2. **Against the routed force, a tie at 2,000 steps.** The mixture is 0.0115 nats behind, inside $\delta$. Every mixture arm at or near Cell 0's values is behind by 0.004 to 0.018 nats, but these arms share the seed and the batches, so they are not independent reads. The probe has no arm without the pair force, so it does not say how much of the pair force's value (VF0's 61.06 against F3.1's 57.76, at the end) is present at 2,000 steps.
+3. **Cost.** On the same GPU, the mixture's step takes 0.74 times the routed step's time, and its peak memory is 0.77 times the routed arm's.
+4. **The starting weights matter, at both ends.** Weights of 0.2 are clearly worse, by 0.058 nats. Weights of 0.01 are the best change, 0.0075 nats better than Cell 0's 0.05, inside $\delta$. That arm led the routed arm from step 500 to step 1,500, by up to 0.013 nats, and fell 0.004 behind by step 2,000.
+5. **Stable.** No arm skipped a step or had a non-finite evaluation. The mixture arms' largest gradient norms, 1.3 to 2.6, are at most the routed arm's 2.6.
+6. **Every term narrows.** At layer 0, every term of every mixture arm is narrower at step 2,000 than at the start. At Cell 0's values the three terms go from (0.05, 0.5, 2.0) to (0.24, 1.68, 7.77), and the narrowest term's growth speeds up: its narrowness is multiplied by 1.22, 1.30 and 1.30 over the last three intervals of 250 steps. The narrowness is read at the batch's current median distances (Definition 5), so this growth mixes larger bandwidths with states and type positions that spread apart; the log does not separate the two. Either way the narrowest term, started at $\nu = 2$, KM-R2's limit for 256 features, is above that limit from the first evaluation on. In KM-R2, fitted to a frozen model, the narrow terms carried the features' noise and none of the value. A model trained through one fixed draw uses the features' kernel as its own, so whether the narrow terms carry value here is a question for the trained arm.
+
 ## 7. What follows
 
-1. **The probe on the GPU** (Colab A100), and its reading against the rules of §6.4.
-2. **Cell 0 set** to the picked projection and starting values. The defaults in `VPHI_MIX_DEFAULTS` move to them, so the arm's tag stays `vfmix`.
-3. **The arm**: F3.1's recipe with `VPHI_FIELD = 'mixrff'`, paired against VF0, the twin without the pair force, and against F3.1, as in [parent §11](Kernel_Mean_Field_Pair_Force.md#11-what-would-follow). It is scored on the value earned back and on the step time, with its calls set before it runs.
+1. **The probe on the GPU** (Colab A100), and its reading against the rules of §6.4: done, §6.6.
+2. **Cell 0 set** to the picked projection and starting values: the picks are Cell 0's values, so nothing changes, and the arm's tag is F3.1's with `vfmix` added.
+3. **The arm**, started 2026-12-19 on the same A100: F3.1's recipe with `VPHI_FIELD = 'mixrff'`, paired against VF0, the twin without the pair force, and against F3.1, as in [parent §11](Kernel_Mean_Field_Pair_Force.md#11-what-would-follow). It is scored on the value earned back and on the step time, with its calls set before it runs (§7.1).
+4. **Three arms on other recipes** (§7.2), then two more seeds of the arm.
+
+### 7.1 The arm's calls
+
+Confirmed 2026-12-19, while the arm was at step 500, before any evaluation counted toward them.
+
+| call | prediction | basis |
+| --- | --- | --- |
+| MA1 | settles at a perplexity of at most 58.59, earning back at least three quarters of the pair force's value (VF0 61.06, F3.1 57.76) | KM-R2 found at least 0.75 with one fixed draw of features, on frozen models |
+| MA2 | lands within 1% of F3.1: a settled perplexity from 57.18 to 58.34 | the probe's gap is inside the noise margin |
+| MA3 | median step time at most 0.80 times the routed force's on the same A100 | the probe measured 0.74 |
+| MA4 | peak memory at most 0.85 times the routed force's | the probe measured 0.77 |
+| MA5 | no skipped step, and no more gradient clipping than F3.1 had | all 15 probe arms were stable |
+| MA6 | the narrowest term ends with a narrowness above 10 at layer 0 | it was at 7.8 by step 2,000 and rising |
+
+How each is read:
+
+- **MA1, MA2.** The settled perplexity is the mean of the last three evaluations, as for F3.1 and VF0.
+- **MA3.** The median over the logged intervals of 50 steps that hold no evaluation, against the probe's routed arm on the same A100, 0.901 seconds per step (§6.6). The probe's arms ran without the run's monitors and early cache releases, so this reference favours the routed force.
+- **MA4.** The run's largest logged peak against the probe's routed arm, 25.8 GB: at most 21.9 GB.
+- **MA5.** No watchdog trigger, and no more logged steps with a gradient norm above the clip threshold of 1.0 than F3.1's 4 of 650.
+- **MA6.** The narrowness of §6.6, mean over heads, on layer 0's inputs at the run's best checkpoint (the one every diagnostic cell reads), averaged over 64 validation sequences. Cell 6b-19 reads it (§5.2).
+
+### 7.2 Where the routed force earned its value, and the next arms
+
+The arm asks whether the mixture earns back what the routed force earned. That question has an answer only where the routed force earned something against a twin trained without it. The twins trained so far, all on OpenWebText at two layers and 0.5B tokens:
+
+| setting | with the routed force | twin without it | the force's gain | cost of switching it off in the trained model |
+| --- | ---: | ---: | --- | ---: |
+| F3.1, split step | 57.76 | 61.06 ([VF0](../../EXPERIMENTS.md#vf0)) | 5.4% | +30.9% |
+| SR2, damped flow | 58.32 | 58.51 ([SR2-NP](../../EXPERIMENTS.md#sr2-np)) | 0.3% | +1.0% |
+| PMX-K16, 16 exact wells | 54.24 | 54.21 ([PMX-K16-NP](../../EXPERIMENTS.md#pmx-k16-np)) | none | +1.7% |
+| FO-b-PMX-K16, first order | 53.73 | 53.39 ([FO-b-PMX-K16-NP](../../EXPERIMENTS.md#fo-b-pmx-k16-np)) | the twin is 0.6% better | +3.6% |
+| SR2-T, tied embeddings | 61.27 | 59.35 ([SR2-NP-T](../../EXPERIMENTS.md#sr2-np-t)) | the twin is 3.2% better | not measured |
+
+The gain is the twin's perplexity less the routed arm's, as a share of the twin's. The last column is the mechanism ablation: the trained model's perplexity with the pair force switched off and nothing retrained. Only F3.1 shows a clear gain, and that is the arm of §7.1.
+
+The last column does not predict the gain. A model trained with the force leans on it; a twin trained without it makes up for most of it elsewhere. FO-b-PMX-K16 loses 3.6% when the force is switched off, yet its twin trained better.
+
+On Python code every arm was trained with the routed force, so no twin exists. The mechanism ablation is the only evidence:
+
+| code arm | perplexity | cost of switching the force off (spread over sequences) |
+| --- | ---: | ---: |
+| [FO-b-PM2-CODE](../../EXPERIMENTS.md#fo-b-pm2-code) | 5.62 | +8.5% (4.2%) |
+| [PM2-CODE](../../EXPERIMENTS.md#pm2-code) | 5.71 | +2.8% (2.9%) |
+
+FO-b-PM2-CODE leans on the force more than any arm but F3.1. By the paragraph above that is a hint, not a gain.
+
+The next arms, on the A100 after this one:
+
+1. **FO-b-PM2-CODE-NP.** FO-b-PM2-CODE's recipe with `PAIR_POTENTIAL = 'none'`. It settles whether code has a gain to earn back.
+2. **FO-b-PM2-CODE-mix.** The same recipe with `VPHI_FIELD = 'mixrff'` and the picks of §6.6. With the routed 5.62 it gives the routed force, the mixture and no pair force on one recipe.
+3. **SR2-mix.** SR2's recipe with the mixture, against SR2 (58.32) and SR2-NP (58.51). The routed force earned 0.3% there, so this arm asks a different question: whether a field over every earlier token earns something in the damped flow, where the routed force did not. Swapped into trained models, the router-free kernel carried 1.3 to 1.4 times the routed force's value ([KM-A](Kernel_Mean_Field_Pair_Force.md)). SR2-NP is the base of the eight-layer and 2B-token models, so a gain there would carry to them.
+
+The checks of §5.1 pass 22 of 22 on both new recipes: FO-b-PM2-CODE's best checkpoint on code tokens, which runs the first-order step with exact wells, and SR2's best checkpoint, which runs the damped flow (`verify_mix_field_fobpm2code_code.txt` and `verify_mix_field_sr2_owt.txt` in `scaleup/results/mean_field_kernel/`).
+
+The notebook's own Cell 0 builds all three on the CPU, each with a finite training step. FO-b-PM2-CODE's lines reproduce its run's folder name and its 76,572,885 parameters. The twin without the pair force has 76,435,082, the code arm with the mixture 76,586,365 and SR2-mix 76,585,589.
+
+The calls on the three arms, confirmed 2026-12-19 before any of them ran:
+
+| call | arm | prediction | basis |
+| --- | --- | --- | --- |
+| CN1 | FO-b-PM2-CODE-NP | settles above the routed run's 5.62: the routed force has some value on code | the trained model loses 8.5% when the force is switched off |
+| CN2 | FO-b-PM2-CODE-NP | settles below 5.79, less than 3% above the routed run | on OpenWebText the twins made up most of what the mechanism ablation shows: F3.1 30.9% against a gain of 5.4%, SR2 1.0% against 0.3%, FO-b-PMX-K16 3.6% with the twin better |
+| CX1 | FO-b-PM2-CODE-mix | lands within 1% of the routed run: a settled perplexity from 5.56 to 5.68 | the probe's tie on F3.1; on a frozen FO-b-PMX-K16 the exact mixture carried about the routed force's whole value (KM-R) |
+| CX2 | FO-b-PM2-CODE-mix | settles below the twin without the pair force | |
+| CX3 | FO-b-PM2-CODE-mix | earns back at least three quarters of the routed force's gain over the twin; scored only when that gain is above 1% | the rule of MA1 |
+| SM1 | SR2-mix | lands within 1% of SR2-NP: a settled perplexity from 57.93 to 59.10 | the damped flow leaves the routed force little to do (switching it off costs 1.0%, training without it 0.3%); at the 1.3 to 1.4 times the routed value that the field carried on frozen models, that stays small |
+
+Each is read on the settled perplexity, the mean of the last three evaluations. Each arm's step time and peak memory are measured without a call: no routed arm has been timed on code on this GPU.
+
+Every arm here is one seed. A gap of under about 3% between one-seed arms is read against a seed spread nobody has measured, and one under about 1% cannot be told from it. Two more seeds of the arm of §7.1 follow these three arms.
 
 ## 8. Limits
 
