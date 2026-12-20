@@ -1,0 +1,159 @@
+[mix-probe] xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_vplive_xilive_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn: 2000 steps per arm (lr warm-up to step 1,625), evaluation every 250 on 20 batches; writes /content/drive/MyDrive/semsimula_fock_cfc_baoab_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_vplive_xilive_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn/results/mix_probe/mix_probe.json
+[mix-probe] A:routed: {'kind': 'routed', 'mix': None, 'seed': 0}
+  [A:routed] step   250  val 6.6812  train 6.5948  lr 1.85e-04  |g| 0.46
+  [A:routed] step   500  val 6.0497  train 6.0818  lr 3.69e-04  |g| 0.85
+  [A:routed] step   750  val 5.6776  train 5.8030  lr 5.54e-04  |g| 0.80
+  [A:routed] step  1000  val 5.4300  train 5.3434  lr 7.38e-04  |g| 0.68
+  [A:routed] step  1250  val 5.2584  train 5.4825  lr 9.23e-04  |g| 0.77
+  [A:routed] step  1500  val 5.1413  train 5.1612  lr 1.11e-03  |g| 0.66
+  [A:routed] step  1750  val 5.0504  train 5.0999  lr 1.20e-03  |g| 0.63
+  [A:routed] step  2000  val 4.9708  train 5.0514  lr 1.20e-03  |g| 0.72
+[mix-probe] first arm took 30.6 min; the cell trains at most 15 arms, about 7.6 h in all
+[mix-probe] A:learned32: {'kind': 'mixrff', 'mix': {'terms': 3, 'features': 256, 'proj': 'learned', 'proj_dim': 32, 'nu': (0.05, 0.5, 2.0), 'type_share': 0.5, 'w0': 0.05, 'A_init': 'const', 'seed': 0}, 'seed': 0}
+  [A:learned32] step   250  val 6.6660  train 6.5735  lr 1.85e-04  |g| 0.51  nu L0 [0.0526, 0.5249, 2.0883]
+  [A:learned32] step   500  val 6.0910  train 6.1215  lr 3.69e-04  |g| 0.62  nu L0 [0.0621, 0.6122, 2.3916]
+  [A:learned32] step   750  val 5.7172  train 5.8370  lr 5.54e-04  |g| 0.70  nu L0 [0.0808, 0.7849, 2.9742]
+  [A:learned32] step  1000  val 5.4635  train 5.3867  lr 7.38e-04  |g| 0.78  nu L0 [0.096, 0.913, 3.3393]
+  [A:learned32] step  1250  val 5.2835  train 5.5135  lr 9.23e-04  |g| 0.74  nu L0 [0.114, 1.0415, 3.7423]
+  [A:learned32] step  1500  val 5.1610  train 5.1845  lr 1.11e-03  |g| 0.67  nu L0 [0.1456, 1.2449, 4.5792]
+  [A:learned32] step  1750  val 5.0643  train 5.1157  lr 1.20e-03  |g| 0.67  nu L0 [0.1882, 1.4701, 5.9627]
+  [A:learned32] step  2000  val 4.9823  train 5.0748  lr 1.20e-03  |g| 0.65  nu L0 [0.2369, 1.6759, 7.7679]
+[mix-probe] A:learned64: {'kind': 'mixrff', 'mix': {'terms': 3, 'features': 256, 'proj': 'learned', 'proj_dim': 64, 'nu': (0.05, 0.5, 2.0), 'type_share': 0.5, 'w0': 0.05, 'A_init': 'const', 'seed': 0}, 'seed': 0}
+  [A:learned64] step   250  val 6.6518  train 6.5641  lr 1.85e-04  |g| 0.45  nu L0 [0.0541, 0.5411, 2.1496]
+  [A:learned64] step   500  val 6.0634  train 6.1028  lr 3.69e-04  |g| 0.68  nu L0 [0.0607, 0.6016, 2.3353]
+  [A:learned64] step   750  val 5.7057  train 5.8325  lr 5.54e-04  |g| 0.80  nu L0 [0.0742, 0.7257, 2.7453]
+  [A:learned64] step  1000  val 5.4526  train 5.3747  lr 7.38e-04  |g| 0.69  nu L0 [0.0877, 0.842, 3.0599]
+  [A:learned64] step  1250  val 5.2805  train 5.5051  lr 9.23e-04  |g| 0.65  nu L0 [0.1054, 0.9658, 3.4678]
+  [A:learned64] step  1500  val 5.1559  train 5.1835  lr 1.11e-03  |g| 0.72  nu L0 [0.1355, 1.1438, 4.1482]
+  [A:learned64] step  1750  val 5.0642  train 5.1071  lr 1.20e-03  |g| 0.65  nu L0 [0.1885, 1.4183, 5.5802]
+  [A:learned64] step  2000  val 4.9832  train 5.0637  lr 1.20e-03  |g| 0.71  nu L0 [0.2504, 1.6637, 7.3706]
+[mix-probe] A:random32: {'kind': 'mixrff', 'mix': {'terms': 3, 'features': 256, 'proj': 'random', 'proj_dim': 32, 'nu': (0.05, 0.5, 2.0), 'type_share': 0.5, 'w0': 0.05, 'A_init': 'const', 'seed': 0}, 'seed': 0}
+  [A:random32] step   250  val 6.6730  train 6.5818  lr 1.85e-04  |g| 0.48  nu L0 [0.0532, 0.5315, 2.115]
+  [A:random32] step   500  val 6.0857  train 6.1189  lr 3.69e-04  |g| 0.64  nu L0 [0.0644, 0.6397, 2.4851]
+  [A:random32] step   750  val 5.7137  train 5.8330  lr 5.54e-04  |g| 0.67  nu L0 [0.0848, 0.8342, 3.1243]
+  [A:random32] step  1000  val 5.4571  train 5.3808  lr 7.38e-04  |g| 0.77  nu L0 [0.1011, 0.9724, 3.5175]
+  [A:random32] step  1250  val 5.2772  train 5.5102  lr 9.23e-04  |g| 0.87  nu L0 [0.1198, 1.1064, 3.9332]
+  [A:random32] step  1500  val 5.1558  train 5.1770  lr 1.11e-03  |g| 0.64  nu L0 [0.1511, 1.3073, 4.8294]
+  [A:random32] step  1750  val 5.0625  train 5.1154  lr 1.20e-03  |g| 0.68  nu L0 [0.195, 1.5398, 6.3432]
+  [A:random32] step  2000  val 4.9843  train 5.0744  lr 1.20e-03  |g| 0.67  nu L0 [0.2371, 1.7073, 8.1572]
+[mix-probe] A:full: {'kind': 'mixrff', 'mix': {'terms': 3, 'features': 256, 'proj': 'full', 'proj_dim': 32, 'nu': (0.05, 0.5, 2.0), 'type_share': 0.5, 'w0': 0.05, 'A_init': 'const', 'seed': 0}, 'seed': 0}
+  [A:full] step   250  val 6.6547  train 6.5690  lr 1.85e-04  |g| 0.47  nu L0 [0.0536, 0.533, 2.1086]
+  [A:full] step   500  val 6.0582  train 6.0944  lr 3.69e-04  |g| 0.65  nu L0 [0.0597, 0.5831, 2.2437]
+  [A:full] step   750  val 5.6956  train 5.8221  lr 5.54e-04  |g| 0.65  nu L0 [0.0706, 0.6785, 2.5204]
+  [A:full] step  1000  val 5.4457  train 5.3653  lr 7.38e-04  |g| 0.70  nu L0 [0.0851, 0.8085, 2.8797]
+  [A:full] step  1250  val 5.2715  train 5.4984  lr 9.23e-04  |g| 0.79  nu L0 [0.108, 0.9872, 3.4263]
+  [A:full] step  1500  val 5.1508  train 5.1733  lr 1.11e-03  |g| 0.59  nu L0 [0.1515, 1.2699, 4.5384]
+  [A:full] step  1750  val 5.0607  train 5.1130  lr 1.20e-03  |g| 0.62  nu L0 [0.2172, 1.6031, 6.2875]
+  [A:full] step  2000  val 4.9843  train 5.0642  lr 1.20e-03  |g| 0.71  nu L0 [0.3016, 1.9625, 8.7554]
+[mix-probe] A:learned32 seed 1: {'kind': 'mixrff', 'mix': {'terms': 3, 'features': 256, 'proj': 'learned', 'proj_dim': 32, 'nu': (0.05, 0.5, 2.0), 'type_share': 0.5, 'w0': 0.05, 'A_init': 'const', 'seed': 0}, 'seed': 1}
+  [A:learned32 seed 1] step   250  val 6.6513  train 6.6270  lr 1.85e-04  |g| 0.42  nu L0 [0.0531, 0.5308, 2.1079]
+  [A:learned32 seed 1] step   500  val 6.0692  train 6.1457  lr 3.69e-04  |g| 0.55  nu L0 [0.0625, 0.6167, 2.3946]
+  [A:learned32 seed 1] step   750  val 5.7070  train 5.8470  lr 5.54e-04  |g| 0.63  nu L0 [0.0811, 0.7926, 2.9628]
+  [A:learned32 seed 1] step  1000  val 5.4523  train 5.4220  lr 7.38e-04  |g| 0.67  nu L0 [0.0968, 0.9255, 3.3414]
+  [A:learned32 seed 1] step  1250  val 5.2788  train 5.2886  lr 9.23e-04  |g| 0.78  nu L0 [0.1186, 1.084, 3.822]
+  [A:learned32 seed 1] step  1500  val 5.1542  train 5.1984  lr 1.11e-03  |g| 0.71  nu L0 [0.1486, 1.2632, 4.5977]
+  [A:learned32 seed 1] step  1750  val 5.0710  train 5.1648  lr 1.20e-03  |g| 0.72  nu L0 [0.1874, 1.4628, 5.8295]
+  [A:learned32 seed 1] step  2000  val 4.9981  train 5.1282  lr 1.20e-03  |g| 0.70  nu L0 [0.2422, 1.7109, 7.9022]
+
+[mix-probe] Stage A (tie 0.0158 nats: max of 0.01 and the seed difference)
+  arm                                 last val  d routed   s/step     GB  skip  |g| med      max  spk  stable
+  routed                                4.9708   +0.0000   0.9007  25.84     0    0.654    2.628    0  True
+  learned32                             4.9823   +0.0115   0.6678  19.94     0    0.674    2.308    0  True
+  learned64                             4.9832   +0.0124   0.6728  19.94     0    0.679    1.851    0  True
+  random32                              4.9843   +0.0135   0.6685  19.89     0    0.675    1.801    0  True
+  full                                  4.9843   +0.0135   0.6767  19.90     0    0.689    1.461    0  True
+  learned32 seed 1                      4.9981   +0.0273   0.6684  19.94     0    0.676    1.938    0  True
+  pick: learned32
+[mix-probe] B:learned32 nu=(0.02, 0.2, 0.8): {'kind': 'mixrff', 'mix': {'terms': 3, 'features': 256, 'proj': 'learned', 'proj_dim': 32, 'nu': (0.02, 0.2, 0.8), 'type_share': 0.5, 'w0': 0.05, 'A_init': 'const', 'seed': 0}, 'seed': 0}
+  [B:learned32 nu=(0.02, 0.2, 0.8)] step   250  val 6.6557  train 6.5651  lr 1.85e-04  |g| 0.46  nu L0 [0.0211, 0.2111, 0.8432]
+  [B:learned32 nu=(0.02, 0.2, 0.8)] step   500  val 6.0787  train 6.1155  lr 3.69e-04  |g| 0.72  nu L0 [0.0253, 0.252, 0.9942]
+  [B:learned32 nu=(0.02, 0.2, 0.8)] step   750  val 5.7190  train 5.8413  lr 5.54e-04  |g| 0.76  nu L0 [0.0331, 0.3289, 1.2714]
+  [B:learned32 nu=(0.02, 0.2, 0.8)] step  1000  val 5.4637  train 5.3862  lr 7.38e-04  |g| 0.67  nu L0 [0.0404, 0.4019, 1.5052]
+  [B:learned32 nu=(0.02, 0.2, 0.8)] step  1250  val 5.2837  train 5.5120  lr 9.23e-04  |g| 0.80  nu L0 [0.0479, 0.4725, 1.7154]
+  [B:learned32 nu=(0.02, 0.2, 0.8)] step  1500  val 5.1607  train 5.1813  lr 1.11e-03  |g| 0.59  nu L0 [0.059, 0.5648, 1.9901]
+  [B:learned32 nu=(0.02, 0.2, 0.8)] step  1750  val 5.0650  train 5.1159  lr 1.20e-03  |g| 0.72  nu L0 [0.0758, 0.6828, 2.3707]
+  [B:learned32 nu=(0.02, 0.2, 0.8)] step  2000  val 4.9818  train 5.0737  lr 1.20e-03  |g| 0.70  nu L0 [0.0951, 0.7837, 2.7474]
+[mix-probe] B:learned32 nu=(0.1, 1.0, 4.0): {'kind': 'mixrff', 'mix': {'terms': 3, 'features': 256, 'proj': 'learned', 'proj_dim': 32, 'nu': (0.1, 1.0, 4.0), 'type_share': 0.5, 'w0': 0.05, 'A_init': 'const', 'seed': 0}, 'seed': 0}
+  [B:learned32 nu=(0.1, 1.0, 4.0)] step   250  val 6.6779  train 6.5864  lr 1.85e-04  |g| 0.57  nu L0 [0.1047, 1.0402, 4.1948]
+  [B:learned32 nu=(0.1, 1.0, 4.0)] step   500  val 6.0852  train 6.1194  lr 3.69e-04  |g| 0.62  nu L0 [0.1205, 1.1549, 4.7164]
+  [B:learned32 nu=(0.1, 1.0, 4.0)] step   750  val 5.7210  train 5.8430  lr 5.54e-04  |g| 0.85  nu L0 [0.1593, 1.4675, 6.1831]
+  [B:learned32 nu=(0.1, 1.0, 4.0)] step  1000  val 5.4676  train 5.3887  lr 7.38e-04  |g| 0.71  nu L0 [0.1876, 1.6549, 7.3127]
+  [B:learned32 nu=(0.1, 1.0, 4.0)] step  1250  val 5.2856  train 5.5134  lr 9.23e-04  |g| 0.80  nu L0 [0.2183, 1.834, 8.6866]
+  [B:learned32 nu=(0.1, 1.0, 4.0)] step  1500  val 5.1640  train 5.1863  lr 1.11e-03  |g| 0.61  nu L0 [0.2654, 2.0978, 10.8904]
+  [B:learned32 nu=(0.1, 1.0, 4.0)] step  1750  val 5.0660  train 5.1203  lr 1.20e-03  |g| 0.63  nu L0 [0.3374, 2.4782, 14.8285]
+  [B:learned32 nu=(0.1, 1.0, 4.0)] step  2000  val 4.9892  train 5.0759  lr 1.20e-03  |g| 0.68  nu L0 [0.4218, 2.9103, 20.2823]
+[mix-probe] B:learned32 type_share=0.25: {'kind': 'mixrff', 'mix': {'terms': 3, 'features': 256, 'proj': 'learned', 'proj_dim': 32, 'nu': (0.05, 0.5, 2.0), 'type_share': 0.25, 'w0': 0.05, 'A_init': 'const', 'seed': 0}, 'seed': 0}
+  [B:learned32 type_share=0.25] step   250  val 6.6731  train 6.5776  lr 1.85e-04  |g| 0.50  nu L0 [0.0481, 0.4801, 1.9265]
+  [B:learned32 type_share=0.25] step   500  val 6.0981  train 6.1271  lr 3.69e-04  |g| 0.57  nu L0 [0.0565, 0.5592, 2.215]
+  [B:learned32 type_share=0.25] step   750  val 5.7240  train 5.8458  lr 5.54e-04  |g| 0.72  nu L0 [0.0773, 0.7604, 2.8994]
+  [B:learned32 type_share=0.25] step  1000  val 5.4683  train 5.3926  lr 7.38e-04  |g| 0.74  nu L0 [0.0946, 0.9253, 3.3132]
+  [B:learned32 type_share=0.25] step  1250  val 5.2868  train 5.5129  lr 9.23e-04  |g| 0.67  nu L0 [0.1113, 1.0708, 3.6278]
+  [B:learned32 type_share=0.25] step  1500  val 5.1628  train 5.1871  lr 1.11e-03  |g| 0.59  nu L0 [0.1299, 1.2091, 3.9953]
+  [B:learned32 type_share=0.25] step  1750  val 5.0679  train 5.1177  lr 1.20e-03  |g| 0.61  nu L0 [0.1588, 1.3928, 4.8049]
+  [B:learned32 type_share=0.25] step  2000  val 4.9877  train 5.0742  lr 1.20e-03  |g| 0.69  nu L0 [0.1858, 1.5232, 5.698]
+[mix-probe] B:learned32 type_share=0.75: {'kind': 'mixrff', 'mix': {'terms': 3, 'features': 256, 'proj': 'learned', 'proj_dim': 32, 'nu': (0.05, 0.5, 2.0), 'type_share': 0.75, 'w0': 0.05, 'A_init': 'const', 'seed': 0}, 'seed': 0}
+  [B:learned32 type_share=0.75] step   250  val 6.6544  train 6.5678  lr 1.85e-04  |g| 0.49  nu L0 [0.0569, 0.5671, 2.2531]
+  [B:learned32 type_share=0.75] step   500  val 6.0798  train 6.1155  lr 3.69e-04  |g| 0.88  nu L0 [0.0664, 0.6511, 2.536]
+  [B:learned32 type_share=0.75] step   750  val 5.7183  train 5.8411  lr 5.54e-04  |g| 0.64  nu L0 [0.0846, 0.8163, 3.0987]
+  [B:learned32 type_share=0.75] step  1000  val 5.4646  train 5.3844  lr 7.38e-04  |g| 0.76  nu L0 [0.0997, 0.9387, 3.4374]
+  [B:learned32 type_share=0.75] step  1250  val 5.2804  train 5.5202  lr 9.23e-04  |g| 0.88  nu L0 [0.1271, 1.1302, 4.0787]
+  [B:learned32 type_share=0.75] step  1500  val 5.1588  train 5.1837  lr 1.11e-03  |g| 0.63  nu L0 [0.1752, 1.4166, 5.2683]
+  [B:learned32 type_share=0.75] step  1750  val 5.0689  train 5.1233  lr 1.20e-03  |g| 0.68  nu L0 [0.2498, 1.7939, 7.3136]
+  [B:learned32 type_share=0.75] step  2000  val 4.9825  train 5.0912  lr 1.20e-03  |g| 0.69  nu L0 [0.344, 2.1999, 10.3898]
+[mix-probe] B:learned32 w0=0.01: {'kind': 'mixrff', 'mix': {'terms': 3, 'features': 256, 'proj': 'learned', 'proj_dim': 32, 'nu': (0.05, 0.5, 2.0), 'type_share': 0.5, 'w0': 0.01, 'A_init': 'const', 'seed': 0}, 'seed': 0}
+  [B:learned32 w0=0.01] step   250  val 6.6657  train 6.5823  lr 1.85e-04  |g| 0.52  nu L0 [0.0486, 0.486, 1.9435]
+  [B:learned32 w0=0.01] step   500  val 6.0366  train 6.0756  lr 3.69e-04  |g| 1.07  nu L0 [0.0536, 0.5355, 2.1131]
+  [B:learned32 w0=0.01] step   750  val 5.6688  train 5.7982  lr 5.54e-04  |g| 0.91  nu L0 [0.0644, 0.6346, 2.4381]
+  [B:learned32 w0=0.01] step  1000  val 5.4223  train 5.3446  lr 7.38e-04  |g| 0.71  nu L0 [0.0809, 0.7661, 2.9489]
+  [B:learned32 w0=0.01] step  1250  val 5.2579  train 5.4845  lr 9.23e-04  |g| 0.78  nu L0 [0.1104, 0.9896, 3.9953]
+  [B:learned32 w0=0.01] step  1500  val 5.1394  train 5.1640  lr 1.11e-03  |g| 0.60  nu L0 [0.171, 1.4305, 6.3188]
+  [B:learned32 w0=0.01] step  1750  val 5.0536  train 5.1001  lr 1.20e-03  |g| 0.73  nu L0 [0.2829, 2.1935, 10.8239]
+  [B:learned32 w0=0.01] step  2000  val 4.9748  train 5.0625  lr 1.20e-03  |g| 0.80  nu L0 [0.4132, 3.0632, 16.3816]
+[mix-probe] B:learned32 w0=0.2: {'kind': 'mixrff', 'mix': {'terms': 3, 'features': 256, 'proj': 'learned', 'proj_dim': 32, 'nu': (0.05, 0.5, 2.0), 'type_share': 0.5, 'w0': 0.2, 'A_init': 'const', 'seed': 0}, 'seed': 0}
+  [B:learned32 w0=0.2] step   250  val 6.7034  train 6.5918  lr 1.85e-04  |g| 0.42  nu L0 [0.0564, 0.5621, 2.2426]
+  [B:learned32 w0=0.2] step   500  val 6.1878  train 6.2162  lr 3.69e-04  |g| 0.59  nu L0 [0.0691, 0.6838, 2.699]
+  [B:learned32 w0=0.2] step   750  val 5.9368  train 6.0345  lr 5.54e-04  |g| 0.66  nu L0 [0.0914, 0.8939, 3.5498]
+  [B:learned32 w0=0.2] step  1000  val 5.6582  train 5.5771  lr 7.38e-04  |g| 0.60  nu L0 [0.1156, 1.1043, 4.3819]
+  [B:learned32 w0=0.2] step  1250  val 5.4317  train 5.6636  lr 9.23e-04  |g| 0.76  nu L0 [0.1406, 1.2852, 5.162]
+  [B:learned32 w0=0.2] step  1500  val 5.2638  train 5.2800  lr 1.11e-03  |g| 0.62  nu L0 [0.1673, 1.4446, 6.0805]
+  [B:learned32 w0=0.2] step  1750  val 5.1428  train 5.1926  lr 1.20e-03  |g| 0.62  nu L0 [0.2068, 1.6507, 7.8939]
+  [B:learned32 w0=0.2] step  2000  val 5.0405  train 5.1334  lr 1.20e-03  |g| 0.68  nu L0 [0.2425, 1.7452, 9.6432]
+[mix-probe] B:learned32 A_init=eye: {'kind': 'mixrff', 'mix': {'terms': 3, 'features': 256, 'proj': 'learned', 'proj_dim': 32, 'nu': (0.05, 0.5, 2.0), 'type_share': 0.5, 'w0': 0.05, 'A_init': 'eye', 'seed': 0}, 'seed': 0}
+  [B:learned32 A_init=eye] step   250  val 6.6680  train 6.5753  lr 1.85e-04  |g| 0.52  nu L0 [0.0526, 0.5251, 2.0886]
+  [B:learned32 A_init=eye] step   500  val 6.0913  train 6.1266  lr 3.69e-04  |g| 0.76  nu L0 [0.0621, 0.6106, 2.3928]
+  [B:learned32 A_init=eye] step   750  val 5.7322  train 5.8476  lr 5.54e-04  |g| 0.71  nu L0 [0.0809, 0.7832, 3.0188]
+  [B:learned32 A_init=eye] step  1000  val 5.4806  train 5.4011  lr 7.38e-04  |g| 0.81  nu L0 [0.0971, 0.9201, 3.4875]
+  [B:learned32 A_init=eye] step  1250  val 5.2975  train 5.5278  lr 9.23e-04  |g| 0.80  nu L0 [0.1196, 1.0948, 4.2181]
+  [B:learned32 A_init=eye] step  1500  val 5.1706  train 5.1923  lr 1.11e-03  |g| 0.54  nu L0 [0.1514, 1.3161, 5.3683]
+  [B:learned32 A_init=eye] step  1750  val 5.0744  train 5.1272  lr 1.20e-03  |g| 0.70  nu L0 [0.1994, 1.6188, 7.4783]
+  [B:learned32 A_init=eye] step  2000  val 4.9932  train 5.0863  lr 1.20e-03  |g| 0.69  nu L0 [0.2439, 1.8516, 9.7482]
+[mix-probe] B:learned32 A_init=small: {'kind': 'mixrff', 'mix': {'terms': 3, 'features': 256, 'proj': 'learned', 'proj_dim': 32, 'nu': (0.05, 0.5, 2.0), 'type_share': 0.5, 'w0': 0.05, 'A_init': 'small', 'seed': 0}, 'seed': 0}
+  [B:learned32 A_init=small] step   250  val 6.6698  train 6.5831  lr 1.85e-04  |g| 0.58  nu L0 [0.0639, 0.635, 2.4719]
+  [B:learned32 A_init=small] step   500  val 6.0537  train 6.0879  lr 3.69e-04  |g| 0.88  nu L0 [0.0762, 0.7336, 2.793]
+  [B:learned32 A_init=small] step   750  val 5.6873  train 5.8158  lr 5.54e-04  |g| 0.73  nu L0 [0.0939, 0.879, 3.3141]
+  [B:learned32 A_init=small] step  1000  val 5.4352  train 5.3562  lr 7.38e-04  |g| 0.62  nu L0 [0.1253, 1.1551, 4.3068]
+  [B:learned32 A_init=small] step  1250  val 5.2658  train 5.4949  lr 9.23e-04  |g| 0.87  nu L0 [0.1855, 1.6413, 6.0691]
+  [B:learned32 A_init=small] step  1500  val 5.1484  train 5.1692  lr 1.11e-03  |g| 0.50  nu L0 [0.2983, 2.3925, 9.3515]
+  [B:learned32 A_init=small] step  1750  val 5.0603  train 5.1112  lr 1.20e-03  |g| 0.69  nu L0 [0.4968, 3.5252, 15.0834]
+  [B:learned32 A_init=small] step  2000  val 4.9829  train 5.0611  lr 1.20e-03  |g| 0.74  nu L0 [0.7989, 5.1454, 23.4852]
+
+[mix-probe] Stage B (learned32, one value at a time; a change needs > 0.0158 nats)
+  arm                                 last val  d routed   s/step     GB  skip  |g| med      max  spk  stable
+  learned32 (Cell 0 values)             4.9823   +0.0115   0.6678  19.94     0    0.674    2.308    0  True
+  nu=(0.02, 0.2, 0.8)                   4.9818   +0.0110   0.6713  19.94     0    0.683    1.636    0  True
+  nu=(0.1, 1.0, 4.0)                    4.9892   +0.0184   0.6713  19.94     0    0.674    2.399    0  True
+  type_share=0.25                       4.9877   +0.0169   0.6663  19.94     0    0.661    1.682    0  True
+  type_share=0.75                       4.9825   +0.0117   0.6662  19.94     0    0.701    1.599    0  True
+  w0=0.01                               4.9748   +0.0039   0.6748  19.94     0    0.684    1.557    0  True
+  w0=0.2                                5.0405   +0.0697   0.6701  19.94     0    0.655    1.305    0  True
+  A_init=eye                            4.9932   +0.0224   0.6684  19.94     0    0.680    1.787    0  True
+  A_init=small                          4.9829   +0.0121   0.6744  19.94     0    0.651    2.633    0  True
+
+[mix-probe] picked settings, as Cell 0 lines:
+VPHI_MIX_PROJ          = 'learned'
+VPHI_MIX_PROJ_DIM      = 32
+VPHI_MIX_NU            = (0.05, 0.5, 2.0)
+VPHI_MIX_TYPE_SHARE    = 0.5
+VPHI_MIX_W0            = 0.05
+VPHI_MIX_A_INIT        = 'const'
+[mix-probe] written: /content/drive/MyDrive/semsimula_fock_cfc_baoab_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_vplive_xilive_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn/results/mix_probe/mix_probe.json

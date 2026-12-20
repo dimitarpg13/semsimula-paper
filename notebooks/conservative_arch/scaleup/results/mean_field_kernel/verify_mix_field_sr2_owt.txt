@@ -1,0 +1,28 @@
+Mixture pair force check (cfg.vphi_field='mixrff'): semsimula_fock_cfc_baoab_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_vplive_xilive_sr2_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn
+model: ~/Downloads/semsimula_fock_cfc_baoab_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_vplive_xilive_sr2_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn/checkpoints/fock_cfc_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_vplive_xilive_sr2_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn_best.pt (built tag xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_vplive_xilive_sr2_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn)
+T 128, k 16, 2 windows; 3 terms, 256 features per term, narrowness at init (0.05, 0.5, 2.0), A small
+
+PASS  5 [learned] narrowness after the initialisation: mean over heads [0.05, 0.5, 2.0] against [0.05, 0.5, 2.0]
+PASS  1 [learned] force against plain autograd: relative difference 2.58e-07
+PASS  2 [learned] chunks 32 and 128 against 64: largest relative difference 1.75e-07
+PASS  3 [learned] gradients with live sources: largest relative difference over the states and 13 parameter tensors 4.01e-07; the source path changes the state gradient by 7.73e-01
+PASS  4 [learned] the features approach the exact mixture: force error against the exact mixture 0.083 at 256 features, 0.023 at 4,096
+PASS  5 [random] narrowness after the initialisation: mean over heads [0.05, 0.5, 2.0] against [0.05, 0.5, 2.0]
+PASS  1 [random] force against plain autograd: relative difference 2.59e-07
+PASS  2 [random] chunks 32 and 128 against 64: largest relative difference 1.78e-07
+PASS  3 [random] gradients with live sources: largest relative difference over the states and 12 parameter tensors 3.72e-07; the source path changes the state gradient by 8.44e-01
+PASS  4 [random] the features approach the exact mixture: force error against the exact mixture 0.083 at 256 features, 0.023 at 4,096
+PASS  5 [full] narrowness after the initialisation: mean over heads [0.05, 0.5, 2.0] against [0.05, 0.5, 2.0]
+PASS  1 [full] force against plain autograd: relative difference 2.61e-07
+PASS  2 [full] chunks 32 and 128 against 64: largest relative difference 1.75e-07
+PASS  3 [full] gradients with live sources: largest relative difference over the states and 12 parameter tensors 1.23e-06; the source path changes the state gradient by 1.07e+00
+PASS  4 [full] the features approach the exact mixture: force error against the exact mixture 0.081 at 256 features, 0.021 at 4,096
+PASS  6 model: initialised at the first forward; pair force = s_l x field force: initialised before False, after True; largest relative difference over 2 layer calls 0.00e+00; eval loss 4.0896 with the fresh field, 3.9985 routed
+PASS  7 model: training-mode loss and gradients (first forward, layer checkpointing on): loss 4.0896; all gradients finite True; score head without gradient True; mixture parameters with gradient {'A': True, 'logc': True, 'loga': True, 'w': True, 'P': True}; heads' W_theta and W_l with gradient True; initialised True
+PASS  8 model: causality, logits before T/2 after replacing the tokens from T/2 on: max |d logit| 0.00e+00
+PASS  9 state-dict round trip restores the draw: max |d f| after loading 0.00e+00; another seed differs by 1.03e+00 relative; initialised after loading True
+PASS  10 the model class builds the field from its config and refuses bad options: field built with the configured draw and a learned projection True; refused ['vphi_mix_proj', 'vphi_mix_nu', 'vphi_mix_type_share', 'vphi_mix_A_init', 'vphi_mix_features']
+PASS  11 building the field leaves the global random stream alone: A small, learned projection
+PASS  12 optimizer split: the mixture keeps A in decay and its bandwidths, weights and projection out; nothing else moves: decayed ['A'], not decayed ['P', 'loga', 'logc', 'w']; the other 54 + 32 tensors as without the field
+
+22 of 22 pass; time 19 s; peak 2.7 GB
