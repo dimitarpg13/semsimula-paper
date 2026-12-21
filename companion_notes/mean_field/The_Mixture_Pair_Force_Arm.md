@@ -4,6 +4,8 @@
 
 **Status 2026-12-19: the probe has run and the arm is training.** The field is `cfg.vphi_field = 'mixrff'` in `parf/model_parf_multixi.py`. All 22 CPU checks pass on F3.1's step-500 checkpoint (§5). Every routed arm is unchanged, bit for bit (§5.3). The probe, Cell 6b-18 of the ladder notebook, ran on a Colab A100 under the pick rules of §6.4: it keeps Cell 0's projection and starting values, and at 2,000 steps the mixture ties the routed force at 0.74 times its step time (§6.6). The arm, F3.1's recipe with the mixture, started the same day, with its calls set before any result (§7.1). Three more arms follow, chosen by where the routed force earned its value against a twin trained without it (§7.2). The CPU checks pass on both of their recipes as well.
 
+**Status 2026-12-20: the arm has finished, and all six of its calls hit** (§7.1). It settles at 57.91 against F3.1's 57.76, earning back 0.95 of the pair force's value, at 0.75 times the routed force's step time and 0.70 times its peak memory. FO-b-PM2-CODE-mix, the first of the three arms of §7.2, is training.
+
 ---
 
 ## Contents
@@ -141,7 +143,7 @@ A CPU run of the notebook's own Cells 0 to 5b, through the harness of `verify_pm
 
 Cell 6b-18 ran end to end on the CPU with 4 steps per arm, 2 evaluation batches, three projections and two changes of starting value: Stage A, its pick, Stage B and the picked lines.
 
-Cell 6b-19 reads a trained mixture: each term's narrowness on each layer's inputs, split into what the bandwidths and what the spread of the states contribute; the term weights; the layer scales; and the validation loss with each term switched off. The split uses the bandwidths the field set at its first forward, which follow from the medians at a fresh model's layer-0 inputs. Fresh models give the same medians to within 2.3% (type distance) and 2.5% (distance) across two seeds and two sequences, so a fresh build stands in for the run's own start. The cell ran on the CPU on F3.1's best checkpoint with a fresh field attached, through the same harness. Its intact loss and its loss with every term off match independent forwards, the latter with $A$ zeroed in place of the weights, to $10^{-6}$ nats. The two parts add up to the narrowness, and the weights, the mode and the random state are restored.
+Cell 6b-19 reads a trained mixture: each term's narrowness on each layer's inputs, split into what the bandwidths and what the spread of the states contribute; the term weights; the layer scales; and the validation loss with each term switched off. The split uses the bandwidths the field set at its first forward, which follow from the medians at a fresh model's layer-0 inputs. Fresh models give the same medians to within 2.3% (type distance) and 2.5% (distance) across two seeds and two sequences, so a fresh build stands in for the run's own start. The cell ran on the CPU on F3.1's best checkpoint with a fresh field attached, through the same harness. Its intact loss and its loss with every term off match independent forwards, the latter with $A$ zeroed in place of the weights, to $10^{-6}$ nats. The two parts add up to the narrowness, and the weights, the mode and the random state are restored. It reads only arms trained with the mixture. On an arm without a pair force (FO-b-PM2-CODE-NP, VF0) or with the routed one it stops with an error that names which, and the cell is skipped.
 
 ### 5.3 The routed arms are unchanged
 
@@ -255,6 +257,36 @@ How each is read:
 - **MA5.** No watchdog trigger, and no more logged steps with a gradient norm above the clip threshold of 1.0 than F3.1's 4 of 650.
 - **MA6.** The narrowness of §6.6, mean over heads, on layer 0's inputs at the run's best checkpoint (the one every diagnostic cell reads), averaged over 64 validation sequences. Cell 6b-19 reads it (§5.2).
 
+**Scores (2026-12-20): six of six hit.** The run trained all 32,500 steps without a restart.
+
+| call | measured | |
+| --- | --- | --- |
+| MA1 | settled perplexity 57.91 (the last three evaluations 57.94, 57.94, 57.85), earning back 0.95 of the pair force's value | hit |
+| MA2 | 57.91, 0.26% above F3.1's 57.76 | hit |
+| MA3 | median 0.68 seconds per step over 585 intervals with no evaluation: 0.75 times the routed 0.901 | hit |
+| MA4 | largest logged peak 18.0 GB: 0.70 times the routed 25.8 GB | hit |
+| MA5 | no watchdog trigger, and one logged step of 650 with a gradient norm above 1.0 (1.0007 at step 700) against F3.1's 4; the leak audit clean at all seven audits | hit |
+| MA6 | the narrowest term at layer 0 ends at a narrowness of about 1,700 | hit |
+
+What Cell 6b-19 adds:
+
+- **The narrow term has switched itself off.** MA6 holds, but the narrowest term ends with a weight of $1.75 \times 10^{-5}$, and switching it off changes the validation loss by less than $10^{-4}$ nats. Training reached on its own what KM-R2 found on frozen models: the narrow terms carry the noise of the random features and none of the value.
+- **The widest term carries the value.** Switching it off costs 0.081 nats (standard error 0.005), the middle term 0.003, all three 0.127.
+- **The model leans on the field less than F3.1 leans on the routed force.** Switching the whole field off costs about 13.5% in perplexity, against 30.9% for the routed force in F3.1, yet the two train to within 0.26%. As in §7.2, the cost of switching a mechanism off in a trained model does not predict what training without it would cost.
+- **Layer 1 barely uses the field.** Its layer scale ends at 0.0004, against 0.013 at layer 0.
+
+What the CPU readings on the best checkpoint add:
+
+- **The mechanism ablations** (`debug/mechanism_ablations.py`, 16 sequences of 512 validation tokens, the same as F3.1's and VF0's). Switching the mixture off costs 12.1% (spread over sequences 4.4%), against 30.9% for the routed force in F3.1 on the same tokens, in line with Cell 6b-19's reading on other sequences. The context channels carry the same share in all three models: swapping the three long channels with another sequence's costs 280%, against 286% in F3.1 and 278% in VF0.
+- **Causality** (`debug/causality_check_checkpoint.py` with every cut point and every prefix). No earlier logit moves when the future changes, at all 511 cut points; sequences in a batch are independent; scoring each position on its prefix alone changes the loss by $-1.1 \times 10^{-7}$ nats.
+- **Inside each layer** (the [per-layer flow](../depth_ladder/The_Per_Layer_Flow_Test.md#n-per-layer-flow), `debug/refinement_flow_confirmation.py` with kind `f31`). On [FLOW-R](../depth_ladder/The_Per_Layer_Flow_Test_on_Fresh_Batches.md)'s fresh batches the mixture's flow settles 0.113 nats from the trained step, a perplexity 1.12 times the trained model's, at about SR2's distance (0.104). It meets the [convergence criterion](../depth_ladder/The_Per_Layer_Flow_Test_on_Fresh_Batches.md#n-flow-criterion) with changes of −0.0002 and +0.0001 nats from four to six and six to eight substeps per layer. F3.1, read on the same batches for this comparison, does not converge: 0.549, 0.449 and 0.438 nats at four, six and eight substeps, changes of −0.100 and −0.0105, still falling. [Cell 6b-7](../depth_ladder/Ladder_Notebook_Diagnostic_Cells.md#n-cell-6b-7)'s batches give the same verdicts: the mixture settles at 0.139 nats (changes −0.0005 and −0.0002), F3.1 does not (0.616, 0.520, 0.510; changes −0.096 and −0.009). Across the whole stack the two are alike, maps both: eight steps cost 2.163 nats against 2.166 on the fresh batches. So the mixture changes how a single layer refines, not how the stack does. The kick's share of each layer's position update at the trained step is 0.44 and 0.50 at layers 0 and 1, against F3.1's 0.41 and 0.77: F3.1's second layer takes most of its update from the kick and the mixture's does not, in line with the layer scale of 0.0004 above.
+- **Why F3.1's flow does not settle** is not read by these runs. One candidate, untested: the routed force picks its 16 partners from scores on the current state, so inside the flow the partner set is picked again at every substep and the force jumps as the state moves, while the mixture's force is smooth in the state. SR2 settles with the same routed force, but switching it off there costs 1.0% against F3.1's 30.9%. Two readings would test it: VF0's per-layer flow, which has no pair force, and F3.1's with the partner set held at each layer's entry. Neither has been run.
+
+Two readings that are not calls:
+
+- **The best checkpoint is one low evaluation.** The best perplexity, 56.19 at step 31,000, lies 0.03 nats below the evaluations on either side of it. VF0 dipped at the same step (59.23 against about 61). Every diagnostic cell reads that checkpoint.
+- **The landscape's stiffness.** The median $\omega \Delta t$ of the stiffest mode at layer 0 (Cell 6b-13) is 7.43, between F3.1's 4.34 and VF0's 16.98. It bears on the reading of [VF0_F31_Without_Pair_Force.md §7.6](../depth_ladder/VF0_F31_Without_Pair_Force.md#76-why-the-pair-force-has-value-only-under-the-split-step-a-reading) without testing it.
+
 ### 7.2 Where the routed force earned its value, and the next arms
 
 The arm asks whether the mixture earns back what the routed force earned. That question has an answer only where the routed force earned something against a twin trained without it. The twins trained so far, all on OpenWebText at two layers and 0.5B tokens:
@@ -271,14 +303,14 @@ The gain is the twin's perplexity less the routed arm's, as a share of the twin'
 
 The last column does not predict the gain. A model trained with the force leans on it; a twin trained without it makes up for most of it elsewhere. FO-b-PMX-K16 loses 3.6% when the force is switched off, yet its twin trained better.
 
-On Python code every arm was trained with the routed force, so no twin exists. The mechanism ablation is the only evidence:
+On Python code every arm was trained with the routed force until FO-b-PM2-CODE-NP, the last of the three arms below. Before it the mechanism ablation was the only evidence:
 
 | code arm | perplexity | cost of switching the force off (spread over sequences) |
 | --- | ---: | ---: |
 | [FO-b-PM2-CODE](../../EXPERIMENTS.md#fo-b-pm2-code) | 5.62 | +8.5% (4.2%) |
 | [PM2-CODE](../../EXPERIMENTS.md#pm2-code) | 5.71 | +2.8% (2.9%) |
 
-FO-b-PM2-CODE leans on the force more than any arm but F3.1. By the paragraph above that is a hint, not a gain.
+FO-b-PM2-CODE leans on the force more than any arm but F3.1. By the paragraph above that is a hint, not a gain. The twin measured the gain: 1.0%, against the 8.5% the ablation shows (scored below).
 
 The next arms, on the A100 after this one:
 
@@ -288,7 +320,7 @@ The next arms, on the A100 after this one:
 
 The checks of §5.1 pass 22 of 22 on both new recipes: FO-b-PM2-CODE's best checkpoint on code tokens, which runs the first-order step with exact wells, and SR2's best checkpoint, which runs the damped flow (`verify_mix_field_fobpm2code_code.txt` and `verify_mix_field_sr2_owt.txt` in `scaleup/results/mean_field_kernel/`).
 
-The notebook's own Cell 0 builds all three on the CPU, each with a finite training step. FO-b-PM2-CODE's lines reproduce its run's folder name and its 76,572,885 parameters. The twin without the pair force has 76,435,082, the code arm with the mixture 76,586,365 and SR2-mix 76,585,589.
+The notebook's own Cell 0 builds all three on the CPU, each with a finite training step. FO-b-PM2-CODE's lines reproduce its run's folder name and its 76,572,885 trained parameters. The twin without the pair force has 76,435,082, the code arm with the mixture 76,586,365 and SR2-mix 76,585,589. The model cards count one more parameter in each code arm, one that is not trained.
 
 The calls on the three arms, confirmed 2026-12-19 before any of them ran:
 
@@ -303,7 +335,99 @@ The calls on the three arms, confirmed 2026-12-19 before any of them ran:
 
 Each is read on the settled perplexity, the mean of the last three evaluations. Each arm's step time and peak memory are measured without a call: no routed arm has been timed on code on this GPU.
 
+FO-b-PM2-CODE-mix runs first. It started on 2026-12-20 on the same A100, and the author confirmed CX1 to CX3 again at its start. CX2 and CX3 wait for FO-b-PM2-CODE-NP, which follows it; SR2-mix comes last.
+
+**CX1 misses (2026-12-20).** FO-b-PM2-CODE-mix settles at 5.69 (the last three evaluations 5.59, 5.70, 5.79), 1.3% above the routed run's 5.62 and just past the band's top of 5.68. Both runs' evaluations swing together from step to step, so the gap read at each step is steadier than either curve: from step 4,000 to 12,500 the two stay within 0.007 nats of each other, and from 13,000 on the mixture is behind at every evaluation, by 0.006 to 0.013 nats, 0.012 to 0.013 over the three settled evaluations. The gap opened in the decay of the learning rate. On F3.1 the mixture settled 0.003 nats from the routed force; on this recipe it is four times that. The run trained without a restart, the leak audit clean at all four audits, at a median 0.80 seconds per step and a largest logged peak of 18.9 GB.
+
+The diagnostic cells, read against the routed run's at the same checkpoint step (18,000), find the two models alike in everything but the field itself:
+
+- **The step.** The deflection from the $V_\theta$-only geodesic is 0.880 against 0.876 (Cell 6b-9). The pair force moves it by 0.004 in both, the Poisson wells by 0.21 against 0.19. Under refinement of the whole stack (Cell 6b-7) both are maps, not flows: the penalty grows the further the step count moves from the trained two, and grows faster for the mixture, 0.716 nats against 0.624 at three steps and a perplexity of 40.2 against 24.9 at eight.
+- **Inside each layer** (the [per-layer flow](../depth_ladder/The_Per_Layer_Flow_Test.md#n-per-layer-flow), [FLOW-R](../depth_ladder/The_Per_Layer_Flow_Test_on_Fresh_Batches.md)'s fresh batches and options, the wells re-taken at every substep, as the routed run's reading). The mixture's per-layer flow lies 0.613, 0.654 and 0.654 nats from its trained step at 4, 6 and 8 substeps per layer, the routed run's 0.367, 0.408 and 0.421. Both miss the [convergence criterion](../depth_ladder/The_Per_Layer_Flow_Test_on_Fresh_Batches.md#n-flow-criterion) on the change from four to six substeps, by the same +0.041 nats. The mixture meets it from six to eight (+0.0006), the routed run does not (+0.013). At 12 and 16 substeps both still rise, by 0.012 and 0.008 nats against the routed run's 0.014 and 0.008: within the same two tolerances read one refinement further, as for the routed run ([FLOW-R](../depth_ladder/The_Per_Layer_Flow_Test_on_Fresh_Batches.md) note, §6.2), but drifting. So the two flows move alike under refinement, and the mixture's lies 0.23 to 0.25 nats further from its trained step at every count from four substeps on. The kick's share of each layer's position update at the trained step is 0.51 and 0.62 at layers 0 and 1, against 0.47 and 0.60. On these batches the trained models read 5.51 and 5.45.
+- **The stiffness.** The median relaxation exponent of the first-order step at layer 0 is 0.25 against 0.34, at layer 1 0.59 against 0.60 (Cell 6b-13).
+- **The Poisson modes** train alike (Cell 6b-15): median half-life 13.0 against 12.1 tokens, and the same depths and widths.
+- **The field (Cell 6b-19).** As on F3.1, the narrowest term has switched itself off (weight $-2.4 \times 10^{-5}$, worth nothing) and the widest carries the value: switching it off costs 0.166 nats, all three 0.178. Layer 1 barely uses the field (scale 0.0001 against 0.030 at layer 0), and Cell 6b-12 agrees: at layer 1 the per-token deflections with and without the field are the same to three places. On code the model leans on the field more than on OpenWebText (0.178 against 0.127 nats).
+- **The mechanism ablations, like for like.** `debug/mechanism_ablations.py` reads both best checkpoints on the same 16 sequences of 512 code tokens. Switching the mixture off costs 18.4% (spread over sequences 5.3%), against 8.5% (4.2%) for the routed force in the routed run: on code the model leans on the mixture twice as hard as the routed run on its force, the reverse of OpenWebText (§7.1). The context channels carry about the same in both (swapping the three long channels with another sequence's costs 1,686% against 1,545%), the wells a little less (174% against 207% when they are switched off), and the wells' occupations nothing in either (under 0.1% when swapped).
+- **Causality on the best weights.** `debug/causality_check_checkpoint.py` with every cut point and every prefix: no earlier logit moves when the future changes, at all 511 cut points; sequences in a batch are independent; scoring each position on its prefix alone changes the loss by $3.8 \times 10^{-8}$ nats.
+
+**FO-b-PM2-CODE-NP: CN1 and CN2 hit, CX2 and CX3 miss (2026-12-20).** The twin without a pair force settles at 5.68 (the last three evaluations 5.58, 5.69, 5.77), 1.0% above the routed run's 5.62 and 0.24% below the mixture's 5.69. It trained all 19,250 steps without a restart, the leak audit clean at all four audits, with 76,435,083 parameters, 137,803 fewer than the routed run: the pair force's four heads, its score head and its per-layer scale (76,435,082 of them trained). It ran at a median 0.72 seconds per step with a largest logged peak of 15.6 GB.
+
+| call | measured | |
+| --- | --- | --- |
+| CN1 | 5.678 against the routed run's 5.621: the routed force is worth 1.0% on code | hit |
+| CN2 | 5.678, below 5.79 | hit |
+| CX2 | the mixture's 5.692 is 0.24% above the twin, not below it | miss |
+| CX3 | the routed force's gain is 1.01%, just above the 1% that makes the call count; the mixture earns back −0.24 of it, against at least 0.75 | miss |
+
+Read per evaluation, as for CX1, the three runs' evaluations swing together. From step 4,000 to 12,500 the twin and the routed run differ by −0.004 to +0.017 nats (mean +0.002). From 13,000 on the twin is behind at every evaluation, by 0.004 to 0.011 nats (mean 0.008). The mixture tracks the twin: from 13,000 on it lies between 0.0008 nats ahead of it and 0.0053 behind (mean 0.002 behind). So on code the routed force's gain opens in the decay of the learning rate, where the mixture's gap to it opened, and the mixture earns none of it: trained on this recipe, it is worth what no pair force is worth. On F3.1's recipe it earned back 0.95 of the routed force's value (§7.1). The routed force's 1.0% is at the edge of what one seed resolves; the mixture's 0.24% from the twin is inside it. Why the mixture earns the routed force's value on F3.1's recipe and none of it here, a reading and two CPU tests to tell its explanations apart: [Why_the_Mixture_Earns_Nothing_on_Code.md](Why_the_Mixture_Earns_Nothing_on_Code.md). Scored 2026-12-20: the routed force's gain on code lies on copyable targets at long distance and in the router's choice of sources, mostly not in picking the target's own carriers, and on the frozen model no dense kernel stands in for it (§7 there); whether the 1.0% survives a second seed is not tested.
+
+The diagnostic cells, read on the twin's best checkpoint (step 18,000, as for the other two):
+
+- **The step.** The deflection from the $V_\theta$-only geodesic is 0.882, against 0.876 for the routed run and 0.880 for the mixture (Cell 6b-9); the Poisson wells move it by 0.26, against 0.19 and 0.21. Under refinement of the whole stack (Cell 6b-7) it is a map like the other two: 0.584 nats at three steps (0.624 routed, 0.716 mixture) and a perplexity of 31.8 at eight (24.9, 40.2).
+- **The stiffness.** The median relaxation exponent of the first-order step is 0.26 at layer 0 and 0.52 at layer 1 (routed 0.34 and 0.60, mixture 0.25 and 0.59; Cell 6b-13).
+- **The Poisson modes** train as in the other two (Cell 6b-15): median half-life 12.9 tokens (routed 12.1, mixture 13.0), no tuning problem indicated.
+- **Inside each layer** (the [per-layer flow](../depth_ladder/The_Per_Layer_Flow_Test.md#n-per-layer-flow), [FLOW-R](../depth_ladder/The_Per_Layer_Flow_Test_on_Fresh_Batches.md)'s fresh batches and options, the wells re-taken at every substep, as for the other two). The twin's per-layer flow lies 0.612, 0.626 and 0.624 nats from its trained step at 4, 6 and 8 substeps per layer. The routed run's lies 0.367, 0.408 and 0.421 nats away, the mixture's 0.613, 0.654 and 0.654. The twin meets the [convergence criterion](../depth_ladder/The_Per_Layer_Flow_Test_on_Fresh_Batches.md#n-flow-criterion): +0.014 nats from four to six substeps and −0.002 from six to eight. Both models with a pair force miss on the first change, by +0.041. At 12 and 16 substeps the twin's penalty falls by 0.007 and 0.004 nats. So on code the model without a pair force is the one of the three whose flow settles, at about the mixture's distance from its trained step. On F3.1's recipe it is the other way round: VF0, without a pair force, does not converge, and F3.1-mix does (§7.3). The kick's share of each layer's position update is 0.44 and 0.61 at layers 0 and 1 (routed 0.47 and 0.60, mixture 0.51 and 0.62). On these batches the trained model reads 5.48 (routed 5.45, mixture 5.51).
+- **The mechanism ablations, like for like** (`debug/mechanism_ablations.py`, the same 16 sequences of 512 code tokens). With no pair force, switching it off changes nothing (+0.00%), as it must. The twin leans harder on the wells: switching them off costs 349%, against 207% in the routed run and 174% in the mixture. That fits the wells' larger share of the step above (0.26, against 0.19 and 0.21), though each arm is one seed. The context channels carry a little less: swapping the three long channels with another sequence's costs 1,294%, against 1,545% and 1,686%. The wells' occupations carry nothing, as in the other two (0.09% when swapped).
+- **Causality on the best weights.** `debug/causality_check_checkpoint.py` with every cut point and every prefix: no earlier logit moves when the future changes, at all 511 cut points; sequences in a batch are independent; scoring each position on its prefix alone changes the loss by $6.5 \times 10^{-8}$ nats.
+
 Every arm here is one seed. A gap of under about 3% between one-seed arms is read against a seed spread nobody has measured, and one under about 1% cannot be told from it. Two more seeds of the arm of §7.1 follow these three arms.
+
+### 7.3 Why F3.1's flow does not settle: the FS test
+
+**Status 2026-12-20: scored; all three calls miss.** The calls were confirmed by the author after the checks had passed and before any penalty was read. Without a pair force F3.1's recipe does not settle either (FS1), and holding the routed force's selection, with or without its router term, moves the penalty by at most 0.01 nats (FS2, FS3). By the rule set before the runs, the split step stays a candidate, and what needs explaining is why the mixture makes F3.1-mix settle.
+
+**The question.** On F3.1's recipe the mixture's [per-layer flow](../depth_ladder/The_Per_Layer_Flow_Test.md#n-per-layer-flow) converges and the routed force's does not, on both batch sets (§7.1). [FLOW-C](../depth_ladder/The_Per_Layer_Flow_Test.md) registered F3.1 as the control that would not converge (its call C4), because it integrates its stiff modes by a split step rather than exactly. F3.1-mix takes the same split step and converges, so the split step does not explain the miss on its own. What else differs is the pair force. Inside the flow the routed force differs from the mixture in three ways:
+
+1. **Its selection.** The 16 partners are picked from the score head on the current state at every force evaluation, so the force jumps wherever the partner set changes. The mixture sums over every earlier token with smooth weights.
+2. **Its router term.** The gate passes a straight-through gradient through the soft weights. That part of the force is not the gradient of the potential at a fixed selection.
+3. **Its size.** F3.1 leans on its force harder than F3.1-mix leans on the mixture: switching it off costs 30.9% against 12.1%.
+
+[TKF-A](../depth_ladder/Code_Refinement_and_Router_Probes.md#tkf-a-result) held the selection inside the per-layer flow of two eight-layer code models, and the penalty moved by at most 0.003 nats. Their flows already converge, and no mechanism ablation of them has been run, so how hard they lean on the force is not known.
+
+**The runs.** Three, on the CPU, through `debug/refinement_flow_confirmation.py` with kind `f31` on [FLOW-R](../depth_ladder/The_Per_Layer_Flow_Test_on_Fresh_Batches.md)'s batches (seed 20261009, `micro=1`):
+
+- **FS-a.** VF0, F3.1's recipe trained without a pair force, read as FLOW-R reads every arm.
+- **FS-b.** F3.1 with the selection held per layer share (`topk=frozen`): it is taken at the share's first substep and reused by the later ones, as TKF-A's switch does. The sources' states, the pair potential and the soft weights stay live. At one substep per layer this is the trained model.
+- **FS-c.** F3.1 with the selection held and the router term dropped (`topk=frozen router=off`). At a fixed context and selection the pair force is then the exact gradient of the potential. Dropping the term changes the model at the trained step too; the penalty is read against this model's own trained step.
+
+**The checks**, on all three before any penalty (`checks`): the walks reproduce Cell 6b-7's at two and three steps and the trained model at one substep per layer, exactly. With the router term off that comparison is against the trained model with the term off; dropping it moves single logits by up to 0.67 at the trained step. At four substeps per layer F3.1's flow takes one selection per layer and holds it for the three substeps after, two taken and six held. One descriptive reading came with them, on the two check sequences: in F3.1's live flow at four substeps per layer, the share of a query's 16 sources still selected from the layer's first substep. At layer 0 it is 0.81, 0.64 and 0.60 after one, two and three substeps, at layer 1 0.92, 0.72 and 0.41. In TKF-A's fixed-step code model it was 0.93 to 0.96 after one substep in layers 1 to 6, and 0.66 in layer 0. So holding the selection changes F3.1's flow a good deal, and FS2 can tell the two apart.
+
+Each is read by the [convergence criterion](../depth_ladder/The_Per_Layer_Flow_Test_on_Fresh_Batches.md#n-flow-criterion): the penalty moves by at most 0.02 nats from four to six substeps per layer and by at most 0.01 from six to eight.
+
+| call | run | prediction | basis | called |
+| --- | --- | --- | --- | ---: |
+| FS1 | FS-a | VF0's per-layer flow converges | F3.1-mix, with the same split step, converges; its field is small at layer 0 and nearly off at layer 1 (§7.1), so it is close to having no pair force | 70% |
+| FS2 | FS-b | F3.1's per-layer flow converges with the selection held | if the jumps of the selection are what keep it from settling; TKF-A found the selection carried nothing on the code models | 40% |
+| FS3 | FS-c | F3.1's per-layer flow converges with the selection held and the router term off | if the selection or the router term is the cause | 45% |
+
+**How the outcomes are read.**
+
+- **FS1 hits, and FS2 or FS3 hits:** the routed force keeps F3.1's flow from settling through its selection (FS2) or its router term (FS3 alone).
+- **FS1 hits, FS2 and FS3 miss:** the routed force is the cause, but through how its value changes along the motion, not its selection or its router term.
+- **FS1 misses:** without any pair force F3.1's recipe does not settle either. The split step stays a candidate, and what needs explaining is why the mixture makes F3.1-mix settle.
+
+**Cost.** One run at a time, each about 25 minutes at a peak near 10 GB of resident memory on an eight-core laptop: about 1.3 hours in all.
+
+**Results.** The three runs took 17, 21 and 20 minutes. Every check passed again in each scored run. Penalties in nats against each model's own trained step, at 4, 6 and 8 substeps per layer, with F3.1 and F3.1-mix as read in §7.1:
+
+| model | 4 | 6 | 8 | change from 4 to 6 | change from 6 to 8 | converges |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| F3.1-mix | 0.113 | 0.113 | 0.113 | −0.0002 | +0.0001 | yes |
+| F3.1 | 0.549 | 0.449 | 0.438 | −0.100 | −0.0105 | no |
+| FS-a: VF0 | 0.155 | 0.148 | 0.191 | −0.008 | +0.044 | no |
+| FS-b: F3.1, selection held | 0.559 | 0.452 | 0.442 | −0.106 | −0.0104 | no |
+| FS-c: F3.1, selection held, router term off | 0.558 | 0.452 | 0.442 | −0.106 | −0.0103 | no |
+
+| call | measured | |
+| --- | --- | --- |
+| FS1 | VF0 meets the first tolerance (−0.008 against 0.02) and misses the second: its penalty rises by 0.044 from six to eight substeps per layer | miss |
+| FS2 | −0.106 and −0.0104: still falling at eight substeps per layer, as F3.1 is | miss |
+| FS3 | −0.106 and −0.0103 | miss |
+
+- **The routed force's selection and its router term are not why F3.1's flow does not settle.** In the live flow only 0.41 to 0.92 of a query's sources stay selected from a layer's first substep (the checks), yet holding them moves each penalty by at most 0.010 nats. Dropping the router term as well moves them by at most 0.001 more, although it moves single logits by up to 0.67 at the trained step. As on TKF-A's code models, the selection carries nothing the flow notices.
+- **Without a pair force the recipe does not settle either, and fails differently.** F3.1's penalty still falls at eight substeps per layer, by 0.0105 nats, just past the tolerance. VF0's settles from four to six and then rises by 0.044. VF0's flow lies 0.19 nats from its trained step, F3.1's 0.44.
+- **Neither the landscape's stiffness nor the size of the force orders the three models.** At layer 0 the median $\omega \Delta t$ at the endpoint (Cell 6b-13) is 4.34 for F3.1, 7.43 for F3.1-mix and 16.98 for VF0. Switching the pair force off costs F3.1 30.9% and F3.1-mix 12.1%, and VF0 has none. On both counts F3.1-mix lies between the other two, and it alone settles.
+
+So of the three ways the routed force differs from the mixture inside the flow, the selection and the router term are ruled out, and the size of the force does not order the models. Why the mixture makes F3.1-mix settle is open. Each model is one seed, and no model's flow verdict has been read across training seeds.
 
 ## 8. Limits
 
