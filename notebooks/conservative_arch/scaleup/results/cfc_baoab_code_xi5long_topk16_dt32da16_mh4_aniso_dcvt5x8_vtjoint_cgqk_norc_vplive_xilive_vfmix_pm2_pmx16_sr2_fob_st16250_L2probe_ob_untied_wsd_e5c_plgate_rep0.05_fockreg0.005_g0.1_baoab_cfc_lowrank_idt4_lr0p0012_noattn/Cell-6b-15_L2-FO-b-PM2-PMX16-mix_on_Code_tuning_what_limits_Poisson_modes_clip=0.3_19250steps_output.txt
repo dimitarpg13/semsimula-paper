@@ -1,0 +1,50 @@
+probing fock_cfc_code_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_vplive_xilive_vfmix_pm2_pmx16_sr2_fob_st16250_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn_best.pt
+   step 18,000  val ppl 5.59
+
+MODES  K=2  L=2
+   half-life (tokens): init 4.0-128.0; trained p05 8.4  p50 13.0  p95 17.6  (median |log2(trained/init)| 1.90)
+   kappa^2 x d: init 1.00; trained p05 0.23  p50 0.46  p95 0.70
+   layer 0: depth p05/p50/p95 -0.268 / -0.181 / -0.095  positive 0%   PM force / conservative force 0.460
+   layer 1: depth p05/p50/p95 +0.813 / +1.242 / +1.671  positive 100%   PM force / conservative force 3.203
+
+(A) STEP SIZE -- Adam moments at the checkpoint
+   noise floor of the consistency c: 0.229   (other tensors: median c 0.224, median relative step 8.31e-05)
+             tensor       c  c/floor   rel step  x median
+              pm_mu   0.233     1.02   2.00e-05      0.24
+           pm_depth   0.220     0.96   1.74e-05      0.21
+      pm_log_kappa2   0.330     1.44   2.65e-06      0.03
+    pm_logit_lambda   0.290     1.26   6.23e-06      0.07
+   -> (A) not indicated
+
+(B) WEIGHT DECAY
+   |mu_v| p05/p50/p95 11.9 / 13.3 / 14.7  (init ~ sqrt(d) = 19.6)
+   dead modes (no token at any layer reaches overlap 0.01): 0 of 2 (0%)
+       pm_mu: weight decay 0.01; decay step / Adam step 0.03; cosine(Adam step, theta) -0.19 (loss pushes inward)
+    pm_depth: weight decay 0.01; decay step / Adam step 0.03; cosine(Adam step, theta) +0.78 (loss pushes outward)
+   -> (B) not indicated
+
+(D) PLACEMENT AND WIDTH -- do the modes reach the tokens at each layer?
+   layer 0: median |h|     3.6  (median |mu| 13.3); tokens reaching a mode 100.0%; mean overlap 7.50e-01; modes silent here 0/2
+   layer 1: median |h|    12.4  (median |mu| 13.3); tokens reaching a mode 100.0%; mean overlap 5.76e-01; modes silent here 0/2
+   -> (D) not indicated
+
+(C) OCCUPATION SCALE -- by half-life quartile (short <= 10.5 tokens, long >= 15.6)
+   layer 0: occupation phi  short  10.62  long  14.92  (x1.4)
+            force share   short  44.7%  long  55.3%  (balanced: 25% each)   Spearman(half-life, share) +1.00
+            function-space step per update, long / short: x6.1
+   layer 1: occupation phi  short   9.43  long   8.71  (x0.9)
+            force share   short  57.5%  long  42.5%  (balanced: 25% each)   Spearman(half-life, share) -1.00
+            function-space step per update, long / short: x1.6
+   -> (C) indicated at layer(s) [0]: normalise phi by (1 - lambda)
+
+CLIP GROUP pm_ on one batch: group norm 0.163; share of norm^2 by tensor: pm_depth 68%, pm_log_kappa2 13%, pm_logit_lambda 11%, pm_mu 8%
+   (a group clip scales all four together: if one tensor carries most of the
+    norm, the others are clipped on its account)
+
+SUMMARY
+   (A) step size         not indicated
+   (B) weight decay      not indicated
+   (C) occupation scale  indicated at layer(s) [0]: normalise phi by (1 - lambda)
+   (D) placement, width  not indicated
+   filed -> /content/drive/MyDrive/semsimula_fock_cfc_baoab_code_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_vplive_xilive_vfmix_pm2_pmx16_sr2_fob_st16250_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn/results/pm_tuning_diagnostics.jsonl
+   live training state restored
