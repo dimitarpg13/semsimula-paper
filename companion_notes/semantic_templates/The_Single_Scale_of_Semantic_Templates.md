@@ -108,7 +108,7 @@ The symbols follow the overlap-distance note and the template notes. Where two n
 - **A mode** is the root density $\phi_v = \sqrt{p_v}$ of a Gaussian $p_v = \mathcal{N}(\mu_v, \sigma^2\mathbf{1}\_L)$, with centroid $\mu_v$ and width $\sigma$.
 - **The overlap** of two modes is the Bhattacharyya coefficient $\mathrm{BC} = \langle \phi_a, \phi_b \rangle$. The trained models compute the same kernel with the token's state in place of one centroid, $e^{-\kappa^2 \lVert h - \mu \rVert^2}$, which treats the token as the centre of a cloud of the standard width (Doi–Peliti note §3.3).
 - **The distance** $d$ is a centroid separation, $d = \lVert \mu_a - \mu_b \rVert$, or the distance from a token's state $h$ to a template's centre.
-- **The matching dimension** $n$ is the dimension of the subspace in which a matcher compares states: 10 for the geometry matcher's clouds, 8 or 16 for the low-rank Poisson-mode matcher, $L$ for an isotropic mode. The geometry-matcher notes call this $d$; this note keeps $d$ for distance.
+- **The matching dimension** $n$ is the dimension of the subspace in which a matcher compares states, not the number of properties in an ensemble (Appendix A.6): 10 for the geometry matcher's clouds, 8 or 16 for the low-rank Poisson-mode matcher, $L$ for an isotropic mode. The geometry-matcher notes call this $d$; this note keeps $d$ for distance.
 - **A template** $\mathcal{T}$ has a matcher cloud with centre $\mu_\mathcal{T}$, a threshold $\Theta$ on the overlap, a firing rate $r_\mathcal{T} = r_0 \sigma_{\mathrm{s}}(\beta(\mathrm{BC} - \Theta))$ with rate scale $r_0$, inverse temperature $\beta$ and logistic function $\sigma_{\mathrm{s}}$ (written with a subscript to keep it apart from the width $\sigma$), and a placement displacement $\delta_\mathcal{T}$ for what it creates (implementation path §4.3).
 - **The binding radius** $r_\Theta$ is the distance inside which the overlap exceeds $\Theta$ (§4.1).
 - **Kinetic energy** of a probe of speed $v$ is $K = \tfrac12 m v^2$.
@@ -747,7 +747,7 @@ Each test would get its own calls, confirmed by the author before it is run. All
 
 ## Appendix A. The two quantiles in the formulas
 
-The formulas (S.3), (S.10), (S.18) and (S.27), and Figures 4 and 6, use two quantiles. Both are fixed numbers read from a probability distribution, not statistics computed from data. The examples below were computed with SciPy and checked by simulation (200,000 draws each).
+The formulas (S.3), (S.10), (S.18) and (S.27), and Figures 4 and 6, use two quantiles; A.6 says what the matching dimension in them counts. Both are fixed numbers read from a probability distribution, not statistics computed from data. The examples below were computed with SciPy and checked by simulation (200,000 draws each).
 
 ### A.1 The chi-square distribution and its quantile
 
@@ -787,7 +787,7 @@ $$
 
 For an anisotropic cloud of covariance $C$ the same holds with the squared Mahalanobis distance $(y - \mu)^{\top} C^{-1} (y - \mu)$ in place of $\lVert y - \mu \rVert^2/\sigma^2$. The overlap of a member with its template, (S.10), follows by putting (A.4) into (S.1).
 
-**Examples.** The reach is (A.5) in inflection radii, half the square root of the quantile:
+**Examples.** The reach is (A.5) in inflection radii, half the square root of the quantile. Here $n$ counts coordinates of one state, not properties of an ensemble; A.6 shows where the number of properties enters.
 
 | matching dimension | share kept | chi-square quantile | reach, in inflection radii |
 | --- | --- | --- | --- |
@@ -861,6 +861,33 @@ d' = \sqrt{2} z_{\mathrm{AUROC}}. \qquad (A.9)
 $$
 
 This is how §5.3 turns the reader's AUROC of 0.75 into $d' = \sqrt2 \times 0.674 = 0.95$, and that into 0.48 inflection radii by A.4.
+
+### A.6 What the matching dimension counts
+
+The $n$ of (A.4), (A.5) and (S.10) is the **matching dimension**: the number of coordinates in which a matcher compares one state with a template's cloud. It is 10 for the geometry matcher's discriminant coordinates, 8 or 16 for the low-rank Poisson-mode matcher, and $L$ for a mode compared in the full semantic space. It is **not** the number of semantic properties in an ensemble.
+
+Each member of a template's cloud is a single point $y \in \mathbb{R}^n$: one token's state projected into the matching subspace, or one premise's reading at the matching position. The chi-square variable of (A.4) sums the squares of that one point's $n$ standardised coordinates. How many members the cloud has never enters the degrees of freedom; it only sets how precisely a quantile can be estimated from data.
+
+**Where the number of properties enters.** Let a semantic particle be an ensemble of $k$ properties at positions $r_1, \dots, r_k$ in the matching subspace, each scattered with width $\sigma$ around the particle's centre $\mu$, and let $\bar{r}$ be their mean. The property count appears in two places, neither of which is the reach (A.5).
+
+- **The scatter of the properties around their own centroid** has $n(k-1)$ degrees of freedom; one degree per coordinate is used by the centroid:
+
+$$
+\frac{1}{\sigma^2} \sum_{j=1}^{k} \lVert r_j - \bar{r} \rVert^2 \sim \chi^2_{n(k-1)}. \qquad (A.10)
+$$
+
+- **The particle's centre, estimated as the mean of its properties,** keeps $n$ degrees of freedom, but its width shrinks by the square root of $k$:
+
+$$
+\frac{k \lVert \bar{r} - \mu \rVert^2}{\sigma^2} \sim \chi^2_n, \qquad r_q^{\mathrm{centre}} = \frac{x^{\ast}}{2} \sqrt{\frac{\chi^2_n(q)}{k}}. \qquad (A.11)
+$$
+
+**Examples.** With $k = 5$ properties in $n = 8$ dimensions, the scatter (A.10) has 32 degrees of freedom and a 99% quantile of 53.5; a simulation of 100,000 such ensembles gave a mean scatter of 31.98 against the expected 32, with 98.99% of them below that quantile. By (A.11) the 99% radius of the estimated centre is $\tfrac12\sqrt{20.09/5} = 1.00$ inflection radius, against 2.24 for a single property.
+
+**Two remarks.**
+
+- With unequal masses and a mass-weighted centre, (A.10) and (A.11) hold unchanged if heavier properties scatter less, with variance proportional to $1/\mathfrak{m}\_j$, in the spirit of the book's Axiom M4 (heavier properties sit closer to the ensemble centre). That condition is an assumption here, not a result.
+- The calibration (3.6) concerns the width of a mode, $\sigma$. A matcher that compares estimated particle centres rather than single states sees clouds of width $\sigma/\sqrt{k}$, so its reach shrinks by $\sqrt{k}$ as in (A.11), while the inflection radius of the binding well does not change. Which of the two a template should compare is a design choice the note leaves open.
 
 ---
 
