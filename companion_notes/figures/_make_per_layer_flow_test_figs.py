@@ -47,7 +47,9 @@ def label(stem, folder):
              "sr2-ts": "SO-TS", "fo-ts": "FO-TS", "fob-pmx-np": "FO-b-PMX-K16-NP", "sr2-np-l8": "SR2-NP-L8",
              "l8-pmx-k16-np": "L8-PMX-K16-NP", "so-code": "SO-CODE", "l4-code": "L4-CODE", "l8-code": "L8-CODE",
              "k2-l8-code": "K2-L8-CODE", "k2-l8-r6-code": "K2-L8-R6-CODE", "k2-l8-r6-vs-code": "K2-L8-R6-VS-CODE",
-             "sr4a-code": "SR4a-CODE", "pm2-code": "PM2-CODE", "fob-pm2-code": "FO-b-PM2-CODE"}
+             "sr4a-code": "SR4a-CODE", "pm2-code": "PM2-CODE", "fob-pm2-code": "FO-b-PM2-CODE",
+             "f31mix": "F3.1-mix", "fob-pm2-code-mix": "FO-b-PM2-CODE-mix", "fob-pm2-code-np": "FO-b-PM2-CODE-NP",
+             "vf0": "VF0"}
     if stem == "pmx":
         return {"pm64": "PMX", "pm16": "PMX-K16", "pm2": "PM2-PMX16"}[pm]
     if stem == "fob-pmx":
@@ -68,6 +70,8 @@ def load():
         folder = f.parent.name if "/results/" in str(f) else str(f)
         fine = stem.endswith("-wellslive-fine")
         stem = re.sub(r"-wellslive(-fine)?$", "", stem)
+        if "-topkfrozen" in stem:       # the FS test's switch variants (mixture note section 7.3): not models of their own
+            continue
         d = json.load(open(f))
         # the exactly integrated wells (a pmx16 tag): the outputs before 2026-12-02 froze them and record no options
         wells = d.get("options", {}).get("wells", "frozen") if "_pmx16_" in folder or stem == "pm1" else None
@@ -81,6 +85,8 @@ def load():
         L = int(m.group(1)) if m else 2                     # the early outputs (L = 2) do not print L
         base = flow[str(L)]
         pen = {int(n) / L: v - base for n, v in flow.items() if int(n) != L}
+        if not fine and not all(k in pen for k in (4, 6, 8)):    # partial readings (factors=1,2,4: flow retention, the LN0 arm), read in their own notes
+            continue
         tpen = {int(n) / L: v - trained[str(L)] for n, v in trained.items() if int(n) != L} if trained else {}
         corpus = "code" if folder.startswith("code_") or "_code_" in folder else ("TinyStories" if folder.startswith(("ts_", "cfc_baoab_ts_")) else "OpenWebText")
         if folder.startswith("cfc_baoab_code"):
@@ -163,8 +169,8 @@ ax.set_ylim(0, 1.75)
 save(fig, "plf_walks.png")
 
 # ---- FLOW-C readings ----
-C = [r for r in ROWS if r["test"] == "FLOW-C"]
 col = {"SR2": BLUE, "F3.1": GREY, "PM1": RED, "SR2-NP-L8": GREEN, "L8-PMX-K16-NP": PURPLE}
+C = [r for r in ROWS if r["test"] == "FLOW-C" and r["label"] != "F3.1-mix"]   # F3.1-mix's FLOW-C reading is in its own note
 fig, axs = plt.subplots(1, 2, figsize=(13.5, 4.8), gridspec_kw={"wspace": 0.25})
 for r in C:
     c = col.get(r["label"], ORANGE)
