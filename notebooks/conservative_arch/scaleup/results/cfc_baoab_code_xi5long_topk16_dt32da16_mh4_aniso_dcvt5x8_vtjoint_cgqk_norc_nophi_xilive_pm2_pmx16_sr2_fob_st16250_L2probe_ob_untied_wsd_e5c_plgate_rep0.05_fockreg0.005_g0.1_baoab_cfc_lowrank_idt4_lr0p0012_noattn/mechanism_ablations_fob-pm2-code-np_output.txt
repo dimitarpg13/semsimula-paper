@@ -1,0 +1,20 @@
+checkpoint: fock_cfc_code_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_nophi_xilive_pm2_pmx16_sr2_fob_st16250_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn_best.pt  (code validation tokens ~/Downloads/semsimula_code_gpt2/data/code_val_2M.npy)
+   [base done]
+   [xi_swap done]
+   [xi_posmean done]
+   [vphi_off done]
+   [wells_swap done]
+   [wells_off done]
+   [content_swap done]
+   [xi_ctx_swap done]
+   [xi_ctx_posmean done]
+MECHANISM ABLATIONS: tag  K = -  (pm2_pmx16_sr2_fob_st16250, fock_cfc_code_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_nophi_xilive_pm2_pmx16_sr2_fob_st16250_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn_best.pt; 4 x 4 x 512 tokens, batch seed 20261009)
+   base perplexity 6.15   xi channel alphas [0.427, 0.717, 0.92, 0.982, 0.999]
+   xi_swap       perplexity    956.68   change +15467.41%  (per-sequence spread 68.87%, n = 16)
+   xi_posmean    perplexity    142.21   change +2214.07%  (per-sequence spread 48.53%, n = 16)
+   vphi_off      perplexity      6.15   change    +0.00%  (per-sequence spread 0.00%, n = 16)
+   wells_swap    perplexity      6.15   change    +0.09%  (per-sequence spread 0.28%, n = 16)
+   wells_off     perplexity     27.56   change  +348.52%  (per-sequence spread 29.52%, n = 16)
+   content_swap  perplexity    962.18   change +15556.88%  (per-sequence spread 69.21%, n = 16)
+   xi_ctx_swap   perplexity     85.66   change +1293.94%  (per-sequence spread 41.49%, n = 16)
+   xi_ctx_posmean perplexity     16.99   change  +176.50%  (per-sequence spread 23.49%, n = 16)
