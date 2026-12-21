@@ -103,7 +103,7 @@ Two tests without training on an arm that carries a planted attention field, the
 
 ### Cell 6b-8: the register-to-token path
 
-How much the reverse channel, the one route from the registers to the tokens, carries in the trained model. The cell reads the channel's gate first: `reverse_channel_scale` and the warm-up factor are both zero on a freshly built model, so a fresh model shows registers contributing nothing.
+How much the reverse channel, the one route from the registers to the tokens, carries in the trained model. The cell reads the channel's gate first: `reverse_channel_scale` and the warm-up factor are both zero on a freshly built model, so a fresh model shows registers contributing nothing. On an arm built without the reverse channel (`norc` in the tag) the cell stops at once: nothing reads the registers there, so there is no path to measure.
 
 <a name="n-cell-6b-15"></a>
 
