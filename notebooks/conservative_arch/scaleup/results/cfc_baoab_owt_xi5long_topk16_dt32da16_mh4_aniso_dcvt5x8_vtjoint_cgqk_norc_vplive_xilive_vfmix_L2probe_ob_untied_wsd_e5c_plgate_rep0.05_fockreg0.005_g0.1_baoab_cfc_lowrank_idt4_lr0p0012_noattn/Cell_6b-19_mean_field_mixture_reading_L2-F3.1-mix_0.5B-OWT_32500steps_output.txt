@@ -1,0 +1,32 @@
+reading fock_cfc_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_vplive_xilive_vfmix_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn_best.pt
+   step 31,000  ppl 56.19  missing 0  unexpected 0
+   L=2  16 x 4 x 512 tokens (seed 20260928); 3 terms, starting narrowness (0.05, 0.5, 2.0), type share 0.5
+
+starting medians at layer 0, fresh models (seeds (0, 1) x 4 sequences): type 0.007631 (heads 0.007558 to 0.007719), distance 61.34
+   spread over seeds and sequences: type 3.1%, distance 5.0% (largest over smallest, less one)
+
+narrowness per layer and term, mean over heads; mean over 64 sequences [range]
+   layer term  start  narrowness             range  type part  dist part  bw type  bw dist  spr type  spr dist
+       0    0   0.05      0.6124 [  0.409,  0.6631]     0.4907     0.1217  0.00628     6.55  3.03e+03     0.716
+       0    1    0.5       19.23 [  10.49,   21.17]       18.9     0.3232  0.00587     1.69  3.03e+03     0.716
+       0    2      2        1702 [  893.3,    1860]       1702     0.5738    0.537    0.797  3.03e+03     0.716
+       1    0   0.05       7.416 [  5.016,   8.123]      7.303     0.1127  0.00628     6.55  4.46e+04     0.663
+       1    1    0.5       274.5 [  179.4,   311.3]      274.2     0.2992  0.00587     1.69  4.46e+04     0.663
+       1    2      2   2.464e+04 [1.653e+04, 2.677e+04]  2.464e+04     0.5312    0.537    0.797  4.46e+04     0.663
+   type part = c Dl and dist part = a Du, means over heads and sequences; bw = the bandwidth over its start, spr = the median over the fresh models'; start x share x bw x spr = the part's geometric mean over heads
+
+term weights w, mean over heads [range]: term 0 0.04017 [0.02698, 0.05037]; term 1 0.007954 [-0.000946, 0.01957]; term 2 1.751e-05 [-0.0002404, 0.0004228]
+layer scales s_l: 0.01343, 0.0003877
+/tmp/ipykernel_93241/173041117.py:242: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:820.)
+  _mr_sl = [None if model.per_layer_scale(l_) is None else float(model.per_layer_scale(l_))
+
+what each term is worth: validation loss 3.9389 (PPL 51.36) intact; change in nats, paired by batch
+       term 0 off  +0.0812  (SE 0.0047)
+       term 1 off  +0.0028  (SE 0.0008)
+       term 2 off  +0.0000  (SE 0.0000)
+    all terms off  +0.1270  (SE 0.0067)
+
+MA6: the narrowest term (term 2, start 2) at layer 0: narrowness 1.7e+03 against above 10  **HIT**
+   filed -> /content/drive/MyDrive/semsimula_fock_cfc_baoab_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_vplive_xilive_vfmix_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn/results/mix_reading.json
+   live weights, mode and random state restored
