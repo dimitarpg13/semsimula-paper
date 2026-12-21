@@ -84,6 +84,13 @@ Usage: python3 refinement_flow_confirmation.py OUT_DIR FOLDER {f31|sr2|pm1|pmx|s
   (companion_notes/depth_ladder/The_Velocity_Across_a_Change_of_Step.md).
   seed=<int> (FLOW-R, 2026-10-09): draw the 12 batches with this seed instead
   of Cell 6b-7's 20260920, and run 'as trained' at N = 2 and 8 only.
+  topk=frozen (2026-12-20, the FS test, companion_notes/mean_field/The_Mixture_Pair_Force_Arm.md section 7.3): the
+  per-layer flow also holds V_phi's top-k source selection per layer share, taken at the share's first substep
+  (split_stack topk_freeze, TKF-A's switch); the sources' states, V_phi and the soft weights stay live. At N = L it
+  is the trained model. Checked: N = L against the trained model, and at N = 4L three held selections for each one
+  taken. router=off (with topk=frozen): the force also drops the straight-through router term (split_stack
+  router_off), which changes the model at N = L too; the N = L check is then against the trained model with the
+  router term off, and the change at N = L is printed. Both need a routed pair force.
 """
 import ast, json, sys
 from pathlib import Path
@@ -127,6 +134,9 @@ if __name__ == '__main__':
     DETACH = 'detach' in sys.argv[4:]
     KNOB = next((tuple(int(n) for n in a[5:].split(',')) for a in sys.argv[4:] if a.startswith('knob=')), None)
     KNOB_REENC = next((a[9:] for a in sys.argv[4:] if a.startswith('reencode=')), '1') == '1'
+    TOPK_FROZEN = next((a[5:] for a in sys.argv[4:] if a.startswith('topk=')), 'live') == 'frozen'
+    ROUTER_OFF = next((a[7:] for a in sys.argv[4:] if a.startswith('router=')), 'on') == 'off'
+    assert TOPK_FROZEN or not ROUTER_OFF, 'router=off is read with topk=frozen'
     assert WELLS in (None, 'frozen', 'live'), WELLS
     assert BATCH % MICRO == 0, MICRO
     assert KIND in ('f31', 'sr2', 'pm1', 'pmx', 'sr2-ts', 'fo-ts', 'fob', 'sr3', 'gzh', 'fob-pmx', 'code', 'owt'), KIND
@@ -256,8 +266,11 @@ if __name__ == '__main__':
     WELLS = WELLS or ('live' if PMX else 'frozen')
     FLOW = dict(ln_once=True, freeze=True, xi_freeze=True, phi_freeze=PM and WELLS == 'frozen',
                 pmq_freeze=PMX and WELLS == 'frozen',
-                detach=DETACH)
+                detach=DETACH, topk_freeze=TOPK_FROZEN, router_off=ROUTER_OFF)
     TRAINED = dict(ln_once=False, freeze=False, xi_freeze=False, phi_freeze=False, detach=DETACH)
+    if TOPK_FROZEN:
+        assert model.V_phi is not None and getattr(model.cfg, 'vphi_field', 'routed') == 'routed', \
+            'topk=frozen needs the routed pair force'
     # 2026-12-10 (the plain arm, companion_notes/layernorm/): the as-trained walk with ONE per-step operation held per
     # layer share, as in the two-layer switches table (The_Per_Layer_Flow_Test.md, section 3.2): walks=lnonce (the
     # projection once, at the share's end), quadfrozen (V_theta's low-rank quadratic at the share's first substep),
@@ -273,7 +286,9 @@ if __name__ == '__main__':
              + ('; wells live: their quadratic and phi re-taken at every substep' if PMX and WELLS == 'live'
                 else '; wells frozen: their quadratic at the share\'s first substep, phi at its first force evaluation'
                 if PMX else '; occupation live: phi re-taken at every force evaluation' if PM and WELLS == 'live' else '')
-             + ('; steps detached' if DETACH else '')]
+             + ('; steps detached' if DETACH else '')
+             + ("; V_phi's top-k selection held per layer share" if TOPK_FROZEN else '')
+             + ('; router term off' if ROUTER_OFF else '')]
     say = lambda s='': (print(s, flush=True), lines.append(s))
 
     def stack(n, arm):
@@ -289,8 +304,11 @@ if __name__ == '__main__':
     for n in (L, L + 1):
         d = float((logits(fom_stack(model, n, T / n, 'hold')) - logits(stack(n, TRAINED))).abs().max()); ok &= d == 0.0
         say(f'CHECK  N={n}: as trained vs Cell 6b-7 _fom_stack, max |d logit| {d:.1e}')
-    d = float((logits(stack(L, FLOW)) - logits(stack(L, TRAINED))).abs().max()); ok &= d == 0.0
-    say(f'CHECK  N={L}: per-layer flow vs the trained model, max |d logit| {d:.1e}')
+    d = float((logits(stack(L, FLOW)) - logits(stack(L, dict(TRAINED, router_off=ROUTER_OFF)))).abs().max()); ok &= d == 0.0
+    say(f'CHECK  N={L}: per-layer flow vs the trained model{" with the router term off" if ROUTER_OFF else ""}, max |d logit| {d:.1e}')
+    if ROUTER_OFF:     # descriptive: what dropping the router term does to the trained model
+        d = float((logits(stack(L, dict(TRAINED, router_off=True))) - logits(stack(L, TRAINED))).abs().max())
+        say(f'       N={L}: the router term off vs on, max |d logit| {d:.1e} (not a check)')
     for w in [w for w in WALKS if w in SWITCHES]:     # one step per layer: holding an operation per share changes nothing
         d = float((logits(stack(L, SWITCHES[w][1])) - logits(stack(L, TRAINED))).abs().max()); ok &= d == 0.0
         say(f'CHECK  N={L}: {SWITCHES[w][0]} vs the trained model, max |d logit| {d:.1e}')
@@ -317,6 +335,18 @@ if __name__ == '__main__':
     ok &= fresh == want
     say(f'CHECK  N={4 * L} per-layer flow: fresh quadratic / xi{" / phi" if PM else ""}{" / wells quadratic" if PMX else ""} = {fresh} (one per trained layer: {L}'
         + ('' if WELLS == 'frozen' else f'; the wells one per substep: {4 * L}' if PMX else '; phi never cached: 0') + ')')
+    if TOPK_FROZEN:    # each layer's first substep takes its selections, the three after it reuse them
+        ok &= st['tfresh'] > 0 and st['tlate'] == 3 * st['tfresh']
+        say(f"CHECK  N={4 * L} per-layer flow: top-k selections taken / held = {st['tfresh']} / {st['tlate']} (three held for each taken)")
+        # descriptive: in the live per-layer flow (selection re-taken), the share of each query's k sources at a later
+        # substep that were also selected at the layer's first substep (split_stack topk_churn), on the check sequences
+        with split_stack(model, 4 * L, T / (4 * L), policy_index, **dict(FLOW, topk_freeze=False, router_off=False),
+                         topk_churn=True) as st_c, torch.enable_grad():
+            model(x)
+        for li in range(L):
+            c = [v for l_, v in st_c['churn'] if l_ == li]
+            say(f'       N={4 * L} live flow, layer {li}: sources kept from the first substep, mean {np.mean(c):.3f} '
+                f'(per later substep: {", ".join(f"{v:.3f}" for v in c)}) (not a check)')
     if PMX or KIND in ('fo-ts', 'fob', 'sr3', 'gzh', 'code', 'owt'):
         # an independent implementation of the same flow: the model's inference mode, 4 substeps per layer
         flow8 = logits(stack(4 * L, FLOW))
@@ -541,8 +571,9 @@ if __name__ == '__main__':
         return tot / len(batches)
 
     out = {'kick_share': kick, 'gate3': {}}
-    if PMX or PM or DETACH:
-        out['options'] = {**({'wells': WELLS} if PMX or PM else {}), 'detach': DETACH}
+    if PMX or PM or DETACH or TOPK_FROZEN:
+        out['options'] = {**({'wells': WELLS} if PMX or PM else {}), 'detach': DETACH,
+                          **({'topk': 'frozen', 'router': 'off' if ROUTER_OFF else 'on'} if TOPK_FROZEN else {})}
     stem = (f'refinement_flow_confirmation_{NAME}' + ('' if SEED is None else f'_seed{SEED}')
             + ('' if not CKPT else '_' + CKPT.split('_')[-2] if CKPT.endswith('_snap.pt') else ''))
     def save():
