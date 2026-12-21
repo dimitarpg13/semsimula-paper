@@ -1,0 +1,29 @@
+reading fock_cfc_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_vplive_xilive_vfmix_sr2_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn_best.pt
+   step 31,000  ppl 56.23  missing 0  unexpected 0
+   L=2  16 x 4 x 512 tokens (seed 20260928); 3 terms, starting narrowness (0.05, 0.5, 2.0), type share 0.5
+
+starting medians at layer 0, fresh models (seeds (0, 1) x 4 sequences): type 0.007632 (heads 0.007558 to 0.007719), distance 61.34
+   spread over seeds and sequences: type 3.1%, distance 5.0% (largest over smallest, less one)
+
+narrowness per layer and term, mean over heads; mean over 64 sequences [range]
+   layer term  start  narrowness             range  type part  dist part  bw type  bw dist  spr type  spr dist
+       0    0   0.05      0.6132 [ 0.4155,  0.6881]     0.5161    0.09704  0.00821     5.91  2.26e+03     0.632
+       0    1    0.5       13.47 [  8.753,   14.95]      13.21     0.2596  0.00772     1.61  2.26e+03     0.632
+       0    2      2        1215 [  708.1,    1344]       1214     0.4141    0.522    0.643  2.26e+03     0.632
+       1    0   0.05       9.587 [  6.818,   11.01]       9.49    0.09745  0.00821     5.91  4.01e+04     0.634
+       1    1    0.5       220.3 [    154,   245.9]        220     0.2607  0.00772     1.61  4.01e+04     0.634
+       1    2      2   2.153e+04 [1.602e+04, 2.441e+04]  2.153e+04     0.4158    0.522    0.643  4.01e+04     0.634
+   type part = c Dl and dist part = a Du, means over heads and sequences; bw = the bandwidth over its start, spr = the median over the fresh models'; start x share x bw x spr = the part's geometric mean over heads
+
+term weights w, mean over heads [range]: term 0 0.04276 [0.0211, 0.05773]; term 1 0.007921 [-0.001496, 0.01675]; term 2 1.042e-05 [-0.0002988, 0.0004243]
+layer scales s_l: 0.01609, 0.0007189
+
+what each term is worth: validation loss 3.9410 (PPL 51.47) intact; change in nats, paired by batch
+       term 0 off  +0.1514  (SE 0.0165)
+       term 1 off  +0.0041  (SE 0.0004)
+       term 2 off  -0.0000  (SE 0.0000)
+    all terms off  +0.2049  (SE 0.0223)
+
+MA6: the narrowest term (term 2, start 2) at layer 0: narrowness 1.21e+03 against above 10  **HIT**
+   filed -> /content/drive/MyDrive/semsimula_fock_cfc_baoab_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_vplive_xilive_vfmix_sr2_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn/results/mix_reading.json
+   live weights, mode and random state restored

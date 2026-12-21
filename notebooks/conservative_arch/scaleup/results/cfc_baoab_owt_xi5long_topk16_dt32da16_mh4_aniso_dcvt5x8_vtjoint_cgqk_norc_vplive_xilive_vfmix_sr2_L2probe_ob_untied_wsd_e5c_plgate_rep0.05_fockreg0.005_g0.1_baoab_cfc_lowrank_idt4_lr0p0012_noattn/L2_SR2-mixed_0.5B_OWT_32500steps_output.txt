@@ -1,0 +1,476 @@
+[no-decay-1d] weight_decay=0.01 on 55 tensors (76,503,332 params); 0.0 on 36 1-D tensors (82,257 params, incl. log_tau / reverse_channel_scale / logit_scale / depth_code)
+Optimizer: AdamW
+  CUDA after optimiser: 38.2 GB free / 42.4 GB
+Resuming from checkpoint at step 22,500: /content/drive/MyDrive/semsimula_fock_cfc_baoab_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_vplive_xilive_vfmix_sr2_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn/checkpoints/fock_cfc_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_vplive_xilive_vfmix_sr2_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn_step22500.pt
+[resume] loaded 98/98 tensors  missing=0  unexpected=0
+  Optimizer state restored.
+  Model loaded. Previous PPL: 67.04
+  [resume] batch sampler restored: batches continue as in an uninterrupted run
+Restored running best PPL: 67.04
+
+============================================================
+CfC/BAOAB [baoab_cfc_lowrank]: steps 22,501 -> 32,500
+  batch=16 x accum=2 (eff=32)
+  block=512  lr=0.0012  grad_clip=1.0
+  schedule: WSD: warmup 0->1,625, stable 1,625->21,125, decay 21,125->32,500, floor=6.00e-05
+  d=384  L=2  M=32
+  fock-reg: lambda=0.005  eps=1e-06
+  integrator: baoab_cfc_lowrank  (cfg.integrator=baoab_cfc_lowrank, analytic V_theta force=True, thermostat T=0)
+  watchdog: threshold=50.0 patience=200 hard_trigger=500.0
+  spike-capture: on  capture_threshold=100.0  keep=12
+  per-group clip: default=1.0  overrides={'V_phi': 0.3, 'log_tau': 0.3, 'creation_gate_qkv.logit_scale': 0.3, 'creation_gate': 0.3, 'destruction_gate': 0.3, 'reverse_channel_scale': 0.1, 'reverse_ch': 0.1, 'register': 0.3, 'depth_code': 0.25}
+  post-resume CUDA cache warmup: empty_cache() every 50 steps for the first 1000 steps of each run_training() call (re-arms on every fresh resume, first one starts at step 22,500)
+  reverse channel: OFF
+============================================================
+
+[clip-then-sum] active for groups ['E', 'P'] (2 param(s) total), threshold=0.3
+[tau-floor] no creation_gate_qkv.log_tau on this model; skipped
+[resonance] wall monitor armed, logging every 500 steps (integrator module: model_parf_multixi)
+[scaf] LeakMonitor armed every 5,000 steps and at step 32,500; semsimula-scaf causal_probe_add_in @ bda41f4 relocation probe: one-sided verdict; probe with TF32 off
+[scaf]   records -> /content/drive/MyDrive/semsimula_fock_cfc_baoab_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_vplive_xilive_vfmix_sr2_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn/results/scaf_leak_monitor.jsonl
+step   22550/32500  ntp=4.2273  v_reg=0.0012  fock_reg=0.0088  lr=1.16e-03  grad=0.33  rep=0.0000  top[override:depth_code]=0.2  dc_ratio=1.01  bproj_sig=82.28  sig_max=59.661@r17  gamma=0.100  alpha=[0.361,0.534,0.899,0.987,0.994]  mem_alloc=1.3GB  mem_resv=20.2GB  mem_peak=18.4GB  45s  (~2.5h remaining)
+step   22600/32500  ntp=4.2380  v_reg=0.0012  fock_reg=0.0089  lr=1.15e-03  grad=0.45  rep=0.0000  top[override:depth_code]=0.3  dc_ratio=1.26  bproj_sig=82.37  sig_max=59.655@r17  gamma=0.100  alpha=[0.362,0.536,0.899,0.987,0.994]  mem_alloc=1.3GB  mem_resv=20.2GB  mem_peak=18.4GB  84s  (~2.3h remaining)
+step   22650/32500  ntp=4.2323  v_reg=0.0013  fock_reg=0.0088  lr=1.15e-03  grad=0.70  rep=0.0000  top[V_theta]=0.6  dc_ratio=0.52  bproj_sig=82.41  sig_max=59.644@r17  gamma=0.100  alpha=[0.362,0.533,0.899,0.987,0.994]  mem_alloc=1.3GB  mem_resv=20.1GB  mem_peak=18.4GB  123s  (~2.2h remaining)
+step   22700/32500  ntp=4.2327  v_reg=0.0013  fock_reg=0.0089  lr=1.15e-03  grad=0.36  rep=0.0000  top[V_theta]=0.2  dc_ratio=0.99  bproj_sig=82.46  sig_max=59.655@r17  gamma=0.100  alpha=[0.361,0.533,0.899,0.987,0.994]  mem_alloc=1.3GB  mem_resv=20.3GB  mem_peak=18.4GB  161s  (~2.2h remaining)
+step   22750/32500  ntp=4.2370  v_reg=0.0011  fock_reg=0.0089  lr=1.14e-03  grad=0.33  rep=0.0000  top[override:depth_code]=0.2  dc_ratio=1.32  bproj_sig=82.52  sig_max=59.681@r17  gamma=0.100  alpha=[0.361,0.533,0.899,0.987,0.993]  mem_alloc=1.3GB  mem_resv=20.2GB  mem_peak=18.4GB  200s  (~2.2h remaining)
+step   22800/32500  ntp=4.2409  v_reg=0.0010  fock_reg=0.0089  lr=1.14e-03  grad=0.36  rep=0.0000  top[override:depth_code]=0.2  dc_ratio=1.14  bproj_sig=82.61  sig_max=59.717@r17  gamma=0.100  alpha=[0.363,0.533,0.899,0.987,0.993]  mem_alloc=1.3GB  mem_resv=20.1GB  mem_peak=18.4GB  239s  (~2.1h remaining)
+step   22850/32500  ntp=4.2371  v_reg=0.0009  fock_reg=0.0088  lr=1.14e-03  grad=0.38  rep=0.0000  top[V_theta]=0.2  dc_ratio=0.98  bproj_sig=82.70  sig_max=59.690@r17  gamma=0.100  alpha=[0.363,0.533,0.900,0.987,0.993]  mem_alloc=1.3GB  mem_resv=20.1GB  mem_peak=18.4GB  277s  (~2.1h remaining)
+step   22900/32500  ntp=4.2351  v_reg=0.0010  fock_reg=0.0088  lr=1.13e-03  grad=0.40  rep=0.0000  top[override:depth_code]=0.2  dc_ratio=1.05  bproj_sig=82.80  sig_max=59.710@r17  gamma=0.100  alpha=[0.364,0.533,0.899,0.987,0.993]  mem_alloc=1.3GB  mem_resv=20.1GB  mem_peak=18.4GB  316s  (~2.1h remaining)
+step   22950/32500  ntp=4.2293  v_reg=0.0011  fock_reg=0.0088  lr=1.13e-03  grad=0.43  rep=0.0000  top[V_theta]=0.3  dc_ratio=0.81  bproj_sig=82.87  sig_max=59.686@r17  gamma=0.100  alpha=[0.364,0.534,0.899,0.987,0.993]  mem_alloc=1.3GB  mem_resv=19.9GB  mem_peak=18.4GB  355s  (~2.1h remaining)
+step   23000/32500  ntp=4.2113  v_reg=0.0012  fock_reg=0.0088  lr=1.13e-03  grad=0.35  rep=0.0000  top[override:depth_code]=0.2  dc_ratio=1.13  bproj_sig=82.93  sig_max=59.703@r17  gamma=0.100  alpha=[0.363,0.532,0.899,0.987,0.993]  mem_alloc=1.3GB  mem_resv=20.1GB  mem_peak=18.4GB  393s  (~2.1h remaining)
+[resonance] step   23000  omega*dt p50=6.238  max=8.529  over_wall=99.023%
+    [evaluate] iter 0/40  mem_alloc=2.74GB  mem_resv=2.92GB
+    [evaluate] iter 10/40  mem_alloc=2.74GB  mem_resv=2.92GB
+    [evaluate] iter 20/40  mem_alloc=2.74GB  mem_resv=2.92GB
+    [evaluate] iter 30/40  mem_alloc=2.74GB  mem_resv=2.92GB
+    [evaluate] iter 39/40  mem_alloc=2.74GB  mem_resv=2.92GB
+    [evaluate] mem before=1.32GB  after=2.74GB  peak_during=16.75GB  trend(every 10 iters)=[2.74, 2.74, 2.74, 2.74, 2.74]GB
+>>> EVAL step 23,000  val_loss=4.2001  val_ppl=66.69  best=66.69  *** NEW BEST ***  (417s)
+  Checkpoint saved: /content/drive/MyDrive/semsimula_fock_cfc_baoab_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_vplive_xilive_vfmix_sr2_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn/checkpoints/fock_cfc_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_vplive_xilive_vfmix_sr2_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn_step23000_best.pt  (PPL=66.69)
+  Canonical best: /content/drive/MyDrive/semsimula_fock_cfc_baoab_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_vplive_xilive_vfmix_sr2_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn/checkpoints/fock_cfc_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_vplive_xilive_vfmix_sr2_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn_best.pt
+step   23050/32500  ntp=4.2260  v_reg=0.0014  fock_reg=0.0088  lr=1.12e-03  grad=0.37  rep=0.0000  top[override:depth_code]=0.2  dc_ratio=1.09  bproj_sig=83.01  sig_max=59.721@r17  gamma=0.100  alpha=[0.364,0.533,0.899,0.987,0.993]  mem_alloc=1.3GB  mem_resv=20.1GB  mem_peak=18.4GB  467s  (~2.2h remaining)
+step   23100/32500  ntp=4.2275  v_reg=0.0013  fock_reg=0.0088  lr=1.12e-03  grad=0.38  rep=0.0000  top[override:depth_code]=0.2  dc_ratio=1.01  bproj_sig=83.05  sig_max=59.735@r17  gamma=0.100  alpha=[0.363,0.531,0.899,0.987,0.993]  mem_alloc=1.3GB  mem_resv=20.2GB  mem_peak=18.4GB  506s  (~2.2h remaining)
+step   23150/32500  ntp=4.2209  v_reg=0.0013  fock_reg=0.0088  lr=1.11e-03  grad=0.50  rep=0.0000  top[V_theta]=0.3  dc_ratio=0.85  bproj_sig=83.16  sig_max=59.731@r17  gamma=0.100  alpha=[0.365,0.530,0.900,0.987,0.994]  mem_alloc=1.3GB  mem_resv=20.1GB  mem_peak=18.4GB  545s  (~2.2h remaining)
+step   23200/32500  ntp=4.2200  v_reg=0.0012  fock_reg=0.0088  lr=1.11e-03  grad=0.40  rep=0.0000  top[V_theta]=0.2  dc_ratio=0.94  bproj_sig=83.22  sig_max=59.759@r17  gamma=0.100  alpha=[0.364,0.531,0.899,0.987,0.994]  mem_alloc=1.3GB  mem_resv=20.1GB  mem_peak=18.4GB  583s  (~2.2h remaining)
+step   23250/32500  ntp=4.2354  v_reg=0.0011  fock_reg=0.0089  lr=1.10e-03  grad=0.65  rep=0.0000  top[V_theta]=0.5  dc_ratio=0.43  bproj_sig=83.31  sig_max=59.784@r17  gamma=0.100  alpha=[0.365,0.530,0.898,0.987,0.994]  mem_alloc=1.3GB  mem_resv=20.2GB  mem_peak=18.4GB  622s  (~2.1h remaining)
+step   23300/32500  ntp=4.2527  v_reg=0.0010  fock_reg=0.0089  lr=1.10e-03  grad=0.42  rep=0.0000  top[V_theta]=0.2  dc_ratio=0.87  bproj_sig=83.38  sig_max=59.796@r17  gamma=0.100  alpha=[0.365,0.529,0.899,0.987,0.993]  mem_alloc=1.3GB  mem_resv=20.1GB  mem_peak=18.4GB  661s  (~2.1h remaining)
+step   23350/32500  ntp=4.2135  v_reg=0.0009  fock_reg=0.0088  lr=1.10e-03  grad=0.38  rep=0.0000  top[V_theta]=0.2  dc_ratio=0.88  bproj_sig=83.40  sig_max=59.778@r17  gamma=0.100  alpha=[0.365,0.531,0.899,0.987,0.993]  mem_alloc=1.3GB  mem_resv=20.2GB  mem_peak=18.4GB  699s  (~2.1h remaining)
+step   23400/32500  ntp=4.2276  v_reg=0.0011  fock_reg=0.0088  lr=1.09e-03  grad=0.35  rep=0.0000  top[override:depth_code]=0.2  dc_ratio=1.05  bproj_sig=83.44  sig_max=59.800@r17  gamma=0.100  alpha=[0.365,0.529,0.899,0.987,0.993]  mem_alloc=1.3GB  mem_resv=20.1GB  mem_peak=18.4GB  738s  (~2.1h remaining)
+step   23450/32500  ntp=4.2270  v_reg=0.0010  fock_reg=0.0089  lr=1.09e-03  grad=0.36  rep=0.0000  top[override:depth_code]=0.2  dc_ratio=1.01  bproj_sig=83.49  sig_max=59.819@r17  gamma=0.100  alpha=[0.365,0.529,0.899,0.987,0.993]  mem_alloc=1.3GB  mem_resv=20.1GB  mem_peak=18.4GB  776s  (~2.1h remaining)
+step   23500/32500  ntp=4.2122  v_reg=0.0009  fock_reg=0.0089  lr=1.08e-03  grad=0.32  rep=0.0000  top[override:depth_code]=0.2  dc_ratio=1.03  bproj_sig=83.53  sig_max=59.855@r17  gamma=0.100  alpha=[0.365,0.529,0.898,0.987,0.993]  mem_alloc=1.3GB  mem_resv=20.2GB  mem_peak=18.4GB  815s  (~2.0h remaining)
+[resonance] step   23500  omega*dt p50=6.294  max=8.604  over_wall=99.054%
+    [evaluate] iter 0/40  mem_alloc=2.74GB  mem_resv=2.90GB
+    [evaluate] iter 10/40  mem_alloc=2.74GB  mem_resv=2.92GB
+    [evaluate] iter 20/40  mem_alloc=2.74GB  mem_resv=2.92GB
+    [evaluate] iter 30/40  mem_alloc=2.74GB  mem_resv=2.92GB
+    [evaluate] iter 39/40  mem_alloc=2.74GB  mem_resv=2.92GB
+    [evaluate] mem before=1.32GB  after=2.74GB  peak_during=16.75GB  trend(every 10 iters)=[2.74, 2.74, 2.74, 2.74, 2.74]GB
+>>> EVAL step 23,500  val_loss=4.2512  val_ppl=70.19  best=66.69    (839s)
+step   23550/32500  ntp=4.2187  v_reg=0.0010  fock_reg=0.0089  lr=1.08e-03  grad=0.46  rep=0.0000  top[V_theta]=0.3  dc_ratio=0.58  bproj_sig=83.60  sig_max=59.891@r17  gamma=0.100  alpha=[0.364,0.529,0.898,0.987,0.993]  mem_alloc=1.3GB  mem_resv=21.6GB  mem_peak=18.4GB  877s  (~2.1h remaining)
+step   23600/32500  ntp=4.2336  v_reg=0.0009  fock_reg=0.0089  lr=1.07e-03  grad=0.34  rep=0.0000  top[V_theta]=0.2  dc_ratio=0.93  bproj_sig=83.64  sig_max=59.899@r17  gamma=0.100  alpha=[0.364,0.529,0.898,0.987,0.993]  mem_alloc=1.3GB  mem_resv=21.6GB  mem_peak=18.4GB  916s  (~2.1h remaining)
+step   23650/32500  ntp=4.2227  v_reg=0.0011  fock_reg=0.0089  lr=1.07e-03  grad=0.37  rep=0.0000  top[override:V_phi]=0.2  dc_ratio=0.90  bproj_sig=83.69  sig_max=59.826@r17  gamma=0.100  alpha=[0.365,0.529,0.898,0.987,0.993]  mem_alloc=1.3GB  mem_resv=21.6GB  mem_peak=18.4GB  954s  (~2.0h remaining)
+step   23700/32500  ntp=4.2196  v_reg=0.0009  fock_reg=0.0089  lr=1.06e-03  grad=0.46  rep=0.0000  top[V_theta]=0.3  dc_ratio=0.79  bproj_sig=83.74  sig_max=59.729@r17  gamma=0.100  alpha=[0.365,0.526,0.898,0.987,0.993]  mem_alloc=1.3GB  mem_resv=21.6GB  mem_peak=18.4GB  993s  (~2.0h remaining)
+step   23750/32500  ntp=4.1998  v_reg=0.0009  fock_reg=0.0089  lr=1.06e-03  grad=0.39  rep=0.0000  top[override:V_phi]=0.2  dc_ratio=0.93  bproj_sig=83.77  sig_max=59.739@r17  gamma=0.100  alpha=[0.366,0.528,0.898,0.987,0.993]  mem_alloc=1.3GB  mem_resv=21.6GB  mem_peak=18.4GB  1031s  (~2.0h remaining)
+step   23800/32500  ntp=4.2252  v_reg=0.0009  fock_reg=0.0089  lr=1.05e-03  grad=0.34  rep=0.0000  top[override:depth_code]=0.2  dc_ratio=1.18  bproj_sig=83.85  sig_max=59.741@r17  gamma=0.100  alpha=[0.366,0.528,0.898,0.987,0.993]  mem_alloc=1.3GB  mem_resv=21.6GB  mem_peak=18.4GB  1070s  (~2.0h remaining)
+step   23850/32500  ntp=4.2234  v_reg=0.0009  fock_reg=0.0089  lr=1.05e-03  grad=0.34  rep=0.0000  top[override:depth_code]=0.2  dc_ratio=1.12  bproj_sig=83.90  sig_max=59.753@r17  gamma=0.100  alpha=[0.366,0.527,0.898,0.987,0.993]  mem_alloc=1.3GB  mem_resv=21.6GB  mem_peak=18.4GB  1108s  (~2.0h remaining)
+step   23900/32500  ntp=4.2098  v_reg=0.0011  fock_reg=0.0089  lr=1.04e-03  grad=0.31  rep=0.0000  top[override:depth_code]=0.2  dc_ratio=1.03  bproj_sig=83.96  sig_max=59.795@r17  gamma=0.100  alpha=[0.367,0.529,0.898,0.987,0.993]  mem_alloc=1.3GB  mem_resv=21.6GB  mem_peak=18.4GB  1146s  (~2.0h remaining)
+step   23950/32500  ntp=4.2088  v_reg=0.0008  fock_reg=0.0088  lr=1.04e-03  grad=0.37  rep=0.0000  top[V_theta]=0.2  dc_ratio=0.88  bproj_sig=84.03  sig_max=59.761@r17  gamma=0.100  alpha=[0.367,0.528,0.897,0.987,0.993]  mem_alloc=1.3GB  mem_resv=21.6GB  mem_peak=18.4GB  1185s  (~1.9h remaining)
+step   24000/32500  ntp=4.2082  v_reg=0.0010  fock_reg=0.0088  lr=1.03e-03  grad=0.45  rep=0.0000  top[V_theta]=0.2  dc_ratio=0.75  bproj_sig=84.08  sig_max=59.746@r17  gamma=0.100  alpha=[0.367,0.527,0.898,0.987,0.993]  mem_alloc=1.3GB  mem_resv=21.6GB  mem_peak=18.4GB  1223s  (~1.9h remaining)
+[resonance] step   24000  omega*dt p50=6.243  max=8.636  over_wall=99.103%
+    [evaluate] iter 0/40  mem_alloc=2.74GB  mem_resv=2.92GB
+    [evaluate] iter 10/40  mem_alloc=2.74GB  mem_resv=2.94GB
+    [evaluate] iter 20/40  mem_alloc=2.74GB  mem_resv=2.94GB
+    [evaluate] iter 30/40  mem_alloc=2.74GB  mem_resv=2.94GB
+    [evaluate] iter 39/40  mem_alloc=2.74GB  mem_resv=2.94GB
+    [evaluate] mem before=1.32GB  after=2.74GB  peak_during=16.75GB  trend(every 10 iters)=[2.74, 2.74, 2.74, 2.74, 2.74]GB
+>>> EVAL step 24,000  val_loss=4.2145  val_ppl=67.66  best=66.69    (1247s)
+step   24050/32500  ntp=4.2134  v_reg=0.0008  fock_reg=0.0089  lr=1.02e-03  grad=0.51  rep=0.0000  top[V_theta]=0.3  dc_ratio=0.64  bproj_sig=84.15  sig_max=59.747@r17  gamma=0.100  alpha=[0.368,0.526,0.898,0.987,0.993]  mem_alloc=1.3GB  mem_resv=21.5GB  mem_peak=18.4GB  1286s  (~1.9h remaining)
+step   24100/32500  ntp=4.2017  v_reg=0.0009  fock_reg=0.0088  lr=1.02e-03  grad=0.38  rep=0.0000  top[V_theta]=0.2  dc_ratio=0.99  bproj_sig=84.20  sig_max=59.709@r17  gamma=0.100  alpha=[0.368,0.528,0.898,0.987,0.993]  mem_alloc=1.3GB  mem_resv=21.5GB  mem_peak=18.4GB  1324s  (~1.9h remaining)
+step   24150/32500  ntp=4.2121  v_reg=0.0008  fock_reg=0.0088  lr=1.01e-03  grad=0.37  rep=0.0000  top[override:depth_code]=0.2  dc_ratio=1.09  bproj_sig=84.24  sig_max=59.724@r17  gamma=0.100  alpha=[0.368,0.527,0.898,0.987,0.993]  mem_alloc=1.3GB  mem_resv=21.5GB  mem_peak=18.4GB  1363s  (~1.9h remaining)
+step   24200/32500  ntp=4.2201  v_reg=0.0008  fock_reg=0.0088  lr=1.01e-03  grad=0.46  rep=0.0000  top[override:V_phi]=0.3  dc_ratio=0.76  bproj_sig=84.30  sig_max=59.721@r17  gamma=0.100  alpha=[0.370,0.528,0.898,0.987,0.993]  mem_alloc=1.3GB  mem_resv=21.5GB  mem_peak=18.4GB  1402s  (~1.9h remaining)
+step   24250/32500  ntp=4.2224  v_reg=0.0009  fock_reg=0.0088  lr=1.00e-03  grad=0.40  rep=0.0000  top[override:depth_code]=0.2  dc_ratio=1.03  bproj_sig=84.32  sig_max=59.708@r17  gamma=0.100  alpha=[0.369,0.526,0.898,0.987,0.993]  mem_alloc=1.3GB  mem_resv=21.5GB  mem_peak=18.4GB  1440s  (~1.9h remaining)
+step   24300/32500  ntp=4.1977  v_reg=0.0011  fock_reg=0.0088  lr=9.95e-04  grad=0.43  rep=0.0000  top[V_theta]=0.3  dc_ratio=0.72  bproj_sig=84.40  sig_max=59.715@r17  gamma=0.100  alpha=[0.370,0.526,0.899,0.987,0.993]  mem_alloc=1.3GB  mem_resv=21.5GB  mem_peak=18.4GB  1479s  (~1.9h remaining)
+step   24350/32500  ntp=4.1867  v_reg=0.0012  fock_reg=0.0088  lr=9.89e-04  grad=0.36  rep=0.0000  top[override:V_phi]=0.2  dc_ratio=0.91  bproj_sig=84.45  sig_max=59.764@r17  gamma=0.100  alpha=[0.370,0.528,0.898,0.987,0.993]  mem_alloc=1.3GB  mem_resv=21.5GB  mem_peak=18.4GB  1517s  (~1.9h remaining)
+step   24400/32500  ntp=4.2101  v_reg=0.0011  fock_reg=0.0088  lr=9.82e-04  grad=0.38  rep=0.0000  top[V_theta]=0.2  dc_ratio=1.00  bproj_sig=84.48  sig_max=59.790@r17  gamma=0.100  alpha=[0.370,0.527,0.897,0.987,0.993]  mem_alloc=1.3GB  mem_resv=21.5GB  mem_peak=18.4GB  1556s  (~1.8h remaining)
+step   24450/32500  ntp=4.1980  v_reg=0.0012  fock_reg=0.0088  lr=9.76e-04  grad=0.38  rep=0.0000  top[V_theta]=0.2  dc_ratio=0.74  bproj_sig=84.50  sig_max=59.857@r17  gamma=0.100  alpha=[0.370,0.526,0.897,0.987,0.993]  mem_alloc=1.3GB  mem_resv=21.5GB  mem_peak=18.4GB  1594s  (~1.8h remaining)
+step   24500/32500  ntp=4.2044  v_reg=0.0011  fock_reg=0.0088  lr=9.70e-04  grad=0.71  rep=0.0000  top[V_theta]=0.6  dc_ratio=0.43  bproj_sig=84.57  sig_max=59.871@r17  gamma=0.100  alpha=[0.369,0.524,0.897,0.987,0.993]  mem_alloc=1.3GB  mem_resv=21.5GB  mem_peak=18.4GB  1633s  (~1.8h remaining)
+[resonance] step   24500  omega*dt p50=6.306  max=8.725  over_wall=99.066%
+    [evaluate] iter 0/40  mem_alloc=2.74GB  mem_resv=2.88GB
+    [evaluate] iter 10/40  mem_alloc=2.74GB  mem_resv=2.90GB
+    [evaluate] iter 20/40  mem_alloc=2.74GB  mem_resv=2.90GB
+    [evaluate] iter 30/40  mem_alloc=2.74GB  mem_resv=2.90GB
+    [evaluate] iter 39/40  mem_alloc=2.74GB  mem_resv=2.90GB
+    [evaluate] mem before=1.32GB  after=2.74GB  peak_during=16.75GB  trend(every 10 iters)=[2.74, 2.74, 2.74, 2.74, 2.74]GB
+>>> EVAL step 24,500  val_loss=4.1796  val_ppl=65.34  best=65.34  *** NEW BEST ***  (1657s)
+  Checkpoint saved: /content/drive/MyDrive/semsimula_fock_cfc_baoab_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_vplive_xilive_vfmix_sr2_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn/checkpoints/fock_cfc_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_vplive_xilive_vfmix_sr2_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn_step24500_best.pt  (PPL=65.34)
+  Canonical best: /content/drive/MyDrive/semsimula_fock_cfc_baoab_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_vplive_xilive_vfmix_sr2_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn/checkpoints/fock_cfc_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_vplive_xilive_vfmix_sr2_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn_best.pt
+step   24550/32500  ntp=4.2029  v_reg=0.0009  fock_reg=0.0088  lr=9.64e-04  grad=0.38  rep=0.0000  top[V_theta]=0.2  dc_ratio=0.83  bproj_sig=84.64  sig_max=59.905@r17  gamma=0.100  alpha=[0.370,0.525,0.897,0.987,0.993]  mem_alloc=1.3GB  mem_resv=20.2GB  mem_peak=18.4GB  1701s  (~1.8h remaining)
+step   24600/32500  ntp=4.2014  v_reg=0.0010  fock_reg=0.0089  lr=9.57e-04  grad=0.41  rep=0.0000  top[override:V_phi]=0.2  dc_ratio=0.74  bproj_sig=84.70  sig_max=59.913@r17  gamma=0.100  alpha=[0.370,0.523,0.897,0.987,0.993]  mem_alloc=1.3GB  mem_resv=20.2GB  mem_peak=18.4GB  1739s  (~1.8h remaining)
+step   24650/32500  ntp=4.1988  v_reg=0.0010  fock_reg=0.0088  lr=9.51e-04  grad=0.38  rep=0.0000  top[V_theta]=0.2  dc_ratio=0.79  bproj_sig=84.72  sig_max=59.869@r17  gamma=0.100  alpha=[0.371,0.524,0.897,0.987,0.993]  mem_alloc=1.3GB  mem_resv=20.2GB  mem_peak=18.4GB  1778s  (~1.8h remaining)
+step   24700/32500  ntp=4.2092  v_reg=0.0009  fock_reg=0.0088  lr=9.44e-04  grad=0.38  rep=0.0000  top[V_theta]=0.2  dc_ratio=0.91  bproj_sig=84.77  sig_max=59.820@r17  gamma=0.100  alpha=[0.370,0.524,0.897,0.987,0.993]  mem_alloc=1.3GB  mem_resv=20.2GB  mem_peak=18.4GB  1817s  (~1.8h remaining)
+step   24750/32500  ntp=4.1754  v_reg=0.0010  fock_reg=0.0088  lr=9.38e-04  grad=0.39  rep=0.0000  top[override:depth_code]=0.2  dc_ratio=1.05  bproj_sig=84.82  sig_max=59.823@r17  gamma=0.100  alpha=[0.371,0.525,0.897,0.987,0.993]  mem_alloc=1.3GB  mem_resv=20.2GB  mem_peak=18.4GB  1855s  (~1.8h remaining)
+step   24800/32500  ntp=4.1916  v_reg=0.0011  fock_reg=0.0088  lr=9.31e-04  grad=0.46  rep=0.0000  top[V_theta]=0.3  dc_ratio=0.71  bproj_sig=84.84  sig_max=59.786@r17  gamma=0.100  alpha=[0.371,0.525,0.897,0.987,0.993]  mem_alloc=1.3GB  mem_resv=20.2GB  mem_peak=18.4GB  1894s  (~1.8h remaining)
+step   24850/32500  ntp=4.2162  v_reg=0.0009  fock_reg=0.0088  lr=9.24e-04  grad=0.34  rep=0.0000  top[V_theta]=0.2  dc_ratio=0.92  bproj_sig=84.90  sig_max=59.753@r17  gamma=0.100  alpha=[0.371,0.525,0.896,0.987,0.993]  mem_alloc=1.3GB  mem_resv=20.2GB  mem_peak=18.4GB  1932s  (~1.7h remaining)
+step   24900/32500  ntp=4.1822  v_reg=0.0008  fock_reg=0.0088  lr=9.17e-04  grad=0.38  rep=0.0000  top[V_theta]=0.2  dc_ratio=0.97  bproj_sig=84.94  sig_max=59.755@r17  gamma=0.100  alpha=[0.370,0.524,0.897,0.987,0.993]  mem_alloc=1.3GB  mem_resv=20.2GB  mem_peak=18.4GB  1971s  (~1.7h remaining)
+step   24950/32500  ntp=4.1916  v_reg=0.0010  fock_reg=0.0088  lr=9.11e-04  grad=0.35  rep=0.0000  top[V_theta]=0.2  dc_ratio=0.92  bproj_sig=84.99  sig_max=59.750@r17  gamma=0.100  alpha=[0.371,0.523,0.897,0.987,0.993]  mem_alloc=1.3GB  mem_resv=20.2GB  mem_peak=18.4GB  2009s  (~1.7h remaining)
+step   25000/32500  ntp=4.1935  v_reg=0.0007  fock_reg=0.0088  lr=9.04e-04  grad=0.35  rep=0.0000  top[V_theta]=0.2  dc_ratio=0.83  bproj_sig=85.02  sig_max=59.756@r17  gamma=0.100  alpha=[0.371,0.525,0.896,0.987,0.993]  mem_alloc=1.3GB  mem_resv=20.2GB  mem_peak=18.4GB  2048s  (~1.7h remaining)
+[resonance] step   25000  omega*dt p50=6.236  max=8.561  over_wall=98.950%
+    [evaluate] iter 0/40  mem_alloc=2.74GB  mem_resv=2.92GB
+    [evaluate] iter 10/40  mem_alloc=2.74GB  mem_resv=2.94GB
+    [evaluate] iter 20/40  mem_alloc=2.74GB  mem_resv=2.94GB
+    [evaluate] iter 30/40  mem_alloc=2.74GB  mem_resv=2.94GB
+    [evaluate] iter 39/40  mem_alloc=2.74GB  mem_resv=2.94GB
+    [evaluate] mem before=1.32GB  after=2.74GB  peak_during=16.75GB  trend(every 10 iters)=[2.74, 2.74, 2.74, 2.74, 2.74]GB
+>>> EVAL step 25,000  val_loss=4.1741  val_ppl=64.98  best=64.98  *** NEW BEST ***  (2072s)
+  Checkpoint saved: /content/drive/MyDrive/semsimula_fock_cfc_baoab_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_vplive_xilive_vfmix_sr2_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn/checkpoints/fock_cfc_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_vplive_xilive_vfmix_sr2_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn_step25000_best.pt  (PPL=64.98)
+  Canonical best: /content/drive/MyDrive/semsimula_fock_cfc_baoab_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_vplive_xilive_vfmix_sr2_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn/checkpoints/fock_cfc_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_vplive_xilive_vfmix_sr2_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn_best.pt
+[scaf] step 25,000  verdict=CLEAN  future_perturbation=0.0  honest_PPL=69.11  standard_PPL=69.11  leak_tax=+0.00e+00 nats  controls_ok=True  (15.352s)
+[scaf]   geometry: tierA_max_dcos=0.0  tierB_crossing_rate=0.0  latent_leak=False
+step   25050/32500  ntp=4.2041  v_reg=0.0010  fock_reg=0.0088  lr=8.97e-04  grad=0.38  rep=0.0000  top[override:depth_code]=0.2  dc_ratio=1.03  bproj_sig=85.04  sig_max=59.760@r17  gamma=0.100  alpha=[0.372,0.524,0.896,0.987,0.993]  mem_alloc=1.3GB  mem_resv=20.3GB  mem_peak=18.4GB  2133s  (~1.7h remaining)
+step   25100/32500  ntp=4.1795  v_reg=0.0008  fock_reg=0.0088  lr=8.90e-04  grad=0.40  rep=0.0000  top[V_theta]=0.3  dc_ratio=0.68  bproj_sig=85.09  sig_max=59.776@r17  gamma=0.100  alpha=[0.372,0.523,0.896,0.987,0.993]  mem_alloc=1.3GB  mem_resv=20.3GB  mem_peak=18.4GB  2172s  (~1.7h remaining)
+step   25150/32500  ntp=4.1891  v_reg=0.0007  fock_reg=0.0088  lr=8.83e-04  grad=0.41  rep=0.0000  top[V_theta]=0.2  dc_ratio=0.83  bproj_sig=85.15  sig_max=59.792@r17  gamma=0.100  alpha=[0.373,0.523,0.896,0.987,0.993]  mem_alloc=1.3GB  mem_resv=20.3GB  mem_peak=18.4GB  2210s  (~1.7h remaining)
+step   25200/32500  ntp=4.1974  v_reg=0.0009  fock_reg=0.0088  lr=8.76e-04  grad=0.37  rep=0.0000  top[override:depth_code]=0.2  dc_ratio=1.09  bproj_sig=85.15  sig_max=59.802@r17  gamma=0.100  alpha=[0.372,0.523,0.896,0.987,0.993]  mem_alloc=1.3GB  mem_resv=20.3GB  mem_peak=18.4GB  2249s  (~1.7h remaining)
+step   25250/32500  ntp=4.1755  v_reg=0.0009  fock_reg=0.0088  lr=8.69e-04  grad=0.35  rep=0.0000  top[V_theta]=0.2  dc_ratio=0.99  bproj_sig=85.23  sig_max=59.800@r17  gamma=0.100  alpha=[0.372,0.522,0.896,0.987,0.993]  mem_alloc=1.3GB  mem_resv=20.3GB  mem_peak=18.4GB  2287s  (~1.7h remaining)
+step   25300/32500  ntp=4.1826  v_reg=0.0009  fock_reg=0.0088  lr=8.61e-04  grad=0.35  rep=0.0000  top[override:depth_code]=0.2  dc_ratio=1.12  bproj_sig=85.25  sig_max=59.839@r17  gamma=0.100  alpha=[0.372,0.523,0.896,0.987,0.993]  mem_alloc=1.3GB  mem_resv=20.3GB  mem_peak=18.4GB  2326s  (~1.7h remaining)
+step   25350/32500  ntp=4.1926  v_reg=0.0010  fock_reg=0.0088  lr=8.54e-04  grad=0.34  rep=0.0000  top[override:depth_code]=0.2  dc_ratio=1.07  bproj_sig=85.29  sig_max=59.861@r17  gamma=0.100  alpha=[0.372,0.522,0.896,0.987,0.993]  mem_alloc=1.3GB  mem_resv=20.3GB  mem_peak=18.4GB  2364s  (~1.6h remaining)
+step   25400/32500  ntp=4.1687  v_reg=0.0008  fock_reg=0.0088  lr=8.47e-04  grad=0.40  rep=0.0000  top[V_theta]=0.3  dc_ratio=0.72  bproj_sig=85.32  sig_max=59.877@r17  gamma=0.100  alpha=[0.372,0.521,0.896,0.987,0.993]  mem_alloc=1.3GB  mem_resv=20.3GB  mem_peak=18.4GB  2403s  (~1.6h remaining)
+step   25450/32500  ntp=4.1683  v_reg=0.0008  fock_reg=0.0088  lr=8.40e-04  grad=0.33  rep=0.0000  top[V_theta]=0.2  dc_ratio=1.00  bproj_sig=85.33  sig_max=59.882@r17  gamma=0.100  alpha=[0.373,0.523,0.896,0.987,0.993]  mem_alloc=1.3GB  mem_resv=20.3GB  mem_peak=18.4GB  2441s  (~1.6h remaining)
+step   25500/32500  ntp=4.1793  v_reg=0.0008  fock_reg=0.0088  lr=8.32e-04  grad=0.34  rep=0.0000  top[override:depth_code]=0.2  dc_ratio=1.00  bproj_sig=85.38  sig_max=59.889@r17  gamma=0.100  alpha=[0.374,0.522,0.896,0.987,0.993]  mem_alloc=1.3GB  mem_resv=20.3GB  mem_peak=18.4GB  2480s  (~1.6h remaining)
+[resonance] step   25500  omega*dt p50=6.264  max=9.102  over_wall=99.066%
+    [evaluate] iter 0/40  mem_alloc=2.74GB  mem_resv=2.92GB
+    [evaluate] iter 10/40  mem_alloc=2.74GB  mem_resv=2.92GB
+    [evaluate] iter 20/40  mem_alloc=2.74GB  mem_resv=2.92GB
+    [evaluate] iter 30/40  mem_alloc=2.74GB  mem_resv=2.92GB
+    [evaluate] iter 39/40  mem_alloc=2.74GB  mem_resv=2.92GB
+    [evaluate] mem before=1.32GB  after=2.74GB  peak_during=16.75GB  trend(every 10 iters)=[2.74, 2.74, 2.74, 2.74, 2.74]GB
+>>> EVAL step 25,500  val_loss=4.1491  val_ppl=63.38  best=63.38  *** NEW BEST ***  (2504s)
+  Checkpoint saved: /content/drive/MyDrive/semsimula_fock_cfc_baoab_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_vplive_xilive_vfmix_sr2_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn/checkpoints/fock_cfc_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_vplive_xilive_vfmix_sr2_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn_step25500_best.pt  (PPL=63.38)
+  Canonical best: /content/drive/MyDrive/semsimula_fock_cfc_baoab_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_vplive_xilive_vfmix_sr2_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn/checkpoints/fock_cfc_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_vplive_xilive_vfmix_sr2_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn_best.pt
+step   25550/32500  ntp=4.1806  v_reg=0.0008  fock_reg=0.0088  lr=8.25e-04  grad=0.38  rep=0.0000  top[V_theta]=0.2  dc_ratio=0.93  bproj_sig=85.38  sig_max=59.902@r17  gamma=0.100  alpha=[0.373,0.522,0.896,0.987,0.993]  mem_alloc=1.3GB  mem_resv=20.1GB  mem_peak=18.4GB  2550s  (~1.6h remaining)
+step   25600/32500  ntp=4.1940  v_reg=0.0008  fock_reg=0.0088  lr=8.17e-04  grad=0.41  rep=0.0000  top[V_theta]=0.2  dc_ratio=0.89  bproj_sig=85.39  sig_max=59.926@r17  gamma=0.100  alpha=[0.374,0.522,0.896,0.987,0.993]  mem_alloc=1.3GB  mem_resv=20.1GB  mem_peak=18.4GB  2589s  (~1.6h remaining)
+step   25650/32500  ntp=4.1691  v_reg=0.0007  fock_reg=0.0088  lr=8.10e-04  grad=0.35  rep=0.0000  top[override:depth_code]=0.2  dc_ratio=1.11  bproj_sig=85.43  sig_max=59.942@r17  gamma=0.100  alpha=[0.374,0.521,0.896,0.987,0.993]  mem_alloc=1.3GB  mem_resv=20.1GB  mem_peak=18.4GB  2627s  (~1.6h remaining)
+step   25700/32500  ntp=4.1718  v_reg=0.0008  fock_reg=0.0088  lr=8.03e-04  grad=0.36  rep=0.0000  top[override:depth_code]=0.2  dc_ratio=1.03  bproj_sig=85.45  sig_max=59.957@r17  gamma=0.100  alpha=[0.374,0.521,0.895,0.987,0.993]  mem_alloc=1.3GB  mem_resv=20.1GB  mem_peak=18.4GB  2666s  (~1.6h remaining)
+step   25750/32500  ntp=4.1599  v_reg=0.0009  fock_reg=0.0088  lr=7.95e-04  grad=0.44  rep=0.0000  top[V_theta]=0.3  dc_ratio=0.88  bproj_sig=85.50  sig_max=59.960@r17  gamma=0.100  alpha=[0.374,0.521,0.895,0.987,0.993]  mem_alloc=1.3GB  mem_resv=20.1GB  mem_peak=18.4GB  2704s  (~1.6h remaining)
+step   25800/32500  ntp=4.1729  v_reg=0.0007  fock_reg=0.0088  lr=7.87e-04  grad=0.30  rep=0.0000  top[override:depth_code]=0.2  dc_ratio=1.06  bproj_sig=85.55  sig_max=59.963@r17  gamma=0.100  alpha=[0.374,0.521,0.896,0.987,0.993]  mem_alloc=1.3GB  mem_resv=20.1GB  mem_peak=18.4GB  2743s  (~1.5h remaining)
+step   25850/32500  ntp=4.1781  v_reg=0.0008  fock_reg=0.0088  lr=7.80e-04  grad=0.34  rep=0.0000  top[V_theta]=0.2  dc_ratio=1.00  bproj_sig=85.57  sig_max=59.976@r17  gamma=0.100  alpha=[0.375,0.520,0.895,0.987,0.993]  mem_alloc=1.3GB  mem_resv=20.1GB  mem_peak=18.4GB  2781s  (~1.5h remaining)
+step   25900/32500  ntp=4.1674  v_reg=0.0007  fock_reg=0.0088  lr=7.72e-04  grad=0.32  rep=0.0000  top[override:depth_code]=0.2  dc_ratio=1.17  bproj_sig=85.58  sig_max=59.991@r17  gamma=0.100  alpha=[0.375,0.522,0.895,0.987,0.993]  mem_alloc=1.3GB  mem_resv=20.1GB  mem_peak=18.4GB  2820s  (~1.5h remaining)
+step   25950/32500  ntp=4.1663  v_reg=0.0008  fock_reg=0.0088  lr=7.65e-04  grad=0.60  rep=0.0000  top[V_theta]=0.5  dc_ratio=0.48  bproj_sig=85.60  sig_max=60.004@r17  gamma=0.100  alpha=[0.375,0.520,0.895,0.987,0.993]  mem_alloc=1.3GB  mem_resv=20.1GB  mem_peak=18.4GB  2858s  (~1.5h remaining)
+step   26000/32500  ntp=4.1522  v_reg=0.0009  fock_reg=0.0088  lr=7.57e-04  grad=0.36  rep=0.0000  top[override:depth_code]=0.2  dc_ratio=1.03  bproj_sig=85.67  sig_max=60.115@r17  gamma=0.100  alpha=[0.375,0.522,0.895,0.987,0.993]  mem_alloc=1.3GB  mem_resv=20.1GB  mem_peak=18.4GB  2897s  (~1.5h remaining)
+[resonance] step   26000  omega*dt p50=6.270  max=8.779  over_wall=99.048%
+    [evaluate] iter 0/40  mem_alloc=2.74GB  mem_resv=2.90GB
+    [evaluate] iter 10/40  mem_alloc=2.74GB  mem_resv=2.90GB
+    [evaluate] iter 20/40  mem_alloc=2.74GB  mem_resv=2.90GB
+    [evaluate] iter 30/40  mem_alloc=2.74GB  mem_resv=2.90GB
+    [evaluate] iter 39/40  mem_alloc=2.74GB  mem_resv=2.90GB
+    [evaluate] mem before=1.32GB  after=2.74GB  peak_during=16.75GB  trend(every 10 iters)=[2.74, 2.74, 2.74, 2.74, 2.74]GB
+>>> EVAL step 26,000  val_loss=4.1352  val_ppl=62.50  best=62.50  *** NEW BEST ***  (2921s)
+  Checkpoint saved: /content/drive/MyDrive/semsimula_fock_cfc_baoab_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_vplive_xilive_vfmix_sr2_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn/checkpoints/fock_cfc_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_vplive_xilive_vfmix_sr2_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn_step26000_best.pt  (PPL=62.50)
+  Canonical best: /content/drive/MyDrive/semsimula_fock_cfc_baoab_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_vplive_xilive_vfmix_sr2_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn/checkpoints/fock_cfc_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_vplive_xilive_vfmix_sr2_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn_best.pt
+step   26050/32500  ntp=4.1612  v_reg=0.0010  fock_reg=0.0088  lr=7.49e-04  grad=0.36  rep=0.0000  top[V_theta]=0.2  dc_ratio=0.79  bproj_sig=85.66  sig_max=60.193@r17  gamma=0.100  alpha=[0.375,0.520,0.895,0.987,0.993]  mem_alloc=1.3GB  mem_resv=20.1GB  mem_peak=18.4GB  2965s  (~1.5h remaining)
+step   26100/32500  ntp=4.1641  v_reg=0.0008  fock_reg=0.0088  lr=7.42e-04  grad=0.41  rep=0.0000  top[V_theta]=0.3  dc_ratio=0.77  bproj_sig=85.67  sig_max=60.200@r17  gamma=0.100  alpha=[0.375,0.520,0.895,0.987,0.993]  mem_alloc=1.3GB  mem_resv=20.1GB  mem_peak=18.4GB  3003s  (~1.5h remaining)
+step   26150/32500  ntp=4.1628  v_reg=0.0009  fock_reg=0.0088  lr=7.34e-04  grad=0.38  rep=0.0000  top[V_theta]=0.2  dc_ratio=0.86  bproj_sig=85.70  sig_max=60.339@r17  gamma=0.100  alpha=[0.376,0.519,0.894,0.987,0.993]  mem_alloc=1.3GB  mem_resv=20.1GB  mem_peak=18.4GB  3042s  (~1.5h remaining)
+step   26200/32500  ntp=4.1677  v_reg=0.0008  fock_reg=0.0088  lr=7.26e-04  grad=0.32  rep=0.0000  top[override:depth_code]=0.2  dc_ratio=1.03  bproj_sig=85.73  sig_max=60.413@r17  gamma=0.100  alpha=[0.375,0.519,0.894,0.987,0.993]  mem_alloc=1.3GB  mem_resv=20.1GB  mem_peak=18.4GB  3081s  (~1.5h remaining)
+step   26250/32500  ntp=4.1571  v_reg=0.0008  fock_reg=0.0088  lr=7.18e-04  grad=0.41  rep=0.0000  top[V_theta]=0.2  dc_ratio=0.94  bproj_sig=85.73  sig_max=60.474@r17  gamma=0.100  alpha=[0.376,0.519,0.894,0.987,0.993]  mem_alloc=1.3GB  mem_resv=20.1GB  mem_peak=18.4GB  3119s  (~1.4h remaining)
+step   26300/32500  ntp=4.1651  v_reg=0.0008  fock_reg=0.0088  lr=7.11e-04  grad=0.34  rep=0.0000  top[override:depth_code]=0.2  dc_ratio=1.00  bproj_sig=85.76  sig_max=60.461@r17  gamma=0.100  alpha=[0.376,0.519,0.894,0.987,0.993]  mem_alloc=1.3GB  mem_resv=20.1GB  mem_peak=18.4GB  3158s  (~1.4h remaining)
+step   26350/32500  ntp=4.1675  v_reg=0.0007  fock_reg=0.0088  lr=7.03e-04  grad=0.43  rep=0.0000  top[V_theta]=0.3  dc_ratio=0.52  bproj_sig=85.78  sig_max=60.309@r17  gamma=0.100  alpha=[0.376,0.520,0.894,0.987,0.993]  mem_alloc=1.3GB  mem_resv=20.1GB  mem_peak=18.4GB  3197s  (~1.4h remaining)
+step   26400/32500  ntp=4.1395  v_reg=0.0006  fock_reg=0.0088  lr=6.95e-04  grad=0.30  rep=0.0000  top[override:depth_code]=0.2  dc_ratio=1.01  bproj_sig=85.80  sig_max=60.302@r17  gamma=0.100  alpha=[0.377,0.519,0.894,0.987,0.993]  mem_alloc=1.3GB  mem_resv=20.1GB  mem_peak=18.4GB  3235s  (~1.4h remaining)
+step   26450/32500  ntp=4.1482  v_reg=0.0007  fock_reg=0.0088  lr=6.87e-04  grad=0.53  rep=0.0000  top[V_theta]=0.4  dc_ratio=0.57  bproj_sig=85.80  sig_max=60.295@r17  gamma=0.100  alpha=[0.376,0.519,0.894,0.987,0.993]  mem_alloc=1.3GB  mem_resv=20.1GB  mem_peak=18.4GB  3274s  (~1.4h remaining)
+step   26500/32500  ntp=4.1502  v_reg=0.0007  fock_reg=0.0088  lr=6.79e-04  grad=0.54  rep=0.0000  top[V_theta]=0.3  dc_ratio=0.87  bproj_sig=85.82  sig_max=60.305@r17  gamma=0.100  alpha=[0.377,0.518,0.894,0.987,0.993]  mem_alloc=1.3GB  mem_resv=20.1GB  mem_peak=18.4GB  3313s  (~1.4h remaining)
+[resonance] step   26500  omega*dt p50=6.222  max=8.778  over_wall=99.011%
+    [evaluate] iter 0/40  mem_alloc=2.74GB  mem_resv=2.90GB
+    [evaluate] iter 10/40  mem_alloc=2.74GB  mem_resv=2.90GB
+    [evaluate] iter 20/40  mem_alloc=2.74GB  mem_resv=2.90GB
+    [evaluate] iter 30/40  mem_alloc=2.74GB  mem_resv=2.90GB
+    [evaluate] iter 39/40  mem_alloc=2.74GB  mem_resv=2.90GB
+    [evaluate] mem before=1.32GB  after=2.74GB  peak_during=16.75GB  trend(every 10 iters)=[2.74, 2.74, 2.74, 2.74, 2.74]GB
+>>> EVAL step 26,500  val_loss=4.1430  val_ppl=62.99  best=62.50    (3337s)
+step   26550/32500  ntp=4.1489  v_reg=0.0007  fock_reg=0.0088  lr=6.71e-04  grad=0.33  rep=0.0000  top[V_theta]=0.2  dc_ratio=0.96  bproj_sig=85.84  sig_max=60.312@r17  gamma=0.100  alpha=[0.377,0.518,0.895,0.987,0.993]  mem_alloc=1.3GB  mem_resv=20.1GB  mem_peak=18.4GB  3375s  (~1.4h remaining)
+step   26600/32500  ntp=4.1464  v_reg=0.0007  fock_reg=0.0088  lr=6.64e-04  grad=0.33  rep=0.0000  top[V_theta]=0.2  dc_ratio=0.99  bproj_sig=85.83  sig_max=60.300@r17  gamma=0.100  alpha=[0.377,0.517,0.895,0.987,0.993]  mem_alloc=1.3GB  mem_resv=20.1GB  mem_peak=18.4GB  3414s  (~1.4h remaining)
+step   26650/32500  ntp=4.1433  v_reg=0.0008  fock_reg=0.0088  lr=6.56e-04  grad=0.40  rep=0.0000  top[V_theta]=0.2  dc_ratio=0.76  bproj_sig=85.81  sig_max=60.305@r17  gamma=0.100  alpha=[0.377,0.518,0.894,0.987,0.993]  mem_alloc=1.3GB  mem_resv=20.1GB  mem_peak=18.4GB  3453s  (~1.4h remaining)
+step   26700/32500  ntp=4.1737  v_reg=0.0008  fock_reg=0.0088  lr=6.48e-04  grad=0.37  rep=0.0000  top[override:depth_code]=0.2  dc_ratio=1.03  bproj_sig=85.82  sig_max=60.306@r17  gamma=0.100  alpha=[0.377,0.517,0.894,0.987,0.993]  mem_alloc=1.3GB  mem_resv=20.1GB  mem_peak=18.4GB  3492s  (~1.3h remaining)
+step   26750/32500  ntp=4.1572  v_reg=0.0008  fock_reg=0.0088  lr=6.40e-04  grad=0.43  rep=0.0000  top[override:V_phi]=0.3  dc_ratio=0.68  bproj_sig=85.83  sig_max=60.308@r17  gamma=0.100  alpha=[0.377,0.518,0.894,0.987,0.993]  mem_alloc=1.3GB  mem_resv=20.1GB  mem_peak=18.4GB  3530s  (~1.3h remaining)
+step   26800/32500  ntp=4.1619  v_reg=0.0007  fock_reg=0.0088  lr=6.32e-04  grad=0.35  rep=0.0000  top[V_theta]=0.2  dc_ratio=0.78  bproj_sig=85.85  sig_max=60.314@r17  gamma=0.100  alpha=[0.377,0.518,0.894,0.987,0.993]  mem_alloc=1.3GB  mem_resv=20.1GB  mem_peak=18.4GB  3569s  (~1.3h remaining)
+step   26850/32500  ntp=4.1500  v_reg=0.0006  fock_reg=0.0088  lr=6.24e-04  grad=0.35  rep=0.0000  top[V_theta]=0.2  dc_ratio=0.77  bproj_sig=85.86  sig_max=60.295@r17  gamma=0.100  alpha=[0.377,0.518,0.894,0.987,0.993]  mem_alloc=1.3GB  mem_resv=20.1GB  mem_peak=18.4GB  3608s  (~1.3h remaining)
+step   26900/32500  ntp=4.1573  v_reg=0.0006  fock_reg=0.0088  lr=6.16e-04  grad=0.33  rep=0.0000  top[V_theta]=0.2  dc_ratio=0.98  bproj_sig=85.87  sig_max=60.285@r17  gamma=0.100  alpha=[0.378,0.518,0.894,0.987,0.993]  mem_alloc=1.3GB  mem_resv=20.1GB  mem_peak=18.4GB  3646s  (~1.3h remaining)
+step   26950/32500  ntp=4.1462  v_reg=0.0007  fock_reg=0.0088  lr=6.09e-04  grad=0.35  rep=0.0000  top[override:depth_code]=0.2  dc_ratio=1.08  bproj_sig=85.88  sig_max=60.281@r17  gamma=0.100  alpha=[0.379,0.517,0.894,0.987,0.993]  mem_alloc=1.3GB  mem_resv=20.1GB  mem_peak=18.4GB  3685s  (~1.3h remaining)
+step   27000/32500  ntp=4.1402  v_reg=0.0007  fock_reg=0.0088  lr=6.01e-04  grad=0.36  rep=0.0000  top[V_theta]=0.2  dc_ratio=0.77  bproj_sig=85.89  sig_max=60.270@r17  gamma=0.100  alpha=[0.378,0.518,0.894,0.987,0.993]  mem_alloc=1.3GB  mem_resv=20.1GB  mem_peak=18.4GB  3724s  (~1.3h remaining)
+[resonance] step   27000  omega*dt p50=6.209  max=8.961  over_wall=99.176%
+    [evaluate] iter 0/40  mem_alloc=2.74GB  mem_resv=2.90GB
+    [evaluate] iter 10/40  mem_alloc=2.74GB  mem_resv=2.90GB
+    [evaluate] iter 20/40  mem_alloc=2.74GB  mem_resv=2.90GB
+    [evaluate] iter 30/40  mem_alloc=2.74GB  mem_resv=2.90GB
+    [evaluate] iter 39/40  mem_alloc=2.74GB  mem_resv=2.90GB
+    [evaluate] mem before=1.32GB  after=2.74GB  peak_during=16.75GB  trend(every 10 iters)=[2.74, 2.74, 2.74, 2.74, 2.74]GB
+>>> EVAL step 27,000  val_loss=4.1203  val_ppl=61.58  best=61.58  *** NEW BEST ***  (3747s)
+  Checkpoint saved: /content/drive/MyDrive/semsimula_fock_cfc_baoab_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_vplive_xilive_vfmix_sr2_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn/checkpoints/fock_cfc_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_vplive_xilive_vfmix_sr2_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn_step27000_best.pt  (PPL=61.58)
+  Canonical best: /content/drive/MyDrive/semsimula_fock_cfc_baoab_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_vplive_xilive_vfmix_sr2_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn/checkpoints/fock_cfc_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_vplive_xilive_vfmix_sr2_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn_best.pt
+step   27050/32500  ntp=4.1498  v_reg=0.0006  fock_reg=0.0088  lr=5.93e-04  grad=0.32  rep=0.0000  top[override:depth_code]=0.2  dc_ratio=1.08  bproj_sig=85.88  sig_max=60.263@r17  gamma=0.100  alpha=[0.379,0.518,0.893,0.987,0.993]  mem_alloc=1.3GB  mem_resv=20.1GB  mem_peak=18.4GB  3791s  (~1.3h remaining)
+step   27100/32500  ntp=4.1445  v_reg=0.0006  fock_reg=0.0088  lr=5.85e-04  grad=0.38  rep=0.0000  top[V_theta]=0.2  dc_ratio=0.84  bproj_sig=85.87  sig_max=60.256@r17  gamma=0.100  alpha=[0.379,0.518,0.893,0.987,0.993]  mem_alloc=1.3GB  mem_resv=20.1GB  mem_peak=18.4GB  3829s  (~1.2h remaining)
+step   27150/32500  ntp=4.1291  v_reg=0.0007  fock_reg=0.0088  lr=5.77e-04  grad=0.37  rep=0.0000  top[V_theta]=0.2  dc_ratio=0.83  bproj_sig=85.89  sig_max=60.260@r17  gamma=0.100  alpha=[0.379,0.517,0.893,0.987,0.993]  mem_alloc=1.3GB  mem_resv=20.1GB  mem_peak=18.4GB  3868s  (~1.2h remaining)
+step   27200/32500  ntp=4.1265  v_reg=0.0007  fock_reg=0.0088  lr=5.69e-04  grad=0.38  rep=0.0000  top[override:V_phi]=0.2  dc_ratio=0.74  bproj_sig=85.89  sig_max=60.261@r17  gamma=0.100  alpha=[0.379,0.517,0.893,0.987,0.993]  mem_alloc=1.3GB  mem_resv=20.1GB  mem_peak=18.4GB  3907s  (~1.2h remaining)
+step   27250/32500  ntp=4.1224  v_reg=0.0006  fock_reg=0.0088  lr=5.61e-04  grad=0.35  rep=0.0000  top[V_theta]=0.2  dc_ratio=0.90  bproj_sig=85.86  sig_max=60.262@r17  gamma=0.100  alpha=[0.379,0.517,0.893,0.987,0.993]  mem_alloc=1.3GB  mem_resv=20.1GB  mem_peak=18.4GB  3945s  (~1.2h remaining)
+step   27300/32500  ntp=4.1250  v_reg=0.0006  fock_reg=0.0088  lr=5.54e-04  grad=0.35  rep=0.0000  top[V_theta]=0.2  dc_ratio=0.80  bproj_sig=85.86  sig_max=60.260@r17  gamma=0.100  alpha=[0.379,0.517,0.893,0.987,0.993]  mem_alloc=1.3GB  mem_resv=20.1GB  mem_peak=18.4GB  3984s  (~1.2h remaining)
+step   27350/32500  ntp=4.1242  v_reg=0.0007  fock_reg=0.0088  lr=5.46e-04  grad=0.33  rep=0.0000  top[V_theta]=0.2  dc_ratio=0.85  bproj_sig=85.87  sig_max=60.295@r17  gamma=0.100  alpha=[0.379,0.518,0.893,0.987,0.993]  mem_alloc=1.3GB  mem_resv=20.1GB  mem_peak=18.4GB  4022s  (~1.2h remaining)
+step   27400/32500  ntp=4.1200  v_reg=0.0007  fock_reg=0.0088  lr=5.38e-04  grad=0.34  rep=0.0000  top[override:depth_code]=0.2  dc_ratio=1.04  bproj_sig=85.86  sig_max=60.310@r17  gamma=0.100  alpha=[0.379,0.517,0.893,0.987,0.993]  mem_alloc=1.3GB  mem_resv=20.1GB  mem_peak=18.4GB  4061s  (~1.2h remaining)
+step   27450/32500  ntp=4.1162  v_reg=0.0006  fock_reg=0.0088  lr=5.30e-04  grad=0.32  rep=0.0000  top[V_theta]=0.2  dc_ratio=0.90  bproj_sig=85.86  sig_max=60.313@r17  gamma=0.100  alpha=[0.380,0.517,0.893,0.987,0.993]  mem_alloc=1.3GB  mem_resv=20.1GB  mem_peak=18.4GB  4099s  (~1.2h remaining)
+step   27500/32500  ntp=4.1143  v_reg=0.0006  fock_reg=0.0088  lr=5.23e-04  grad=0.67  rep=0.0000  top[V_theta]=0.5  dc_ratio=0.48  bproj_sig=85.86  sig_max=60.310@r17  gamma=0.100  alpha=[0.380,0.517,0.893,0.987,0.993]  mem_alloc=1.3GB  mem_resv=20.1GB  mem_peak=18.4GB  4138s  (~1.1h remaining)
+[resonance] step   27500  omega*dt p50=6.149  max=8.783  over_wall=99.084%
+    [evaluate] iter 0/40  mem_alloc=2.74GB  mem_resv=2.90GB
+    [evaluate] iter 10/40  mem_alloc=2.74GB  mem_resv=2.90GB
+    [evaluate] iter 20/40  mem_alloc=2.74GB  mem_resv=2.90GB
+    [evaluate] iter 30/40  mem_alloc=2.74GB  mem_resv=2.90GB
+    [evaluate] iter 39/40  mem_alloc=2.74GB  mem_resv=2.90GB
+    [evaluate] mem before=1.32GB  after=2.74GB  peak_during=16.75GB  trend(every 10 iters)=[2.74, 2.74, 2.74, 2.74, 2.74]GB
+>>> EVAL step 27,500  val_loss=4.1026  val_ppl=60.50  best=60.50  *** NEW BEST ***  (4162s)
+  Checkpoint saved: /content/drive/MyDrive/semsimula_fock_cfc_baoab_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_vplive_xilive_vfmix_sr2_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn/checkpoints/fock_cfc_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_vplive_xilive_vfmix_sr2_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn_step27500_best.pt  (PPL=60.50)
+  Canonical best: /content/drive/MyDrive/semsimula_fock_cfc_baoab_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_vplive_xilive_vfmix_sr2_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn/checkpoints/fock_cfc_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_vplive_xilive_vfmix_sr2_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn_best.pt
+step   27550/32500  ntp=4.1324  v_reg=0.0007  fock_reg=0.0088  lr=5.15e-04  grad=0.46  rep=0.0000  top[V_theta]=0.3  dc_ratio=0.76  bproj_sig=85.85  sig_max=60.311@r17  gamma=0.100  alpha=[0.380,0.517,0.893,0.987,0.993]  mem_alloc=1.3GB  mem_resv=20.1GB  mem_peak=18.4GB  4209s  (~1.1h remaining)
+step   27600/32500  ntp=4.1201  v_reg=0.0007  fock_reg=0.0088  lr=5.07e-04  grad=0.34  rep=0.0000  top[V_theta]=0.2  dc_ratio=0.82  bproj_sig=85.85  sig_max=60.314@r17  gamma=0.100  alpha=[0.380,0.517,0.893,0.987,0.993]  mem_alloc=1.3GB  mem_resv=20.1GB  mem_peak=18.4GB  4248s  (~1.1h remaining)
+step   27650/32500  ntp=4.1181  v_reg=0.0007  fock_reg=0.0088  lr=4.99e-04  grad=0.34  rep=0.0000  top[V_theta]=0.2  dc_ratio=0.87  bproj_sig=85.86  sig_max=60.307@r17  gamma=0.100  alpha=[0.380,0.517,0.893,0.987,0.993]  mem_alloc=1.3GB  mem_resv=20.1GB  mem_peak=18.4GB  4286s  (~1.1h remaining)
+step   27700/32500  ntp=4.1205  v_reg=0.0006  fock_reg=0.0088  lr=4.92e-04  grad=0.33  rep=0.0000  top[V_theta]=0.2  dc_ratio=0.96  bproj_sig=85.86  sig_max=60.319@r17  gamma=0.100  alpha=[0.380,0.517,0.893,0.987,0.993]  mem_alloc=1.3GB  mem_resv=20.1GB  mem_peak=18.4GB  4325s  (~1.1h remaining)
+step   27750/32500  ntp=4.1159  v_reg=0.0007  fock_reg=0.0088  lr=4.84e-04  grad=0.41  rep=0.0000  top[V_theta]=0.2  dc_ratio=0.82  bproj_sig=85.87  sig_max=60.325@r17  gamma=0.100  alpha=[0.380,0.517,0.892,0.987,0.993]  mem_alloc=1.3GB  mem_resv=20.1GB  mem_peak=18.4GB  4363s  (~1.1h remaining)
+step   27800/32500  ntp=4.1210  v_reg=0.0006  fock_reg=0.0088  lr=4.77e-04  grad=0.38  rep=0.0000  top[V_theta]=0.2  dc_ratio=0.76  bproj_sig=85.87  sig_max=60.332@r17  gamma=0.100  alpha=[0.381,0.517,0.892,0.987,0.993]  mem_alloc=1.3GB  mem_resv=20.1GB  mem_peak=18.4GB  4402s  (~1.1h remaining)
+step   27850/32500  ntp=4.1139  v_reg=0.0006  fock_reg=0.0088  lr=4.69e-04  grad=0.42  rep=0.0000  top[V_theta]=0.3  dc_ratio=0.62  bproj_sig=85.85  sig_max=60.332@r17  gamma=0.100  alpha=[0.381,0.516,0.893,0.987,0.993]  mem_alloc=1.3GB  mem_resv=20.1GB  mem_peak=18.4GB  4441s  (~1.1h remaining)
+step   27900/32500  ntp=4.1353  v_reg=0.0007  fock_reg=0.0088  lr=4.62e-04  grad=0.42  rep=0.0000  top[V_theta]=0.3  dc_ratio=0.70  bproj_sig=85.86  sig_max=60.344@r17  gamma=0.100  alpha=[0.382,0.515,0.892,0.987,0.993]  mem_alloc=1.3GB  mem_resv=20.1GB  mem_peak=18.4GB  4479s  (~1.1h remaining)
+step   27950/32500  ntp=4.1180  v_reg=0.0006  fock_reg=0.0088  lr=4.54e-04  grad=0.36  rep=0.0000  top[V_theta]=0.2  dc_ratio=0.65  bproj_sig=85.83  sig_max=60.341@r17  gamma=0.100  alpha=[0.382,0.515,0.892,0.987,0.993]  mem_alloc=1.3GB  mem_resv=20.1GB  mem_peak=18.4GB  4518s  (~1.0h remaining)
+step   28000/32500  ntp=4.1306  v_reg=0.0006  fock_reg=0.0088  lr=4.47e-04  grad=0.40  rep=0.0000  top[V_theta]=0.2  dc_ratio=0.77  bproj_sig=85.81  sig_max=60.336@r17  gamma=0.100  alpha=[0.382,0.515,0.892,0.987,0.993]  mem_alloc=1.3GB  mem_resv=20.1GB  mem_peak=18.4GB  4556s  (~1.0h remaining)
+[resonance] step   28000  omega*dt p50=6.011  max=8.886  over_wall=99.060%
+    [evaluate] iter 0/40  mem_alloc=2.74GB  mem_resv=2.90GB
+    [evaluate] iter 10/40  mem_alloc=2.74GB  mem_resv=2.90GB
+    [evaluate] iter 20/40  mem_alloc=2.74GB  mem_resv=2.90GB
+    [evaluate] iter 30/40  mem_alloc=2.74GB  mem_resv=2.90GB
+    [evaluate] iter 39/40  mem_alloc=2.74GB  mem_resv=2.90GB
+    [evaluate] mem before=1.32GB  after=2.74GB  peak_during=16.75GB  trend(every 10 iters)=[2.74, 2.74, 2.74, 2.74, 2.74]GB
+>>> EVAL step 28,000  val_loss=4.1003  val_ppl=60.36  best=60.36  *** NEW BEST ***  (4580s)
+  Checkpoint saved: /content/drive/MyDrive/semsimula_fock_cfc_baoab_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_vplive_xilive_vfmix_sr2_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn/checkpoints/fock_cfc_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_vplive_xilive_vfmix_sr2_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn_step28000_best.pt  (PPL=60.36)
+  Canonical best: /content/drive/MyDrive/semsimula_fock_cfc_baoab_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_vplive_xilive_vfmix_sr2_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn/checkpoints/fock_cfc_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_vplive_xilive_vfmix_sr2_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn_best.pt
+step   28050/32500  ntp=4.1077  v_reg=0.0007  fock_reg=0.0088  lr=4.39e-04  grad=0.35  rep=0.0000  top[V_theta]=0.2  dc_ratio=0.80  bproj_sig=85.81  sig_max=60.346@r17  gamma=0.100  alpha=[0.382,0.515,0.892,0.987,0.993]  mem_alloc=1.3GB  mem_resv=20.1GB  mem_peak=18.4GB  4624s  (~1.0h remaining)
+step   28100/32500  ntp=4.1181  v_reg=0.0006  fock_reg=0.0088  lr=4.32e-04  grad=0.32  rep=0.0000  top[lm_head]=0.2  dc_ratio=0.98  bproj_sig=85.81  sig_max=60.350@r17  gamma=0.100  alpha=[0.382,0.515,0.892,0.987,0.993]  mem_alloc=1.3GB  mem_resv=20.1GB  mem_peak=18.4GB  4663s  (~1.0h remaining)
+step   28150/32500  ntp=4.1019  v_reg=0.0006  fock_reg=0.0088  lr=4.24e-04  grad=0.35  rep=0.0000  top[V_theta]=0.2  dc_ratio=0.79  bproj_sig=85.80  sig_max=60.356@r17  gamma=0.100  alpha=[0.382,0.515,0.892,0.987,0.993]  mem_alloc=1.3GB  mem_resv=20.1GB  mem_peak=18.4GB  4701s  (~1.0h remaining)
+step   28200/32500  ntp=4.1208  v_reg=0.0007  fock_reg=0.0088  lr=4.17e-04  grad=0.36  rep=0.0000  top[V_theta]=0.2  dc_ratio=0.78  bproj_sig=85.79  sig_max=60.365@r17  gamma=0.100  alpha=[0.381,0.515,0.892,0.987,0.993]  mem_alloc=1.3GB  mem_resv=20.1GB  mem_peak=18.4GB  4740s  (~1.0h remaining)
+step   28250/32500  ntp=4.1159  v_reg=0.0006  fock_reg=0.0088  lr=4.10e-04  grad=0.36  rep=0.0000  top[V_theta]=0.2  dc_ratio=0.94  bproj_sig=85.77  sig_max=60.365@r17  gamma=0.100  alpha=[0.382,0.515,0.892,0.987,0.993]  mem_alloc=1.3GB  mem_resv=20.1GB  mem_peak=18.4GB  4779s  (~1.0h remaining)
+step   28300/32500  ntp=4.1069  v_reg=0.0006  fock_reg=0.0088  lr=4.03e-04  grad=0.38  rep=0.0000  top[V_theta]=0.2  dc_ratio=0.68  bproj_sig=85.76  sig_max=60.369@r17  gamma=0.100  alpha=[0.381,0.515,0.892,0.987,0.993]  mem_alloc=1.3GB  mem_resv=20.1GB  mem_peak=18.4GB  4817s  (~1.0h remaining)
+step   28350/32500  ntp=4.1050  v_reg=0.0008  fock_reg=0.0088  lr=3.95e-04  grad=0.33  rep=0.0000  top[V_theta]=0.2  dc_ratio=0.90  bproj_sig=85.76  sig_max=60.345@r17  gamma=0.100  alpha=[0.381,0.515,0.892,0.987,0.993]  mem_alloc=1.3GB  mem_resv=20.1GB  mem_peak=18.4GB  4856s  (~1.0h remaining)
+step   28400/32500  ntp=4.1077  v_reg=0.0006  fock_reg=0.0088  lr=3.88e-04  grad=0.34  rep=0.0000  top[V_theta]=0.2  dc_ratio=0.97  bproj_sig=85.75  sig_max=60.347@r17  gamma=0.100  alpha=[0.381,0.514,0.892,0.987,0.993]  mem_alloc=1.3GB  mem_resv=20.1GB  mem_peak=18.4GB  4894s  (~0.9h remaining)
+step   28450/32500  ntp=4.1052  v_reg=0.0007  fock_reg=0.0088  lr=3.81e-04  grad=0.35  rep=0.0000  top[override:V_phi]=0.2  dc_ratio=0.87  bproj_sig=85.75  sig_max=60.348@r17  gamma=0.100  alpha=[0.381,0.514,0.891,0.987,0.993]  mem_alloc=1.3GB  mem_resv=20.1GB  mem_peak=18.4GB  4933s  (~0.9h remaining)
+step   28500/32500  ntp=4.0937  v_reg=0.0006  fock_reg=0.0088  lr=3.74e-04  grad=0.47  rep=0.0000  top[V_theta]=0.3  dc_ratio=0.57  bproj_sig=85.74  sig_max=60.348@r17  gamma=0.100  alpha=[0.381,0.514,0.891,0.987,0.993]  mem_alloc=1.3GB  mem_resv=20.1GB  mem_peak=18.4GB  4972s  (~0.9h remaining)
+[resonance] step   28500  omega*dt p50=6.032  max=8.795  over_wall=99.164%
+    [evaluate] iter 0/40  mem_alloc=2.74GB  mem_resv=2.90GB
+    [evaluate] iter 10/40  mem_alloc=2.74GB  mem_resv=2.90GB
+    [evaluate] iter 20/40  mem_alloc=2.74GB  mem_resv=2.90GB
+    [evaluate] iter 30/40  mem_alloc=2.74GB  mem_resv=2.90GB
+    [evaluate] iter 39/40  mem_alloc=2.74GB  mem_resv=2.90GB
+    [evaluate] mem before=1.32GB  after=2.74GB  peak_during=16.75GB  trend(every 10 iters)=[2.74, 2.74, 2.74, 2.74, 2.74]GB
+>>> EVAL step 28,500  val_loss=4.0984  val_ppl=60.24  best=60.24  *** NEW BEST ***  (4996s)
+  Checkpoint saved: /content/drive/MyDrive/semsimula_fock_cfc_baoab_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_vplive_xilive_vfmix_sr2_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn/checkpoints/fock_cfc_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_vplive_xilive_vfmix_sr2_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn_step28500_best.pt  (PPL=60.24)
+  Canonical best: /content/drive/MyDrive/semsimula_fock_cfc_baoab_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_vplive_xilive_vfmix_sr2_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn/checkpoints/fock_cfc_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_vplive_xilive_vfmix_sr2_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn_best.pt
+step   28550/32500  ntp=4.0903  v_reg=0.0006  fock_reg=0.0088  lr=3.67e-04  grad=0.33  rep=0.0000  top[V_theta]=0.2  dc_ratio=0.87  bproj_sig=85.71  sig_max=60.344@r17  gamma=0.100  alpha=[0.382,0.514,0.892,0.987,0.993]  mem_alloc=1.3GB  mem_resv=20.1GB  mem_peak=18.4GB  5040s  (~0.9h remaining)
+step   28600/32500  ntp=4.0863  v_reg=0.0006  fock_reg=0.0088  lr=3.60e-04  grad=0.37  rep=0.0000  top[V_theta]=0.2  dc_ratio=0.85  bproj_sig=85.72  sig_max=60.350@r17  gamma=0.100  alpha=[0.382,0.514,0.891,0.987,0.993]  mem_alloc=1.3GB  mem_resv=20.1GB  mem_peak=18.4GB  5078s  (~0.9h remaining)
+step   28650/32500  ntp=4.1065  v_reg=0.0006  fock_reg=0.0088  lr=3.53e-04  grad=0.37  rep=0.0000  top[override:depth_code]=0.2  dc_ratio=1.10  bproj_sig=85.71  sig_max=60.348@r17  gamma=0.100  alpha=[0.382,0.514,0.891,0.987,0.993]  mem_alloc=1.3GB  mem_resv=20.1GB  mem_peak=18.4GB  5117s  (~0.9h remaining)
+step   28700/32500  ntp=4.1122  v_reg=0.0005  fock_reg=0.0088  lr=3.46e-04  grad=0.38  rep=0.0000  top[override:V_phi]=0.2  dc_ratio=0.94  bproj_sig=85.70  sig_max=60.351@r17  gamma=0.100  alpha=[0.382,0.515,0.891,0.987,0.993]  mem_alloc=1.3GB  mem_resv=20.1GB  mem_peak=18.4GB  5155s  (~0.9h remaining)
+step   28750/32500  ntp=4.0940  v_reg=0.0006  fock_reg=0.0088  lr=3.39e-04  grad=0.36  rep=0.0000  top[V_theta]=0.2  dc_ratio=0.62  bproj_sig=85.69  sig_max=60.351@r17  gamma=0.100  alpha=[0.382,0.515,0.891,0.987,0.993]  mem_alloc=1.3GB  mem_resv=20.1GB  mem_peak=18.4GB  5194s  (~0.9h remaining)
+step   28800/32500  ntp=4.0780  v_reg=0.0006  fock_reg=0.0088  lr=3.33e-04  grad=0.37  rep=0.0000  top[V_theta]=0.2  dc_ratio=0.94  bproj_sig=85.68  sig_max=60.352@r17  gamma=0.100  alpha=[0.382,0.514,0.891,0.987,0.993]  mem_alloc=1.3GB  mem_resv=20.1GB  mem_peak=18.4GB  5233s  (~0.9h remaining)
+step   28850/32500  ntp=4.0858  v_reg=0.0006  fock_reg=0.0088  lr=3.26e-04  grad=0.29  rep=0.0000  top[lm_head]=0.1  dc_ratio=0.98  bproj_sig=85.70  sig_max=60.356@r17  gamma=0.100  alpha=[0.382,0.515,0.891,0.987,0.993]  mem_alloc=1.3GB  mem_resv=20.1GB  mem_peak=18.4GB  5271s  (~0.8h remaining)
+step   28900/32500  ntp=4.1047  v_reg=0.0006  fock_reg=0.0088  lr=3.19e-04  grad=0.31  rep=0.0000  top[override:depth_code]=0.2  dc_ratio=1.03  bproj_sig=85.69  sig_max=60.357@r17  gamma=0.100  alpha=[0.382,0.514,0.891,0.987,0.993]  mem_alloc=1.3GB  mem_resv=20.1GB  mem_peak=18.4GB  5310s  (~0.8h remaining)
+step   28950/32500  ntp=4.1004  v_reg=0.0006  fock_reg=0.0088  lr=3.13e-04  grad=0.39  rep=0.0000  top[V_theta]=0.2  dc_ratio=0.74  bproj_sig=85.67  sig_max=60.354@r17  gamma=0.100  alpha=[0.383,0.515,0.891,0.987,0.993]  mem_alloc=1.3GB  mem_resv=20.1GB  mem_peak=18.4GB  5348s  (~0.8h remaining)
+step   29000/32500  ntp=4.0920  v_reg=0.0007  fock_reg=0.0088  lr=3.06e-04  grad=0.37  rep=0.0000  top[V_theta]=0.2  dc_ratio=0.77  bproj_sig=85.66  sig_max=60.364@r17  gamma=0.100  alpha=[0.383,0.515,0.891,0.987,0.992]  mem_alloc=1.3GB  mem_resv=20.1GB  mem_peak=18.4GB  5387s  (~0.8h remaining)
+[resonance] step   29000  omega*dt p50=5.930  max=8.575  over_wall=99.036%
+    [evaluate] iter 0/40  mem_alloc=2.74GB  mem_resv=2.90GB
+    [evaluate] iter 10/40  mem_alloc=2.74GB  mem_resv=2.90GB
+    [evaluate] iter 20/40  mem_alloc=2.74GB  mem_resv=2.90GB
+    [evaluate] iter 30/40  mem_alloc=2.74GB  mem_resv=2.90GB
+    [evaluate] iter 39/40  mem_alloc=2.74GB  mem_resv=2.90GB
+    [evaluate] mem before=1.32GB  after=2.74GB  peak_during=16.75GB  trend(every 10 iters)=[2.74, 2.74, 2.74, 2.74, 2.74]GB
+>>> EVAL step 29,000  val_loss=4.0795  val_ppl=59.12  best=59.12  *** NEW BEST ***  (5411s)
+  Checkpoint saved: /content/drive/MyDrive/semsimula_fock_cfc_baoab_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_vplive_xilive_vfmix_sr2_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn/checkpoints/fock_cfc_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_vplive_xilive_vfmix_sr2_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn_step29000_best.pt  (PPL=59.12)
+  Canonical best: /content/drive/MyDrive/semsimula_fock_cfc_baoab_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_vplive_xilive_vfmix_sr2_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn/checkpoints/fock_cfc_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_vplive_xilive_vfmix_sr2_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn_best.pt
+step   29050/32500  ntp=4.0984  v_reg=0.0006  fock_reg=0.0088  lr=3.00e-04  grad=0.43  rep=0.0000  top[V_theta]=0.3  dc_ratio=0.56  bproj_sig=85.65  sig_max=60.367@r17  gamma=0.100  alpha=[0.383,0.515,0.891,0.987,0.992]  mem_alloc=1.3GB  mem_resv=20.1GB  mem_peak=18.4GB  5456s  (~0.8h remaining)
+step   29100/32500  ntp=4.1030  v_reg=0.0006  fock_reg=0.0088  lr=2.93e-04  grad=0.30  rep=0.0000  top[override:depth_code]=0.2  dc_ratio=1.06  bproj_sig=85.65  sig_max=60.367@r17  gamma=0.100  alpha=[0.382,0.514,0.891,0.987,0.992]  mem_alloc=1.3GB  mem_resv=20.1GB  mem_peak=18.4GB  5495s  (~0.8h remaining)
+step   29150/32500  ntp=4.0894  v_reg=0.0007  fock_reg=0.0088  lr=2.87e-04  grad=0.33  rep=0.0000  top[override:depth_code]=0.2  dc_ratio=1.05  bproj_sig=85.64  sig_max=60.367@r17  gamma=0.100  alpha=[0.382,0.514,0.891,0.987,0.992]  mem_alloc=1.3GB  mem_resv=20.1GB  mem_peak=18.4GB  5534s  (~0.8h remaining)
+step   29200/32500  ntp=4.0897  v_reg=0.0006  fock_reg=0.0088  lr=2.81e-04  grad=0.30  rep=0.0000  top[lm_head]=0.1  dc_ratio=0.97  bproj_sig=85.62  sig_max=60.369@r17  gamma=0.100  alpha=[0.382,0.514,0.891,0.987,0.992]  mem_alloc=1.3GB  mem_resv=20.1GB  mem_peak=18.4GB  5572s  (~0.8h remaining)
+step   29250/32500  ntp=4.0955  v_reg=0.0006  fock_reg=0.0088  lr=2.75e-04  grad=0.35  rep=0.0000  top[override:V_phi]=0.2  dc_ratio=0.83  bproj_sig=85.61  sig_max=60.369@r17  gamma=0.100  alpha=[0.382,0.514,0.891,0.987,0.992]  mem_alloc=1.3GB  mem_resv=20.1GB  mem_peak=18.4GB  5611s  (~0.8h remaining)
+step   29300/32500  ntp=4.0944  v_reg=0.0006  fock_reg=0.0088  lr=2.69e-04  grad=0.33  rep=0.0000  top[V_theta]=0.2  dc_ratio=0.81  bproj_sig=85.59  sig_max=60.370@r17  gamma=0.100  alpha=[0.382,0.514,0.891,0.987,0.992]  mem_alloc=1.3GB  mem_resv=20.1GB  mem_peak=18.4GB  5649s  (~0.7h remaining)
+step   29350/32500  ntp=4.0897  v_reg=0.0007  fock_reg=0.0088  lr=2.63e-04  grad=0.39  rep=0.0000  top[V_theta]=0.2  dc_ratio=0.76  bproj_sig=85.60  sig_max=60.375@r17  gamma=0.100  alpha=[0.382,0.513,0.891,0.987,0.992]  mem_alloc=1.3GB  mem_resv=20.1GB  mem_peak=18.4GB  5688s  (~0.7h remaining)
+step   29400/32500  ntp=4.0981  v_reg=0.0007  fock_reg=0.0088  lr=2.57e-04  grad=0.37  rep=0.0000  top[V_theta]=0.2  dc_ratio=0.80  bproj_sig=85.58  sig_max=60.379@r17  gamma=0.100  alpha=[0.382,0.513,0.891,0.986,0.992]  mem_alloc=1.3GB  mem_resv=20.1GB  mem_peak=18.4GB  5726s  (~0.7h remaining)
+step   29450/32500  ntp=4.1004  v_reg=0.0007  fock_reg=0.0088  lr=2.51e-04  grad=0.34  rep=0.0000  top[V_theta]=0.2  dc_ratio=0.78  bproj_sig=85.56  sig_max=60.380@r17  gamma=0.100  alpha=[0.382,0.513,0.891,0.986,0.992]  mem_alloc=1.3GB  mem_resv=20.1GB  mem_peak=18.4GB  5765s  (~0.7h remaining)
+step   29500/32500  ntp=4.0832  v_reg=0.0006  fock_reg=0.0088  lr=2.45e-04  grad=0.35  rep=0.0000  top[V_theta]=0.2  dc_ratio=0.78  bproj_sig=85.56  sig_max=60.381@r17  gamma=0.100  alpha=[0.382,0.512,0.891,0.986,0.992]  mem_alloc=1.3GB  mem_resv=20.1GB  mem_peak=18.4GB  5803s  (~0.7h remaining)
+[resonance] step   29500  omega*dt p50=6.027  max=8.676  over_wall=99.139%
+    [evaluate] iter 0/40  mem_alloc=2.74GB  mem_resv=2.90GB
+    [evaluate] iter 10/40  mem_alloc=2.74GB  mem_resv=2.90GB
+    [evaluate] iter 20/40  mem_alloc=2.74GB  mem_resv=2.90GB
+    [evaluate] iter 30/40  mem_alloc=2.74GB  mem_resv=2.90GB
+    [evaluate] iter 39/40  mem_alloc=2.74GB  mem_resv=2.90GB
+    [evaluate] mem before=1.32GB  after=2.74GB  peak_during=16.75GB  trend(every 10 iters)=[2.74, 2.74, 2.74, 2.74, 2.74]GB
+>>> EVAL step 29,500  val_loss=4.0666  val_ppl=58.36  best=58.36  *** NEW BEST ***  (5827s)
+  Checkpoint saved: /content/drive/MyDrive/semsimula_fock_cfc_baoab_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_vplive_xilive_vfmix_sr2_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn/checkpoints/fock_cfc_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_vplive_xilive_vfmix_sr2_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn_step29500_best.pt  (PPL=58.36)
+  Canonical best: /content/drive/MyDrive/semsimula_fock_cfc_baoab_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_vplive_xilive_vfmix_sr2_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn/checkpoints/fock_cfc_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_vplive_xilive_vfmix_sr2_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn_best.pt
+step   29550/32500  ntp=4.1106  v_reg=0.0006  fock_reg=0.0088  lr=2.39e-04  grad=0.36  rep=0.0000  top[V_theta]=0.2  dc_ratio=0.77  bproj_sig=85.54  sig_max=60.385@r17  gamma=0.100  alpha=[0.382,0.513,0.891,0.986,0.992]  mem_alloc=1.3GB  mem_resv=20.1GB  mem_peak=18.4GB  5872s  (~0.7h remaining)
+step   29600/32500  ntp=4.0786  v_reg=0.0006  fock_reg=0.0088  lr=2.33e-04  grad=0.32  rep=0.0000  top[V_theta]=0.2  dc_ratio=0.90  bproj_sig=85.53  sig_max=60.389@r17  gamma=0.100  alpha=[0.382,0.512,0.891,0.986,0.992]  mem_alloc=1.3GB  mem_resv=20.1GB  mem_peak=18.4GB  5911s  (~0.7h remaining)
+step   29650/32500  ntp=4.0727  v_reg=0.0007  fock_reg=0.0088  lr=2.28e-04  grad=0.34  rep=0.0000  top[override:depth_code]=0.2  dc_ratio=1.00  bproj_sig=85.53  sig_max=60.393@r17  gamma=0.100  alpha=[0.382,0.512,0.891,0.986,0.992]  mem_alloc=1.3GB  mem_resv=20.1GB  mem_peak=18.4GB  5949s  (~0.7h remaining)
+step   29700/32500  ntp=4.0921  v_reg=0.0007  fock_reg=0.0088  lr=2.22e-04  grad=0.32  rep=0.0000  top[V_theta]=0.2  dc_ratio=0.92  bproj_sig=85.52  sig_max=60.394@r17  gamma=0.100  alpha=[0.382,0.512,0.891,0.986,0.992]  mem_alloc=1.3GB  mem_resv=20.1GB  mem_peak=18.4GB  5988s  (~0.6h remaining)
+step   29750/32500  ntp=4.0919  v_reg=0.0006  fock_reg=0.0088  lr=2.17e-04  grad=0.46  rep=0.0000  top[override:V_phi]=0.3  dc_ratio=0.47  bproj_sig=85.52  sig_max=60.406@r17  gamma=0.100  alpha=[0.382,0.512,0.891,0.986,0.992]  mem_alloc=1.3GB  mem_resv=20.1GB  mem_peak=18.4GB  6026s  (~0.6h remaining)
+step   29800/32500  ntp=4.0890  v_reg=0.0006  fock_reg=0.0088  lr=2.11e-04  grad=0.39  rep=0.0000  top[V_theta]=0.2  dc_ratio=0.81  bproj_sig=85.51  sig_max=60.409@r17  gamma=0.100  alpha=[0.383,0.512,0.891,0.986,0.992]  mem_alloc=1.3GB  mem_resv=20.1GB  mem_peak=18.4GB  6065s  (~0.6h remaining)
+step   29850/32500  ntp=4.0680  v_reg=0.0006  fock_reg=0.0088  lr=2.06e-04  grad=0.34  rep=0.0000  top[V_theta]=0.2  dc_ratio=0.85  bproj_sig=85.50  sig_max=60.410@r17  gamma=0.100  alpha=[0.383,0.512,0.891,0.986,0.992]  mem_alloc=1.3GB  mem_resv=20.1GB  mem_peak=18.4GB  6103s  (~0.6h remaining)
+step   29900/32500  ntp=4.0717  v_reg=0.0006  fock_reg=0.0088  lr=2.01e-04  grad=0.32  rep=0.0000  top[V_theta]=0.2  dc_ratio=0.93  bproj_sig=85.49  sig_max=60.410@r17  gamma=0.100  alpha=[0.383,0.512,0.890,0.986,0.992]  mem_alloc=1.3GB  mem_resv=20.1GB  mem_peak=18.4GB  6142s  (~0.6h remaining)
+step   29950/32500  ntp=4.0727  v_reg=0.0005  fock_reg=0.0088  lr=1.96e-04  grad=0.35  rep=0.0000  top[V_theta]=0.2  dc_ratio=0.91  bproj_sig=85.48  sig_max=60.409@r17  gamma=0.100  alpha=[0.383,0.512,0.890,0.986,0.992]  mem_alloc=1.3GB  mem_resv=20.1GB  mem_peak=18.4GB  6180s  (~0.6h remaining)
+step   30000/32500  ntp=4.0592  v_reg=0.0005  fock_reg=0.0088  lr=1.91e-04  grad=0.36  rep=0.0000  top[V_theta]=0.2  dc_ratio=0.97  bproj_sig=85.47  sig_max=60.411@r17  gamma=0.100  alpha=[0.383,0.512,0.890,0.986,0.992]  mem_alloc=1.3GB  mem_resv=20.1GB  mem_peak=18.4GB  6219s  (~0.6h remaining)
+[resonance] step   30000  omega*dt p50=6.056  max=8.932  over_wall=99.011%
+    [evaluate] iter 0/40  mem_alloc=2.74GB  mem_resv=2.89GB
+    [evaluate] iter 10/40  mem_alloc=2.74GB  mem_resv=2.89GB
+    [evaluate] iter 20/40  mem_alloc=2.74GB  mem_resv=2.89GB
+    [evaluate] iter 30/40  mem_alloc=2.74GB  mem_resv=2.89GB
+    [evaluate] iter 39/40  mem_alloc=2.74GB  mem_resv=2.89GB
+    [evaluate] mem before=1.32GB  after=2.74GB  peak_during=16.75GB  trend(every 10 iters)=[2.74, 2.74, 2.74, 2.74, 2.74]GB
+>>> EVAL step 30,000  val_loss=4.0599  val_ppl=57.97  best=57.97  *** NEW BEST ***  (6243s)
+  Checkpoint saved: /content/drive/MyDrive/semsimula_fock_cfc_baoab_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_vplive_xilive_vfmix_sr2_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn/checkpoints/fock_cfc_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_vplive_xilive_vfmix_sr2_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn_step30000_best.pt  (PPL=57.97)
+  Canonical best: /content/drive/MyDrive/semsimula_fock_cfc_baoab_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_vplive_xilive_vfmix_sr2_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn/checkpoints/fock_cfc_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_vplive_xilive_vfmix_sr2_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn_best.pt
+  Checkpoint saved: /content/drive/MyDrive/semsimula_fock_cfc_baoab_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_vplive_xilive_vfmix_sr2_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn/checkpoints/fock_cfc_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_vplive_xilive_vfmix_sr2_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn_step30000.pt  (PPL=57.97)
+
+[causal probe] step 30,000  max|dlogit|=0.000e+00  [PASS]
+
+================================================================
+[trained leak probe] step 30,000 -- running on live model
+================================================================
+[probe] 2 window pairs, context=512, t_p=256, dtype=torch.float32
+  [T0] determinism (same input twice): max|dlogit| = 0.000e+00
+  pair 0: max|dlogit|(past) = 0.000e+00   mean dNLL(past targets) = +0.0000 nats
+  pair 1: max|dlogit|(past) = 0.000e+00   mean dNLL(past targets) = +0.0000 nats
+
+[probe] SUMMARY
+  trained-scale leak:  max|dlogit| at past positions = 0.000e+00   (init-scale reference ~1.1e-05)
+  predictive value:    mean dNLL of past targets when future swapped = +0.0000 nats/token
+  interpretation:      dNLL ~ +0.3..0.7 nats -> the leak carries most of the apparent PPL gain;
+                       dNLL ~ +0.00x nats     -> leak still negligible at trained scale.
+[honest-ppl] targets 256/256
+
+================================================================
+HONEST vs STANDARD PPL (same target tokens)
+================================================================
+  A mid-window  (256 left ctx, target+future IN window)   : NLL 3.5190  PPL    33.75
+  B last-pos    (511 left ctx, target OUTSIDE window)     : NLL 3.4864  PPL    32.67   <-- leak-free
+  paired diff (B - A) = -0.0326 +/- 0.0256 nats
+  causal model expectation: B <= A (B has MORE left context).
+  B >> A  ==> reported PPLs are leak-inflated; PPL_B is the honest number.
+
+  within-window NLL profile (256 windows; position -> mean NLL):
+    pos   1- 31: 4.5746
+    pos  32- 62: 4.1176
+    pos  63- 93: 4.1228
+    pos  94-124: 4.0961
+    pos 125-155: 4.0076
+    pos 156-186: 3.9283
+    pos 187-217: 4.0632
+    pos 218-248: 4.0181
+    pos 249-279: 3.9554
+    pos 280-310: 3.9538
+    pos 311-341: 3.9802
+    pos 342-372: 3.9977
+    pos 373-403: 3.9922
+    pos 404-434: 4.0516
+    pos 435-465: 4.0177
+    pos 466-511: 3.9565
+  (causal: decreasing toward the end; RISING toward the end = future context was doing the work)
+
+[trained leak probe] step 30,000  honest_PPL=32.67  standard_PPL=33.75  diff=-0.0326 nats  [CLEAN]
+[scaf] step 30,000  verdict=CLEAN  future_perturbation=0.0  honest_PPL=52.03  standard_PPL=52.03  leak_tax=-2.38e-07 nats  controls_ok=True  (15.085s)
+[scaf]   geometry: tierA_max_dcos=0.0  tierB_crossing_rate=0.0  latent_leak=False
+step   30050/32500  ntp=4.0935  v_reg=0.0006  fock_reg=0.0088  lr=1.86e-04  grad=0.33  rep=0.0000  top[V_theta]=0.2  dc_ratio=0.82  bproj_sig=85.46  sig_max=60.423@r17  gamma=0.100  alpha=[0.383,0.512,0.890,0.986,0.992]  mem_alloc=1.3GB  mem_resv=19.8GB  mem_peak=18.4GB  6345s  (~0.6h remaining)
+step   30100/32500  ntp=4.0703  v_reg=0.0005  fock_reg=0.0088  lr=1.81e-04  grad=0.43  rep=0.0000  top[V_theta]=0.3  dc_ratio=0.59  bproj_sig=85.46  sig_max=60.424@r17  gamma=0.100  alpha=[0.383,0.512,0.890,0.986,0.992]  mem_alloc=1.3GB  mem_resv=19.8GB  mem_peak=18.4GB  6384s  (~0.6h remaining)
+step   30150/32500  ntp=4.0860  v_reg=0.0005  fock_reg=0.0088  lr=1.76e-04  grad=0.33  rep=0.0000  top[V_theta]=0.2  dc_ratio=0.89  bproj_sig=85.45  sig_max=60.425@r17  gamma=0.100  alpha=[0.383,0.512,0.890,0.986,0.992]  mem_alloc=1.3GB  mem_resv=19.8GB  mem_peak=18.4GB  6422s  (~0.5h remaining)
+step   30200/32500  ntp=4.0785  v_reg=0.0005  fock_reg=0.0088  lr=1.71e-04  grad=0.33  rep=0.0000  top[V_theta]=0.2  dc_ratio=0.78  bproj_sig=85.44  sig_max=60.427@r17  gamma=0.100  alpha=[0.383,0.512,0.890,0.986,0.992]  mem_alloc=1.3GB  mem_resv=19.8GB  mem_peak=18.4GB  6461s  (~0.5h remaining)
+step   30250/32500  ntp=4.0861  v_reg=0.0006  fock_reg=0.0088  lr=1.67e-04  grad=0.32  rep=0.0000  top[override:depth_code]=0.2  dc_ratio=1.06  bproj_sig=85.44  sig_max=60.430@r17  gamma=0.100  alpha=[0.383,0.512,0.890,0.986,0.992]  mem_alloc=1.3GB  mem_resv=19.8GB  mem_peak=18.4GB  6500s  (~0.5h remaining)
+step   30300/32500  ntp=4.0770  v_reg=0.0005  fock_reg=0.0088  lr=1.62e-04  grad=0.30  rep=0.0000  top[override:depth_code]=0.2  dc_ratio=1.03  bproj_sig=85.44  sig_max=60.431@r17  gamma=0.100  alpha=[0.383,0.513,0.890,0.986,0.992]  mem_alloc=1.3GB  mem_resv=19.8GB  mem_peak=18.4GB  6538s  (~0.5h remaining)
+step   30350/32500  ntp=4.0909  v_reg=0.0006  fock_reg=0.0088  lr=1.58e-04  grad=0.35  rep=0.0000  top[V_theta]=0.2  dc_ratio=0.91  bproj_sig=85.43  sig_max=60.434@r17  gamma=0.100  alpha=[0.383,0.513,0.890,0.986,0.992]  mem_alloc=1.3GB  mem_resv=19.8GB  mem_peak=18.4GB  6577s  (~0.5h remaining)
+step   30400/32500  ntp=4.0868  v_reg=0.0006  fock_reg=0.0088  lr=1.53e-04  grad=0.37  rep=0.0000  top[V_theta]=0.2  dc_ratio=0.65  bproj_sig=85.42  sig_max=60.437@r17  gamma=0.100  alpha=[0.383,0.513,0.890,0.986,0.992]  mem_alloc=1.3GB  mem_resv=19.8GB  mem_peak=18.4GB  6616s  (~0.5h remaining)
+step   30450/32500  ntp=4.0721  v_reg=0.0006  fock_reg=0.0088  lr=1.49e-04  grad=0.34  rep=0.0000  top[V_theta]=0.2  dc_ratio=0.72  bproj_sig=85.42  sig_max=60.437@r17  gamma=0.100  alpha=[0.383,0.513,0.890,0.986,0.992]  mem_alloc=1.3GB  mem_resv=19.8GB  mem_peak=18.4GB  6654s  (~0.5h remaining)
+step   30500/32500  ntp=4.0710  v_reg=0.0006  fock_reg=0.0088  lr=1.45e-04  grad=0.36  rep=0.0000  top[V_theta]=0.2  dc_ratio=0.82  bproj_sig=85.42  sig_max=60.438@r17  gamma=0.100  alpha=[0.383,0.513,0.890,0.986,0.992]  mem_alloc=1.3GB  mem_resv=19.8GB  mem_peak=18.4GB  6693s  (~0.5h remaining)
+[resonance] step   30500  omega*dt p50=5.915  max=8.905  over_wall=99.011%
+    [evaluate] iter 0/40  mem_alloc=2.74GB  mem_resv=2.92GB
+    [evaluate] iter 10/40  mem_alloc=2.74GB  mem_resv=2.92GB
+    [evaluate] iter 20/40  mem_alloc=2.74GB  mem_resv=2.90GB
+    [evaluate] iter 30/40  mem_alloc=2.74GB  mem_resv=2.92GB
+    [evaluate] iter 39/40  mem_alloc=2.74GB  mem_resv=2.92GB
+    [evaluate] mem before=1.32GB  after=2.74GB  peak_during=16.75GB  trend(every 10 iters)=[2.74, 2.74, 2.74, 2.74, 2.74]GB
+>>> EVAL step 30,500  val_loss=4.0533  val_ppl=57.59  best=57.59  *** NEW BEST ***  (6717s)
+  Checkpoint saved: /content/drive/MyDrive/semsimula_fock_cfc_baoab_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_vplive_xilive_vfmix_sr2_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn/checkpoints/fock_cfc_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_vplive_xilive_vfmix_sr2_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn_step30500_best.pt  (PPL=57.59)
+  Canonical best: /content/drive/MyDrive/semsimula_fock_cfc_baoab_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_vplive_xilive_vfmix_sr2_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn/checkpoints/fock_cfc_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_vplive_xilive_vfmix_sr2_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn_best.pt
+step   30550/32500  ntp=4.0693  v_reg=0.0005  fock_reg=0.0088  lr=1.41e-04  grad=0.33  rep=0.0000  top[V_theta]=0.2  dc_ratio=0.74  bproj_sig=85.41  sig_max=60.439@r17  gamma=0.100  alpha=[0.383,0.512,0.890,0.986,0.992]  mem_alloc=1.3GB  mem_resv=20.0GB  mem_peak=18.4GB  6763s  (~0.5h remaining)
+step   30600/32500  ntp=4.0490  v_reg=0.0005  fock_reg=0.0088  lr=1.37e-04  grad=0.35  rep=0.0000  top[V_theta]=0.2  dc_ratio=0.89  bproj_sig=85.41  sig_max=60.439@r17  gamma=0.100  alpha=[0.383,0.512,0.890,0.986,0.992]  mem_alloc=1.3GB  mem_resv=20.0GB  mem_peak=18.4GB  6802s  (~0.4h remaining)
+step   30650/32500  ntp=4.0943  v_reg=0.0005  fock_reg=0.0088  lr=1.33e-04  grad=0.43  rep=0.0000  top[V_theta]=0.3  dc_ratio=0.53  bproj_sig=85.39  sig_max=60.439@r17  gamma=0.100  alpha=[0.383,0.512,0.890,0.986,0.992]  mem_alloc=1.3GB  mem_resv=20.0GB  mem_peak=18.4GB  6840s  (~0.4h remaining)
+step   30700/32500  ntp=4.0944  v_reg=0.0006  fock_reg=0.0088  lr=1.29e-04  grad=0.29  rep=0.0000  top[V_theta]=0.1  dc_ratio=0.96  bproj_sig=85.39  sig_max=60.439@r17  gamma=0.100  alpha=[0.383,0.512,0.890,0.986,0.992]  mem_alloc=1.3GB  mem_resv=20.0GB  mem_peak=18.4GB  6879s  (~0.4h remaining)
+step   30750/32500  ntp=4.0615  v_reg=0.0006  fock_reg=0.0088  lr=1.25e-04  grad=0.39  rep=0.0000  top[V_theta]=0.3  dc_ratio=0.64  bproj_sig=85.38  sig_max=60.440@r17  gamma=0.100  alpha=[0.383,0.512,0.890,0.986,0.992]  mem_alloc=1.3GB  mem_resv=20.0GB  mem_peak=18.4GB  6917s  (~0.4h remaining)
+step   30800/32500  ntp=4.0719  v_reg=0.0006  fock_reg=0.0088  lr=1.22e-04  grad=0.37  rep=0.0000  top[V_theta]=0.2  dc_ratio=0.74  bproj_sig=85.38  sig_max=60.440@r17  gamma=0.100  alpha=[0.383,0.512,0.890,0.986,0.992]  mem_alloc=1.3GB  mem_resv=20.0GB  mem_peak=18.4GB  6956s  (~0.4h remaining)
+step   30850/32500  ntp=4.0707  v_reg=0.0005  fock_reg=0.0088  lr=1.18e-04  grad=0.33  rep=0.0000  top[V_theta]=0.2  dc_ratio=0.93  bproj_sig=85.37  sig_max=60.441@r17  gamma=0.100  alpha=[0.383,0.512,0.890,0.986,0.992]  mem_alloc=1.3GB  mem_resv=20.0GB  mem_peak=18.4GB  6995s  (~0.4h remaining)
+step   30900/32500  ntp=4.0769  v_reg=0.0005  fock_reg=0.0088  lr=1.15e-04  grad=0.32  rep=0.0000  top[V_theta]=0.2  dc_ratio=0.89  bproj_sig=85.37  sig_max=60.442@r17  gamma=0.100  alpha=[0.383,0.512,0.890,0.986,0.992]  mem_alloc=1.3GB  mem_resv=20.0GB  mem_peak=18.4GB  7033s  (~0.4h remaining)
+step   30950/32500  ntp=4.0437  v_reg=0.0005  fock_reg=0.0088  lr=1.12e-04  grad=0.34  rep=0.0000  top[V_theta]=0.2  dc_ratio=0.86  bproj_sig=85.36  sig_max=60.444@r17  gamma=0.100  alpha=[0.384,0.512,0.890,0.986,0.992]  mem_alloc=1.3GB  mem_resv=20.0GB  mem_peak=18.4GB  7072s  (~0.4h remaining)
+step   31000/32500  ntp=4.0642  v_reg=0.0005  fock_reg=0.0088  lr=1.08e-04  grad=0.32  rep=0.0000  top[V_theta]=0.2  dc_ratio=0.80  bproj_sig=85.35  sig_max=60.445@r17  gamma=0.100  alpha=[0.384,0.512,0.890,0.986,0.992]  mem_alloc=1.3GB  mem_resv=20.0GB  mem_peak=18.4GB  7110s  (~0.3h remaining)
+[resonance] step   31000  omega*dt p50=5.863  max=8.585  over_wall=99.146%
+    [evaluate] iter 0/40  mem_alloc=2.74GB  mem_resv=2.94GB
+    [evaluate] iter 10/40  mem_alloc=2.74GB  mem_resv=2.94GB
+    [evaluate] iter 20/40  mem_alloc=2.74GB  mem_resv=2.94GB
+    [evaluate] iter 30/40  mem_alloc=2.74GB  mem_resv=2.94GB
+    [evaluate] iter 39/40  mem_alloc=2.74GB  mem_resv=2.94GB
+    [evaluate] mem before=1.32GB  after=2.74GB  peak_during=16.75GB  trend(every 10 iters)=[2.74, 2.74, 2.74, 2.74, 2.74]GB
+>>> EVAL step 31,000  val_loss=4.0294  val_ppl=56.23  best=56.23  *** NEW BEST ***  (7134s)
+  Checkpoint saved: /content/drive/MyDrive/semsimula_fock_cfc_baoab_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_vplive_xilive_vfmix_sr2_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn/checkpoints/fock_cfc_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_vplive_xilive_vfmix_sr2_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn_step31000_best.pt  (PPL=56.23)
+  Canonical best: /content/drive/MyDrive/semsimula_fock_cfc_baoab_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_vplive_xilive_vfmix_sr2_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn/checkpoints/fock_cfc_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_vplive_xilive_vfmix_sr2_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn_best.pt
+step   31050/32500  ntp=4.0710  v_reg=0.0005  fock_reg=0.0088  lr=1.05e-04  grad=0.32  rep=0.0000  top[V_theta]=0.2  dc_ratio=0.81  bproj_sig=85.35  sig_max=60.447@r17  gamma=0.100  alpha=[0.384,0.512,0.890,0.986,0.992]  mem_alloc=1.3GB  mem_resv=20.1GB  mem_peak=18.4GB  7182s  (~0.3h remaining)
+step   31100/32500  ntp=4.0579  v_reg=0.0005  fock_reg=0.0088  lr=1.02e-04  grad=0.31  rep=0.0000  top[override:depth_code]=0.2  dc_ratio=1.10  bproj_sig=85.34  sig_max=60.450@r17  gamma=0.100  alpha=[0.384,0.512,0.890,0.986,0.992]  mem_alloc=1.3GB  mem_resv=20.1GB  mem_peak=18.4GB  7220s  (~0.3h remaining)
+step   31150/32500  ntp=4.0574  v_reg=0.0005  fock_reg=0.0088  lr=9.92e-05  grad=0.33  rep=0.0000  top[V_theta]=0.2  dc_ratio=0.82  bproj_sig=85.35  sig_max=60.451@r17  gamma=0.100  alpha=[0.384,0.512,0.890,0.986,0.992]  mem_alloc=1.3GB  mem_resv=20.1GB  mem_peak=18.4GB  7259s  (~0.3h remaining)
+step   31200/32500  ntp=4.0624  v_reg=0.0005  fock_reg=0.0088  lr=9.64e-05  grad=0.37  rep=0.0000  top[V_theta]=0.2  dc_ratio=0.71  bproj_sig=85.33  sig_max=60.451@r17  gamma=0.100  alpha=[0.384,0.512,0.890,0.986,0.992]  mem_alloc=1.3GB  mem_resv=20.1GB  mem_peak=18.4GB  7298s  (~0.3h remaining)
+step   31250/32500  ntp=4.0819  v_reg=0.0005  fock_reg=0.0088  lr=9.37e-05  grad=0.32  rep=0.0000  top[V_theta]=0.2  dc_ratio=0.90  bproj_sig=85.34  sig_max=60.451@r17  gamma=0.100  alpha=[0.384,0.512,0.890,0.986,0.992]  mem_alloc=1.3GB  mem_resv=20.1GB  mem_peak=18.4GB  7336s  (~0.3h remaining)
+step   31300/32500  ntp=4.0598  v_reg=0.0005  fock_reg=0.0088  lr=9.11e-05  grad=0.34  rep=0.0000  top[V_theta]=0.2  dc_ratio=0.79  bproj_sig=85.33  sig_max=60.454@r17  gamma=0.100  alpha=[0.384,0.512,0.890,0.986,0.992]  mem_alloc=1.3GB  mem_resv=20.1GB  mem_peak=18.4GB  7375s  (~0.3h remaining)
+step   31350/32500  ntp=4.0626  v_reg=0.0005  fock_reg=0.0088  lr=8.86e-05  grad=0.32  rep=0.0000  top[V_theta]=0.2  dc_ratio=0.94  bproj_sig=85.33  sig_max=60.455@r17  gamma=0.100  alpha=[0.384,0.512,0.890,0.986,0.992]  mem_alloc=1.3GB  mem_resv=20.1GB  mem_peak=18.4GB  7413s  (~0.3h remaining)
+step   31400/32500  ntp=4.0563  v_reg=0.0005  fock_reg=0.0088  lr=8.61e-05  grad=0.37  rep=0.0000  top[V_theta]=0.2  dc_ratio=0.76  bproj_sig=85.32  sig_max=60.456@r17  gamma=0.100  alpha=[0.384,0.511,0.890,0.986,0.992]  mem_alloc=1.3GB  mem_resv=20.1GB  mem_peak=18.4GB  7452s  (~0.3h remaining)
+step   31450/32500  ntp=4.0593  v_reg=0.0005  fock_reg=0.0088  lr=8.38e-05  grad=0.36  rep=0.0000  top[V_theta]=0.2  dc_ratio=0.69  bproj_sig=85.32  sig_max=60.456@r17  gamma=0.100  alpha=[0.384,0.511,0.890,0.986,0.992]  mem_alloc=1.3GB  mem_resv=20.1GB  mem_peak=18.4GB  7491s  (~0.2h remaining)
+step   31500/32500  ntp=4.0695  v_reg=0.0006  fock_reg=0.0088  lr=8.16e-05  grad=0.32  rep=0.0000  top[override:depth_code]=0.2  dc_ratio=1.00  bproj_sig=85.31  sig_max=60.458@r17  gamma=0.100  alpha=[0.384,0.511,0.890,0.986,0.992]  mem_alloc=1.3GB  mem_resv=20.1GB  mem_peak=18.4GB  7529s  (~0.2h remaining)
+[resonance] step   31500  omega*dt p50=5.914  max=8.810  over_wall=99.078%
+    [evaluate] iter 0/40  mem_alloc=2.74GB  mem_resv=2.92GB
+    [evaluate] iter 10/40  mem_alloc=2.74GB  mem_resv=2.90GB
+    [evaluate] iter 20/40  mem_alloc=2.74GB  mem_resv=2.90GB
+    [evaluate] iter 30/40  mem_alloc=2.74GB  mem_resv=2.90GB
+    [evaluate] iter 39/40  mem_alloc=2.74GB  mem_resv=2.92GB
+    [evaluate] mem before=1.32GB  after=2.74GB  peak_during=16.75GB  trend(every 10 iters)=[2.74, 2.74, 2.74, 2.74, 2.74]GB
+>>> EVAL step 31,500  val_loss=4.0618  val_ppl=58.08  best=56.23    (7553s)
+step   31550/32500  ntp=4.0603  v_reg=0.0006  fock_reg=0.0088  lr=7.95e-05  grad=0.41  rep=0.0000  top[V_theta]=0.2  dc_ratio=0.76  bproj_sig=85.31  sig_max=60.459@r17  gamma=0.100  alpha=[0.384,0.511,0.890,0.986,0.992]  mem_alloc=1.3GB  mem_resv=20.1GB  mem_peak=18.4GB  7591s  (~0.2h remaining)
+step   31600/32500  ntp=4.0603  v_reg=0.0006  fock_reg=0.0088  lr=7.76e-05  grad=0.32  rep=0.0000  top[V_theta]=0.2  dc_ratio=0.86  bproj_sig=85.30  sig_max=60.459@r17  gamma=0.100  alpha=[0.384,0.511,0.890,0.986,0.992]  mem_alloc=1.3GB  mem_resv=20.1GB  mem_peak=18.4GB  7630s  (~0.2h remaining)
+step   31650/32500  ntp=4.0652  v_reg=0.0007  fock_reg=0.0088  lr=7.57e-05  grad=0.32  rep=0.0000  top[V_theta]=0.2  dc_ratio=0.96  bproj_sig=85.30  sig_max=60.460@r17  gamma=0.100  alpha=[0.384,0.511,0.890,0.986,0.992]  mem_alloc=1.3GB  mem_resv=20.1GB  mem_peak=18.4GB  7669s  (~0.2h remaining)
+step   31700/32500  ntp=4.0338  v_reg=0.0006  fock_reg=0.0088  lr=7.39e-05  grad=0.30  rep=0.0000  top[override:depth_code]=0.2  dc_ratio=1.10  bproj_sig=85.30  sig_max=60.460@r17  gamma=0.100  alpha=[0.384,0.511,0.890,0.986,0.992]  mem_alloc=1.3GB  mem_resv=20.1GB  mem_peak=18.4GB  7707s  (~0.2h remaining)
+step   31750/32500  ntp=4.0440  v_reg=0.0006  fock_reg=0.0088  lr=7.22e-05  grad=0.37  rep=0.0000  top[V_theta]=0.3  dc_ratio=0.62  bproj_sig=85.29  sig_max=60.460@r17  gamma=0.100  alpha=[0.384,0.511,0.890,0.986,0.992]  mem_alloc=1.3GB  mem_resv=20.1GB  mem_peak=18.4GB  7746s  (~0.2h remaining)
+step   31800/32500  ntp=4.0488  v_reg=0.0006  fock_reg=0.0088  lr=7.06e-05  grad=0.37  rep=0.0000  top[V_theta]=0.2  dc_ratio=0.80  bproj_sig=85.28  sig_max=60.460@r17  gamma=0.100  alpha=[0.384,0.511,0.890,0.986,0.992]  mem_alloc=1.3GB  mem_resv=20.1GB  mem_peak=18.4GB  7784s  (~0.2h remaining)
+step   31850/32500  ntp=4.0605  v_reg=0.0005  fock_reg=0.0088  lr=6.92e-05  grad=0.37  rep=0.0000  top[override:depth_code]=0.2  dc_ratio=1.00  bproj_sig=85.27  sig_max=60.461@r17  gamma=0.100  alpha=[0.384,0.511,0.890,0.986,0.992]  mem_alloc=1.3GB  mem_resv=20.1GB  mem_peak=18.4GB  7823s  (~0.2h remaining)
+step   31900/32500  ntp=4.0389  v_reg=0.0006  fock_reg=0.0088  lr=6.78e-05  grad=0.36  rep=0.0000  top[V_theta]=0.2  dc_ratio=0.73  bproj_sig=85.27  sig_max=60.462@r17  gamma=0.100  alpha=[0.384,0.511,0.890,0.986,0.992]  mem_alloc=1.3GB  mem_resv=20.1GB  mem_peak=18.4GB  7862s  (~0.1h remaining)
+step   31950/32500  ntp=4.0574  v_reg=0.0005  fock_reg=0.0088  lr=6.66e-05  grad=0.31  rep=0.0000  top[V_theta]=0.2  dc_ratio=0.90  bproj_sig=85.27  sig_max=60.462@r17  gamma=0.100  alpha=[0.384,0.511,0.889,0.986,0.992]  mem_alloc=1.3GB  mem_resv=20.1GB  mem_peak=18.4GB  7900s  (~0.1h remaining)
+step   32000/32500  ntp=4.0481  v_reg=0.0005  fock_reg=0.0088  lr=6.54e-05  grad=0.32  rep=0.0000  top[override:V_phi]=0.2  dc_ratio=0.93  bproj_sig=85.26  sig_max=60.463@r17  gamma=0.100  alpha=[0.384,0.511,0.889,0.986,0.992]  mem_alloc=1.3GB  mem_resv=20.1GB  mem_peak=18.4GB  7939s  (~0.1h remaining)
+[resonance] step   32000  omega*dt p50=5.810  max=8.805  over_wall=99.023%
+    [evaluate] iter 0/40  mem_alloc=2.74GB  mem_resv=2.94GB
+    [evaluate] iter 10/40  mem_alloc=2.74GB  mem_resv=2.94GB
+    [evaluate] iter 20/40  mem_alloc=2.74GB  mem_resv=2.94GB
+    [evaluate] iter 30/40  mem_alloc=2.74GB  mem_resv=2.94GB
+    [evaluate] iter 39/40  mem_alloc=2.74GB  mem_resv=2.94GB
+    [evaluate] mem before=1.32GB  after=2.74GB  peak_during=16.75GB  trend(every 10 iters)=[2.74, 2.74, 2.74, 2.74, 2.74]GB
+>>> EVAL step 32,000  val_loss=4.0618  val_ppl=58.08  best=56.23    (7963s)
+step   32050/32500  ntp=4.0525  v_reg=0.0006  fock_reg=0.0088  lr=6.44e-05  grad=0.32  rep=0.0000  top[override:depth_code]=0.2  dc_ratio=1.02  bproj_sig=85.26  sig_max=60.463@r17  gamma=0.100  alpha=[0.384,0.511,0.889,0.986,0.992]  mem_alloc=1.3GB  mem_resv=20.3GB  mem_peak=18.4GB  8001s  (~0.1h remaining)
+step   32100/32500  ntp=4.0605  v_reg=0.0006  fock_reg=0.0088  lr=6.35e-05  grad=0.31  rep=0.0000  top[V_theta]=0.2  dc_ratio=0.93  bproj_sig=85.25  sig_max=60.463@r17  gamma=0.100  alpha=[0.384,0.511,0.889,0.986,0.992]  mem_alloc=1.3GB  mem_resv=20.3GB  mem_peak=18.4GB  8040s  (~0.1h remaining)
+step   32150/32500  ntp=4.0568  v_reg=0.0006  fock_reg=0.0088  lr=6.27e-05  grad=0.31  rep=0.0000  top[V_theta]=0.2  dc_ratio=0.89  bproj_sig=85.25  sig_max=60.463@r17  gamma=0.100  alpha=[0.384,0.511,0.889,0.986,0.992]  mem_alloc=1.3GB  mem_resv=20.3GB  mem_peak=18.4GB  8078s  (~0.1h remaining)
+step   32200/32500  ntp=4.0526  v_reg=0.0006  fock_reg=0.0088  lr=6.20e-05  grad=0.32  rep=0.0000  top[V_theta]=0.2  dc_ratio=0.76  bproj_sig=85.25  sig_max=60.463@r17  gamma=0.100  alpha=[0.384,0.511,0.889,0.986,0.992]  mem_alloc=1.3GB  mem_resv=20.3GB  mem_peak=18.4GB  8117s  (~0.1h remaining)
+step   32250/32500  ntp=4.0594  v_reg=0.0005  fock_reg=0.0088  lr=6.14e-05  grad=0.39  rep=0.0000  top[override:V_phi]=0.2  dc_ratio=0.62  bproj_sig=85.25  sig_max=60.463@r17  gamma=0.100  alpha=[0.384,0.511,0.889,0.986,0.992]  mem_alloc=1.3GB  mem_resv=20.3GB  mem_peak=18.4GB  8156s  (~0.1h remaining)
+step   32300/32500  ntp=4.0843  v_reg=0.0005  fock_reg=0.0088  lr=6.09e-05  grad=0.36  rep=0.0000  top[V_theta]=0.2  dc_ratio=0.71  bproj_sig=85.25  sig_max=60.462@r17  gamma=0.100  alpha=[0.384,0.511,0.889,0.986,0.992]  mem_alloc=1.3GB  mem_resv=20.3GB  mem_peak=18.4GB  8194s  (~0.0h remaining)
+step   32350/32500  ntp=4.0501  v_reg=0.0005  fock_reg=0.0088  lr=6.05e-05  grad=0.37  rep=0.0000  top[V_theta]=0.2  dc_ratio=0.78  bproj_sig=85.25  sig_max=60.462@r17  gamma=0.100  alpha=[0.384,0.511,0.889,0.986,0.992]  mem_alloc=1.3GB  mem_resv=20.3GB  mem_peak=18.4GB  8233s  (~0.0h remaining)
+step   32400/32500  ntp=4.0392  v_reg=0.0005  fock_reg=0.0088  lr=6.02e-05  grad=0.32  rep=0.0000  top[V_theta]=0.2  dc_ratio=0.99  bproj_sig=85.24  sig_max=60.463@r17  gamma=0.100  alpha=[0.384,0.511,0.889,0.986,0.992]  mem_alloc=1.3GB  mem_resv=20.3GB  mem_peak=18.4GB  8271s  (~0.0h remaining)
+step   32450/32500  ntp=4.0529  v_reg=0.0005  fock_reg=0.0088  lr=6.01e-05  grad=0.47  rep=0.0000  top[V_theta]=0.4  dc_ratio=0.46  bproj_sig=85.24  sig_max=60.463@r17  gamma=0.100  alpha=[0.384,0.511,0.889,0.986,0.992]  mem_alloc=1.3GB  mem_resv=20.3GB  mem_peak=18.4GB  8310s  (~0.0h remaining)
+step   32500/32500  ntp=4.0385  v_reg=0.0006  fock_reg=0.0088  lr=6.00e-05  grad=0.30  rep=0.0000  top[lm_head]=0.1  dc_ratio=0.99  bproj_sig=85.24  sig_max=60.465@r17  gamma=0.100  alpha=[0.384,0.511,0.889,0.986,0.992]  mem_alloc=1.3GB  mem_resv=20.3GB  mem_peak=18.4GB  8349s  (~0.0h remaining)
+[resonance] step   32500  omega*dt p50=5.913  max=8.461  over_wall=99.249%
+    [evaluate] iter 0/40  mem_alloc=2.74GB  mem_resv=2.94GB
+    [evaluate] iter 10/40  mem_alloc=2.74GB  mem_resv=2.94GB
+    [evaluate] iter 20/40  mem_alloc=2.74GB  mem_resv=2.94GB
+    [evaluate] iter 30/40  mem_alloc=2.74GB  mem_resv=2.94GB
+    [evaluate] iter 39/40  mem_alloc=2.74GB  mem_resv=2.94GB
+    [evaluate] mem before=1.32GB  after=2.74GB  peak_during=16.75GB  trend(every 10 iters)=[2.74, 2.74, 2.74, 2.74, 2.74]GB
+>>> EVAL step 32,500  val_loss=4.0620  val_ppl=58.09  best=56.23    (8372s)
+[scaf] step 32,500  verdict=CLEAN  future_perturbation=0.0  honest_PPL=nan  standard_PPL=nan  leak_tax=+nan nats  controls_ok=True  (7.644s)
+[scaf]   geometry: tierA_max_dcos=0.0  tierB_crossing_rate=0.0  latent_leak=False
+
+Training complete. Best PPL: 56.23
+
+[run_training] finished cleanly; next_step=32500 (== TOTAL_STEPS means training is fully done).

@@ -49,7 +49,7 @@ def label(stem, folder):
              "k2-l8-code": "K2-L8-CODE", "k2-l8-r6-code": "K2-L8-R6-CODE", "k2-l8-r6-vs-code": "K2-L8-R6-VS-CODE",
              "sr4a-code": "SR4a-CODE", "pm2-code": "PM2-CODE", "fob-pm2-code": "FO-b-PM2-CODE",
              "f31mix": "F3.1-mix", "fob-pm2-code-mix": "FO-b-PM2-CODE-mix", "fob-pm2-code-np": "FO-b-PM2-CODE-NP",
-             "vf0": "VF0"}
+             "vf0": "VF0", "sr2mix": "SR2-mix"}
     if stem == "pmx":
         return {"pm64": "PMX", "pm16": "PMX-K16", "pm2": "PM2-PMX16"}[pm]
     if stem == "fob-pmx":
@@ -170,7 +170,7 @@ save(fig, "plf_walks.png")
 
 # ---- FLOW-C readings ----
 col = {"SR2": BLUE, "F3.1": GREY, "PM1": RED, "SR2-NP-L8": GREEN, "L8-PMX-K16-NP": PURPLE}
-C = [r for r in ROWS if r["test"] == "FLOW-C" and r["label"] != "F3.1-mix"]   # F3.1-mix's FLOW-C reading is in its own note
+C = [r for r in ROWS if r["test"] == "FLOW-C" and r["label"] not in ("F3.1-mix", "SR2-mix")]   # the mixture arms' FLOW-C readings are in their own note
 fig, axs = plt.subplots(1, 2, figsize=(13.5, 4.8), gridspec_kw={"wspace": 0.25})
 for r in C:
     c = col.get(r["label"], ORANGE)
