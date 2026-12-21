@@ -53,6 +53,7 @@ hyphens) and the name exactly as the book writes it.
 | [KR1–KR6, KT-D](#kernel-mean-field-repair) | — | Repairs of the kernel mean-field surrogate (per-position scale, force fit, Gaussian mixture, distance projection, random features) on F3.1 and FO-b-PMX-K16; CPU step time of the router-free kernel | done (3 of 6 calls hit) |
 | [KF1–KF8](#kernel-mean-field-features) | — | Random features for the kernel mean-field mixture: narrowness of the terms against the features' error, a cap on the narrowness, a fit through one fixed draw, orthogonal features, 1,024 features, on F3.1 and FO-b-PMX-K16 | done (4 of 8 calls hit) |
 | [MA1–MA6, CN1–CN2, CX1–CX3, FS1–FS3](#mixture-pair-force-arm) | — | The router-free mixture pair force trained on GPU in place of the routed one: F3.1-mix on OpenWebText, FO-b-PM2-CODE-mix on Python code, with FO-b-PM2-CODE-NP, the code recipe without a pair force; on the CPU, why F3.1's per-layer flow does not settle (FS) | F3.1-mix: 6 of 6 hit; FO-b-PM2-CODE-NP: CN1, CN2 hit; FO-b-PM2-CODE-mix: CX1, CX2, CX3 miss; FS1–FS3 miss |
+| [SG1–SG4, KC1–KC3](#mixture-code-why) | — | Why the mixture earns nothing on code: where the routed force's gain over the twin lies on the code tokens (SG), and the kernel ladder on the frozen code model (KM-C), on the CPU | SG1, SG3, SG4 hit; SG2 miss; KC1 miss; KC2, KC3 not read |
 | [L1–L3](#l1l3) | Table 99 | TinyStories Phase 2 large-scale architecture comparison | completed |
 | [M1–M4](#m1) | Table 56 | First-order vs second-order ODE trajectory fitting on GPT-2 | completed |
 | [multixi_buggy_2k / multixi_pilot_fixed](#multi-ξ-leak-fix-forensics) | §15.14.3, Tab 26 (June 2026) | Multi-ξ K-channel SPLM leak-fix forensic runs | completed |
@@ -714,6 +715,30 @@ KM-R2 chose a router-free pair force that frozen models could use: a mixture of 
   - The routed force's partner set is not why F3.1's flow does not settle: holding it, with or without the router term, moves the penalty by at most 0.01 nats. Trained without a pair force (VF0) the recipe does not settle either, so why the mixture makes F3.1-mix settle is open.
 - **Written up in:** [The_Mixture_Pair_Force_Arm.md](companion_notes/mean_field/The_Mixture_Pair_Force_Arm.md) §7.
 
+<a name="mixture-code-why"></a>**SG1–SG4, KC1–KC3** — Book: not yet in the book
+
+On code the routed pair force is worth 1.0% over no pair force, and the mixture earns none of it. Where does the routed force's gain lie, and can a field over every earlier token carry it on the frozen code model?
+
+- **Tests:** two CPU tests on FO-b-PM2-CODE at its best checkpoint (step 18,000).
+  - SG: the per-target gain of the routed model over FO-b-PM2-CODE-NP, and of the mixture, on 512 windows of the code validation set. Read by target class (first occurrence, repeat, induction), token kind and distance; by whether the router selected a source carrying the target (S) or not (U); and with those sources removed from its routing.
+  - KM-C: KM-R2's kernel ladder (the router-free kernel, the three-term fits, the random features) in place of the routed force in every layer, on 64 windows.
+- **Calls:** SG1 to SG4 and KC1 to KC3 confirmed 2026-12-20, scored the same day. SG1, SG3 and SG4 hit; SG2 missed, the other way; KC1 missed; KC2 and KC3 are not read, because the fit did not reach the layer-1 force.
+
+| Test | Result |
+|-------|--------|
+| SG | gain over the twin +0.0116 nats per target (settled 0.0102); 77.7% of it on induction targets, half the targets; 47.1% at distances 65 to 256 (10.7% of the targets); the routers pick a source carrying the target for 0.40 of the queries against 0.45 by chance; gain on U +0.0214, on S +0.0085; masked routing costs 0.78 of the gain on S; the mixture gains -0.0048 on S and +0.0006 on U |
+| KM-C | pair force off +0.0706 nats per token; recovered by the router-free kernel 0.688 (1.39 and 1.33 on OpenWebText), by the three-term force fit 0.578, capped 0.469, by 256 features fitted through the draw 0.547; layer-1 force fit error 0.73 against 0.12 at layer 0 |
+
+- **Code:** [`selection_gain.py`](notebooks/conservative_arch/scaleup/debug/selection_gain.py), [`copy_split.py`](notebooks/conservative_arch/scaleup/debug/copy_split.py) (`nll`, the twin's and the mixture's per-token losses), [`kernel_mean_field_features.py`](notebooks/conservative_arch/scaleup/debug/kernel_mean_field_features.py) (CPU).
+- **Results:** [SG](notebooks/conservative_arch/scaleup/results/cfc_baoab_code_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_vplive_xilive_pm2_pmx16_sr2_fob_st16250_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn/) (`selection_gain_fobpm2code.*`, `copy_split_nll_*_fobpm2code.*`), [KM-C](notebooks/conservative_arch/scaleup/results/mean_field_kernel/) (`kernel_mean_field_features_fobpm2code_code.*`). Figures: [`sg_gain.png`](companion_notes/figures/mean_field_kernel/sg_gain.png), [`kc_ladder.png`](companion_notes/figures/mean_field_kernel/kc_ladder.png).
+- **Key findings:**
+  - The routed force's gain on code lies on copyable targets, mostly induction targets and identifiers, and grows with the distance to the earlier occurrence.
+  - Where the router picked the target's carriers, they earn the gain there, and the mixture earns none of it.
+  - The routers pick the target's carriers less often than chance, and three quarters of the gain lies where they did not pick them: the force works there through sources that do not hold the target token.
+  - On the frozen code model no dense kernel stands in for the routed force, and capping the narrow terms of a fitted kernel loses value, where on OpenWebText it gained.
+  - The layer-1 kernel is very narrow, and a three-term fit does not reach it.
+  - Whether the 1.0% survives a second seed is not tested.
+- **Written up in:** [Why_the_Mixture_Earns_Nothing_on_Code.md](companion_notes/mean_field/Why_the_Mixture_Earns_Nothing_on_Code.md) §7; follow-up tests proposed in §8.
 ---
 
 ## V_theta regularisation sweeps (§17b)

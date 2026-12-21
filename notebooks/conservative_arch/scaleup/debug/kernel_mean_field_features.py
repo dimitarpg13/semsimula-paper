@@ -29,8 +29,11 @@ kernel's value, and that its random features lose all of it on F3.1. KM-R2 asks 
 Checks before any reading: a fixed draw against KM-R's MixHead.draw with the same seed; the closed-form force of an
 orthogonal draw against autograd of its potential; orthogonality of the orthogonal draws; their cumulative mean against
 the dense feature sum; causality of a fitted draw's field; the fit-through gradient in a log bandwidth against a finite
-difference; the largest narrowness after the capped fit. smoke=1: 8 scored windows, 6 fit windows, 10 steps, R = 16,
-Rsmall = 8, Rbig = 64, one draw, for a plumbing check only.
+difference; the largest narrowness after the capped fit. A pair fit whose search over log c ends at its upper bound
+(the type factor flat in c on the sampled pairs; a term there has no gradient in c) starts the fits from the trained
+head's c(0) instead; each case is reported. No fitted term of KM-R2 on the OpenWebText models sits at that bound, as
+one started there would, so their numbers are unchanged. smoke=1: 8 scored windows, 6 fit
+windows, 10 steps, R = 16, Rsmall = 8, Rbig = 64, one draw, for a plumbing check only.
 Writes OUT/kernel_mean_field_features_<name>.txt, .json and _params.pt.
 """
 import json
@@ -341,7 +344,7 @@ def fit(mh, l, tag, through_features=False, project=None):
 HEAD_PARAMS = [p for hd in heads for p in hd.parameters() if p.requires_grad]
 for p in HEAD_PARAMS:
     p.requires_grad_(False)
-SUR, FITREP = {}, {}
+SUR, FITREP, C_FALLBACK = {}, {}, []
 gp = torch.Generator().manual_seed(7)
 
 for l in LAYERS:
@@ -352,8 +355,20 @@ for l in LAYERS:
     hq, hs = hf[ww, tt], hf[ww, ss]
     n_fit = (2 * NPAIRS) // 3
     p1 = []
-    for hd in heads:
+    for j, hd in enumerate(heads):
         A, c, rho, rep = KMF.fit_head(hd, hq, hs, n_fit)
+        if c > 0.5e3:
+            # the search over log c in [1e-6, 1e3] ended at its upper bound: on the sampled pairs the head's type factor
+            # is flat in c (Phi ~ 0 at every pair when the layer's type distances are large against the head's width),
+            # and a term at c = 1e3 is zero at every pair, with no gradient in c. Start instead from the trained head's
+            # own c at D = 0. (At the lower bound the factor is ~1 and the gradient is not zero: that end is kept.)
+            with torch.no_grad():
+                lin1, lin2 = hd.phi_c_net[0], hd.phi_c_net[2]
+                c_net0 = float(torch.nn.functional.softplus(lin2(torch.nn.functional.gelu(lin1(torch.zeros(1, 1))))))
+            C_FALLBACK.append({'layer': l, 'head': j, 'c_search': c, 'c_start': c_net0})
+            print(f'  pair fit L{l} head {j}: the search over log c ended at its upper bound (c {c:.3g}); the fit starts from '
+                  f'the trained head\'s c(0) = {c_net0:.4g}', flush=True)
+            c = c_net0
         p1.append((A.clone(), c, rho))
     with torch.no_grad():
         u_ = KMF.MixHead(heads[0], None, None, None, None, P=PROJS[l][0]).u(hf[:1])
@@ -624,6 +639,9 @@ L = [f'Kernel mean-field pair force, test KM-R2 (random features for the mixture
      'median squared distances over the pairs s < t of the first fit window: ' + '; '.join(
          f'L{l} type (per head) ' + ', '.join(f'{x:.3g}' for x in DMED[l]) + f', distance {RMED[l]:.3g}' for l in LAYERS),
      '', 'checks:'] + [f'  {c}' for c in checks]
+L += ['', 'pair fits whose search over log c ended at its upper bound (the fits start from the trained head\'s c(0)): ' + (
+    '; '.join(f"L{x['layer']} head {x['head']} (search {x['c_search']:.3g}, start {x['c_start']:.4g})" for x in C_FALLBACK)
+    or 'none')]
 if REPEAT:
     L += ['', 'repeat of KM-R on this model (rho, KM-R then KM-R2): ' + '; '.join(
         f'{vr} {a:.3f}, {b:.3f}' for vr, (a, b) in REPEAT.items())]
@@ -676,7 +694,7 @@ OUT.mkdir(parents=True, exist_ok=True)
     'folder': FOLDER_ARG, 'windows': W_, 'fit_windows': NF, 'steps': STEPS, 'M': MTERMS, 'proj': PROJ,
     'R': RMAIN, 'Rsmall': RSMALL, 'Rbig': RBIG, 'seeds': SEEDS, 'kappa': KAPPA,
     'proj_share': {str(l): PROJS[l][1] for l in LAYERS}, 'dmed': {str(l): DMED[l] for l in LAYERS},
-    'rmed': {str(l): RMED[l] for l in LAYERS}, 'checks': checks, 'repeat_kmr': REPEAT,
+    'rmed': {str(l): RMED[l] for l in LAYERS}, 'checks': checks, 'repeat_kmr': REPEAT, 'c_fallback': C_FALLBACK,
     'fits': {f'{vr}|{l}': r for (vr, l), r in FITREP.items()}, 'lambda': {f'{vr}|{l}': x for (vr, l), x in LAM.items()},
     'term_diagnostic': TERMDIAG, 'spearman': SPEAR, 'feature_diagnostic': DIAG, 'off': c_off, 'substitution': SUB,
     'per_window_cost': {vr: x.tolist() for vr, x in PW.items()}, 'families': FAMILIES, 'paired': PD,

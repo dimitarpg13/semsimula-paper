@@ -1,0 +1,72 @@
+Test SG, where the routed pair force gains on code: semsimula_fock_cfc_baoab_code_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_vplive_xilive_pm2_pmx16_sr2_fob_st16250_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn
+model fock_cfc_code_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_vplive_xilive_pm2_pmx16_sr2_fob_st16250_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn_step18000_best.pt (built tag xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_vplive_xilive_pm2_pmx16_sr2_fob_st16250_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn)
+512 windows x 512 = 262,144 targets (copy_split.py windows); bootstrap over windows, 2000 draws
+
+checks:
+  closed-form routed force against the model as built: max |d logit| 1.05e-04
+  recorded selections per forward: layers [0, 1] (one per layer: [0, 1])
+  masked run with an all-true per-window mask against base: max |d logit| 0.00e+00
+  batches whose forward did not record one selection per layer: 0
+  selected sources at or after their query: 0
+  selected sources carrying the target in the masked run: 0
+  all pass: True
+
+perplexity on these windows: routed 6.0449, twin without a pair force 6.1154, mixture 6.1205, routed, masked 6.0646, routed, off 6.4726
+
+check: mean gain of the routed model over the twin, nats per target: +0.0116 [+0.0083, +0.0151] (the settled values give 0.0102)
+
+the quantities of the calls (scored by hand against the note):
+  SG1 gain on repeat/induction targets less on first occurrences: +0.0141 [+0.0066, +0.0216]
+  SG2 gain on S less on U, positions 32-511, distance-matched: -0.0083 [-0.0157, -0.0009]
+  SG3 masked cost on S / gain on S: 0.78 [0.51, 1.56]
+  SG4 mixture gain on S / routed gain on S: -0.56 [-1.86, -0.03]
+
+beside them:
+  gain on S: +0.0085 [+0.0043, +0.0125]
+  gain on U: +0.0214 [+0.0159, +0.0273]
+  masked cost on S: +0.0066 [+0.0055, +0.0077]
+  masked cost on U: +0.0045 [+0.0037, +0.0055]
+  mixture gain on S: -0.0048 [-0.0093, -0.0003]
+  SG2 for the mixture (S - U, matched): -0.0020 [-0.0091, +0.0048]
+
+share of the targets among the sources (positions 32-511) whose token a selected source carries: layer 0 0.280, layer 1 0.366, either layer 0.402, chance, one layer 0.450
+
+by group: share of targets; mean gain of the routed model and of the mixture over the twin; cost of the pair force off and of the masked routing in the routed model; share of the total gain (nats per target, 95% intervals)
+  all
+      share 100.0%  gain +0.0116 [+0.0083, +0.0151]  mixture -0.0008 [-0.0040, +0.0025]  off +0.0684 [+0.0639, +0.0731]  masked +0.0033 [+0.0027, +0.0038]  of the gain +100.0%
+  first occurrence
+      share  27.7%  gain +0.0014 [-0.0053, +0.0081]  mixture +0.0027 [-0.0041, +0.0099]  off -0.0373 [-0.0403, -0.0343]  masked -0.0017 [-0.0022, -0.0012]  of the gain +3.3%
+  repeat (not induction)
+      share  22.3%  gain +0.0099 [+0.0024, +0.0170]  mixture +0.0057 [-0.0014, +0.0124]  off +0.0153 [+0.0119, +0.0188]  masked +0.0012 [+0.0008, +0.0016]  of the gain +19.0%
+  induction
+      share  50.0%  gain +0.0180 [+0.0140, +0.0224]  mixture -0.0057 [-0.0095, -0.0017]  off +0.1507 [+0.1432, +0.1581]  masked +0.0070 [+0.0061, +0.0080]  of the gain +77.7%
+  identifier-like
+      share  49.3%  gain +0.0171 [+0.0112, +0.0231]  mixture +0.0006 [-0.0052, +0.0062]  off +0.0878 [+0.0814, +0.0946]  masked +0.0024 [+0.0018, +0.0033]  of the gain +72.6%
+  indent/newline/space
+      share  21.9%  gain -0.0045 [-0.0084, -0.0009]  mixture -0.0043 [-0.0076, -0.0008]  off +0.0293 [+0.0267, +0.0322]  masked +0.0065 [+0.0051, +0.0080]  of the gain -8.5%
+  number
+      share   7.4%  gain +0.0243 [+0.0136, +0.0350]  mixture +0.0128 [+0.0023, +0.0236]  off +0.0747 [+0.0633, +0.0858]  masked +0.0002 [-0.0004, +0.0010]  of the gain +15.4%
+  punct/other
+      share  21.4%  gain +0.0111 [+0.0056, +0.0169]  mixture -0.0053 [-0.0121, +0.0013]  off +0.0613 [+0.0554, +0.0674]  masked +0.0028 [+0.0018, +0.0040]  of the gain +20.5%
+  positions 0-31
+      share   6.2%  gain -0.0030 [-0.0135, +0.0083]  mixture -0.0095 [-0.0208, +0.0021]  off +0.0086 [+0.0065, +0.0109]  masked -0.0000 [-0.0005, +0.0005]  of the gain -1.6%
+  positions 32-511, target among the sources, selected (S)
+      share  28.2%  gain +0.0085 [+0.0043, +0.0125]  mixture -0.0048 [-0.0093, -0.0003]  off +0.0704 [+0.0660, +0.0752]  masked +0.0066 [+0.0055, +0.0077]  of the gain +20.6%
+  positions 32-511, target among the sources, not selected (U)
+      share  41.9%  gain +0.0214 [+0.0159, +0.0273]  mixture +0.0006 [-0.0049, +0.0058]  off +0.1387 [+0.1311, +0.1465]  masked +0.0045 [+0.0037, +0.0055]  of the gain +77.3%
+  positions 32-511, target not among the sources
+      share  23.7%  gain +0.0018 [-0.0057, +0.0094]  mixture +0.0035 [-0.0037, +0.0114]  off -0.0428 [-0.0464, -0.0393]  masked -0.0021 [-0.0026, -0.0015]  of the gain +3.7%
+  S and U, distance 1-1
+      share   6.8%  gain +0.0088 [+0.0015, +0.0162]  mixture -0.0083 [-0.0150, -0.0014]  off +0.0451 [+0.0391, +0.0511]  masked +0.0153 [+0.0116, +0.0195]  of the gain +5.2%
+  S and U, distance 2-4
+      share   5.4%  gain +0.0103 [-0.0026, +0.0228]  mixture -0.0135 [-0.0283, +0.0006]  off +0.0669 [+0.0595, +0.0747]  masked +0.0027 [+0.0018, +0.0038]  of the gain +4.8%
+  S and U, distance 5-16
+      share  20.7%  gain +0.0027 [-0.0031, +0.0082]  mixture -0.0071 [-0.0131, -0.0012]  off +0.0760 [+0.0704, +0.0816]  masked +0.0034 [+0.0028, +0.0041]  of the gain +4.8%
+  S and U, distance 17-64
+      share  24.9%  gain +0.0135 [+0.0079, +0.0190]  mixture +0.0002 [-0.0050, +0.0057]  off +0.1337 [+0.1251, +0.1425]  masked +0.0056 [+0.0046, +0.0067]  of the gain +29.0%
+  S and U, distance 65-256
+      share  10.7%  gain +0.0510 [+0.0398, +0.0625]  mixture +0.0158 [+0.0055, +0.0267]  off +0.1862 [+0.1682, +0.2041]  masked +0.0038 [+0.0030, +0.0046]  of the gain +47.1%
+  S and U, distance 257-511
+      share   1.5%  gain +0.0535 [+0.0214, +0.0889]  mixture -0.0048 [-0.0374, +0.0268]  off +0.1492 [+0.1122, +0.1899]  masked +0.0041 [+0.0024, +0.0060]  of the gain +6.9%
+
+time 2246 s; peak resident memory 11.6 GB
