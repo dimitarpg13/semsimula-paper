@@ -238,6 +238,27 @@ Outputs: `mechanism_ablations_vf0_output.txt` and `vtheta_omega_dt_vf0_output.tx
 
 **Conservativity (CPU, 2026-11-26): every force term passes** at both layers, per token at fixed context, each layer read with its own depth code: Jacobian asymmetry at most $4.4 \times 10^{-7}$ and closed-loop work at most $1.0 \times 10^{-6}$, for $V_\theta$ and for the total. With no pair force there is no router term. Output: `conservativity_test_output.txt` and `.json` in the run's results folder.
 
+### 7.6 Why the pair force has value only under the split step (a reading)
+
+The two-by-two of §7.2 says that the stiff-mode step decides whether the pair force has anything left to do. The stiffness of the landscape at layer 0 in all four corners suggests why. Each figure is the median $\omega \Delta t$ of the stiffest mode, read by Cell 6b-13 at the best checkpoint.
+
+| stiff-mode step | with the pair force | without |
+| --- | ---: | ---: |
+| split | F3.1: 4.34 | VF0: 16.98 |
+| exact flow | SR2: 8.93 | SR2-NP: 7.29 |
+
+- **Under the exact flow the landscape is stiff with or without the pair force.** SR2's $V_\theta$ is as stiff as SR2-NP's, so there the landscape carries the shape itself and the pair force adds 0.003 nats.
+- **Under the split step the landscape stays soft only while the pair force is there.** F3.1's $V_\theta$ is the softest of the four, and VF0's, trained without the pair force, is the stiffest.
+
+The split step has a known cost at high stiffness ([SR_Series_Settling_and_Refinement.md](SR_Series_Settling_and_Refinement.md), the book's settling-and-refinement subsection). The rotation by $\theta = \omega \Delta t$ is exact, but splitting the friction around it multiplies the phase-dependent part of a stiff mode's dissipation by $\theta / \sin\theta$ relative to continuous time. Its magnitude is at least $\theta$, with poles at multiples of $\pi$: about $-4.7$ at F3.1's 4.3 and about $-18$ at VF0's 17.0. The exact flow of SR2 carries no such factor.
+
+**The reading.** The pair force and a stiff $V_\theta$ are two places to put the same landscape shape: Probe A found that F3.1's pair force acts almost entirely as a fixed landscape in the token's own state.
+
+- **Under the split step,** a stiff $V_\theta$ is damped with a step-dependent error. The pair force is not part of $V_\theta$'s stiff modes, so it carries the shape without that error and earns its 0.056 nats. Trained without it, VF0 has to stiffen and pays.
+- **Under the exact flow,** stiffness costs nothing, so $V_\theta$ carries the shape and the pair force is left with almost no work.
+
+Not tested: whether the stiffness itself is what costs VF0. Each corner is one seed. The figures are from the saved Cell 6b-13 outputs: SR2's `Cell-6b-13_omega_dt_at_endpoint_cross-arm_comp_output.txt` and SR2-NP's `Cell-6b-13_omega_dt_at_endpoint_cross-arm_comp_L2_SR2-NP_OWT_output.txt` beside their runs, and F3.1's and VF0's as in §7.3.
+
 ## 8. Caveats
 
 - **One seed.** The pairing removes the evaluation noise, not the training-seed spread, which is unmeasured.
