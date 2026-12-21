@@ -18,6 +18,13 @@ plus validation PPL on the local cache, as a load check.
 
 Usage: python3 causality_check_checkpoint.py OUT_DIR FOLDER [REVERSE_CHANNEL VPHI XI [MECH RELAX_GRAD [rfqk] [pm<K>] [pmclip<thr>]]]
   e.g. ... OUT semsimula_..._norc_vplive_xilive_..._noattn False live live
+       python3 causality_check_checkpoint.py OUT FOLDER bytag [allcuts]
+  bytag (2026-12-20): rebuild the run from its folder's tag (copy_split.tag_repl, as code_arm.py does) instead of the
+       positional switches; a code run is checked on the code validation tokens. Needed for the code arms and for the
+       router-free pair force (vfmix), whose switch the positional form does not carry.
+  allcuts (2026-12-20): the extended check, for a field that sums over every earlier token (vfmix): test 1 also at
+       every cut point p = 0..510 (one draw each, beside the three draws at the five standard points), and test 3
+       at every position 0..511.
 """
 import math, sys
 from pathlib import Path
@@ -25,7 +32,9 @@ from pathlib import Path
 import numpy as np
 import torch
 
-sys.argv = sys.argv[:1] + [sys.argv[1]] + sys.argv[2:]
+BYTAG = 'bytag' in sys.argv[3:]
+ALLCUTS = 'allcuts' in sys.argv[3:]
+sys.argv = [a for i, a in enumerate(sys.argv) if i < 3 or a not in ('bytag', 'allcuts')]
 sys.path.insert(0, str(Path(__file__).parent))
 import gradcheck_vphi_xi_paths as G
 from verify_vphi_xi_grad_path import build
@@ -98,10 +107,17 @@ def logits_of(model, x):
 
 if __name__ == '__main__':
     torch.manual_seed(0)
-    model, tag, _ = build(RC, FOLDER, VP, XI, MECH, RG)
+    if BYTAG:
+        import code_arm
+        model, g_, ck_ = code_arm.build(FOLDER, G.OUT, code_val='_code_' in FOLDER)
+        tag, val = g_['_variant_tag'], g_['val_ids']
+        print(f"checkpoint {ck_}; field {getattr(model.cfg, 'vphi_field', 'routed')!r}; "
+              f"{'code' if '_code_' in FOLDER else 'OpenWebText'} validation tokens")
+    else:
+        model, tag, _ = build(RC, FOLDER, VP, XI, MECH, RG)
+        val = np.load(G.VAL)
     model.eval()
     V = model.cfg.vocab_size
-    val = np.load(G.VAL)
     rng = np.random.default_rng(20261002)
     starts = rng.integers(0, len(val) - 513, size=3)
     x = torch.from_numpy(np.stack([val[s:s + 512] for s in starts]).astype(np.int64))
@@ -119,6 +135,19 @@ if __name__ == '__main__':
             worst = max(worst, d)
         print(f"   cut p={p:>3}: max |d| over 3 draws = {d:.3e}")
     print(f"   -> {'CLEAN' if worst == 0.0 else 'LEAK'} (worst {worst:.3e})\n")
+    if ALLCUTS:
+        print("1b. FUTURE PERTURBATION AT EVERY CUT POINT p = 0..510  (one draw each; must be exactly 0)")
+        worst_b, bad = 0.0, []
+        for p in range(511):
+            xc = x.clone()
+            xc[:, p + 1:] = torch.randint(0, V, xc[:, p + 1:].shape, generator=g)
+            d = (logits_of(model, xc)[:, :p + 1] - base[:, :p + 1]).abs().max().item()
+            worst_b = max(worst_b, d)
+            if d != 0.0:
+                bad.append((p, d))
+        print(f"   511 cut points: worst {worst_b:.3e}; cut points with any change: {len(bad)}"
+              + (f", first {bad[:5]}" if bad else ''))
+        print(f"   -> {'CLEAN' if worst_b == 0.0 else 'LEAK'}\n")
 
     print("2. BATCH INDEPENDENCE  (replace sequence 2 entirely; sequences 0,1 must not move)")
     xc = x.clone()
@@ -130,14 +159,14 @@ if __name__ == '__main__':
     y = torch.from_numpy(np.stack([val[s + 1:s + 513] for s in starts]).astype(np.int64))
     lp_full = torch.log_softmax(base.double(), -1)
     nll_full, nll_hon, dmax = [], [], 0.0
-    for t in (0, 7, 63, 128, 200, 311, 400, 511):
+    for t in (range(512) if ALLCUTS else (0, 7, 63, 128, 200, 311, 400, 511)):
         hon = logits_of(model, x[:, :t + 1])[:, t]
         dmax = max(dmax, (hon - base[:, t]).abs().max().item())
         lp_h = torch.log_softmax(hon.double(), -1)
         nll_full += (-lp_full[torch.arange(3), t, y[:, t]]).tolist()
         nll_hon += (-lp_h[torch.arange(3), y[:, t]]).tolist()
     tax = float(np.mean(nll_hon) - np.mean(nll_full))
-    print(f"   positions 0..511 (8 sampled x 3 seqs): max |d logit| = {dmax:.3e}, "
+    print(f"   positions 0..511 ({'all 512' if ALLCUTS else '8 sampled'} x 3 seqs): max |d logit| = {dmax:.3e}, "
           f"leak tax = {tax:+.2e} nats  -> {'CLEAN' if abs(tax) < 1e-3 else 'CHECK'}\n")
 
     print("4. VALIDATION PPL on the local cache  (load check; 12 batches x 4 x 512)")

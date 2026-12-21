@@ -103,6 +103,11 @@ def pf(h_in, *a, **k):
 def pp(h_in, *a, **k):
     return torch.zeros((), device=h_in.device) if 'vphi_off' in ON else orig_pp(h_in, *a, **k)
 model._pair_force_analytic, model._pair_potential = pf, pp
+if getattr(model.cfg, 'vphi_field', 'routed') != 'routed':   # 2026-12-20: the router-free field has its own force path
+    orig_pff = model._pair_force_field
+    def pff(h_in, *a, **k):
+        return torch.zeros_like(h_in) if 'vphi_off' in ON else orig_pff(h_in, *a, **k)
+    model._pair_force_field = pff
 
 VARIANTS = {'base': (), 'xi_swap': ('xi_swap',), 'xi_posmean': ('xi_posmean',), 'vphi_off': ('vphi_off',),
             'wells_swap': ('wells_swap',), 'wells_off': ('wells_off',), 'content_swap': ('xi_swap', 'wells_swap'),
