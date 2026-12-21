@@ -20,6 +20,8 @@ Companion note to [Overlap Distance in the Semantic Simulation Framework](../Ove
 9. [Dictionary](#9-dictionary)
 10. [References and files](#10-references-and-files)
 
+Appendices: [A. The two quantiles in the formulas](#appendix-a-the-two-quantiles-in-the-formulas) · [B. From targets to lengths: definitions and a worked example](#appendix-b-from-targets-to-lengths-definitions-and-a-worked-example)
+
 ---
 
 ## 0. The result at a glance
@@ -32,7 +34,7 @@ $$
 
 Here $\sigma$ is the width of a type's mode, $\kappa$ is the shape parameter of its Gaussian well, and $x^{\ast}$ is the well's inflection radius. The two equations say that the framework has **one length per well, $x^{\ast}$**, and that this length is fixed by the dynamics, not chosen for the matcher. This note works out what that means for the template apparatus. In brief:
 
-- **Every scale a template needs is a multiple of $x^{\ast}$** (§2, §4, §5). The threshold is a binding radius, the reach of a cloud is a radius, the sharpness of the firing gate is a width, the separation a bank needs between templates is a distance, and the dwell time of a captured probe is a period. Each is $x^{\ast}$ times a number that depends on a target (a false-fire rate, a detection rate, a dimension), never on a free bandwidth. *Derived.*
+- **Every scale a template needs is a multiple of $x^{\ast}$** (§2, §4, §5). The threshold is a binding radius, the reach of a cloud is a radius, the sharpness of the firing gate is a width, the separation a bank needs between templates is a distance, and the dwell a probe must show before it counts as captured is measured in periods of the well. Each is $x^{\ast}$ times a number fixed by a target (a false-fire rate, a detection rate, a share of a cloud to keep, a gate width, a number of periods) and by the matching dimension, never by a free bandwidth, that is, a length chosen by hand. Appendix B defines these terms and works one template through from targets to lengths; Appendix A defines the two quantiles the formulas use. *Derived.*
 - **The slope of the overlap is the well's force, and the overlap is the share of the well's depth a particle still has to climb to escape** (§2.4). From these two identities, the gradient that trains a template's centre is proportional to the force of the template's well, and a threshold on the overlap is the capture condition for a probe of fixed kinetic energy. Firing by overlap (F1, F6) and firing by capture (F7) become one rule (§5.4). *Derived.*
 - **A natural threshold exists:** $\Theta^{\ast} = e^{-1/2} \approx 0.607$, the overlap at one inflection radius. There the training signal on the template is largest, the gate is sharpest for a given inverse temperature, and the template's boundary sits where its well pulls hardest (§5.1). *Derived.*
 - **The template notes use two different "widths", a factor of 2 apart** (§3). The geometry matcher measures distances in cloud widths, $\sigma$; the well frame measures them in well widths, which are inflection radii, $x^{\ast} = 2\sigma$. Every conversion between the two families of notes has to carry that factor. *Derived from the definitions in the code and the notes.*
@@ -110,6 +112,8 @@ The symbols follow the overlap-distance note and the template notes. Where two n
 - **A template** $\mathcal{T}$ has a matcher cloud with centre $\mu_\mathcal{T}$, a threshold $\Theta$ on the overlap, a firing rate $r_\mathcal{T} = r_0 \sigma_{\mathrm{s}}(\beta(\mathrm{BC} - \Theta))$ with rate scale $r_0$, inverse temperature $\beta$ and logistic function $\sigma_{\mathrm{s}}$ (written with a subscript to keep it apart from the width $\sigma$), and a placement displacement $\delta_\mathcal{T}$ for what it creates (implementation path §4.3).
 - **The binding radius** $r_\Theta$ is the distance inside which the overlap exceeds $\Theta$ (§4.1).
 - **Kinetic energy** of a probe of speed $v$ is $K = \tfrac12 m v^2$.
+- **The operating point** of a template is a pair of rates: the false-fire rate $\alpha$, the share of its hardest rival's instances on which it fires, and the detection rate $\delta$, the share of true instances on which it fires. The symbols are those of the firing note (§3.2); $\delta$ without a subscript is never the placement displacement $\delta_\mathcal{T}$.
+- **Two quantiles.** $\chi^2_n(q)$ is the $q$-quantile of the chi-square distribution with $n$ degrees of freedom, and $z_p = \Phi^{-1}(p)$ is the $p$-quantile of the standard normal distribution, whose distribution function is $\Phi$. Appendix A defines both, with examples.
 
 Equations of other notes are cited with the note's name, as in "overlap-distance note (3.6)". New equations are numbered (S.1), (S.2), and so on.
 
@@ -167,7 +171,7 @@ $$
 s_{\mathrm{FR}} = \frac{2d}{x^{\ast}}.
 $$
 
-**Discrimination.** The best possible classifier of a single draw from one of two equal-prior modes errs with probability $\Phi(-d/(2\sigma))$, where $\Phi$ is the standard normal distribution function. With (3.6),
+**Discrimination.** The best possible classifier of a single draw from one of two equal-prior modes errs with probability $\Phi(-d/(2\sigma))$, where $\Phi$ is the standard normal distribution function (Appendix A.2). With (3.6),
 
 $$
 P_{\mathrm{err}} = \Phi\left(-\frac{d}{x^{\ast}}\right). \qquad (S.3)
@@ -323,7 +327,7 @@ What the single scale adds to the Doi–Peliti note's table is the column at 0.6
 
 ### 4.2 Matching in many dimensions
 
-A point drawn from a template's own cloud lies at squared distance $\chi^2_n \sigma^2$ from the centre, with $\chi^2_n$ a chi-square variable with $n$ degrees of freedom. With (3.6) its distance in inflection radii and its overlap with the template are
+A point drawn from a template's own cloud lies at squared distance $\chi^2_n \sigma^2$ from the centre, with $\chi^2_n$ a chi-square variable with $n$ degrees of freedom (Appendix A.1). With (3.6) its distance in inflection radii and its overlap with the template are
 
 $$
 \frac{d}{x^{\ast}} = \frac{\sqrt{\chi^2_n}}{2}, \qquad \mathrm{BC} = e^{-\chi^2_n/8}. \qquad (S.10)
@@ -339,7 +343,7 @@ $$
 | 64 | 3.98 | 0.00037 | 4.83 | 0.0000087 |
 | 384 | 9.79 | about 10⁻²¹ | 10.62 | about 10⁻²⁵ |
 
-(Radii in inflection radii.) Five consequences.
+(Radii in inflection radii; the radius columns are the reach (A.5) at shares 0.5 and 0.99.) Five consequences.
 
 1. **A threshold must be chosen with the dimension in view.** A threshold of 0.5 keeps the median member of a two-dimensional cloud and loses the median member of an eight-dimensional one. In $n$ dimensions the overlap of a cloud's own typical member is about $e^{-n/8}$.
 2. **The reach condition of the present firing rule is a threshold.** The geometry matcher fires only inside the 99% reach of the nearest cloud (geometry matcher note §3.3). In its ten dimensions that reach is a binding radius of 2.41 inflection radii, an overlap threshold of 0.055. The rule's second and third conditions (rate threshold and reach) are both conditions in the same unit.
@@ -439,7 +443,7 @@ $$
 \Delta d_{\mathrm{gate}} \approx \frac{2\ln 9}{\beta \lvert \partial\mathrm{BC}/\partial d \rvert} = \frac{2\ln 9}{\beta\Theta\sqrt{2\ln(1/\Theta)}} x^{\ast}, \qquad (S.17)
 $$
 
-which at $\Theta^{\ast}$ is $7.25x^{\ast}/\beta$. The threshold that maximises the training signal also gives the narrowest gate for a given $\beta$.
+which at $\Theta^{\ast}$ is $7.25x^{\ast}/\beta$. The threshold that maximises the training signal also gives the narrowest gate for a given $\beta$. Appendix B.2 defines the sharpness of the gate and gives examples.
 
 | inverse temperature | 10 | 30 | 72 | 300 |
 | --- | --- | --- | --- | --- |
@@ -449,13 +453,13 @@ The single scale turns the schedule into a statement about distance: anneal $\be
 
 ### 5.3 The operating point is a separation in inflection radii
 
-The firing note's bound (§3.2 there): under the equal-variance Gaussian model, detecting a share $\delta$ of valid premises at false-fire rate $\alpha$ requires a score separation $d' = z_{1-\alpha} + z_{\delta}$ against the hardest rival, with $z_p = \Phi^{-1}(p)$. Under the same model the separation of the scores equals the separation of the clouds in cloud widths, which is twice the separation in inflection radii. So
+The firing note's bound (§3.2 there): under the equal-variance Gaussian model, detecting a share $\delta$ of valid premises at false-fire rate $\alpha$ requires a score separation $d' = z_{1-\alpha} + z_{\delta}$ against the hardest rival, with $z_p = \Phi^{-1}(p)$ (Appendix A.2; A.3 derives the bound). Under the same model the separation of the scores equals the separation of the clouds in cloud widths, which is twice the separation in inflection radii. So
 
 $$
 \frac{d}{x^{\ast}} = \frac{z_{1-\alpha} + z_\delta}{2}, \qquad \Theta_{\mathrm{adm}} = \exp\left(-\frac{(z_{1-\alpha} + z_\delta)^2}{8}\right). \qquad (S.18)
 $$
 
-The second expression is the overlap at that separation: the largest overlap a template may have with its hardest rival.
+The second expression is the overlap at that separation: the largest overlap a template may have with its hardest rival. Appendix A.4 gives the conversion from scores to distance, and A.5 the limits of the bound, including the case of many rivals.
 
 | target | separation, in inflection radii | largest overlap with the rival |
 | --- | --- | --- |
@@ -467,7 +471,7 @@ The second expression is the overlap at that separation: the largest overlap a t
 Two measured readers on this scale:
 
 - **The geometry matcher on verbatim premises** separates its closest pair of valid forms by 3.0 inflection radii (§3.2), well beyond 1.8.
-- **The reader at "Therefore"** separates a valid form from its twin with an area under the ROC curve (AUROC) of 0.745 to 0.756, a score separation of about 0.95 (firing note §3.2), which is **0.48 inflection radii, an overlap of 0.89**. In the geometry of the single scale, a valid form and its fallacy twin read at the summary position are near-synonyms: they sit at the binding radius of a template that fires only on near-synonyms (threshold 0.9, 0.46 inflection radii, Doi–Peliti note §3.4). The firing note's conclusion that "the obstacle to firing is separation, not the rule" has a size: the twin must move by about 1.3 inflection radii more.
+- **The reader at "Therefore"** separates a valid form from its twin with an area under the ROC curve (AUROC) of 0.745 to 0.756, a score separation of about 0.95 by (A.9) (firing note §3.2), which is **0.48 inflection radii, an overlap of 0.89**. In the geometry of the single scale, a valid form and its fallacy twin read at the summary position are near-synonyms: they sit at the binding radius of a template that fires only on near-synonyms (threshold 0.9, 0.46 inflection radii, Doi–Peliti note §3.4). The firing note's conclusion that "the obstacle to firing is separation, not the rule" has a size: the twin must move by about 1.3 inflection radii more.
 
 ![The separation a template needs, and the admission ceiling of a bank](../figures/single_scale/ss_operating.png)
 
@@ -507,7 +511,7 @@ $$
 \tau \sim \frac{1}{\omega} = \frac{x^{\ast}}{\upsilon}, \qquad n_{\mathrm{steps}} \sim \frac{1}{\omega\Delta t}. \qquad (S.20)
 $$
 
-A window of one radian of the template well's oscillation is $x^{\ast}/\upsilon$, and $1/(\omega\Delta t)$ integrator steps cover it. A dwell of a fraction of a period separates a probe that is held from one that passes, as in Figure 7. When $\omega\Delta t$ is near or above 1, a single layer already spans a radian, and dwell must be read over substeps rather than layers. This is a quantitative form of the firing note's remark that "with two layers there are only two time steps".
+A window of one radian of the template well's oscillation is $x^{\ast}/\upsilon$, and $1/(\omega\Delta t)$ integrator steps cover it. A dwell of a fraction of a period separates a probe that is held from one that passes, as in Figure 7. When $\omega\Delta t$ is near or above 1, a single layer already spans a radian, and dwell must be read over substeps rather than layers. This is a quantitative form of the firing note's remark that "with two layers there are only two time steps". Appendix B.3 bounds how long a probe that is not captured can stay in the binding region, which sets the dwell threshold at one period.
 
 ### 5.6 The 2022 trajectory rule, calibrated
 
@@ -635,7 +639,7 @@ $$
 c \ge \frac{(z_{1-\alpha} + z_\delta)^2}{16}. \qquad (S.27)
 $$
 
-At 90% detection and 1% false fires that is $c \ge 0.81$: the starting value $c = 1$ admits $2n$ well-separated templates, 16 at rank 8. That is the Stage 0′ configuration's own mode count. More templates fit by packing directions more densely, at a count that grows exponentially with $n$ but whose constant the volume bounds leave uncertain; the measurement belongs to §8.
+With the quantiles of Appendix A, at 90% detection and 1% false fires that is $c \ge 0.81$: the starting value $c = 1$ admits $2n$ well-separated templates, 16 at rank 8. That is the Stage 0′ configuration's own mode count. More templates fit by packing directions more densely, at a count that grows exponentially with $n$ but whose constant the volume bounds leave uncertain; the measurement belongs to §8.
 
 ### 6.5 Induction and the template hierarchy
 
@@ -738,3 +742,200 @@ Each test would get its own calls, confirmed by the author before it is run. All
 - Kulesza, A. and Taskar, B. (2012). Determinantal point processes for machine learning. Foundations and Trends in Machine Learning 5.
 
 **Files.** Figures: [`_make_single_scale_figs.py`](../figures/_make_single_scale_figs.py), writing into `figures/single_scale/`. Numerical checks of every equation and table: [`verify_single_scale.py`](../figures/verify_single_scale.py), in the same folder, printing each identity against its numerical value.
+
+---
+
+## Appendix A. The two quantiles in the formulas
+
+The formulas (S.3), (S.10), (S.18) and (S.27), and Figures 4 and 6, use two quantiles. Both are fixed numbers read from a probability distribution, not statistics computed from data. The examples below were computed with SciPy and checked by simulation (200,000 draws each).
+
+### A.1 The chi-square distribution and its quantile
+
+**The distribution.** Let $Z_1, \dots, Z_n$ be independent standard normal variables. The sum of their squares,
+
+$$
+Q = Z_1^2 + Z_2^2 + \dots + Z_n^2, \qquad (A.1)
+$$
+
+has the chi-square distribution with $n$ degrees of freedom, written $Q \sim \chi^2_n$. Its density on $c \ge 0$ is
+
+$$
+f_n(c) = \frac{c^{n/2 - 1} e^{-c/2}}{2^{n/2}\Gamma(n/2)}, \qquad (A.2)
+$$
+
+with mean $n$ and variance $2n$. In §4.2 the symbol $\chi^2_n$ without an argument stands for such a random variable.
+
+**The quantile.** With an argument, $\chi^2_n(q)$ is the value that $Q$ falls below with probability $q$:
+
+$$
+P\left(Q \le \chi^2_n(q)\right) = q, \qquad \chi^2_n(q) = F_n^{-1}(q), \qquad (A.3)
+$$
+
+where $F_n$ is the cumulative distribution function of $\chi^2_n$.
+
+**Why it gives the reach of a cloud.** A point $y$ drawn from a template's cloud $\mathcal{N}(\mu, \sigma^2\mathbf{1}\_n)$ has standardised coordinates $(y_i - \mu_i)/\sigma$ that are independent standard normals, so by (A.1)
+
+$$
+\frac{\lVert y - \mu \rVert^2}{\sigma^2} \sim \chi^2_n. \qquad (A.4)
+$$
+
+A share $q$ of the cloud's members therefore lies within $\sigma\sqrt{\chi^2_n(q)}$ of the centre, and with $\sigma = x^{\ast}/2$ from (3.6) the reach is
+
+$$
+r_q = \frac{x^{\ast}}{2}\sqrt{\chi^2_n(q)}. \qquad (A.5)
+$$
+
+For an anisotropic cloud of covariance $C$ the same holds with the squared Mahalanobis distance $(y - \mu)^{\top} C^{-1} (y - \mu)$ in place of $\lVert y - \mu \rVert^2/\sigma^2$. The overlap of a member with its template, (S.10), follows by putting (A.4) into (S.1).
+
+**Examples.** The reach is (A.5) in inflection radii, half the square root of the quantile:
+
+| matching dimension | share kept | chi-square quantile | reach, in inflection radii |
+| --- | --- | --- | --- |
+| 1 | 0.99 | 6.635 | 1.29 |
+| 2 | 0.99 | 9.210 | 1.52 |
+| 8 | 0.50 | 7.344 | 1.36 |
+| 8 | 0.99 | 20.09 | 2.24 |
+| 10 | 0.99 | 23.21 | 2.41 |
+| 16 | 0.99 | 32.00 | 2.83 |
+| 64 | 0.99 | 93.22 | 4.83 |
+
+Three remarks.
+
+- **In one dimension the chi-square quantile is a squared normal quantile.** By (A.1) with $n = 1$, $Q = Z_1^2$, so $\chi^2_1(q) = z^2_{(1+q)/2}$ with $z_p$ as in A.2. For example $\chi^2_1(0.95) = 1.96^2 = 3.84$. The first row is the familiar statement that 99% of a normal law lies within 2.58 standard deviations, here 1.29 inflection radii.
+- **The reach grows as the square root of the dimension.** The mean of $\chi^2_n$ is $n$ and its standard deviation only $\sqrt{2n}$, so in high dimension a cloud's members crowd onto a thin shell at radius about $\sqrt{n}\sigma = (\sqrt{n}/2)x^{\ast}$. This is the effect behind §2.6 and §4.2.
+- **Check.** Of 200,000 draws from an 8-dimensional standard normal, 98.99% fell within $\sqrt{\chi^2_8(0.99)}$ of the origin.
+
+### A.2 The standard normal distribution function and its quantile
+
+**Definition.** The standard normal distribution function and its quantile are
+
+$$
+\Phi(z) = \int_{-\infty}^{z} \frac{e^{-t^2/2}}{\sqrt{2\pi}} dt, \qquad z_p = \Phi^{-1}(p). \qquad (A.6)
+$$
+
+So $z_p$ is the value a standard normal variable falls below with probability $p$. By symmetry $z_{1-p} = -z_p$ and $\Phi(-z) = 1 - \Phi(z)$.
+
+| probability | 0.5 | 0.841 | 0.90 | 0.95 | 0.975 | 0.99 | 0.999 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| quantile | 0 | 1.000 | 1.282 | 1.645 | 1.960 | 2.326 | 3.090 |
+
+In (S.3), $\Phi(-d/x^{\ast})$ is the probability that a standard normal variable exceeds $d/x^{\ast}$: for two types one inflection radius apart, $\Phi(-1) = 1 - 0.841 = 0.159$.
+
+### A.3 The detection bound and where its sum of quantiles comes from
+
+**The two rates.** The symbols are those of the firing note (§3.2 there).
+
+- The **false-fire rate** $\alpha$ is the share of the hardest rival's instances on which the template fires anyway: for a valid form, the share of its fallacy twin's premises.
+- The **detection rate** $\delta$ is the share of true instances on which the template fires. Written without a subscript, $\delta$ is always this rate and never the placement displacement $\delta_\mathcal{T}$ of §6.2.
+
+**The model.** This is the equal-variance Gaussian model of signal detection theory (Green and Swets 1966). Standardise the template's score so that the rival's scores are $\mathcal{N}(0, 1)$ and the true instances' scores are $\mathcal{N}(d', 1)$, and let the template fire when the score exceeds a threshold $t$.
+
+1. Misfiring on a share $\alpha$ of rivals means $P(\mathcal{N}(0,1) \gt t) = \alpha$, so $t = z_{1-\alpha}$.
+2. Detecting a share $\delta$ of true instances means $P(\mathcal{N}(d',1) \gt t) = \delta$, so $d' - t = z_\delta$.
+3. Together these give the required separation of the two score distributions:
+
+$$
+d' = z_{1-\alpha} + z_\delta. \qquad (A.7)
+$$
+
+**Example.** At $\alpha = 1\%$ and $\delta = 90\%$: $t = z_{0.99} = 2.326$ and $d' = 2.326 + 1.282 = 3.61$. Drawing 200,000 scores from each distribution and firing above $t$ gave a false-fire rate of 1.006% and a detection rate of 90.1%.
+
+### A.4 From the separation of scores to a distance
+
+When the score is the projection onto the line joining the centres of two clouds of unit width, which is the discriminant direction for two Gaussians of equal covariance, $d'$ is the distance between the centres in cloud widths, $d/\sigma$. With $\sigma = x^{\ast}/2$ this is $d' = 2d/x^{\ast}$, and (A.7) becomes the first half of (S.18):
+
+$$
+d_{\min} = \frac{x^{\ast}}{2}\left(z_{1-\alpha} + z_\delta\right). \qquad (A.8)
+$$
+
+At $\alpha = 1\%$ and $\delta = 90\%$ that is $1.80x^{\ast}$; for a well with $x^{\ast} = 2$ state units, a template's centre must sit at least 3.6 units from its nearest rival. The second half of (S.18) is the overlap (S.1) at that distance, $e^{-d_{\min}^2/(2(x^{\ast})^2)} = e^{-d'^2/8} = 0.196$.
+
+### A.5 Limits of the bound
+
+- **One rival, one threshold.** (A.7) treats the hardest rival alone. With $K$ rivals and a total false-fire budget $\alpha$, a union bound asks for about $\alpha/K$ per rival. For $K = 10$ and $\alpha = 1\%$ that is $z_{0.999} = 3.090$, so $d' = 4.37$ and $d_{\min} = 2.19x^{\ast}$ instead of $1.80x^{\ast}$.
+- **Equal variances and Gaussian scores.** When the two score distributions differ in spread or shape, (A.7) is an approximation, and the measured receiver operating characteristic should be used directly.
+- **Reading a measured AUROC.** Under the same model, the area under the ROC curve is $\Phi(d'/\sqrt2)$, so
+
+$$
+d' = \sqrt{2} z_{\mathrm{AUROC}}. \qquad (A.9)
+$$
+
+This is how §5.3 turns the reader's AUROC of 0.75 into $d' = \sqrt2 \times 0.674 = 0.95$, and that into 0.48 inflection radii by A.4.
+
+---
+
+## Appendix B. From targets to lengths: definitions and a worked example
+
+The first bullet of §0 claims that every scale a template needs is $x^{\ast}$ times a number fixed by a target. This appendix defines the terms of that claim and works one template through.
+
+### B.1 Targets and free bandwidths
+
+**A target** is a dimensionless specification of what a template should do, chosen by whoever builds it:
+
+- a false-fire rate $\alpha$ and a detection rate $\delta$ (A.3);
+- a share $q$ of the template's own cloud that it should keep inside its reach (A.1);
+- a width of the firing gate, as a fraction of an inflection radius (B.2);
+- a dwell, as a number of periods of the well (B.3).
+
+The matching dimension $n$ is not a target but a property of the matcher; it enters the conversion alongside the targets, as in (A.5).
+
+**A free bandwidth** is a length chosen by hand, independent of the dynamics. The term comes from kernel methods, where the bandwidth is a kernel's length scale. Examples:
+
+- the book's type matcher $\Phi(l_1, l_2) = \exp(-d_l^2/\sigma_l^2)$, whose $\sigma_l$ the single-particle note (§1.3) calls a free modelling constant;
+- a raw distance cutoff such as "fire if $\lVert h - \mu \rVert \lt 3.0$";
+- the basin radius $r$ of mechanism F7 as the firing note states it;
+- a temperature applied directly to distances.
+
+Each such length sets every other length of the template, must be tuned, and does not follow the wells when they change in training. Under the single scale the only length is $x^{\ast}$, which the well fixes through $\kappa$, and every quantity in this appendix is $x^{\ast}$ times a function of targets and of $n$.
+
+### B.2 The sharpness of the firing gate
+
+The firing rate $r_\mathcal{T} = r_0\sigma_{\mathrm{s}}(\beta(\mathrm{BC} - \Theta))$ switches from off to on around the binding radius; the **gate** is the region where it does so. Its **sharpness** is set by the inverse temperature $\beta$, but $\beta$ is measured in units of overlap, and the same $\beta$ gives different gates in wells of different width. The meaningful measure is the **gate width**: the distance over which the rate rises from 10% to 90% of $r_0$, which is (S.17). At the natural threshold $\Theta^{\ast} = e^{-1/2}$ it is $7.25x^{\ast}/\beta$.
+
+- At $\beta = 10$ the gate is $0.72x^{\ast}$ wide: the template fades in over most of a resolution element, and a probe near its edge fires at a partial rate.
+- At $\beta = 72$ it is $0.10x^{\ast}$: the template is practically on or off.
+
+A sharpness is therefore specified as a width, such as a tenth of an inflection radius, and $\beta$ is read from (S.17) rather than guessed. The coefficient depends on the threshold: it is 7.25 at 0.607, 7.46 at 0.5, 10.6 at 0.9 and 20.5 at 0.1. The overlap changes slowly far from the centre, so a gate placed there needs a larger $\beta$ for the same width.
+
+### B.3 The dwell threshold
+
+Mechanism F7 fires a template that is installed as a well when the well captures a probe. Capture must be told apart from a probe that only flies through the basin, and F7 does so with a **dwell threshold**: the probe must stay in the binding region for at least a time $\tau_d$. The firing note leaves $\tau_d$ without a natural size; the single scale gives it one.
+
+**How long a probe that is not captured can stay.** Inside the binding region the overlap exceeds $\Theta$. A probe that is not bound has, by (S.5), kinetic energy above $\mathrm{BC}$ times the depth, so above $\Theta$ times the depth, and its speed exceeds $\sqrt{2\Theta}\upsilon$. Along a straight path the time it spends inside is then at most
+
+$$
+t_{\mathrm{pass}} \le \frac{2r_\Theta}{\sqrt{2\Theta}\upsilon} = \frac{2\sqrt{2\ln(1/\Theta)}}{\sqrt{2\Theta}} \frac{x^{\ast}}{\upsilon}. \qquad (B.1)
+$$
+
+**How long a captured probe takes to come round.** A captured probe oscillates. Small oscillations have period $2\pi x^{\ast}/\upsilon$ by (S.2); the Gaussian well softens away from the centre, so larger oscillations take longer.
+
+| threshold | 0.9 | 0.607 | 0.5 | 0.2 |
+| --- | --- | --- | --- | --- |
+| longest straight pass, in units of the inflection radius over the asymptotic velocity | 0.68 | 1.82 | 2.35 | 5.67 |
+| shortest period of a captured probe, same units | 6.28 | 6.28 | 6.28 | 6.28 |
+
+A dwell threshold of one period, $\tau_d = 2\pi x^{\ast}/\upsilon$, therefore separates the two cases at every threshold in the table, with a wide margin above about 0.5. The bound (B.1) assumes a straight path; a path curved by the well is longer, and at low thresholds the margin narrows. In integrator steps of size $\Delta t$ one period is
+
+$$
+n_{\mathrm{period}} = \frac{2\pi}{\omega\Delta t}, \qquad (B.2)
+$$
+
+about 25 steps at $\omega\Delta t = 0.25$. A model with two layers cannot express such a test, since it never runs for a period.
+
+### B.4 A worked example
+
+Take a template in a rank-8 matching subspace whose well has $x^{\ast} = 2.0$ state units, and suppose its builder asks for 90% detection at 1% false fires, 99% of its own members inside its reach, a gate one tenth of an inflection radius wide, and a dwell of one period. The formulas give:
+
+- separation from the nearest rival, by (A.8): $1.80x^{\ast}$;
+- reach, by (A.5) with $n = 8$ and $q = 0.99$: $2.24x^{\ast}$, where the overlap is $e^{-20.09/8} = 0.081$, so a template whose firing boundary is its reach has threshold 0.081;
+- inverse temperature, by (S.17) at threshold 0.081: $\beta = 24.2/0.1 \approx 242$, against $\beta \approx 72$ had the boundary been placed at the natural threshold;
+- dwell, by (B.2): one period, $2\pi x^{\ast}/\upsilon$.
+
+| specification | in inflection radii or periods | with the inflection radius at 2.0 units |
+| --- | --- | --- |
+| separation from the nearest rival | 1.80 | 3.6 units |
+| reach of the cloud | 2.24 | 4.5 units |
+| width of the gate | 0.10 | 0.2 units |
+| dwell | one period | 25 steps at the step size above |
+
+Now let training widen the well to $x^{\ast} = 3.0$ units. Every length in the last column grows by the factor 1.5 with no change to any target, and $\beta$ stays at 242 because the gate width is fixed in inflection radii. If the asymptotic velocity and the step size are unchanged, the harmonic frequency falls by the same factor and the dwell lengthens to about 38 steps. With a free bandwidth, each of the four numbers would have to be retuned by hand.
