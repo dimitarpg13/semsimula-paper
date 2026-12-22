@@ -16,6 +16,18 @@ the A100 switch timing). Computes the rest. Writes into figures/route3_design/:
   rd_gpu_timing.png       left, the G4 and A100 timing of the part of one layer step each route replaces, per
                           micro-batch; right, the A100 whole forward and backward pass with route 3's switch off and on
   rd_grad_cosines.png     cosine between each variant's gradient and the current scheme's, by clip group
+  rd_split_error.png      the splitting-error test (2026-12-21, results/splitting_error/splitting_error.json): per
+                          layer, the median and 90th percentile over the tokens of each step's error against the fine-step
+                          reference, e_h and e_v; the reference's own error and the current-versus-series reference gap
+  rd_split_ratio.png      the same test, from the per-token batch files: left, per layer, the series step's error over
+                          the current step's, token by token (median, quartiles, 5th to 95th percentiles), with the
+                          share of tokens on which the series step is closer; right, the half-step factor of both steps
+                          against the band of SPL2 and the asymptotic quarter
+  rd_split_sweep.png      the same test's convergence sweep (sweep.json, one window): per layer, the median e_h of the
+                          current step, the series step and the current step in the book's palindromic order
+                          (eq:gx-palindrome, SR1) at n = 1 to 32 sub-steps against the reference, with slopes 1/n and 1/n^2
+
+Run with no argument for every figure, or with names (bound, omega, toy, gpu, grad, split) for some.
 """
 import json
 import math
@@ -287,9 +299,114 @@ def fig_grad_cosines():
     save(fig, "rd_grad_cosines.png")
 
 
+SPL = SC / "splitting_error"
+STEPS = [("cur", "current step (A B O A)", ORANGE, "o", "-"), ("ser", "series step (A B A)", BLUES[4], "D", "-"),
+         ("cur2", "current, two half steps", ORANGE, "o", ":"), ("ser2", "series, two half steps", BLUES[4], "D", ":"),
+         ("ref", "reference: n = 64 against 128", MUTED, "s", "--"),
+         ("c_vs_s", "current against series at n = 64", LIGHT, "^", "--")]
+
+
+def fig_split_error():
+    r = json.loads((SPL / "splitting_error.json").read_text())
+    lay = sorted(int(k) for k in r["layers"])
+    fig, axes = plt.subplots(1, 2, figsize=(11.5, 4.6), sharex=True)
+    for ax, e, name in zip(axes, ("h", "v"), (r"$e_h$, position", r"$e_v$, velocity")):
+        for key, lab, c, mk, ls in STEPS:
+            q = np.array([r["layers"][str(l)]["quantiles"][f"{key}_{e}"] for l in lay])
+            dx = {"cur": -0.08, "ser": 0.08, "cur2": -0.08, "ser2": 0.08}.get(key, 0.0)
+            ax.plot(np.array(lay) + dx, q[:, 0], marker=mk, color=c, ls=ls, lw=1.6, ms=6, label=lab)
+            if key in ("cur", "ser"):
+                ax.vlines(np.array(lay) + dx, q[:, 0], q[:, 1], color=c, lw=1.2, alpha=0.7)
+        ax.set_yscale("log"); ax.set_xticks(lay); ax.set_xlabel("layer")
+        ax.set_title(f"{name}: one step's error against the flow"); style(ax)
+    axes[0].set_ylabel("error / the reference's move")
+    fig.text(0.5, 0.005, "markers: median over the tokens; bars: up to the 90th percentile", ha="center", fontsize=8.5, color=MUTED)
+    axes[0].legend(frameon=False, fontsize=8.5, loc="upper center", bbox_to_anchor=(1.08, -0.15), ncol=3)
+    save(fig, "rd_split_error.png")
+
+
+def fig_split_ratio():
+    r = json.loads((SPL / "splitting_error.json").read_text())
+    data = {}
+    for f in sorted(SPL.glob("batch*.npz")):
+        z = np.load(f, allow_pickle=True)
+        for k in z.files:
+            if k != "val":
+                l, name = k.split("/", 1)
+                data.setdefault(int(l), {}).setdefault(name, []).append(z[k])
+    lay = sorted(data)
+    fig, axes = plt.subplots(1, 2, figsize=(11.5, 4.4), gridspec_kw={"width_ratios": [1.25, 1]})
+    ax = axes[0]
+    for e, c, dx in (("h", BLUES[4], -0.12), ("v", ORANGE, 0.12)):
+        for l in lay:
+            ratio = np.concatenate(data[l][f"ser_{e}"]) / np.concatenate(data[l][f"cur_{e}"])
+            p5, p25, p50, p75, p95 = np.quantile(ratio, [0.05, 0.25, 0.5, 0.75, 0.95])
+            ax.vlines(l + dx, p5, p95, color=c, lw=1.0)
+            ax.vlines(l + dx, p25, p75, color=c, lw=5.0, alpha=0.55)
+            ax.plot(l + dx, p50, "o", color=c, ms=5, label=(rf"$e_{e}$" if l == lay[0] else None))
+        for l in lay:
+            sh = r["layers"][str(l)][f"share_ser_closer_{e}"] * 100
+            ax.text(l + dx, 0.97 if e == "h" else 0.92, f"{sh:.0f}%", transform=ax.get_xaxis_transform(),
+                    ha="center", fontsize=7.5, color=c)
+    ax.axhline(1.0, color=MUTED, lw=1, ls=":")
+    ax.set_xticks(lay); ax.set_xlabel("layer  (figures at the top: share of tokens on which the series step is closer)")
+    ax.set_ylabel("series error / current error, per token")
+    ax.set_title("Which step is closer, token by token", pad=18)
+    ax.legend(frameon=False, fontsize=9, loc="lower left"); style(ax, axis="y")
+    ax = axes[1]
+    ax.axhspan(1 / 6, 1 / 3, color=GRID, alpha=0.8, label="SPL2 band, 1/6 to 1/3")
+    ax.axhline(0.25, color=MUTED, lw=1, ls=":", label="third-order local error, 1/4")
+    for key, lab, c, mk in (("cur", "current", ORANGE, "o"), ("ser", "series", BLUES[4], "D")):
+        for e, ls in (("h", "-"), ("v", "--")):
+            y = [r["layers"][str(l)][f"order_{key}_{e}"] for l in lay]
+            ax.plot(lay, y, marker=mk, color=c, ls=ls, ms=5, lw=1.4, label=rf"{lab}, $e_{e}$")
+    ax.set_xticks(lay); ax.set_xlabel("layer"); ax.set_ylabel("two half steps' median error / one step's")
+    ax.set_title("The regime: halving the step"); ax.legend(frameon=False, fontsize=8, ncol=2); style(ax)
+    save(fig, "rd_split_ratio.png")
+
+
+def fig_split_sweep():
+    r = json.loads((SPL / "sweep.json").read_text())
+    ns = np.array(r["n"])
+    fig, axes = plt.subplots(2, 4, figsize=(12.5, 6.2), sharex=True)
+    for ax, (lay, d) in zip(axes.flat, sorted(r["layers"].items(), key=lambda kv: int(kv[0]))):
+        for key, lab, c, mk, ls in (("cur", "current step (A B O A, as trained)", ORANGE, "o", "-"),
+                                    ("ser", "series step (A B A)", BLUES[4], "D", "-"),
+                                    ("pal", "current step, palindromic order (SR1)", BLUES[1], "s", "--")):
+            ax.loglog(ns, [d[f"{key}_{n}"][0] for n in ns], marker=mk, color=c, ls=ls, lw=1.5, ms=4.5, label=lab)
+        y0 = d["ser_8"][0]
+        ax.loglog(ns[3:], y0 * (8.0 / ns[3:]) ** 2, color=MUTED, lw=0.9, ls=":")
+        y1 = d["cur_8"][0]
+        ax.loglog(ns[3:], y1 * (8.0 / ns[3:]), color=MUTED, lw=0.9, ls="-.")
+        ax.set_title(f"layer {lay}", fontsize=10.5); style(ax)
+        ax.set_xticks(ns); ax.set_xticklabels([str(n) for n in ns]); ax.minorticks_off()
+    for ax in axes[1]:
+        ax.set_xlabel("sub-steps per layer step, n")
+    for ax in axes[:, 0]:
+        ax.set_ylabel(r"median $e_h$")
+    h, l = axes[0, 0].get_legend_handles_labels()
+    h += [plt.Line2D([], [], color=MUTED, ls="-.", lw=0.9), plt.Line2D([], [], color=MUTED, ls=":", lw=0.9)]
+    l += ["slope 1/n (first order)", r"slope 1/n$^2$ (second order)"]
+    fig.legend(h, l, frameon=False, fontsize=9, loc="lower center", ncol=5, bbox_to_anchor=(0.5, -0.04))
+    fig.suptitle("Convergence to the layer's frozen flow (SR2-NP-L8, one window of 512 tokens)", fontweight="bold")
+    fig.tight_layout(rect=(0, 0.03, 1, 1))
+    save(fig, "rd_split_sweep.png")
+
+
 if __name__ == "__main__":
-    r20 = fig_series_bound()
-    fig_omega_tau(r20)
-    fig_toy_check()
-    fig_gpu_timing()
-    fig_grad_cosines()
+    import sys
+    want = set(sys.argv[1:]) or {"bound", "omega", "toy", "gpu", "grad", "split"}
+    if want & {"bound", "omega"}:
+        r20 = fig_series_bound()
+        if "omega" in want:
+            fig_omega_tau(r20)
+    if "toy" in want:
+        fig_toy_check()
+    if "gpu" in want:
+        fig_gpu_timing()
+    if "grad" in want:
+        fig_grad_cosines()
+    if "split" in want:
+        fig_split_error()
+        fig_split_ratio()
+        fig_split_sweep()
