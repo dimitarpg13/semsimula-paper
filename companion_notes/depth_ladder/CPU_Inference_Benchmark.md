@@ -37,7 +37,7 @@ Everything else acts within one position: the well bank $V_\theta$ reads only th
 | Fock registers | (B, T, 32, 384) tensors | none: unread |
 | well bank, integrator, mass | per position | none |
 
-So a decoder would keep about 1,040 numbers per token and layer, 2,080 per token at two layers, against $2 L d = 6{,}144$ for the matched GPT-2 ($L = 8$). The state grows with the context, as a key–value cache does, with about a third of its size. No incremental decoder exists for these models; the counts are read from the code.
+So a decoder would keep about 1,040 numbers per token and layer, 2,080 per token at two layers, against $2 L d = 6{,}144$ for the matched GPT-2 ($L = 8$). The state grows with the context, as a key–value cache does, with about a third of its size. No incremental decoder existed then; the counts are read from the code. One was written on 2026-11-23 ([Incremental_Decoder.md](../productization/Incremental_Decoder.md)) and keeps exactly these numbers. At eight layers, the depth of the 2B- and 4B-token runs, SR2-NP-L8 keeps $8 \times 624 = 4{,}992$ numbers per token, 0.81 of the matched GPT-2's; [The_Decoding_Cache_of_the_Gen3_Models.md](../productization/The_Decoding_Cache_of_the_Gen3_Models.md) has the count at equal depth, the cache at scale and four ways to bound it.
 
 ## 2. The benchmark
 
@@ -95,6 +95,8 @@ Removing the pair force makes SR2 1.5, 2.1 and 3.3 times faster and costs 1.8% i
 ## 8. What would restore constant memory
 
 Both pathways have a fixed-size form. A mixture of $M$ components whose weights and means are content-gated exponential averages of the earlier states is a linear recurrence. Used for the context channels it keeps a dependence on content; used as the source of a field form of $V_\varphi$ it replaces the routed pair force. Together they would make every coupling a fixed-size recurrence and the decoding state independent of the context length ([the mean-field programme note](../Mean_Field_PARFLM_Programme.md), §1.1). What either costs in perplexity is untested. The plan for these and the other levers is [Conservative_Core_Productization_Plan.md](../productization/Conservative_Core_Productization_Plan.md).
+
+Of the two, the pair force's field form has since been trained (SR2-mix, a mixture of random-feature kernels whose decoding state has a fixed size); the channels' fixed-size form is untested. A window, a value projection and fewer channel reads would bound the cache without removing it ([The_Decoding_Cache_of_the_Gen3_Models.md](../productization/The_Decoding_Cache_of_the_Gen3_Models.md), §7).
 
 ## 9. Files
 

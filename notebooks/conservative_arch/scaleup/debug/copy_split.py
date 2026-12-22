@@ -123,6 +123,9 @@ def tag_repl(folder):
     st = next((int(t[2:]) for t in parts if re.fullmatch(r'st\d+', t)), None)
     if st:                                       # SO-TS (st16250), SR2-2B (st130000): run length, in the tag
         repl += (('LADDER_STEPS     = 32_500', f'LADDER_STEPS     = {st:_}'),)
+    pool = next((int(t[4:-1]) for t in parts if re.fullmatch(r'pool\d+M', t)), None)
+    if pool:                                     # SR2-NP-L8-4B (pool4000M): the training pool's size, in the tag only
+        repl += (('OWT_TRAIN_TOKENS = 2_000_000_000', f'OWT_TRAIN_TOKENS = {pool * 1_000_000:_}'),)
     kw = next((int(t.split('x')[1]) for t in parts if re.fullmatch(r'dcvt\d+x\d+', t)), 8)
     if kw != 8:                                  # K2-CODE: V_theta's wells per bank
         repl += (('V_THETA_WELLS_PER_HEAD      = 8', f'V_THETA_WELLS_PER_HEAD      = {kw}'),)

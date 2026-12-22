@@ -184,6 +184,29 @@ Each model gets the same branches, with the same decay fraction. For GPT-2-2B, t
 
 GN3 needs the 1.01B and 1.50B branches of both models; with 0.53B, 2.13B and 4.26B alone a three-parameter curve fits exactly and has no test.
 
+**Parity calls, proposed and confirmed by the author on 2026-12-22, before FF14-2B's result.** GN1 and GN2 ask whether the gap narrows. PA1 and PA2 ask whether it is gone, to within what one seed can show. The ratio is as above. Training seeds have not been measured on the GPU ladder, so a ratio within 0.03 of 1 is a tie at one seed.
+
+| call | prediction | probability |
+| --- | --- | --- |
+| PA1 | the ratio at 2.13B is at most 1.03: FF14-2B settles at 37.77 or above | 40% |
+| PA2 | the raw ratio at 4.26B is at most 1.03: FF14-4B settles at 36.02 or above | 30% |
+
+- **The first guess.** Under the additive form $L = E + A N^{-\alpha} + B D^{-\beta}$, the gain from more tokens does not depend on the model's size, so W2's drop from 0.53B to 2.13B tokens, 0.125 nats (48.37 to 42.69), is a first guess for FF14's. FF14 must drop $\ln(44.07/38.90) = 0.125$ nats to tie, so that guess gives a ratio of 1.00.
+- **What pushes the ratio up.** FF14 read 6.9 tokens per parameter at 0.53B, against W2's 15.8, so it is the more data-limited of the two and the likelier to gain more from more tokens. Its decay gain at 0.53B was 0.381 nats, against W2's 0.341. Each 0.025 nats that FF14 drops beyond W2 raises the ratio by about 2.5%.
+- **At 4.26B.** The same form with $\beta \approx 0.28$ gives the transformer a further 0.046 nats, against SR2-NP-L8's 0.048, so the ratio at 4.26B follows the one at 2.13B. It rises further if FF14 again gains more than W2.
+- **A tie decides nothing.** If a ratio lands between 0.97 and 1.03, settling it takes three seeds of each model at that budget: two more of each, about 2 × 87 A100 hours for SR2-NP-L8 and 2 × 18 for FF14 at 2.13B. Whether to run them is decided when the result is in.
+- **The other Gen 3 arms at 2B.** SR2-NP-L8-R3 (the series step), SR2-mix-L8 and SR2-mix-R3-L8 get their own calls against FF14-2B when they are set up.
+
+**SR2-NP-L8-4B, the result (2026-12-22).** The run reached step 260,000 on the A100 80 GB in 113.5 hours, with no error and no gradient norm above 1 in its last 27,650 steps. Its settled perplexity, the mean of the last three evaluations as on every rung of the ladder, is **37.10** (36.53, 37.29 and 37.47 at steps 259,000, 259,500 and 260,000).
+
+- **The best evaluation is a low draw.** It reads 35.65 at step 254,500. A straight-line fit of the evaluation loss over the last tenth of the schedule ends at 36.85, with a residual standard deviation of 0.018 nats, and the best lies about two of them below the fit.
+- **Against SR2-NP-L8-2B.** The 4B run settles at 0.954 times the 2B run's 38.90, 0.048 nats lower in log-perplexity. From 0.53B to 2.13B tokens the gain was 0.118 nats per doubling.
+- **The gain was in place before the decay.** The two runs have the same schedule in fractions of their length (warmup to 5%, peak rate to 65%, decay to the end), so they compare at equal fractions. The 4B run's lead in log-perplexity, from window means of the evaluations, is 0.046 nats at the end of the peak-rate phase (fractions 0.60 to 0.65), 0.054 from 0.65 to 0.85, 0.057 to 0.061 from 0.85 to 0.98, and 0.052 over the last 2%; one window mean carries about 0.01 nats of evaluation noise. The decay gain, from the window at 0.60 to 0.65 to the settled value, is 0.209 nats against the 2B run's 0.208. The twice-as-long decay added nothing over the shorter one: the 4B run's whole gain over the 2B run was there when its decay began.
+- **Checks at step 260,000.** The causal probe passes; the trained leak probe is clean (the honest perplexity 20.28 against the standard 21.31 on the same targets); scaf is clean.
+- **The resonance monitor.** Its share of $\omega \Delta t$ readings above 2 rose through the decay to 55.6% over the last 2% of the run, against 49.1% over the 2B run's last 2%. Neither the evaluations nor the gradient norms show an effect.
+
+GN2 waits for FF14-4B.
+
 **What SR2-NP-L8's own checkpoints predict (2026-12-02; [Flow_Retention_Along_Training.md](Flow_Retention_Along_Training.md)).** Read on the 0.5B run's checkpoints at steps 1,500, 3,000, 5,000, 22,500 (1,375 steps into the decay, at 97% of the peak rate) and 31,000 (the best checkpoint). The median flow gap of the trained step over layers 1 to 7 reads 0.018, 0.034, 0.043, 0.046 and 0.092: flat from step 5,000 to 22,500. The whole stack is not: the per-layer flow at eight substeps per layer sits 0.003, 0.010, 0.027, 0.123 and 0.200 nats from the trained model, growing in proportion to the steps at peak learning rate (0.0055 nats per 1,000 steps), while layer 0's gap goes from 0.020 to 0.266 and the top three layers' rise by a third to two thirds. SR2-NP-L8 has no counterpart of SR2-2B's early jump (0.079 to 0.486 between steps 16,500 and 32,500, 0.025 per 1,000 steps), but its rate matches SR2-2B's for the rest of that stable phase. Held to step 84,500 and followed by a decay like either run's, the line gives about 0.55 to 0.6 nats at 2.13B tokens, against SR2-2B's 0.92 and 0.20 at 0.53B. So the per-layer criterion (item 1) is the likelier to hold, the whole-stack criterion (item 2) is unlikely to hold at a bound near 0.20, and the variable-step arm carries more of the question. The two criteria are defined exactly, with the analysis of why they part, in [Near_Flow_Criteria.md](Near_Flow_Criteria.md). Its §4.5 splits the penalty between layers: the parts add to within 4 per cent, layer 0 carries 0.131 of the 0.200 nats at the end and three quarters of the growth from step 5,000, and the stack from layer 1 on, the layers item 1 covers, is 0.061 nats from the trained model (about 0.15 on the same trend at 2.13B tokens). Item 2 read on layers 1 on, with layer 0 reported beside it, is the form that note proposes.
 
 **The calls for the fixed-step arm (confirmed by the author, 2026-12-04).** FL1 to FL5 are read on SR2-NP-L8-2B's best checkpoint, the one with the lowest validation perplexity, as step 31,000 was for SR2-NP-L8 at 0.53B, with the scripts, options and batches of the 0.53B readings: `template_depth_test.py flowonly=1 mapchange=1` for the flow gaps, the cosines and the map changes ([Flow_Retention_Along_Training.md](Flow_Retention_Along_Training.md), §3), and `refinement_flow_confirmation.py` on [Cell 6b-7](Ladder_Notebook_Diagnostic_Cells.md#n-cell-6b-7)'s batches for the penalties, with `flowlayers=` for a set of layers ([Near_Flow_Criteria.md](Near_Flow_Criteria.md), §4.5). The criteria C1 and C2 and their symbols are defined in Near_Flow_Criteria.md, §3.4 and §3.5. Throughout, $\Lambda = \lbrace 1, \dots, 7 \rbrace$, the layers from 1 on.
@@ -354,6 +377,8 @@ CP1 to CP10 proposed 2026-11-28 and 2026-11-29. **CP1 to CP3, CP5 and CP6 were c
 | L8-PMX-K16-NP at 0.5B, before the trunks (done 2026-12-02: 48.55, LW1 misses) | about 55 h on a G4 and 7 h on an A100 80 GB | 3 |
 | FF14-2B with branches | about 18 h for the trunk, and a day in all (estimated) | 1 to 2 |
 | FF14-T-2B with branches, if run | about the same as FF14-2B | 1 to 2 |
+| SR2-NP-L8-NC at 0.53B, stage 1 of §10's no-content retrain (queued 2026-12-22, after FF14-4B) | about 22 h on an A100 80 GB (32,500 steps at about 2.4 s; a little less without the content term) | rented VM |
+| SR2-NP-L8-NC at 2.13B, stage 2, only if run | about 85 h (80 GB) | rented VM |
 
 **How the main run's hours are derived.**
 
@@ -389,6 +414,8 @@ The GPU is serial. These arms queue behind, or between, the arms already queued 
   - a branch from step 65 to a total of 100 steps decays from step 66 to the floor at step 100, the schedule of the new total.
 
   A branch to 32,500 steps would resolve to FF14 at 0.53B's folder (the same tag), so it needs a tag part of its own before it runs. Cell 0's `OWT_CACHE_DIR` names the pool. FF14-2B reads the ladder's pool (`semsimula_owt_gpt2/data`), the tokens of SR2-NP-L8-2B; the runs before it read whichever pool Cell 2 found first, which their logs do not record. Settings: `scaleup/run_settings/ff14_2b.py`.
+
+  **FF14-2B launched on 2026-12-22**, on the rented A100 80 GB that ran SR2-NP-L8-4B, with the pre-flight as planned (76,614,144 parameters, the token budget matched at 1.000, batch 32, the ladder's pool read in place). The check before it found the GPT-2 notebook's own data folder (`semsimula_matched_gpt2_baseline_owt/data`) empty, so the earlier GPT-2 runs, FF14 at 0.53B and GPT-2-2B among them, read a pool found by Cell 2's search of Drive. The ladder's validation file has md5 `a4e8b4afd25cebe671dbd99dcbf4ad01`. Before GN1 is scored, FF14 at 0.53B must be shown to have been evaluated on that file, or its best checkpoint evaluated again on it.
 - **The same-token evaluation script** (§5, item 2), written and checked on W2 and SR2-NP-L8 at 0.5B before any 2B result exists.
 - **The calls of §6 confirmed.** Done on 2026-12-04, during the run's second session, with the flow-retention calls FL1 to FL5 (§4.3).
 
@@ -454,7 +481,7 @@ so it moves with the context $\xi$. "The wells in their rightful place" means th
 
 The read is asymmetric, decouples coupling from content, and is normalised: the three properties the theorem denies a potential on the tokens alone. The force on a token stays the gradient of $V_\theta(\xi, h)$ in its own state at fixed $\xi$, which is what the [conservativity test](Causality_and_Conservativity_Checks.md#n-conservativity-test) checks.
 
-**The hypothesis (the author's).** The attention-like context mixing inside the joint $V_\theta$ is what lets the conservative core come this close to attention.
+**The hypothesis (the author's).** The context mixing inside the joint $V_\theta$, attention that sets the context of the potential, is what lets the conservative core come this close to attention.
 
 **Evidence so far, none decisive.**
 
@@ -469,7 +496,39 @@ The read is asymmetric, decouples coupling from content, and is normalised: the 
 | no content term | the query–key term of the channels; the distance prior stays | content addressing carries the gain |
 | context-free bank | the bank's dependence on the context channels; the wells stay where training put them | the context-conditioned potential carries the gain |
 
-A large loss in the second and a small one in the first would place the effect in the context-conditioned potential. Neither retrain is set up; calls would be written before either runs.
+A large loss in the second and a small one in the first would place the effect in the context-conditioned potential.
+
+**The no-content retrain, queued 2026-12-22.** SR2-NP-L8-NC is SR2-NP-L8 with `XI_CONTENT_ROUTE = False` and nothing else changed: the same joint bank, integrator, depth, schedule and data. Each channel is then a causal moving average with a learned decay, $\xi_{j,t} = \sum_{s \le t} w_j(t,s) h_s$, with weights set by the distance $t - s$ alone (`MultiChannelXi`, [model_multixi.py](../../notebooks/conservative_arch/multixi/model_multixi.py)), and the query and key maps (184,320 parameters) are gone. The book counts a read as attention when its coupling is set by queries and keys, its content is kept apart from that coupling, and its weights sum to one (the properties of the Conservative Obstruction Theorem, book §21.1). The moving averages fail the first property, so the retrain is SR2-NP-L8 without its only attention read. It runs in two stages, on the rented A100 after FF14-4B:
+
+- **Stage 1, 0.53B tokens** (32,500 steps, about 22 h), against SR2-NP-L8's 49.27. This is the test of the table above.
+- **Stage 2, 2.13B tokens** (130,000 steps, about 85 h), against SR2-NP-L8-2B's 38.90 and FF14-2B. This ties the result to PA1. It is decided after stage 1 and PA1 are scored.
+
+The calls were confirmed by the author on 2026-12-22, before either stage was set up.
+
+| call | prediction | probability |
+| --- | --- | --- |
+| NC1 | stage 1 settles at least 3% above SR2-NP-L8: at 50.75 or above | 65% |
+| NC2 | stage 2's ratio to FF14-2B exceeds SR2-NP-L8-2B's ratio by at least 0.03 | 65% |
+
+**Why 65%.** Three readings point to a large loss:
+
+- Adding the content term to an early two-layer checkpoint was worth 2.1%, a floor under that warm start ([Content_Addressed_Context_Routing.md](../joint_vtheta_arm/Content_Addressed_Context_Routing.md)).
+- Removing the channels' read of an earlier occurrence costs about 0.4 nats per recalled token.
+- The trained models' reliance on the content term grows with training: removing it costs 1.1 to 1.4 nats per token at 0.53B and 3.9 to 4.4 at 2B.
+
+Against them, a loss measured by removal overstates what a model trained without the term loses, since such a model learns to do without it.
+
+| outcome | reading |
+| --- | --- |
+| NC1 and NC2 hit, PA1 holds | the attention read is what brings the conservative core to parity at 2.13B |
+| NC1 misses | the moving averages carry most of SR2-NP-L8's level; the credit goes to the context-conditioned potential, and the context-free-bank retrain is the next test |
+| NC2 misses, PA1 holds | parity at 2.13B does not need the attention read: a conservative core with moving-average context reaches it |
+
+**Before launch.**
+
+1. `XI_CONTENT_ROUTE` does not reach the variant tag. With it off, the retrain would share SR2-NP-L8's Drive folder, and Cell 2 would try to resume from SR2-NP-L8's checkpoints. Cell 0 needs a tag part, written only when the switch is off, so that every existing tag stays the same.
+2. A run-settings file, `scaleup/run_settings/sr2_np_l8_nc.py`, as for the other arms.
+3. The warm-start prefix lists of the training cell name `xi_module.W_q` and `W_k`. With the maps absent they match nothing, which is harmless; to be confirmed in the first session's log.
 
 **Stored gradient noise at eight layers (measured 2026-11-29).** `debug/adam_noise_decay_gain.py` on SR2-NP-L8's step-22,500 and best checkpoints against SR2-NP's step 22,500 (`results/decay_noise/sr2np_l8/adam_noise_decay_gain.txt`):
 
