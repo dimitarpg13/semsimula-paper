@@ -14,10 +14,12 @@ Usage:
                Cell 0 (the whole statement, however many lines it spans), so that Cell 0 computes its tag and
                runs its checks from the new values. A name that Cell 0 does not assign exactly once at top
                level is an error, so a misspelt name cannot pass silently. EXPECT_VARIANT_TAG = '...' is not
-               applied to Cell 0: after Cell 0 the runner compares Cell 0's _variant_tag with it and stops on
-               a mismatch, before any other cell runs.
-  --cells      the cells by their header labels ("# == Cell 1b: ..." is 1b), run in the order given.
-               The default is the training run's order (Cell 6d, the spike forensics, is not in it).
+               applied to Cell 0: after Cell 0 the runner compares Cell 0's tag with it and stops on a
+               mismatch, before any other cell runs. The tag is Cell 0's _variant_tag (the ladder notebook),
+               or else its VARIANT_TAG (the matched GPT-2 notebook).
+  --cells      the cells by their header labels ("# == Cell 1b: ..." is 1b; the GPT-2 notebook's
+               "# ── Cell 5: ..." is 5), run in the order given. The default is the ladder's training run
+               (Cell 6d, the spike forensics, is not in it); the GPT-2 notebook runs 0,1,2,3,4,5,6.
   --dry-run    run Cell 0 only, print the tag and the overridden settings, and stop (no GPU needed).
   --log        appended to, never truncated; put it on the VM's own disk, not on the Drive mount, so that a
                dropped mount cannot stop the run. A failed write to it is reported once and then skipped.
@@ -36,7 +38,7 @@ import traceback
 from pathlib import Path
 
 DEFAULT_CELLS = '0,1,1b,1c,1d,2,3,4,5,5b,6'
-HEADER = re.compile(r'#\s*==\s*Cell\s+([0-9A-Za-z-]+)\s*:')
+HEADER = re.compile(r'#\s*(?:=+|\u2500+)\s*Cell\s+([0-9A-Za-z-]+)\s*:')   # '# == Cell 1b:' or '# ── Cell 5:'
 
 
 class _Tee:
@@ -192,8 +194,9 @@ def main():
             sys.exit(1)
         print(f'[runner] Cell {lab} done in {time.time() - t0:,.0f} s', flush=True)
         if lab == '0':
-            tag = g.get('_variant_tag')
-            print(f'[runner] _variant_tag = {tag}')
+            tag_name = '_variant_tag' if '_variant_tag' in g else 'VARIANT_TAG'
+            tag = g.get(tag_name)
+            print(f'[runner] {tag_name} = {tag}')
             if expect is not None and tag != expect:
                 print(f'[runner] TAG MISMATCH: expected {expect}; stopping before any other cell.', flush=True)
                 sys.exit(2)
