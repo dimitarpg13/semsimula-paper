@@ -1,0 +1,6 @@
+checkpoint: fock_cfc_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_nophi_xilive_sr2_L8probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_lr0p0012_noattn_best.pt  (OpenWebText validation tokens)
+checkpoint: fock_cfc_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_nophi_xilive_sr2_L8probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_lr0p0012_noattn_best.pt  (OpenWebText validation tokens)
+SPLITTING ERROR  sr2_L8probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_c  (fock_cfc_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_nophi_xilive_sr2_L8probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_lr0p0012_noattn_best.pt)
+   dt 1.0, gamma 0.1, mode cap 16, driver gram, force clamp None, layers [0, 1, 2, 3, 4, 5, 6, 7], batches 4 x 4 x 512 tokens, reference n [64, 128], current at n 64, series terms 30, threads 6
+   batch 0 layer 0: cur e_h median 3.694e-01, ser 3.737e-01; checks val_cur 1.1e-16, val_ser 1.1e-16, f32_f64 2.9e-06, conv 0.0e+00; 1060 forces in 87 s
+   batch 0 layer 1: cur e_h median 2.211e-02, ser 2.329e-02; checks val_cur 2.8e-15, val_ser 3.1e-15, f32_f64 1.0e-05, conv 0.0e+00; 1060 forces in 84 s

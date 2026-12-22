@@ -9,7 +9,7 @@
 
 ## 7.1 First: the splitting error
 
-**Status.** First in the queue, by the author's decision of 2026-12-13. Not run. Calls proposed, not confirmed. The script is not written.
+**Status.** First in the queue, by the author's decision of 2026-12-13. Calls SPL1–SPL3 confirmed by the author on 2026-12-21, as written below. The script is being written; not run.
 
 **The question.** Which step lands closer to the continuous flow of the layer's equation, the current one or the series step? Both are symmetric (Strang) splittings of the same frozen equation ([file 4](04_The_Scheme_and_the_Gradient.md), §4.2), so both are second-order accurate. Their expansions in $\Delta t$ are exact through the second-order term, and they differ in the third-order term, the leading error. The size of that term is set by how the part in the exact flow and the part in the kick fail to commute.
 
