@@ -25,7 +25,7 @@
 
 ## 8.2 Definitions
 
-- **SR2-NP-L8.** The eight-layer second-order model with SR2's exact damped flow of the stiff modes and no pair force, best checkpoint (perplexity 49.27). Its layer step is the one route 3 would replace.
+- **SR2-NP-L8.** The eight-layer second-order model with SR2's exact damped flow of the stiff modes and no pair force, best checkpoint (step 31,000; the model's settled perplexity is 49.27). Its layer step is the one route 3 would replace.
 - **The layer's frozen equation.** At each layer, the context $\xi$ (the channels' summary of earlier tokens), the well bank's parameters and the low-rank factor $G$ of the curvature $L = G G^{\top}$ of $V_\theta$ at the layer's input are computed once and held fixed. Each token then moves under
 
 $$
@@ -184,7 +184,7 @@ Confirmed by the author on 2026-12-21, before the run; scored on the full run (1
 - **SPL2 (the regime): MISS.** The half-step factor lies in the band from a sixth to a third, for both steps and both measures, at layers 0 and 7 only. At layers 1 to 6 it falls below a sixth for velocity, or position, or both (lowest 0.118, layer 2, velocity).
 - **SPL3 (the series step is closer): MISS.** The series step's median position and velocity errors are both below the current step's only at layer 5 (0.1157 against 0.1157 rounded; 0.4712 against 0.4717). At layer 6 the velocity error is lower and the position error higher. At layers 0 to 4 and 7 neither is lower.
 
-**SPL2's miss and the rule in file 7.** File 7 said that if SPL1 or SPL2 misses, the test is repaired before anything is read. The sweep shows there is nothing in the test to repair. The series step converges at exactly the second-order rate against the reference from four sub-steps on, the rebuilt steps match the model's own to rounding, and the reference agrees with itself to $10^{-5}$. SPL2 misses because the trained step is outside the asymptotic regime, which is what the call was there to detect. File 7's order check anticipated that case: such layers are "outside the asymptotic regime, where 'second order' does not order the errors, and the comparison there is read as such". Read that way, SPL3 is a measured statement about the step at the size the model uses, not about the two schemes' orders. Whether SPL3 stands under the repair rule is the author's decision.
+**SPL2's miss and the rule in file 7.** File 7 said that if SPL1 or SPL2 misses, the test is repaired before anything is read. The sweep shows there is nothing in the test to repair. The series step converges at exactly the second-order rate against the reference from four sub-steps on, the rebuilt steps match the model's own to rounding, and the reference agrees with itself to $10^{-5}$. SPL2 misses because the trained step is outside the asymptotic regime, which is what the call was there to detect. File 7's order check anticipated that case: such layers are "outside the asymptotic regime, where 'second order' does not order the errors, and the comparison there is read as such". Read that way, SPL3 is a measured statement about the step at the size the model uses, not about the two schemes' orders. The author decided on 2026-12-22 that SPL3's reading stands.
 
 ## 8.9 Readings
 
@@ -202,17 +202,12 @@ Confirmed by the author on 2026-12-21, before the run; scored on the full run (1
 - [File 4](04_The_Scheme_and_the_Gradient.md), §4.2: the current step is not symmetric off $\mathrm{span}(U)$; it is first-order accurate in the force–friction coupling (`cor:gx-order`), and the series step is not closer to the flow at the trained step.
 - [README](README.md): the file list and the design in brief.
 
-**For the author to decide.**
-
-- **The book's §30.4, `par:cfp-series-step`.** It says that both steps are second-order splittings differing at third order, and that whether the whole step lands closer to the flow is not measured. The first statement contradicts the book's own `cor:gx-order`, and the second is now measured. A replacement would say: the current step is first-order in the force–friction coupling (`cor:gx-order`); on SR2-NP-L8, at the trained step, both steps land equally far from the frozen flow (2% to 37% of the move, within a few percent of each other); under sub-stepping the series step converges at second order and the current step at first. File 7 set this outcome ("the series step is not closer to the flow, and the case for it rests on its cost alone"), but SPL2's rule leaves the decision to the author.
-- **The docstring of `_layer_step_langevin`** in `parf/model_parf_multixi.py` calls the order "palindromic position-first (ABOBA)". The code is A B O A, as the book's `cor:gx-order` states. Correcting the docstring changes no computation.
-- **SR1.** The sweep is evidence for the book's SR1 row: at the trained step size the palindrome would barely change the step, and under sub-stepping it would converge at second order.
-
 **Open.**
 
+- The docstring of `_layer_step_langevin` in `parf/model_parf_multixi.py` calls the order "palindromic position-first (ABOBA)". The code is A B O A, as the book's `cor:gx-order` states. Correcting the docstring would change no computation.
 - The flow gap's exact identity for the series step: [The_Flow_Gap_Bound.md](../../depth_ladder/The_Flow_Gap_Bound.md) derives it for the current step; with all 32 modes and the friction in the flow, its term (iii) vanishes, and its term (ii) takes the exact damped response on the whole space, without the force–friction asymmetry.
 - Whether the per-layer flow results (FLOW-R) change if the flow uses the palindromic order or the series step.
-- The same test on SR2-NP-L8-2B, whose stiffest layer reaches $\omega \tau = 3.27$.
+- The same test on SR2-NP-L8-2B, whose stiffest layer reaches $\omega \tau = 3.27$, with the sweep and the palindromic order. Its best checkpoint misses FL1 partly on the fitted order of the flow gap's fall, 0.9 to 1.2 at layers 1, 2 and 4 ([Eight_Layers_at_Two_Billion_Tokens.md](../../depth_ladder/Eight_Layers_at_Two_Billion_Tokens.md)), fitted over 1 to 8 substeps against 16. On SR2-NP-L8 the current step's own first-order term shows from about 4 to 8 substeps (§8.7). Whether those orders are partly the integrator's, rather than the layers' distance from their flows, is untested: a palindromic order that falls at second order where the current step falls at first would say so.
 
 ## 8.11 Reproduce
 

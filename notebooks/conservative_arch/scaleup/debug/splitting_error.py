@@ -1,20 +1,28 @@
 #!/usr/bin/env python3
 """The splitting-error test of the series step (route 3): which step lands closer to the layer's own flow, the
 current step or the series step? (2026-12-21; companion_notes/productization/route3_design/07_The_CPU_Queue.md,
-section 7.1, calls SPL1-SPL3 confirmed by the author on 2026-12-21.)
+section 7.1, calls SPL1-SPL3 confirmed by the author on 2026-12-21; results in 08_The_Splitting_Error.md. The same test
+on the route-3 twin SR2-NP-L8-r3 is the twin's call R3T3, confirmed by the author on 2026-12-22, file 06, section 6.6.)
 
     THREADS=6 python3 splitting_error.py OUT_DIR FOLDER [ckpt=<file>] [batches=4] [layers=0,1,2,3,4,5,6,7]
                                           [nref=64,128] [ncur=64] [terms=30] [windows=4] [tokens=512] [chunk=1] [smoke]
     python3 splitting_error.py OUT_DIR - summary          # the readings and the calls again, from the batch files
+    THREADS=6 python3 splitting_error.py OUT_DIR FOLDER sweep [layers=...] [nmax=32]  # the convergence order, one window
+    python3 splitting_error.py TWIN_DIR - r3t3 BASE_DIR   # R3T3: the twin's series step against SR2-NP-L8's current
 
 FOLDER is a ladder run folder in ~/Downloads (SR2-NP-L8: its best checkpoint unless ckpt= is given), rebuilt from its
-tag by code_arm.build (through eigensolve_routes.build), on the OpenWebText validation tokens.
+tag by code_arm.build (through eigensolve_routes.build), on the OpenWebText validation tokens. The model may have been
+trained with either step (lowrank_series_flow off, as SR2-NP-L8, or on, as the twin): both steps are measured either
+way, and f32_f64 compares the float32 model with the step it was trained with. The tokens are drawn with a fixed seed
+from the validation file, so two models on the same pool are measured on the same tokens.
 
 The equation. At each layer the context xi, the well bank's parameters and the low-rank factor G of V_theta's
 curvature (L = G G^T, M = G^T G) are computed once, at the layer's input, and held fixed. Every token then moves under
     h' = v,   v' = -gamma v + f(h) / m
 over depth time dt = 1, with f the force the layer's kick evaluates (f_theta + f_phi, from the frozen context). The two
-steps split this one field differently, and both are symmetric (Strang) splittings of it:
+steps split this one field differently. The series step is a symmetric (Strang) splitting of it; the current step is
+symmetric in its A sub-steps but not in B and O (its friction step follows the whole kick), so it is first-order
+accurate in the coupling of force and friction (the book's cor:gx-order; 08_The_Splitting_Error.md, section 8.3):
     current  A B O A: the 16 stiffest modes of L in the exact damped flow (lowrank_damped_substep, modes from the
              float64 Gram solve), the kick f(h_mid) - P_U f_L(h_mid), the exact friction exp(-gamma dt) on the
              complement of span(U) (the O-step, undone on span(U)), the flow again;
@@ -49,10 +57,24 @@ The calls (07_The_CPU_Queue.md, 7.1), judged per layer on the medians over token
     SPL1  median e(ref) and median e(c_vs_s) below a tenth of min(median e(cur), median e(ser));
     SPL2  median e(cur2) / median e(cur) and median e(ser2) / median e(ser) between 1/6 and 1/3;
     SPL3  median e(ser) below median e(cur).
+The summary also gives, per step, the geometric mean over the layers of the per-layer median e_h and e_v (geo_mean).
+
+r3t3 (the twin's call R3T3). Hit if the geometric means of the twin's series step (TWIN_DIR, a run of this script on
+the twin's best checkpoint) are both at least 10% below those of SR2-NP-L8's current step (BASE_DIR, the run of
+2026-12-21: 0.0998 for e_h, 0.5858 for e_v): twin <= 0.9 x base, for e_h and e_v. Written to TWIN_DIR/r3t3.json.
+
+sweep (the regime behind SPL2). On the first window of the first batch, per layer, both steps and two symmetric orders of
+the current step, with its single force evaluation: sym, the kick split around the friction step (A, half kick, O, half
+kick, A), and pal, the friction split around the kick (A, half O, kick, half O, A: the book's palindrome
+eq:gx-palindrome, experiment SR1), at n = 1, 2, 4, ..., nmax
+sub-steps against the reference at the largest n of the run (128): the median e_h and e_v at each n and the factor from
+n to 2n. A third-order local error gives a factor of 1/4 once n is in the asymptotic regime; a factor near 1/8 or below
+says terms of higher order still dominate at that step. Written to sweep.json.
 
 Cost. Per layer and batch about 265 force evaluations (1 + 1 + 2 + 2 + 64 + 128 + 64, the two model steps and the
 convergence check). One batch of 4 windows of 512 tokens at a time, measured chunk windows at a time (float64 G alone
-is 100 MB a window); one file per batch (batch<i>.npz), so a run that stops resumes at the next batch. smoke = 1 window of 64 tokens, layers 0 and 7, n = 8 and 16, plus the fd64 check.
+is 100 MB a window); one file per batch (batch<i>.npz), so a run that stops resumes at the next batch. smoke = 1 window of 64 tokens, layers 0 and 7, n = 8 and 16, plus the fd64 check,
+written into OUT_DIR/smoke.
 """
 import json
 import os
@@ -129,8 +151,9 @@ class Layer:
     def __init__(self, m64, rec, layer, n_terms):
         cfg = m64.cfg
         assert rec['use_lowrank'] and not rec['use_cfc'] and rec['no_flow_ctx'], 'expects the SR2 low-rank step'
-        for k in ('first_order_overdamped', 'poisson_wells_exact', 'lowrank_series_flow'):
+        for k in ('first_order_overdamped', 'poisson_wells_exact'):
             assert not getattr(cfg, k, False), k
+        self.trained_series = bool(getattr(cfg, 'lowrank_series_flow', False))   # the step the model was trained with
         assert getattr(cfg, 'lowrank_damped_flow', False), 'expects SR2 (lowrank_damped_flow)'
         assert getattr(cfg, 'stiff_mode_damping_ratio', None) is None and getattr(m64, 'damping_head', None) is None
         assert not getattr(cfg, 'langevin_T', 0.0)
@@ -187,6 +210,36 @@ class Layer:
         vpre = v1
         v1 = CB.ou_step(v1, self.gamma, tau, m=m, T=0.0, training=False)
         v1 = v1 + CB.lift_modes(U, CB.proj_modes(U, vpre - v1))
+        return CB.lowrank_damped_substep(x1, v1, U, k, self.fL(x1), m, self.gamma, half)
+
+    def current_sym(self, x, v, tau):
+        """The current step with the kick split around the friction (A, half kick, O, half kick, A; the same single
+        force evaluation): symmetric off span(U) as well. Not the model's step; the sweep's check of the asymmetry."""
+        half, U, k, m = 0.5 * tau, self.U, self.kap, self.mass
+        x1, v1 = CB.lowrank_damped_substep(x, v, U, k, self.fL(x), m, self.gamma, half)
+        fk = self._clamp(self.force(x1) - CB.lift_modes(U, CB.proj_modes(U, self.fL(x1))))
+        v1 = v1 + (half / m) * fk
+        vpre = v1
+        v1 = CB.ou_step(v1, self.gamma, tau, m=m, T=0.0, training=False)
+        v1 = v1 + CB.lift_modes(U, CB.proj_modes(U, vpre - v1))
+        v1 = v1 + (half / m) * fk
+        return CB.lowrank_damped_substep(x1, v1, U, k, self.fL(x1), m, self.gamma, half)
+
+    def _o_off_span(self, v, tau):
+        """The O-step over tau on the complement of span(U) (its friction undone on span(U), as in the model)."""
+        U = self.U
+        w = CB.ou_step(v, self.gamma, tau, m=self.mass, T=0.0, training=False)
+        return w + CB.lift_modes(U, CB.proj_modes(U, v - w))
+
+    def current_pal(self, x, v, tau):
+        """The current step in the book's palindromic order (eq:gx-palindrome, SR1): A, O over tau/2, the kick, O over
+        tau/2, A; the same single force evaluation. Not the model's step; the sweep's check of the asymmetry."""
+        half, U, k, m = 0.5 * tau, self.U, self.kap, self.mass
+        x1, v1 = CB.lowrank_damped_substep(x, v, U, k, self.fL(x), m, self.gamma, half)
+        fk = self._clamp(self.force(x1) - CB.lift_modes(U, CB.proj_modes(U, self.fL(x1))))
+        v1 = self._o_off_span(v1, half)
+        v1 = v1 + (tau / m) * fk
+        v1 = self._o_off_span(v1, half)
         return CB.lowrank_damped_substep(x1, v1, U, k, self.fL(x1), m, self.gamma, half)
 
     def series(self, x, v, tau, n_terms=None):
@@ -275,13 +328,41 @@ def measure(L, nref, ncur, rec, conv=True):
     mc, ms = L.model_step(False), L.model_step(True)
     val = {'val_cur': max(maxrel(one_c[0], mc[0], h0), maxrel(one_c[1], mc[1], v0)),
            'val_ser': max(maxrel(one_s[0], ms[0], h0), maxrel(one_s[1], ms[1], v0))}
-    val['f32_f64'] = max(maxrel(as64(rec['out_h']), mc[0], h0), maxrel(as64(rec['out_v']), mc[1], v0))
+    mt = ms if L.trained_series else mc                 # the float32 model ran the step it was trained with
+    val['f32_f64'] = max(maxrel(as64(rec['out_h']), mt[0], h0), maxrel(as64(rec['out_v']), mt[1], v0))
     if conv:
         s40 = L.series(h0, v0, L.dt, n_terms=40)
         val['conv'] = max(maxrel(one_s[0], s40[0], h0), maxrel(one_s[1], s40[1], v0))
     val['seconds'] = time.perf_counter() - t0
     val['forces'] = L.nforce
     return out, val
+
+
+def sweep(m64, rec, layers, nt, nmax, nref, out_dir):
+    res = {}
+    ns = [2 ** k for k in range(int(np.log2(nmax)) + 1)]
+    for lay in layers:
+        L = Layer(m64, window(rec[lay], 0, 1, rec[lay]['h'].shape[0]), lay, nt)
+        t0 = time.perf_counter()
+        ref = L.run(L.series, nref)
+        r = {}
+        keys = ('cur', 'ser', 'sym', 'pal')
+        for key, step in zip(keys, (L.current, L.series, L.current_sym, L.current_pal)):
+            for n in ns:
+                eh, ev = rel(L.run(step, n), ref, L.h, L.v)
+                r[f'{key}_{n}'] = [float(np.median(eh)), float(np.median(ev)), float(np.quantile(eh, 0.9)),
+                                   float(np.quantile(ev, 0.9))]
+        res[lay] = r
+        line = []
+        for key in keys:
+            fh = [r[f'{key}_{2 * n}'][0] / r[f'{key}_{n}'][0] for n in ns[:-1]]
+            fv = [r[f'{key}_{2 * n}'][1] / r[f'{key}_{n}'][1] for n in ns[:-1]]
+            line.append(f'{key}: median e_h ' + ' '.join(f'{r[f"{key}_{n}"][0]:.3e}' for n in ns)
+                        + '; factor n -> 2n: e_h ' + ' '.join(f'{x:.3f}' for x in fh)
+                        + ' | e_v ' + ' '.join(f'{x:.3f}' for x in fv))
+        print(f'   layer {lay} ({time.perf_counter() - t0:.0f} s), n = {ns}\n      ' + '\n      '.join(line), flush=True)
+        del L
+    (Path(out_dir) / 'sweep.json').write_text(json.dumps({'n': ns, 'nref': nref, 'layers': res}, indent=1))
 
 
 def summarize(out_dir, quiet=False):
@@ -323,6 +404,9 @@ def summarize(out_dir, quiet=False):
         res['layers'][lay] = r
     for c in ('spl1', 'spl2', 'spl3'):
         res[c.upper()] = all(r[c] for r in res['layers'].values())
+    res['geo_mean'] = {f'{s}_{e}': float(np.exp(np.mean([np.log(r['quantiles'][f'{s}_{e}'][0])
+                                                         for r in res['layers'].values()])))
+                       for s in ('cur', 'ser') for e in ('h', 'v')}
     (Path(out_dir) / 'splitting_error.json').write_text(json.dumps(res, indent=1))
     if quiet:
         return res
@@ -344,12 +428,37 @@ def summarize(out_dir, quiet=False):
               f'SPL3 {"hit" if r["spl3"] else "MISS"} (h {r["spl3_h"]}, v {r["spl3_v"]})')
     print(f'\nCALLS over all layers: SPL1 {"HIT" if res["SPL1"] else "MISS"}, SPL2 {"HIT" if res["SPL2"] else "MISS"}, '
           f'SPL3 {"HIT" if res["SPL3"] else "MISS"}')
+    gm = res['geo_mean']
+    print(f'geometric mean over layers of the median: current e_h {gm["cur_h"]:.4f}, e_v {gm["cur_v"]:.4f}; '
+          f'series e_h {gm["ser_h"]:.4f}, e_v {gm["ser_v"]:.4f}')
+    return res
+
+
+def r3t3(twin_dir, base_dir, margin=0.9):
+    """R3T3: the twin's series step against SR2-NP-L8's current step, each on its own trained weights."""
+    tw, ba = (summarize(d, quiet=True) for d in (twin_dir, base_dir))
+    assert tw and ba, 'both runs need their batch files'
+    assert sorted(tw['layers']) == sorted(ba['layers']), 'the two runs must cover the same layers'
+    res = {'twin': str(twin_dir), 'base': str(base_dir), 'margin': margin}
+    for e in ('h', 'v'):
+        t, b = tw['geo_mean'][f'ser_{e}'], ba['geo_mean'][f'cur_{e}']
+        res[f'twin_ser_{e}'], res[f'base_cur_{e}'], res[f'ratio_{e}'] = t, b, t / b
+        res[f'hit_{e}'] = bool(t <= margin * b)
+    res['R3T3'] = res['hit_h'] and res['hit_v']
+    (Path(twin_dir) / 'r3t3.json').write_text(json.dumps(res, indent=1))
+    print(f'R3T3: twin series over SR2-NP-L8 current, geometric mean over layers of the median: '
+          f'e_h {res["ratio_h"]:.3f} ({res["twin_ser_h"]:.4f} / {res["base_cur_h"]:.4f}), '
+          f'e_v {res["ratio_v"]:.3f} ({res["twin_ser_v"]:.4f} / {res["base_cur_v"]:.4f}); '
+          f'hit needs both <= {margin}: {"HIT" if res["R3T3"] else "MISS"}')
     return res
 
 
 def main():
     out_dir = Path(sys.argv[1]).resolve()
     folder = sys.argv[2]
+    if len(sys.argv) > 4 and sys.argv[3] == 'r3t3':
+        r3t3(out_dir, Path(sys.argv[4]).resolve())
+        return
     if folder == '-' or (len(sys.argv) > 3 and sys.argv[3] == 'summary'):
         summarize(out_dir)
         return
@@ -363,6 +472,8 @@ def main():
     win = opt('windows', 1 if smoke else 4, int)
     tok = opt('tokens', 64 if smoke else 512, int)
     chunk = opt('chunk', 1, int)
+    if smoke:                            # never a batch file of the run itself
+        out_dir = out_dir / 'smoke'
     out_dir.mkdir(parents=True, exist_ok=True)
     argv = list(sys.argv)
     m32, g, ck = ER.build(out_dir, folder, ckpt)
@@ -378,9 +489,16 @@ def main():
           f'   dt {cfg.dt}, gamma {cfg.fixed_gamma}, mode cap {getattr(cfg, "lowrank_max_modes", None)}, driver '
           f'{getattr(cfg, "lowrank_driver", "svd")}, force clamp {getattr(cfg, "force_clamp_max", None)}, '
           f'layers {layers}, batches {nb} x {win} x {tok} tokens, reference n {nref}, current at n {ncur}, '
-          f'series terms {nt}, threads {torch.get_num_threads()}', flush=True)
+          f'series terms {nt}, threads {torch.get_num_threads()}; trained with the '
+          f'{"series" if getattr(cfg, "lowrank_series_flow", False) else "current"} step', flush=True)
     rng = np.random.default_rng(20261009)
     batches = [g['get_batch'](g['val_ids'], win, tok, rng) for _ in range(nb)]
+    if 'sweep' in sys.argv[3:]:
+        xb, _ = batches[0]
+        with Capture(m32) as cap, torch.enable_grad():
+            m32(torch.from_numpy(xb))
+        sweep(m64, cap.rec, layers, nt, opt('nmax', 32, int), max(nref), out_dir)
+        return
     for bi, (xb, _) in enumerate(batches):
         f = out_dir / f'batch{bi}.npz'
         if f.exists():

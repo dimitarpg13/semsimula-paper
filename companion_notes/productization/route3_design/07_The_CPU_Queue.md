@@ -4,14 +4,14 @@
 
 ## Contents
 
-- [7.1 First: the splitting error](#71-first-the-splitting-error)
+- [7.1 First: the splitting error](#71-first-the-splitting-error) (run on 2026-12-21: [file 8](08_The_Splitting_Error.md))
 - [7.2 Candidates, not yet agreed](#72-candidates-not-yet-agreed)
 
 ## 7.1 First: the splitting error
 
-**Status.** First in the queue, by the author's decision of 2026-12-13. Calls SPL1–SPL3 confirmed by the author on 2026-12-21, as written below. The script is being written; not run.
+**Status.** Run on 2026-12-21; the results, the scored calls and the readings are in [file 8](08_The_Splitting_Error.md). SPL1 hit, SPL2 missed (the trained step is outside the asymptotic regime, not a fault of the test, file 8, §8.8), SPL3 missed: at the trained step the series step is not closer to the flow. The test was first in the queue by the author's decision of 2026-12-13, and the calls SPL1–SPL3 were confirmed by the author on 2026-12-21, before the run. What follows is the design as registered, with one correction.
 
-**The question.** Which step lands closer to the continuous flow of the layer's equation, the current one or the series step? Both are symmetric (Strang) splittings of the same frozen equation ([file 4](04_The_Scheme_and_the_Gradient.md), §4.2), so both are second-order accurate. Their expansions in $\Delta t$ are exact through the second-order term, and they differ in the third-order term, the leading error. The size of that term is set by how the part in the exact flow and the part in the kick fail to commute.
+**The question.** Which step lands closer to the continuous flow of the layer's equation, the current one or the series step? Both are splittings of the same frozen equation ([file 4](04_The_Scheme_and_the_Gradient.md), §4.2). The series step is symmetric (Strang), so second-order accurate: its expansion in $\Delta t$ is exact through the second-order term, and its leading error is the third-order term. (Correction, from [file 8](08_The_Splitting_Error.md), §8.3: the current step is not symmetric. Its friction sub-step follows the whole kick, so it is first-order accurate in the coupling of force and friction, as the book's `cor:gx-order` (§9.8) states. This section first treated both steps as symmetric.) The size of that term is set by how the part in the exact flow and the part in the kick fail to commute.
 
 The series step removes the low-rank part's own share of that error. The current step's kick integrates the 16 softer modes of $L$ as leapfrog would, with a local error of order $(\omega \Delta t)^{3}$ for each. Off $\mathrm{span}(U)$ it also splits the friction from the drift. The series step does neither. But the force left in the kick in both steps, the diagonal springs $f_a$ and the bank's nonlinear remainder, does not commute with $L$. Moving the soft modes from the kick to the flow changes those cross terms too, and they can grow or shrink: a splitting's error does not fall by force when more of the field is integrated exactly. So the answer has to be measured.
 
@@ -50,7 +50,7 @@ Reported per layer, for both steps:
 
 **The order check.** Both steps are also run as two half steps of $\Delta t / 2$. With a third-order local error, halving the step divides the error of one step by 8, so the two half steps' error is about a quarter of one full step's. If the measured factor is far from that, the layer is outside the asymptotic regime, where "second order" does not order the errors, and the comparison there is read as such. This matters most in the stiffest layer: the stiff modes are exact in both steps, but $\omega \tau$ reaches 1.99 there (file 6, §6.2).
 
-**Calls, proposed 2026-12-13, not confirmed.**
+**Calls, proposed 2026-12-13, confirmed by the author 2026-12-21; scored in [file 8](08_The_Splitting_Error.md), §8.8.**
 
 - **SPL1 (the reference holds).** At every layer the reference's own error, $n = 64$ against $n = 128$, is below a tenth of the smaller of the two steps' median errors. The current step at $n = 64$ agrees with the series step at $n = 64$ within the same tenth.
 - **SPL2 (the regime).** At every layer, the two half steps' median error is between a sixth and a third of the full step's, for both steps.
@@ -60,7 +60,7 @@ No call on the size of the gain; the ratio is reported.
 
 **What it would change.** If SPL3 hits, the book's "not measured" in §30.4 becomes the measured statement, and the result gets its own note. If it misses, the book says the series step is not closer to the flow, and the case for it rests on its cost alone. If SPL1 or SPL2 misses, the test is repaired before anything is read.
 
-**The script.** Not written. It reuses the hooks of [`debug/eigensolve_routes.py`](../../../notebooks/conservative_arch/scaleup/debug/eigensolve_routes.py), where `lowrank_modes` hands over each layer's factor $G$ and the first `lowrank_damped_substep` of the layer hands over the mass and the state. It also reuses the switch's substep `cfc_baoab.lowrank_series_damped_substep` ([file 5](05_Implementation.md)). The new piece is calling the layer's force $f$, with its frozen quantities, at arbitrary states, which the reference's sub-steps need. How the model exposes that has to be read from the code before the script is written.
+**The script.** Written as [`debug/splitting_error.py`](../../../notebooks/conservative_arch/scaleup/debug/splitting_error.py) ([file 8](08_The_Splitting_Error.md), §8.4): it records each layer's inputs with a wrapper on the layer step's core, rebuilds both steps in float64 from the model's own functions and calls `_layer_forces` at any state. The plan as registered: it reuses the hooks of [`debug/eigensolve_routes.py`](../../../notebooks/conservative_arch/scaleup/debug/eigensolve_routes.py), where `lowrank_modes` hands over each layer's factor $G$ and the first `lowrank_damped_substep` of the layer hands over the mass and the state. It also reuses the switch's substep `cfc_baoab.lowrank_series_damped_substep` ([file 5](05_Implementation.md)). The new piece is calling the layer's force $f$, with its frozen quantities, at arbitrary states, which the reference's sub-steps need. How the model exposes that has to be read from the code before the script is written.
 
 **Cost.** CPU, on machine A, run alone. Per layer it needs about 260 force evaluations:
 
