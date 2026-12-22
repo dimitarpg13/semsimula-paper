@@ -393,7 +393,7 @@
 
 ## Training: gradients, memory, tuning
 
-- [route3_design/](productization/route3_design/README.md): the design of route 3, the layer step's low-rank flow as a series on the 32-dimensional factor space instead of a per-token SVD: definitions, proofs, scheme, gradient, code, checks
+- [route3_design/](productization/route3_design/README.md): the design of route 3, the layer step's low-rank flow as a series on the 32-dimensional factor space instead of a per-token SVD: definitions, proofs, scheme, gradient, code, checks, and the splitting-error test (at the trained step neither layer step is closer to the frozen flow; the current step is first-order in the force–friction coupling)
 - [Training_Step_Optimization_Roadmap](productization/Training_Step_Optimization_Roadmap.md): making the eight-layer training step cheaper in time and memory: the levers in order, the evaluation-memory drain (checked bit-identical) and route 3 in the model
 - [Evaluation_Without_the_Graph](productization/Evaluation_Without_the_Graph.md): the evaluation of the arms without a pair force under `torch.no_grad` instead of a weight-inert backward pass per batch: the same losses bit for bit, 3.7 times faster per batch on the CPU
 - [training_instabilities/Creation_Readout_Underflow_and_the_NaN_at_Step_59034](training_instabilities/Creation_Readout_Underflow_and_the_NaN_at_Step_59034.md): the one non-finite gradient of the SR2-NP-L8-2B trunk, step 59,034: the registers' creation readout underflowed, the register state collapsed, and the repulsion term's gradient overflowed float32; fixed by one shift per register row (exact, causal, bit-identical where the old readout was right) and a watchdog that skips non-finite norms (2026-12-07)
