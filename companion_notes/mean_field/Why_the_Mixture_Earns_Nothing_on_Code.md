@@ -257,7 +257,16 @@ Three of the five calls read hit. KC2 and KC3 are not read under the rule of §4
 
 ## 8. What follows
 
-Proposed, not confirmed. Each needs its calls written and confirmed before it runs.
+**The conjecture these would test.** The mixture earns nothing on code because what the routed force is worth there is the choice of particular earlier tokens, which code calls for and which no smooth field over every earlier token supplies. On OpenWebText what the force is worth is smooth, and the mixture carries it. SG and KM-C support this in the broader form of §7.5. It would be confirmed if four things hold:
+
+- the router's choice, not merely having a force, carries the code model's gain (RT, item 1);
+- choosing at random costs much on code and little on OpenWebText (items 4 and 5);
+- the targets that carry code's gain are rarer in OpenWebText, or earn the force less there (item 5);
+- a second seed keeps the code gap (reading (a)).
+
+It would be refuted if random routing on code costs about as little as on OpenWebText, or if the 1.0% lies within the spread between seeds.
+
+Queued 2026-12-22, to run after the route-3 work ([route3_design](../productization/route3_design/README.md)). Proposed, not confirmed: each test needs its calls written and confirmed before it runs.
 
 1. **RT, the router's choice on the frozen code model.** Replace the trained selection per query with:
    - 16 sources drawn at random, in three draws;
@@ -272,5 +281,10 @@ Proposed, not confirmed. Each needs its calls written and confirmed before it ru
    - the force's effect on the target's logit, split by source.
 3. **KM-C2, KC2 and KC3 made readable.** Carry the layer-1 fit to the force: more steps and fit windows, and starting values as narrow as the kernel is. Read it by the rule of §4.3, and drop the narrow layer-1 terms one at a time. The question is whether a dense field with terms as narrow as the layer-1 kernel's can stand in for the routed force. About 2 hours at 10 GB.
 4. **RT on F3.1,** where the mixture earns back 0.95. If random routing costs little there and much on code, the value of the choice is specific to code. About 2 hours.
+5. **The OpenWebText control.** Two parts.
+   - The corpora, a few minutes: the share of targets in each group of §3.1 (induction, repeat, first occurrence) and by distance to the last earlier occurrence, in code and in OpenWebText. On code, the targets 65 to 256 tokens from their last occurrence are 10.7% of the whole and carry 47.1% of the routed gain (§7.3).
+   - SG's decomposition and RT's routings on a frozen OpenWebText model: the cost of switching the force off, and of random routing, by group and distance.
 
-On the GPU, for reading (a): a second seed of FO-b-PM2-CODE and of FO-b-PM2-CODE-NP.
+   The model needs choosing. F3.1 is not a clean control: its gain is landscape shape from its split step (§2). The code recipe's own counterpart on OpenWebText, FO-b-PM2-PMX16, has no twin without the pair force and no mixture arm. Reading its gain over a twin and the mixture's share of it would take those two runs on the GPU, 32,500 steps each. On an A100 80 GB the routed run took 11.0 hours, about 1.22 seconds a step with its evaluations. On code the twin ran at 0.64 of the routed run's time and the mixture at 0.70, so the two would take about 7 and 7.5 hours.
+
+On the GPU, for reading (a): a second seed of FO-b-PM2-CODE and of FO-b-PM2-CODE-NP, 19,250 steps each; the first seeds took 6.3 and 4.0 hours on an A100 80 GB.
