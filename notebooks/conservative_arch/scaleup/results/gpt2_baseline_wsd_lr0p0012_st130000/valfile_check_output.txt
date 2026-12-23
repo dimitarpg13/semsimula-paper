@@ -1,0 +1,5 @@
+GPT2 model class defined.
+checkpoint step 130000, logged val_loss 3.7537 (PPL 42.68)
+val md5 a4e8b4af (2,000,000 tokens): loss 3.7537  PPL 42.68  (255 s)
+val md5 3601b527 (2,000,000 tokens): loss 3.7117  PPL 40.92  (273 s)
+val md5 089e55d1 (2,000,000 tokens): loss 3.7644  PPL 43.14  (287 s)
