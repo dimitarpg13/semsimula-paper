@@ -439,7 +439,7 @@ def r3t3(twin_dir, base_dir, margin=0.9):
     tw, ba = (summarize(d, quiet=True) for d in (twin_dir, base_dir))
     assert tw and ba, 'both runs need their batch files'
     assert sorted(tw['layers']) == sorted(ba['layers']), 'the two runs must cover the same layers'
-    res = {'twin': str(twin_dir), 'base': str(base_dir), 'margin': margin}
+    res = {'twin': Path(twin_dir).name, 'base': Path(base_dir).name, 'margin': margin}   # folder names: no local paths
     for e in ('h', 'v'):
         t, b = tw['geo_mean'][f'ser_{e}'], ba['geo_mean'][f'cur_{e}']
         res[f'twin_ser_{e}'], res[f'base_cur_{e}'], res[f'ratio_{e}'] = t, b, t / b

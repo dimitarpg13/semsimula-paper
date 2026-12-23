@@ -1,0 +1,14 @@
+{
+ "twin": "splitting_error_r3_twin",
+ "base": "splitting_error",
+ "margin": 0.9,
+ "twin_ser_h": 0.07856947420157373,
+ "base_cur_h": 0.09981773586364454,
+ "ratio_h": 0.787129396612473,
+ "hit_h": true,
+ "twin_ser_v": 0.4003943519701002,
+ "base_cur_v": 0.5857657581004662,
+ "ratio_v": 0.6835400438368191,
+ "hit_v": true,
+ "R3T3": true
+}

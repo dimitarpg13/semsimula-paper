@@ -100,6 +100,10 @@ def tag_repl(folder):
         repl += (('FIRST_ORDER_MEMORYLESS = False', 'FIRST_ORDER_MEMORYLESS = True'),)
     if 'sr3' in parts:                           # SR3-crit (2026-11-16, for the stiff-mode damping probe)
         repl += (('STIFF_MODE_DAMPING_RATIO = None', 'STIFF_MODE_DAMPING_RATIO = 1.0'),)
+    if {'r3', 'r3d'} & set(parts):               # the series step (2026-12-22, twin SR2-NP-L8-r3): r3 = operator live, r3d = detached
+        repl += (('LOWRANK_SERIES_FLOW = False', 'LOWRANK_SERIES_FLOW = True'),)
+        if 'r3d' in parts:
+            repl += (('LOWRANK_SERIES_LIVE_OPERATOR = True', 'LOWRANK_SERIES_LIVE_OPERATOR = False'),)
     if parts[0] != 'xi5long':                    # XI6-CODE: the tag starts with the xi preset
         repl += (("XI_OVERRIDE     = '5long'", f"XI_OVERRIDE     = '{parts[0][2:]}'"),)
     n_l = next((int(t[1:-5]) for t in parts if re.fullmatch(r'L\d+probe', t)), 2)

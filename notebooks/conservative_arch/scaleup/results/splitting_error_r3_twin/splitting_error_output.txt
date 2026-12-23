@@ -1,0 +1,182 @@
+checkpoint: fock_cfc_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_nophi_xilive_sr2_r3_L8probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_lr0p0012_noattn_best.pt  (OpenWebText validation tokens)
+checkpoint: fock_cfc_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_nophi_xilive_sr2_r3_L8probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_lr0p0012_noattn_best.pt  (OpenWebText validation tokens)
+SPLITTING ERROR  sr2_r3_L8probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoa  (fock_cfc_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_nophi_xilive_sr2_r3_L8probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_lr0p0012_noattn_best.pt)
+   dt 1.0, gamma 0.1, mode cap 16, driver gram, force clamp None, layers [0, 1, 2, 3, 4, 5, 6, 7], batches 4 x 4 x 512 tokens, reference n [64, 128], current at n 64, series terms 30, threads 6; trained with the series step
+   batch 0 layer 0: cur e_h median 2.534e-01, ser 2.590e-01; checks val_cur 1.0e-16, val_ser 1.0e-16, f32_f64 1.5e-06, conv 0.0e+00; 1060 forces in 85 s
+   batch 0 layer 1: cur e_h median 2.497e-02, ser 2.563e-02; checks val_cur 1.5e-15, val_ser 1.6e-15, f32_f64 8.3e-06, conv 0.0e+00; 1060 forces in 88 s
+   batch 0 layer 2: cur e_h median 2.904e-02, ser 2.962e-02; checks val_cur 1.5e-15, val_ser 1.0e-15, f32_f64 1.2e-05, conv 0.0e+00; 1060 forces in 85 s
+   batch 0 layer 3: cur e_h median 3.522e-02, ser 3.569e-02; checks val_cur 1.5e-15, val_ser 1.5e-15, f32_f64 1.2e-05, conv 0.0e+00; 1060 forces in 91 s
+   batch 0 layer 4: cur e_h median 6.778e-02, ser 6.784e-02; checks val_cur 1.9e-15, val_ser 1.8e-15, f32_f64 2.5e-05, conv 0.0e+00; 1060 forces in 80 s
+   batch 0 layer 5: cur e_h median 1.143e-01, ser 1.146e-01; checks val_cur 7.5e-16, val_ser 8.6e-16, f32_f64 6.8e-06, conv 0.0e+00; 1060 forces in 86 s
+   batch 0 layer 6: cur e_h median 1.832e-01, ser 1.833e-01; checks val_cur 5.5e-16, val_ser 5.4e-16, f32_f64 8.4e-06, conv 0.0e+00; 1060 forces in 88 s
+   batch 0 layer 7: cur e_h median 1.935e-01, ser 1.936e-01; checks val_cur 6.1e-16, val_ser 7.9e-16, f32_f64 7.7e-06, conv 0.0e+00; 1060 forces in 93 s
+   batch 0 written in 718 s
+   batch 1 layer 0: cur e_h median 2.435e-01, ser 2.481e-01; checks val_cur 1.0e-16, val_ser 9.3e-17, f32_f64 1.2e-06, conv 0.0e+00; 1060 forces in 94 s
+   batch 1 layer 1: cur e_h median 2.272e-02, ser 2.318e-02; checks val_cur 1.7e-15, val_ser 1.5e-15, f32_f64 9.9e-06, conv 0.0e+00; 1060 forces in 93 s
+   batch 1 layer 2: cur e_h median 2.638e-02, ser 2.682e-02; checks val_cur 1.9e-15, val_ser 1.9e-15, f32_f64 1.2e-05, conv 0.0e+00; 1060 forces in 90 s
+   batch 1 layer 3: cur e_h median 3.188e-02, ser 3.204e-02; checks val_cur 2.0e-15, val_ser 1.8e-15, f32_f64 1.8e-05, conv 0.0e+00; 1060 forces in 96 s
+   batch 1 layer 4: cur e_h median 6.280e-02, ser 6.294e-02; checks val_cur 1.4e-15, val_ser 1.4e-15, f32_f64 1.2e-05, conv 0.0e+00; 1060 forces in 98 s
+   batch 1 layer 5: cur e_h median 1.152e-01, ser 1.152e-01; checks val_cur 9.7e-16, val_ser 9.1e-16, f32_f64 8.9e-06, conv 0.0e+00; 1060 forces in 94 s
+   batch 1 layer 6: cur e_h median 1.840e-01, ser 1.840e-01; checks val_cur 4.9e-16, val_ser 4.9e-16, f32_f64 6.2e-06, conv 0.0e+00; 1060 forces in 93 s
+   batch 1 layer 7: cur e_h median 1.891e-01, ser 1.892e-01; checks val_cur 8.1e-16, val_ser 7.7e-16, f32_f64 1.1e-05, conv 0.0e+00; 1060 forces in 93 s
+   batch 1 written in 773 s
+   batch 2 layer 0: cur e_h median 2.389e-01, ser 2.433e-01; checks val_cur 1.0e-16, val_ser 1.0e-16, f32_f64 1.4e-06, conv 0.0e+00; 1060 forces in 86 s
+   batch 2 layer 1: cur e_h median 2.219e-02, ser 2.270e-02; checks val_cur 1.7e-15, val_ser 1.5e-15, f32_f64 9.9e-06, conv 0.0e+00; 1060 forces in 95 s
+   batch 2 layer 2: cur e_h median 2.615e-02, ser 2.654e-02; checks val_cur 2.0e-15, val_ser 2.4e-15, f32_f64 1.2e-05, conv 0.0e+00; 1060 forces in 101 s
+   batch 2 layer 3: cur e_h median 3.288e-02, ser 3.343e-02; checks val_cur 2.2e-15, val_ser 1.9e-15, f32_f64 1.5e-05, conv 0.0e+00; 1060 forces in 94 s
+   batch 2 layer 4: cur e_h median 6.247e-02, ser 6.268e-02; checks val_cur 1.2e-15, val_ser 1.2e-15, f32_f64 1.2e-05, conv 0.0e+00; 1060 forces in 88 s
+   batch 2 layer 5: cur e_h median 1.094e-01, ser 1.095e-01; checks val_cur 7.4e-16, val_ser 6.6e-16, f32_f64 8.9e-06, conv 0.0e+00; 1060 forces in 91 s
+   batch 2 layer 6: cur e_h median 1.672e-01, ser 1.672e-01; checks val_cur 4.2e-16, val_ser 4.3e-16, f32_f64 5.7e-06, conv 0.0e+00; 1060 forces in 106 s
+   batch 2 layer 7: cur e_h median 1.823e-01, ser 1.824e-01; checks val_cur 1.2e-15, val_ser 1.4e-15, f32_f64 5.7e-06, conv 0.0e+00; 1060 forces in 100 s
+   batch 2 written in 784 s
+   batch 3 layer 0: cur e_h median 2.536e-01, ser 2.584e-01; checks val_cur 1.6e-16, val_ser 1.1e-16, f32_f64 1.4e-06, conv 0.0e+00; 1060 forces in 95 s
+   batch 3 layer 1: cur e_h median 2.326e-02, ser 2.368e-02; checks val_cur 1.7e-15, val_ser 2.2e-15, f32_f64 1.0e-05, conv 0.0e+00; 1060 forces in 94 s
+   batch 3 layer 2: cur e_h median 2.737e-02, ser 2.784e-02; checks val_cur 2.4e-15, val_ser 2.1e-15, f32_f64 1.2e-05, conv 0.0e+00; 1060 forces in 95 s
+   batch 3 layer 3: cur e_h median 3.514e-02, ser 3.564e-02; checks val_cur 1.8e-15, val_ser 2.1e-15, f32_f64 1.7e-05, conv 0.0e+00; 1060 forces in 100 s
+   batch 3 layer 4: cur e_h median 7.230e-02, ser 7.247e-02; checks val_cur 1.2e-15, val_ser 1.3e-15, f32_f64 1.8e-05, conv 0.0e+00; 1060 forces in 104 s
+   batch 3 layer 5: cur e_h median 1.200e-01, ser 1.201e-01; checks val_cur 8.4e-16, val_ser 7.5e-16, f32_f64 1.3e-05, conv 0.0e+00; 1060 forces in 96 s
+   batch 3 layer 6: cur e_h median 1.838e-01, ser 1.837e-01; checks val_cur 9.6e-16, val_ser 9.9e-16, f32_f64 1.4e-05, conv 0.0e+00; 1060 forces in 85 s
+   batch 3 layer 7: cur e_h median 1.894e-01, ser 1.894e-01; checks val_cur 6.3e-16, val_ser 6.8e-16, f32_f64 6.5e-06, conv 0.0e+00; 1060 forces in 93 s
+   batch 3 written in 787 s
+
+SPLITTING ERROR on 4 batch(es); per layer, over tokens: median, p90, p99, max
+ layer 0  (8192 tokens; omega tau max 1.897, median 1.466)
+    e_h cur     2.473e-01 3.392e-01 5.452e-01 6.371e-01
+    e_h ser     2.518e-01 3.431e-01 5.464e-01 6.375e-01
+    e_h cur2    5.028e-02 7.847e-02 1.138e-01 1.682e-01
+    e_h ser2    4.990e-02 7.820e-02 1.139e-01 1.683e-01
+    e_h ref     7.811e-06 1.202e-05 2.126e-05 2.974e-05
+    e_h c_vs_s  1.045e-04 1.417e-04 1.832e-04 3.342e-04
+    e_h series/current per token: median 1.017, series closer on 0.0% of tokens; half-step factor current 0.203, series 0.198
+    e_v cur     5.085e-01 8.197e-01 1.311e+00 1.705e+00
+    e_v ser     5.132e-01 8.240e-01 1.313e+00 1.707e+00
+    e_v cur2    8.634e-02 2.449e-01 3.946e-01 5.957e-01
+    e_v ser2    8.850e-02 2.476e-01 3.971e-01 5.972e-01
+    e_v ref     6.197e-06 1.453e-05 3.149e-05 7.359e-05
+    e_v c_vs_s  2.369e-04 3.261e-04 4.052e-04 5.140e-04
+    e_v series/current per token: median 1.008, series closer on 0.4% of tokens; half-step factor current 0.170, series 0.172
+    checks (largest): val_cur 1.6e-16, val_ser 1.1e-16, f32_f64 1.5e-06, conv 0.0e+00;  360 s
+    SPL1 hit (h True, v True)   SPL2 hit (h True, v True)   SPL3 MISS (h False, v False)
+ layer 1  (8192 tokens; omega tau max 2.186, median 1.390)
+    e_h cur     2.321e-02 7.083e-02 1.811e-01 2.271e-01
+    e_h ser     2.373e-02 7.146e-02 1.815e-01 2.275e-01
+    e_h cur2    4.641e-03 1.133e-02 2.556e-02 9.479e-02
+    e_h ser2    3.466e-03 1.122e-02 2.558e-02 9.464e-02
+    e_h ref     1.929e-06 3.898e-06 6.631e-06 9.800e-06
+    e_h c_vs_s  7.628e-05 1.140e-04 1.455e-04 1.854e-04
+    e_h series/current per token: median 1.007, series closer on 30.3% of tokens; half-step factor current 0.200, series 0.146
+    e_v cur     9.793e-02 3.446e-01 1.206e+00 2.891e+00
+    e_v ser     9.792e-02 3.453e-01 1.207e+00 2.893e+00
+    e_v cur2    1.624e-02 6.395e-02 1.889e-01 6.123e-01
+    e_v ser2    1.376e-02 6.370e-02 1.888e-01 6.124e-01
+    e_v ref     6.232e-06 1.847e-05 4.893e-05 1.026e-04
+    e_v c_vs_s  2.739e-04 3.934e-04 4.958e-04 6.378e-04
+    e_v series/current per token: median 0.999, series closer on 55.8% of tokens; half-step factor current 0.166, series 0.141
+    checks (largest): val_cur 1.7e-15, val_ser 2.2e-15, f32_f64 1.0e-05, conv 0.0e+00;  369 s
+    SPL1 hit (h True, v True)   SPL2 MISS (h False, v False)   SPL3 MISS (h False, v True)
+ layer 2  (8192 tokens; omega tau max 2.258, median 1.176)
+    e_h cur     2.715e-02 7.031e-02 1.789e-01 2.578e-01
+    e_h ser     2.763e-02 7.064e-02 1.792e-01 2.578e-01
+    e_h cur2    5.956e-03 1.928e-02 5.205e-02 1.320e-01
+    e_h ser2    5.739e-03 1.922e-02 5.205e-02 1.320e-01
+    e_h ref     3.175e-06 6.654e-06 1.215e-05 2.318e-05
+    e_h c_vs_s  5.623e-05 9.109e-05 1.232e-04 1.668e-04
+    e_h series/current per token: median 1.006, series closer on 29.5% of tokens; half-step factor current 0.219, series 0.208
+    e_v cur     1.061e-01 4.391e-01 2.521e+00 4.785e+00
+    e_v ser     1.067e-01 4.411e-01 2.523e+00 4.785e+00
+    e_v cur2    1.931e-02 9.604e-02 4.967e-01 1.415e+00
+    e_v ser2    1.832e-02 9.584e-02 4.963e-01 1.414e+00
+    e_v ref     9.713e-06 3.229e-05 6.475e-05 1.185e-04
+    e_v c_vs_s  2.099e-04 2.966e-04 4.104e-04 7.780e-04
+    e_v series/current per token: median 1.001, series closer on 37.0% of tokens; half-step factor current 0.182, series 0.172
+    checks (largest): val_cur 2.4e-15, val_ser 2.4e-15, f32_f64 1.2e-05, conv 0.0e+00;  371 s
+    SPL1 hit (h True, v True)   SPL2 hit (h True, v True)   SPL3 MISS (h False, v False)
+ layer 3  (8192 tokens; omega tau max 1.998, median 1.255)
+    e_h cur     3.383e-02 8.891e-02 2.092e-01 2.962e-01
+    e_h ser     3.423e-02 8.896e-02 2.092e-01 2.960e-01
+    e_h cur2    6.201e-03 2.215e-02 5.204e-02 2.077e-01
+    e_h ser2    6.124e-03 2.213e-02 5.202e-02 2.076e-01
+    e_h ref     2.918e-06 6.182e-06 1.016e-05 2.631e-05
+    e_h c_vs_s  3.828e-05 7.110e-05 9.911e-05 1.384e-04
+    e_h series/current per token: median 1.005, series closer on 17.5% of tokens; half-step factor current 0.183, series 0.179
+    e_v cur     2.088e-01 8.414e-01 3.424e+00 5.041e+00
+    e_v ser     2.099e-01 8.417e-01 3.422e+00 5.037e+00
+    e_v cur2    5.125e-02 1.696e-01 1.029e+00 1.491e+00
+    e_v ser2    5.111e-02 1.694e-01 1.029e+00 1.491e+00
+    e_v ref     1.878e-05 4.596e-05 7.657e-05 1.490e-04
+    e_v c_vs_s  1.876e-04 3.050e-04 4.420e-04 6.327e-04
+    e_v series/current per token: median 1.002, series closer on 20.5% of tokens; half-step factor current 0.245, series 0.243
+    checks (largest): val_cur 2.2e-15, val_ser 2.1e-15, f32_f64 1.8e-05, conv 0.0e+00;  380 s
+    SPL1 hit (h True, v True)   SPL2 hit (h True, v True)   SPL3 MISS (h False, v False)
+ layer 4  (8192 tokens; omega tau max 1.921, median 1.168)
+    e_h cur     6.612e-02 1.380e-01 1.973e-01 2.731e-01
+    e_h ser     6.619e-02 1.380e-01 1.974e-01 2.729e-01
+    e_h cur2    7.972e-03 2.586e-02 6.409e-02 1.529e-01
+    e_h ser2    7.943e-03 2.585e-02 6.409e-02 1.529e-01
+    e_h ref     3.274e-06 6.407e-06 1.094e-05 2.068e-05
+    e_h c_vs_s  2.771e-05 5.570e-05 8.324e-05 1.203e-04
+    e_h series/current per token: median 1.001, series closer on 19.8% of tokens; half-step factor current 0.121, series 0.120
+    e_v cur     4.147e-01 1.175e+00 3.297e+00 4.680e+00
+    e_v ser     4.149e-01 1.177e+00 3.297e+00 4.674e+00
+    e_v cur2    7.525e-02 2.268e-01 1.097e+00 1.889e+00
+    e_v ser2    7.511e-02 2.268e-01 1.097e+00 1.889e+00
+    e_v ref     2.191e-05 4.551e-05 7.023e-05 1.279e-04
+    e_v c_vs_s  1.309e-04 2.423e-04 3.762e-04 5.479e-04
+    e_v series/current per token: median 1.000, series closer on 29.4% of tokens; half-step factor current 0.181, series 0.181
+    checks (largest): val_cur 1.9e-15, val_ser 1.8e-15, f32_f64 2.5e-05, conv 0.0e+00;  370 s
+    SPL1 hit (h True, v True)   SPL2 MISS (h False, v True)   SPL3 MISS (h False, v False)
+ layer 5  (8192 tokens; omega tau max 1.793, median 1.022)
+    e_h cur     1.146e-01 1.907e-01 2.484e-01 3.401e-01
+    e_h ser     1.147e-01 1.908e-01 2.484e-01 3.402e-01
+    e_h cur2    1.347e-02 3.762e-02 7.462e-02 1.391e-01
+    e_h ser2    1.345e-02 3.762e-02 7.461e-02 1.391e-01
+    e_h ref     4.185e-06 6.744e-06 1.103e-05 1.584e-05
+    e_h c_vs_s  2.138e-05 4.616e-05 7.219e-05 1.196e-04
+    e_h series/current per token: median 1.001, series closer on 16.8% of tokens; half-step factor current 0.118, series 0.117
+    e_v cur     6.568e-01 1.637e+00 2.975e+00 7.005e+00
+    e_v ser     6.570e-01 1.638e+00 2.978e+00 7.000e+00
+    e_v cur2    1.047e-01 3.251e-01 8.623e-01 2.098e+00
+    e_v ser2    1.047e-01 3.251e-01 8.623e-01 2.098e+00
+    e_v ref     2.774e-05 5.322e-05 8.226e-05 2.262e-04
+    e_v c_vs_s  1.048e-04 1.937e-04 3.006e-04 4.722e-04
+    e_v series/current per token: median 1.000, series closer on 40.5% of tokens; half-step factor current 0.159, series 0.159
+    checks (largest): val_cur 9.7e-16, val_ser 9.1e-16, f32_f64 1.3e-05, conv 0.0e+00;  366 s
+    SPL1 hit (h True, v True)   SPL2 MISS (h False, v False)   SPL3 MISS (h False, v False)
+ layer 6  (8192 tokens; omega tau max 1.647, median 0.790)
+    e_h cur     1.789e-01 2.676e-01 3.322e-01 4.362e-01
+    e_h ser     1.789e-01 2.676e-01 3.322e-01 4.362e-01
+    e_h cur2    2.653e-02 5.699e-02 9.018e-02 2.021e-01
+    e_h ser2    2.652e-02 5.699e-02 9.018e-02 2.020e-01
+    e_h ref     4.709e-06 7.175e-06 1.053e-05 2.539e-05
+    e_h c_vs_s  9.233e-06 2.247e-05 3.816e-05 7.069e-05
+    e_h series/current per token: median 1.000, series closer on 42.8% of tokens; half-step factor current 0.148, series 0.148
+    e_v cur     1.106e+00 2.597e+00 4.603e+00 8.336e+00
+    e_v ser     1.106e+00 2.602e+00 4.603e+00 8.336e+00
+    e_v cur2    1.929e-01 5.596e-01 1.198e+00 2.091e+00
+    e_v ser2    1.929e-01 5.598e-01 1.198e+00 2.091e+00
+    e_v ref     4.401e-05 8.287e-05 1.280e-04 2.378e-04
+    e_v c_vs_s  6.046e-05 1.218e-04 2.109e-04 4.070e-04
+    e_v series/current per token: median 1.000, series closer on 62.0% of tokens; half-step factor current 0.174, series 0.175
+    checks (largest): val_cur 9.6e-16, val_ser 9.9e-16, f32_f64 1.4e-05, conv 0.0e+00;  373 s
+    SPL1 hit (h True, v True)   SPL2 MISS (h False, v True)   SPL3 MISS (h False, v False)
+ layer 7  (8192 tokens; omega tau max 1.742, median 0.466)
+    e_h cur     1.890e-01 2.733e-01 3.355e-01 4.465e-01
+    e_h ser     1.891e-01 2.733e-01 3.355e-01 4.466e-01
+    e_h cur2    4.168e-02 7.706e-02 1.178e-01 3.380e-01
+    e_h ser2    4.168e-02 7.706e-02 1.178e-01 3.380e-01
+    e_h ref     4.053e-06 7.522e-06 1.273e-05 2.209e-05
+    e_h c_vs_s  4.900e-06 1.229e-05 2.452e-05 5.271e-05
+    e_h series/current per token: median 1.000, series closer on 36.8% of tokens; half-step factor current 0.221, series 0.220
+    e_v cur     1.948e+00 3.762e+00 5.581e+00 8.704e+00
+    e_v ser     1.948e+00 3.763e+00 5.580e+00 8.703e+00
+    e_v cur2    4.441e-01 1.050e+00 1.775e+00 2.886e+00
+    e_v ser2    4.441e-01 1.050e+00 1.775e+00 2.886e+00
+    e_v ref     5.068e-05 1.025e-04 1.606e-04 2.959e-04
+    e_v c_vs_s  5.344e-05 1.178e-04 2.079e-04 4.175e-04
+    e_v series/current per token: median 1.000, series closer on 46.9% of tokens; half-step factor current 0.228, series 0.228
+    checks (largest): val_cur 1.2e-15, val_ser 1.4e-15, f32_f64 1.1e-05, conv 0.0e+00;  379 s
+    SPL1 hit (h True, v True)   SPL2 hit (h True, v True)   SPL3 MISS (h False, v True)
+
+CALLS over all layers: SPL1 HIT, SPL2 MISS, SPL3 MISS
+geometric mean over layers of the median: current e_h 0.0779, e_v 0.3994; series e_h 0.0786, e_v 0.4004
+R3T3: twin series over SR2-NP-L8 current, geometric mean over layers of the median: e_h 0.787 (0.0786 / 0.0998), e_v 0.684 (0.4004 / 0.5858); hit needs both <= 0.9: HIT

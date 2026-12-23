@@ -14,7 +14,8 @@
 - [8.8 The calls](#88-the-calls)
 - [8.9 Readings](#89-readings)
 - [8.10 What it changes, and what is open](#810-what-it-changes-and-what-is-open)
-- [8.11 Reproduce](#811-reproduce)
+- [8.11 The twin trained with the series step (R3T3)](#811-the-twin-trained-with-the-series-step-r3t3)
+- [8.12 Reproduce](#812-reproduce)
 
 ## 8.1 Summary
 
@@ -22,6 +23,7 @@
 - **Neither step is close to the flow at the trained step size.** One layer step lands between 2% (layer 1) and 37% (layer 0) of its own move away from the frozen flow, in the median. Halving the step divides the error by 4 to 8, so at $\Delta t = 1$ the error is not yet ordered by its leading term. SPL2 misses at six of the eight layers, and the reason is this regime, not a fault of the test.
 - **Where the soft modes go hardly matters.** A symmetric version of the current step and the series step differ only in where the 16 softer modes and the friction off $\mathrm{span}(U)$ are integrated. Their errors agree to within 4.4% at every step size from $\Delta t$ to $\Delta t / 32$. The low-rank part's own splitting error is a small share of the step's error; the rest comes from the force left in the kick.
 - **The current step is first-order accurate, as the book's corollary says.** Its friction sub-step follows the whole kick (A B O A), which is not symmetric. Under sub-stepping its error falls as $1/n$, while the series step and the palindromic order of the book's experiment SR1 fall as $1/n^{2}$. At 32 sub-steps the current step's error is up to 7.9 times theirs. At the trained step, and at two sub-steps, the difference is at most 3.6%.
+- **A model trained with the series step lands closer to its flow (R3T3 hits).** On the twin SR2-NP-L8-r3, trained with the series step, the geometric mean over the layers of the median error is 0.079 in position and 0.400 in velocity, against 0.100 and 0.586 for SR2-NP-L8 with the current step: 21% and 32% lower. On the twin's weights the two steps again agree to within 2.3% at every layer, so the gain is in the trained layers, not in the step that evaluates them (§8.11). One seed of each model.
 
 ## 8.2 Definitions
 
@@ -209,7 +211,36 @@ Confirmed by the author on 2026-12-21, before the run; scored on the full run (1
 - Whether the per-layer flow results (FLOW-R) change if the flow uses the palindromic order or the series step.
 - The same test on SR2-NP-L8-2B, whose stiffest layer reaches $\omega \tau = 3.27$, with the sweep and the palindromic order. Its best checkpoint misses FL1 partly on the fitted order of the flow gap's fall, 0.9 to 1.2 at layers 1, 2 and 4 ([Eight_Layers_at_Two_Billion_Tokens.md](../../depth_ladder/Eight_Layers_at_Two_Billion_Tokens.md)), fitted over 1 to 8 substeps against 16. On SR2-NP-L8 the current step's own first-order term shows from about 4 to 8 substeps (§8.7). Whether those orders are partly the integrator's, rather than the layers' distance from their flows, is untested: a palindromic order that falls at second order where the current step falls at first would say so.
 
-## 8.11 Reproduce
+## 8.11 The twin trained with the series step (R3T3)
+
+**What was run.** The same test, with the same tokens, batches, reference and checks, on the best checkpoint (step 31,000) of the twin SR2-NP-L8-r3: SR2-NP-L8 trained for 0.53B tokens with the series step and the operator kept live ([file 6](06_Verification_and_Cost.md), §6.6). The call R3T3, confirmed by the author on 2026-12-22 before the run, hits if the twin's series-step geometric means are both at least 10% below SR2-NP-L8's current-step means of §8.6.
+
+**Checks.** The rebuilt current and series steps match the twin's own steps to $2.4 \times 10^{-15}$ (`val_cur`, `val_ser`), float32 against float64 at most $2.5 \times 10^{-5}$, and 30 terms against 40 agree exactly. The twin's largest $\omega \tau$ on these tokens is 2.26, at layer 2.
+
+**Results.** The median over 8,192 tokens per layer, for each model's step: the series step on the twin, the current step on SR2-NP-L8.
+
+| layer | position error, twin | position error, SR2-NP-L8 | velocity error, twin | velocity error, SR2-NP-L8 |
+| ---: | ---: | ---: | ---: | ---: |
+| 0 | 0.252 | 0.365 | 0.513 | 0.990 |
+| 1 | 0.024 | 0.020 | 0.098 | 0.121 |
+| 2 | 0.028 | 0.041 | 0.107 | 0.229 |
+| 3 | 0.034 | 0.093 | 0.210 | 0.657 |
+| 4 | 0.066 | 0.066 | 0.415 | 0.552 |
+| 5 | 0.115 | 0.116 | 0.657 | 0.472 |
+| 6 | 0.179 | 0.178 | 1.106 | 0.889 |
+| 7 | 0.189 | 0.255 | 1.948 | 3.334 |
+| geometric mean | 0.0786 | 0.0998 | 0.400 | 0.586 |
+
+**R3T3 hits.** The ratios are 0.787 in position and 0.684 in velocity, both below 0.9.
+
+**Readings.**
+
+- **The gain is in the trained weights, not in the step.** On the twin's weights the current step's geometric means are 0.0779 and 0.399, within 1% of the series step's; per layer the two agree to within 2.3%. SPL3 misses on the twin as on SR2-NP-L8. A model trained with the series step has layers that either step follows more closely to their flows.
+- **The gain is not spread evenly.** It sits at layers 0, 2, 3 and 7, in both position and velocity; layer 3's position error falls to about a third. Layer 1 is slightly worse in position (0.024 against 0.020) and better in velocity. Layers 4 to 6 are level in position, and layers 5 and 6 are worse in velocity (0.657 and 1.106 against 0.472 and 0.889). The geometric mean, chosen so that layer 7 alone cannot decide the call, also averages these out.
+- **A possible link to the twin's stiffness, not tested.** The twin's Cell 6b-13 reads more stiffness at layers 1 to 5 ([file 6](06_Verification_and_Cost.md), §6.6). The error here comes from the force left in the kick (§8.9); a stiffer low-rank quadratic puts more of the force into the part both steps integrate in closed form, which would leave less in the kick. Whether that is what happens has not been measured.
+- **One seed of each model.** The margin of 10% was set above the largest difference between the steps on one set of weights (6%), not above the spread between trainings, which is unknown.
+
+## 8.12 Reproduce
 
 From `notebooks/conservative_arch/scaleup/debug/` on machine A (the checkpoint folder in `~/Downloads`):
 
@@ -220,6 +251,10 @@ THREADS=6 python3 splitting_error.py $OUT $F smoke          # 1 window of 64 tok
 THREADS=6 python3 splitting_error.py $OUT $F                # the test: 4 batches x 4 x 512 tokens, 8 layers; 46 min, 14.6 GB
 THREADS=6 python3 splitting_error.py $OUT $F sweep          # the sweep, one window; 4.5 min
 python3 splitting_error.py $OUT - summary                   # the readings and the calls again, from the batch files
+# R3T3, the twin (its folder name has the tag part r3; copy_split.tag_repl rebuilds it with the series step on)
+T=semsimula_fock_cfc_baoab_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_nophi_xilive_sr2_r3_L8probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_lr0p0012_noattn
+THREADS=6 python3 splitting_error.py ../results/splitting_error_r3_twin $T   # 51 min, 13.4 GB
+python3 splitting_error.py ../results/splitting_error_r3_twin - r3t3 $OUT     # scores R3T3 into r3t3.json
 python3 ../../../../companion_notes/figures/_make_route3_design_figs.py split
 ```
 

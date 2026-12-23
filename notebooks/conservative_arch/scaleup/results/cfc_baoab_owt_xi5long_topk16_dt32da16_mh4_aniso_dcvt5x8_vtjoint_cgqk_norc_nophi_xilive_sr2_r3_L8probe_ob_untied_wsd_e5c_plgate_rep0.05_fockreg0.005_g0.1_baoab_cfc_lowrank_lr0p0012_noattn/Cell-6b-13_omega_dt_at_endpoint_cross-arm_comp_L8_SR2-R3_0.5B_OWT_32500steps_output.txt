@@ -1,0 +1,27 @@
+probing fock_cfc_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_nophi_xilive_sr2_r3_L8probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_lr0p0012_noattn_best.pt
+   step 31,000  ppl 47.86  missing 0  unexpected 0
+   L=8  dt=1  T=L*dt=8  seed=20260928  8 x 4 x 512 tokens
+
+omega*dt over 131,072 (token, coordinate, layer) readings
+    layer      p05      p50      p95      max  over 2.0
+        0    2.689    2.950    3.394    3.767    99.98%
+        1    2.033    2.767    3.368    4.403    95.41%
+        2    1.571    2.358    3.095    4.381    82.69%
+        3    1.515    2.537    3.299    4.255    89.04%
+        4    1.406    2.357    3.078    4.006    78.93%
+        5    1.145    2.040    2.689    3.627    53.55%
+        6    0.628    1.545    2.274    3.527    15.67%
+        7    0.179    0.920    2.054    4.003     5.89%
+      ALL    0.630    2.314    3.217    4.403    65.15%
+
+READING
+   omega*dt p50 = 2.314 at dt = 1  ->  omega = 2.314
+   65.1% of readings are past the explicit-integrator wall of 2.
+   Under baoab_cfc_lowrank those modes are integrated EXACTLY, so this is a
+   STIFFNESS reading, not an instability: it says explicit integration
+   would have been amplifying there, and the propagator is doing the work.
+
+   (the pre-registered band is scored on the L=2 arm; this is L=8)
+   filed -> /content/drive/MyDrive/semsimula_fock_cfc_baoab_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_nophi_xilive_sr2_r3_L8probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_lr0p0012_noattn/results/omega_dt_endpoint.jsonl
+
+   live training state restored
