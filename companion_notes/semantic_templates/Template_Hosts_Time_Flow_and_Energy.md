@@ -322,6 +322,14 @@ flowchart TB
 
 **Data.** A fresh extraction of the depth premises with every particle's state kept, `debug/template_vectors_extract.py`, on SR2-NP-L8 and on GPT-2 W2; the files of the battery's extraction no longer exist. Each layer's states are whitened by that layer's ordinary-text statistics, as in the battery, which removes the growth of the residual stream's scale with depth.
 
+**Coordinates (amendment of 2026-12-23, agreed with the author before any score).** The extraction whitens the state $h$ at layer $\ell$ by that layer's ordinary-text mean $\mu$, eigenvectors $U$ (the columns) and eigenvalues $e$, with $\Lambda = \mathrm{diag}(e + 0.1 \bar{e})$, and stores the coordinates $z$:
+
+$$
+z = (h - \mu) U \Lambda^{-1/2}, \qquad \tilde{z} = z U^{\top} = (h - \mu) U \Lambda^{-1/2} U^{\top} .
+$$
+
+Each layer's $z$ is written in that layer's own eigenvector basis, in its own eigenvalue order and with arbitrary signs, so the coordinates of two layers are unrelated. In the W2 extraction, the median cosine between a particle's $z$ at successive layers is $-0.11$ to $0.04$. Read in these coordinates, a reader carried across would read noise in both models, and XD1 and XD2 would be decided by the coordinates. The calls are therefore scored on $\tilde{z}$, the same whitening with the state's own axes kept (the symmetric whitening). In it the same cosine is $0.78$ to $0.94$ from block 1 on. A rotation of the input leaves the reader's own score unchanged: in W2 the largest difference between the two frames is $9 \times 10^{-5}$, and the fresh extraction reproduces the battery's twin readings within $2 \times 10^{-4}$. The scoring code is `debug/template_depth_transfer.py`.
+
 **The reader.** The reader at "Therefore" of [Summary_State_Test.md](Summary_State_Test.md): 64 principal components fitted on the development premises, one Gaussian cloud per kind in a discriminant subspace, the subspace's dimension chosen by five-fold development score (`debug/template_summary_state.py`). It is fitted at layer $i$ and scored, without refitting, on the test premises' states at layer $j$.
 
 **The reading.** The twin AUROC $A_{i \to j}$, valid form against its twin on known wordings, and the transfer ratio
@@ -340,7 +348,7 @@ the share of the margin over chance that the reader refitted at layer $j$ has, k
 
 **Reasoning.** Successive conservative steps keep their direction (cosines 0.79 to 0.96) and apply one potential with a depth code, so the directions a reader uses should drift little from one layer to the next. Successive GPT-2 blocks compute maps about as different as unrelated ones. Against both: per-layer whitening may hide a drift or create one, and readers in high dimension can transfer by chance along shared directions such as the token's identity.
 
-**Not called.** Far transfer ($i$ to $i+2$ and beyond), the rank score, and transfer with layer $i$'s whitening.
+**Not called.** Far transfer ($i$ to $i+2$ and beyond), backward transfer ($i+1$ to $i$), the rank score, transfer with layer $i$'s whitening, and transfer in the stored coordinates $z$.
 
 ### 7.4 What the outcomes would mean, and the cost
 
