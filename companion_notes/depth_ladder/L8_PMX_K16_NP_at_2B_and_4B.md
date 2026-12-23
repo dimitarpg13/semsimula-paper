@@ -2,7 +2,7 @@
 
 **What this note is.** The plan for L8-PMX-K16-NP-2B, the eight-layer conservative model SR2-NP-L8 with the sixteen exact Poisson-mode wells, trained at 2.13B tokens and continued to 4.26B. It sets out why the arm runs, its own screen at step 25,000, the calls, the cost and the queue. The parent plan is [Conservative_Parity_at_2B_Plan.md](Conservative_Parity_at_2B_Plan.md). The same model at 0.53B tokens is [L8_PMX_K16_NP_Wells_at_Depth.md](L8_PMX_K16_NP_Wells_at_Depth.md). The companion arm with the mixture pair force is [SR2_mix_L8_at_2B_and_4B.md](SR2_mix_L8_at_2B_and_4B.md), whose definitions this note uses.
 
-**Status 2026-12-23: planned.** The author confirmed the plan, the screen and the calls LW5 to LW8 on 2026-12-23, before the arm was set up. The screen's threshold is fixed when FF14-2B is scored.
+**Status 2026-12-23: planned.** The author confirmed the plan, the screen and the calls LW5 to LW8 on 2026-12-23, before the arm was set up. FF14-2B settled at 37.22, which puts the screen's threshold at 0.0145 nats.
 
 ---
 
@@ -33,7 +33,7 @@ At 0.53B tokens the same model settled at 48.55, 1.46% below SR2-NP-L8's 49.27.
 
 ## 2. Why it runs
 
-SR2-NP-L8-2B lacks the gain $g^{\ast} = \ln(38.90 / (1.03 \times S_{\mathrm{FF}}))$ for the parity tolerance of 1.03 against FF14-2B, where $S_{\mathrm{FF}}$ is FF14-2B's settled perplexity ([SR2_mix_L8_at_2B_and_4B.md](SR2_mix_L8_at_2B_and_4B.md), §2). At $S_{\mathrm{FF}} = 37.25$ that is 0.014 nats, about 1.4%.
+SR2-NP-L8-2B lacks the gain $g^{\ast} = \ln(38.90 / (1.03 \times S_{\mathrm{FF}}))$ for the parity tolerance of 1.03 against FF14-2B, where $S_{\mathrm{FF}}$ is FF14-2B's settled perplexity ([SR2_mix_L8_at_2B_and_4B.md](SR2_mix_L8_at_2B_and_4B.md), §2). FF14-2B settled at $S_{\mathrm{FF}} = 37.22$, so it is 0.0145 nats, about 1.5%.
 
 - **A settled gain at eight layers.** The wells gave 1.46% at 0.53B tokens, about the size of $g^{\ast}$, and the gain held through the decay of the learning rate (§3). The mixture pair force has a gain at two layers only.
 - **Why without the pair force.** With the wells present, the pair force is worth nothing measurable at two layers: PMX-K16-NP against PMX-K16, −0.06% ([Stage3f_PMX_K16_Without_Pair_Force.md](../productization/Stage3f_PMX_K16_Without_Pair_Force.md), §7). A model with both the wells and the mixture pair force is therefore not run. The mixture's own arm measures the pair force at depth.
@@ -69,7 +69,7 @@ The screen value $\Lambda$ is the mean lead over the eleven evaluations from ste
 **The rule.** The run continues to step 130,000 if $\Lambda \ge g^{\ast}$, and stops after the evaluation and the full checkpoint at step 25,000 otherwise.
 
 - **Why a factor of one.** At 0.53B tokens the settled lead equalled the lead of the late stable phase, so a lead of $g^{\ast}$ at the screen projects to a settled gain of about $g^{\ast}$. The mixture's rule asks for twice the gap because its decay took about half its lead; the wells' decay took none of it.
-- **The comparable point.** At steps 20,000 to 25,000 the 2B run has had 13,500 to 18,500 steps at the peak learning rate. The 0.53B run had as many at steps 15,125 to 20,125, where its lead was 0.009 to 0.016 nats. On that pattern $\Lambda$ lands near 0.012 to 0.015, about the threshold at $S_{\mathrm{FF}} = 37.25$. This takes progress at the peak rate to depend on the steps taken there, not on the length of the warmup before them.
+- **The comparable point.** At steps 20,000 to 25,000 the 2B run has had 13,500 to 18,500 steps at the peak learning rate. The 0.53B run had as many at steps 15,125 to 20,125, where its lead was 0.009 to 0.016 nats. On that pattern $\Lambda$ lands near 0.012 to 0.015, about the threshold of 0.0145 nats. This takes progress at the peak rate to depend on the steps taken there, not on the length of the warmup before them.
 - **Noise.** The windows' spread at eight layers is larger than the mixture's at two: 0.002 to 0.008 nats over five evaluations. The mean of eleven has a standard error of about 0.002.
 - **If PA1 hits.** If FF14-2B settles at 37.77 or above, $g^{\ast} \le 0$: the screen has no parity threshold, and whether the run continues is decided again.
 - **A stop is not final.** The run saves a full checkpoint at step 25,000 (§8) and can resume from it.
@@ -81,7 +81,7 @@ Proposed and confirmed by the author on 2026-12-23, before the arm was set up. L
 | call | prediction | probability |
 | --- | --- | --- |
 | LW5 | the wells lead SR2-NP-L8-2B over steps 20,000 to 25,000: the screen value is positive | 75% |
-| LW6 | the screen passes: the screen value reaches the gap of [SR2_mix_L8_at_2B_and_4B.md](SR2_mix_L8_at_2B_and_4B.md), §2 | 45% at a threshold near 0.014 nats |
+| LW6 | the screen passes: the screen value reaches the gap of [SR2_mix_L8_at_2B_and_4B.md](SR2_mix_L8_at_2B_and_4B.md), §2 | 45% at the threshold of 0.0145 nats |
 | LW7 | L8-PMX-K16-NP-2B settles at most 1.03 times FF14-2B | 55%, given LW6 |
 | LW8 | L8-PMX-K16-NP-4B settles at most 1.03 times FF14-4B | 45%, given LW6 |
 
@@ -132,7 +132,7 @@ Stage 1 of the no-content retrain runs beside them on a Colab A100 ([Conservativ
 3. **Paired evaluations.** The seed and the batch of 16 by 2 are SR2-NP-L8-2B's.
 4. **Memory.** At 0.53B tokens the model peaked at 55.5 GB in training and 60.0 GB in the evaluations with these settings; the 2B run is the same model.
 5. **The screen script.** The script of the mixture's note, run on this pair. On the two 0.53B runs it must reproduce the table of §3.
-6. **The threshold.** $g^{\ast}$ is computed from FF14-2B's settled perplexity once FF14-2B is scored.
+6. **The threshold.** $g^{\ast} = 0.0145$ nats, from FF14-2B's settled 37.22.
 7. **A run-settings file**, `scaleup/run_settings/l8_pmx_k16_np_2b.py`.
 
 ## 9. How the outcomes read

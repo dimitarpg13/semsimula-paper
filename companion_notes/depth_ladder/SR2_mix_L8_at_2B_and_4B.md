@@ -2,7 +2,7 @@
 
 **What this note is.** The plan for SR2-mix-L8, the eight-layer conservative model SR2-NP-L8 with the mixture pair force added, trained at 2.13B tokens and continued to 4.26B. It sets out why the arm runs, the screen at step 25,000 that decides whether the 2B run continues, the calls, the cost and the queue. The parent plan is [Conservative_Parity_at_2B_Plan.md](Conservative_Parity_at_2B_Plan.md); the mixture itself is defined in [The_Mixture_Pair_Force_Arm.md](../mean_field/The_Mixture_Pair_Force_Arm.md).
 
-**Status 2026-12-23: proposed.** The calls ML1 to ML4 and the screen wait for the author's confirmation before launch. The screen's threshold is a formula in FF14-2B's settled perplexity, and its number is fixed when FF14-2B is scored.
+**Status 2026-12-23: planned.** The author confirmed the screen and the calls ML1 to ML4 on 2026-12-23, before the arm was set up. The screen's threshold is a formula in FF14-2B's settled perplexity; FF14-2B settled at 37.22, which puts it at 0.029 nats (§4).
 
 ---
 
@@ -39,7 +39,7 @@ $$
 g^{\ast} = \ln \frac{38.90}{1.03 \times S_{\mathrm{FF}}},
 $$
 
-so a model settling at $38.90 \times e^{-g}$ is within the tolerance when $g \ge g^{\ast}$. At $S_{\mathrm{FF}} = 37.25$ this is 0.014 nats, about 1.4%; within 1.02 it would be about 2.4%.
+so a model settling at $38.90 \times e^{-g}$ is within the tolerance when $g \ge g^{\ast}$. FF14-2B settled at $S_{\mathrm{FF}} = 37.22$, so $g^{\ast} = 0.0145$ nats, about 1.5%; within 1.02 it would be about 2.4%.
 
 The mixture is a small addition that has earned a gain in the damped flow. At two layers it settled 0.73% below SR2-NP and led it at every evaluation from step 5,500 on. It costs about 7% per step there (a median of 0.73 seconds per step against SR2-NP's 0.68, two runs rather than one timing). The pair force has not been trained at eight layers in any form.
 
@@ -84,7 +84,7 @@ $$
 
 **The rule.** The run continues to step 130,000 if $\Lambda \ge 2 g^{\ast}$, and stops after the evaluation at step 25,000 otherwise.
 
-- **Why twice the gap.** At step 25,000 the 2B run has had 18,500 steps at the peak learning rate, about as many as the two-layer run had in its whole stable phase (19,500). There the settled gain was 0.4 to 0.6 of the stable-phase lead, so a lead of $2 g^{\ast}$ is the smallest that leaves a settled gain near $g^{\ast}$. At $S_{\mathrm{FF}} = 37.25$ the threshold is about 0.028 nats.
+- **Why twice the gap.** At step 25,000 the 2B run has had 18,500 steps at the peak learning rate, about as many as the two-layer run had in its whole stable phase (19,500). There the settled gain was 0.4 to 0.6 of the stable-phase lead, so a lead of $2 g^{\ast}$ is the smallest that leaves a settled gain near $g^{\ast}$. With $S_{\mathrm{FF}} = 37.22$ the threshold is 0.029 nats.
 - **Why step 25,000.** The 2B run is then at about 19% of its steps, about 18 hours on an A100 80 GB. On the two-layer pattern, a lead that has not opened by then will not carry a run to the tolerance.
 - **Noise.** At two layers windows of five evaluations had a spread of 0.0005 to 0.004 nats, so a mean over eleven resolves a lead of a few thousandths of a nat, well under the threshold.
 - **If PA1 hits.** If FF14-2B settles at 37.77 or above, $g^{\ast} \le 0$: SR2-NP-L8-2B is within the tolerance without the mixture, the screen has no parity threshold, and whether the run continues is decided again.
@@ -93,19 +93,19 @@ $$
 
 ## 5. The calls
 
-Proposed 2026-12-23, before the arm is set up. ML3 and ML4 are scored only if the run passes the screen; if it stops, they lapse unscored.
+Proposed and confirmed by the author on 2026-12-23, before the arm was set up. ML3 and ML4 are scored only if the run passes the screen; if it stops, they lapse unscored.
 
 | call | prediction | probability |
 | --- | --- | --- |
 | ML1 | the mixture leads SR2-NP-L8-2B over steps 20,000 to 25,000: the screen value of §4 is positive | 65% |
-| ML2 | the screen passes: the screen value reaches twice the gap of §2 | 15% at a threshold near 0.03 nats |
+| ML2 | the screen passes: the screen value reaches twice the gap of §2 | 15% at the threshold of 0.029 nats |
 | ML3 | SR2-mix-L8-2B settles at most 1.03 times FF14-2B | 50%, given ML2 |
 | ML4 | SR2-mix-L8-4B settles at most 1.03 times FF14-4B | 45%, given ML2 |
 
 **Reasoning.**
 
 - **ML1.** At two layers the mixture was ahead from step 5,500 on. Against it, the field acts at the first layer only, and a lead below a few thousandths of a nat would read as no lead.
-- **ML2.** A threshold near 0.028 nats is about 2.3 times the two-layer lead at the comparable point, 0.012 at the end of its stable phase.
+- **ML2.** The threshold, 0.029 nats, is about 2.4 times the two-layer lead at the comparable point, 0.012 at the end of its stable phase.
 - **ML3.** A run that passes has a lead that projects to a settled gain near $g^{\ast}$, so it lands on either side of the tolerance about equally.
 - **ML4.** SR2-NP-L8-4B kept its lead over the 2B run through the decay (0.046 nats at the end of the peak-rate phase, 0.052 over the last 2%), and in the plan's fit the ratio at 4.26B follows the one at 2.13B. FF14-4B has not run, which widens the call; it is set a little below ML3.
 
@@ -137,7 +137,7 @@ FF14-4B, continued from FF14-2B at the same step, is its reference.
 2. **The screen checkpoint and paired evaluations.** The seed, the batch of 16 by 2 and the snapshot steps are SR2-NP-L8-2B's. `BRANCH_CKPT_STEPS` holds its 40,000 and 59,500 and adds 25,000, which lies on the 500-step evaluation grid, so the saves leave the batches unchanged. If Cell 5 prints anything but `Auto batch: 16 x accum=2`, the override cell sets the batch, as for SR2-NP-L8-2B.
 3. **Memory.** SR2-NP-L8-2B peaked at 44.3 GB in training on the A100 80 GB, with layer checkpointing off and `EVAL_LAYER_CHECKPOINT = True`. The mixture's peak at eight layers is read over the first 500 steps.
 4. **The screen script.** A short script reads both runs' `training_log.jsonl` and prints $\lambda(s)$ and $\Lambda$. It is checked first on the two two-layer runs, where it must reproduce the table of §3.
-5. **The threshold.** $2 g^{\ast}$ is computed from FF14-2B's settled perplexity once FF14-2B is scored.
+5. **The threshold.** $2 g^{\ast} = 0.029$ nats, from FF14-2B's settled 37.22.
 6. **A run-settings file**, `scaleup/run_settings/sr2_mix_l8_2b.py`, as for the other arms.
 
 ## 9. How the outcomes read
