@@ -1,0 +1,57 @@
+probing fock_cfc_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_nophi_xilive_sr2_st260000_pool4000M_L8probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_lr0p0012_noattn_best.pt
+  step 254500  ppl 35.65  missing 0
+  trained: L=8  dt=1  T=L*dt=8
+
+  eval: 12 fixed batches x 4 x 512 = 24,576 tok
+
+GATE 0  unpatched 36.2773   patched(N=L, hold) 36.2773   |d loss| 0.00e+00
+        PASS -- the patched loop is a faithful copy
+
+GATE 1  carried    36.28   reset   336.07   +299.79
+        reset = gradient descent on V_theta at lr dt^2/2m.
+        A large positive delta is what inertia buys, measured
+        on the trained weights with no retraining.
+
+GATE 2  AXIS 1 -- more hops, dt fixed, T grows   policy='cycle'
+    N       dt        T   val_loss      ppl    d ppl
+    1    1.000    1.000     7.6125  2023.40 +1987.12
+    2    1.000    2.000     7.5357  1873.83 +1837.56
+    3    1.000    3.000     7.3693  1586.58 +1550.30
+    4    1.000    4.000     7.0868  1196.03 +1159.76
+    6    1.000    6.000     5.8545   348.81  +312.53
+    8    1.000    8.000     3.5912    36.28    +0.00  <- trained
+
+GATE 3  AXIS 2 -- refinement, T fixed  <<< THE FRAMEWORK TEST   policy='hold'
+    N       dt        T   val_loss      ppl    d ppl
+    1    8.000    8.000     8.4154  4516.15 +4479.87
+    2    4.000    8.000     7.7770  2385.00 +2348.73
+    3    2.667    8.000     7.6921  2190.92 +2154.64
+    4    2.000    8.000     7.4791  1770.60 +1734.32
+    6    1.333    8.000     5.5112   247.45  +211.17
+    8    1.000    8.000     3.5912    36.28    +0.00  <- trained
+   12    0.667    8.000     4.7724   118.20   +81.92
+   16    0.500    8.000     5.6033   271.32  +235.05
+   24    0.333    8.000     7.0723  1178.87 +1142.59
+   32    0.250    8.000     7.6030  2004.25 +1967.98
+
+    N_i -> N_j   |d ppl|  successive change
+        1 -> 2  2131.145
+        2 -> 3   194.088
+        3 -> 4   420.317
+        4 -> 6  1523.150
+        6 -> 8   211.171
+       8 -> 12    81.925
+      12 -> 16   153.122
+      16 -> 24   907.542
+      24 -> 32   825.385
+
+  shrinking toward 0     -> FLOW. Refinement invariance
+                            holds; the SS18 geodesic
+                            residual is a property of a
+                            curve, and depth becomes an
+                            inference-time knob.
+  monotone improvement   -> the trained dt was TOO COARSE.
+  grows away from N=L    -> MAPS. Re-scope every geodesic
+                            claim to the trained dt.
+
+  live training state restored

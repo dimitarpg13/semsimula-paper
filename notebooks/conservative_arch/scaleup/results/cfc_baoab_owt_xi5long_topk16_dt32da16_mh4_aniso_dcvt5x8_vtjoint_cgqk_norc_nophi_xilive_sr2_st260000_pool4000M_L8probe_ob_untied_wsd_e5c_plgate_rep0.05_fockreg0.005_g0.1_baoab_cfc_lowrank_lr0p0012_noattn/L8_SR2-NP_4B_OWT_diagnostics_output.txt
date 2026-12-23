@@ -1,0 +1,444 @@
+[runner] 2026-12-23 11:16:45 UTC  colab_fock_cfc_baoab_lowrank_depth_ladder_openwebtext_d384.ipynb  (repo HEAD a9ca309e run diagnostics cells for the arm SR2-NP-L8-4B-OWT)
+[runner] cells 0, 1, 1b, 1c, 1d, 2, 3, 4, 5, 6b-7, 6b-9, 6b-10, 6b-12, 6b-13, 7, 8; settings run_settings/sr2_np_l8_4b_diag.py:
+[runner]   REVERSE_CHANNEL = False
+[runner]   XI_GRAD_PATH = 'live'
+[runner]   LOWRANK_DAMPED_FLOW = True
+[runner]   PAIR_POTENTIAL = 'none'
+[runner]   LADDER_L = 8
+[runner]   LADDER_STEPS = 260_000
+[runner]   OWT_TRAIN_TOKENS = 4_000_000_000
+[runner]   SNAPSHOT_STEPS = [97_000, 130_000, 169_000, 195_000, 227_000, 260_000]
+[runner]   BRANCH_CKPT_STEPS = [169_000]
+[runner]   LAYER_CHECKPOINT = True
+[runner]   EVAL_LAYER_CHECKPOINT = True
+[runner]   R10_GPT2_CKPT = ('/content/drive/MyDrive/semsimula_matched_gpt2_baseline_owt/'
+                 'checkpoints_wsd_lr0p0012_st130000/gpt2_baseline_best.pt')
+
+[runner] ===== Cell 0 (notebook cell 1), 11:16:45 =====
+[ladder] L=8  dt=1  T=L*dt=8  mech='none'  steps=260,000  lowrank_driver='gram'
+Anisotropic Gaussian V_theta on openwebtext d=384
+  V_theta: 1 joint bank x 8 wells = 8 total attractors (each a joint function of all 5 channels)
+  Aniso rank r=4
+  V_theta coupling: joint  (one joint bank over the concatenated context)
+  Creation gate QK-norm: True  (logit_scale init=14.29 max=100; log_tau NOT registered)
+  Depth-conditioned: True
+  Fock coupling reg: lambda=0.005  eps=1e-06
+  Damping: fixed_gamma=0.1
+  Integrator: baoab_cfc_lowrank  (cfg.integrator=baoab_cfc_lowrank, analytic_vtheta=True, T=0)
+  Xi: 5ch  horizons ~[2.0, 4.0, 20.0, 100.0, 200.0] tok
+  V_phi=structural_competitive x 4h  top_k=16  d_type=32  d_angle=16
+  steps=260000  schedule=wsd  grad_accum=2
+  [variant] tag=xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_nophi_xilive_sr2_st260000_pool4000M_L8probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_lr0p0012_noattn
+  [F5] REVERSE_CHANNEL=False -- CONSERVATIVE-ONLY ARM.  The register bank is
+       still created and destroyed but has no path to the tokens, so the Fock
+       mechanism is off and this is not a ladder point.  Tag carries 'norc'.
+  [xi-content] ON  d_k=48  init_scale=0.02  -> compare settled vs 81.58
+[runner] Cell 0 done in 0 s
+[runner] _variant_tag = xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_nophi_xilive_sr2_st260000_pool4000M_L8probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_lr0p0012_noattn
+[runner] tag matches EXPECT_VARIANT_TAG
+
+[runner] ===== Cell 1 (notebook cell 2), 11:16:45 =====
+IN_COLAB = False  (VM with Google Drive mounted at /content/drive/MyDrive: Colab layout)
+$ git -C /content/semsimula-paper fetch --depth 1 origin main
+$ git -C /content/semsimula-paper reset --hard origin/main
+$ /home/ubuntu/venv/bin/python -m pip install -q transformers huggingface_hub pyarrow matplotlib
+CKPT_DIR    = /content/drive/MyDrive/semsimula_fock_cfc_baoab_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_nophi_xilive_sr2_st260000_pool4000M_L8probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_lr0p0012_noattn/checkpoints
+RESULTS_DIR = /content/drive/MyDrive/semsimula_fock_cfc_baoab_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_nophi_xilive_sr2_st260000_pool4000M_L8probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_lr0p0012_noattn/results
+Steps: 260,000  checkpoints at: [7500, 15000, 22500, 30000, 37500, 45000, 52500, 60000, 67500, 75000, 82500, 90000, 97500, 105000, 112500, 120000, 127500, 135000, 142500, 150000, 157500, 165000, 169000, 172500, 180000, 187500, 195000, 202500, 210000, 217500, 225000, 232500, 240000, 247500, 255000]
+[runner] Cell 1 done in 2 s
+
+[runner] ===== Cell 1b (notebook cell 3), 11:16:47 =====
+[ladder] sharing data cache: /content/drive/MyDrive/semsimula_owt_gpt2/data
+[ladder]   contents: ['openwebtext_train_2000M.npy', 'openwebtext_train_4000M.npy', 'openwebtext_val_2M.npy', 'openwebtext_val_2M_rebuild_fd5c.npy']
+[runner] Cell 1b done in 1 s
+
+[runner] ===== Cell 1c (notebook cell 4), 11:16:48 =====
+[archive] copied 0 new file(s) this session.
+[archive] spikebatch_archive now holds 0 bundle(s) -> /content/drive/MyDrive/semsimula_fock_cfc_baoab_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_nophi_xilive_sr2_st260000_pool4000M_L8probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_lr0p0012_noattn/spikebatch_archive
+[archive] prereload_archive now holds 0 snapshot(s) -> /content/drive/MyDrive/semsimula_fock_cfc_baoab_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_nophi_xilive_sr2_st260000_pool4000M_L8probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_lr0p0012_noattn/prereload_archive
+[runner] Cell 1c done in 2 s
+
+[runner] ===== Cell 1d (notebook cell 5), 11:16:49 =====
+[T1] WSD_STABLE_FRAC=0.6 is the control -- no staging
+[runner] Cell 1d done in 0 s
+
+[runner] ===== Cell 2 (notebook cell 6), 11:16:49 =====
+GPU: NVIDIA A100-SXM4-80GB  (85.1 GB)
+  Found manual/prereload/probe_stop candidate: fock_cfc_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_nophi_xilive_sr2_st260000_pool4000M_L8probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_lr0p0012_noattn_step117047_manual.pt (step 117,047)
+Resuming from: fock_cfc_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_nophi_xilive_sr2_st260000_pool4000M_L8probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_lr0p0012_noattn_step255000.pt  (step 255,000)
+Remaining: 5,000 steps
+[runner] Cell 2 done in 41 s
+
+[runner] ===== Cell 3 (notebook cell 7), 11:17:30 =====
+Loading cached OpenWebText tokens ...
+  train: 4,000,000,000 tokens
+  val:   2,000,000 tokens
+train: 4,000,000,000   val: 2,000,000
+[runner] Cell 3 done in 15 s
+
+[runner] ===== Cell 4 (notebook cell 8), 11:17:45 =====
+
+test_propagator_exactness:
+  [ok] propagator matches the analytic harmonic solution
+
+test_ou_exact_decay:
+  [ok] O-step friction exact  (differs from Verlet's by 3.7% at gamma=0.3)
+
+test_analytic_vtheta_equivalence:
+  [ok] analytic V_theta force: identical loss and gradients (worst rel. err 7.8e-07 over 84 tensors)
+
+test_verlet_formula_unchanged:
+  [ok] Verlet update unchanged (max dev 2.4e-07) and _layer_step_ex passes h through
+
+test_cfc_force_preservation:
+  [ok] baoab_cfc preserves the force field: raw deviation 2.26e-05 -> 2.81e-06 when dt halves (dt^3.01, expect dt^3)
+  [ok] baoab_cfc_lowrank preserves the force field: raw deviation 1.17e-06 -> 1.43e-07 when dt halves (dt^3.03, expect dt^3)
+
+test_cfc_substep_zero_stiffness_no_nan:
+  [ok] backward through k_diag == 0 stays finite (k.grad at zero-stiffness dims: [0.0, 0.0])
+
+test_cfc_stiffness_immunity:
+  [ok] K=0.25     ( mild): explicit -> 5.161e-01, CfC -> 4.801e-01
+  [ok] K=10000    (stiff): explicit -> overflow (non-finite), CfC -> 4.980e-01
+
+test_lowrank_integrator_wired_and_finite:
+  [ok] baoab_cfc_lowrank wired + finite (sharp-well excursion 3.509e-01 vs baoab_cfc 4.756e-01), distinct paths
+
+test_truncated_lowrank_checkpoint_recompute:
+  [ok] truncated low-rank modes recompute cleanly under gradient checkpointing
+
+test_velocity_encoding_roundtrip:
+  [ok] velocity encoded in h_prev_out (|v_out|=0.1036)
+
+test_end_to_end_all_integrators:
+  [ok] verlet     loss=4.5791  (with and without layer checkpointing)
+  [ok] baoab      loss=4.5793  (with and without layer checkpointing)
+  [ok] baoab_cfc  loss=4.5793  (with and without layer checkpointing)
+  [ok] baoab_cfc_lowrank loss=4.5793  (with and without layer checkpointing)
+
+All CfC/BAOAB tests passed.
+
+[runner] Cell 4 done in 4 s
+
+[runner] ===== Cell 5 (notebook cell 9), 11:17:49 =====
+Eval-time-OOM fix verified present in this kernel (FockMultiXiPARFLM checkpoint gate + MultiXiPARFLM retain_graph).
+Integrator plumbing verified (_fock_layer_step -> _layer_step_ex).
+Logfreq: /content/drive/MyDrive/semsimula_fock_cfc_baoab_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_nophi_xilive_sr2_st260000_pool4000M_L8probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_lr0p0012_noattn/results/logfreq_surprisal_openwebtext.npy
+Trying d=384 L=8 M=32 -> 76,594,057 params (V_theta 4,460,545 MLP -> 35,438,600 Aniso-Gaussian)
+/home/ubuntu/venv/lib/python3.12/site-packages/triton/knobs.py:504: UserWarning: TRITON_DEFAULT_FP_FUSION is unset: defaulting to FP fusion ENABLED for backward compatibility in Triton 3.9. The default will change to DISABLED in Triton 3.10; set TRITON_DEFAULT_FP_FUSION=1 to keep fusion enabled or =0 to adopt the new default early and silence this warning.
+  warn_once(FP_FUSION_DEFAULT_WARNING)
+OOM probe passed (batch=2)
+Output bias <- log-unigram-freq  (b range [-22.11, -3.30])
+Batch probe on 85.1 GB device (budget 68.1 GB = 80%): weights 0.4 GB, AdamW reserve 0.8 GB
+  bs= 2: peak 3.4 GB
+  bs= 4: peak 6.3 GB  OK
+  bs= 8: peak 12.1 GB  OK
+  bs=16: peak 23.6 GB  OK
+Auto batch: 16 x accum=2 (eff=32, target=32)
+
+Model: FockMultiXiPARFLM v2.1 + Anisotropic Gaussian V_theta
+  params: 76,594,057  (V_theta: 35,438,600)
+  d=384  L=8  M=32
+  V_theta: aniso-gaussian  rank=4  5 heads x 8 wells = 40 attractors
+  fock-reg: lambda=0.005  eps=1e-06
+  integrator: baoab_cfc_lowrank  gamma=0.1  T=0
+  V_phi=structural_competitive x 4 head(s)  top_k=16  d_type=32  d_angle=16
+  batch=16 x accum=2 (eff=32)
+[ladder] lowrank_driver='gram'  max_modes=16
+[runner] Cell 5 done in 45 s
+
+[runner] ===== Cell 6b-7 (notebook cell 19), 11:18:34 =====
+probing fock_cfc_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_nophi_xilive_sr2_st260000_pool4000M_L8probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_lr0p0012_noattn_best.pt
+  step 254500  ppl 35.65  missing 0
+  trained: L=8  dt=1  T=L*dt=8
+
+  eval: 12 fixed batches x 4 x 512 = 24,576 tok
+
+GATE 0  unpatched 36.2773   patched(N=L, hold) 36.2773   |d loss| 0.00e+00
+        PASS -- the patched loop is a faithful copy
+
+GATE 1  carried    36.28   reset   336.07   +299.79
+        reset = gradient descent on V_theta at lr dt^2/2m.
+        A large positive delta is what inertia buys, measured
+        on the trained weights with no retraining.
+
+GATE 2  AXIS 1 -- more hops, dt fixed, T grows   policy='cycle'
+    N       dt        T   val_loss      ppl    d ppl
+    1    1.000    1.000     7.6125  2023.40 +1987.12
+    2    1.000    2.000     7.5357  1873.83 +1837.56
+    3    1.000    3.000     7.3693  1586.58 +1550.30
+    4    1.000    4.000     7.0868  1196.03 +1159.76
+    6    1.000    6.000     5.8545   348.81  +312.53
+    8    1.000    8.000     3.5912    36.28    +0.00  <- trained
+
+GATE 3  AXIS 2 -- refinement, T fixed  <<< THE FRAMEWORK TEST   policy='hold'
+    N       dt        T   val_loss      ppl    d ppl
+    1    8.000    8.000     8.4154  4516.15 +4479.87
+    2    4.000    8.000     7.7770  2385.00 +2348.73
+    3    2.667    8.000     7.6921  2190.92 +2154.64
+    4    2.000    8.000     7.4791  1770.60 +1734.32
+    6    1.333    8.000     5.5112   247.45  +211.17
+    8    1.000    8.000     3.5912    36.28    +0.00  <- trained
+   12    0.667    8.000     4.7724   118.20   +81.92
+   16    0.500    8.000     5.6033   271.32  +235.05
+   24    0.333    8.000     7.0723  1178.87 +1142.59
+   32    0.250    8.000     7.6030  2004.25 +1967.98
+
+    N_i -> N_j   |d ppl|  successive change
+        1 -> 2  2131.145
+        2 -> 3   194.088
+        3 -> 4   420.317
+        4 -> 6  1523.150
+        6 -> 8   211.171
+       8 -> 12    81.925
+      12 -> 16   153.122
+      16 -> 24   907.542
+      24 -> 32   825.385
+
+  shrinking toward 0     -> FLOW. Refinement invariance
+                            holds; the SS18 geodesic
+                            residual is a property of a
+                            curve, and depth becomes an
+                            inference-time knob.
+  monotone improvement   -> the trained dt was TOO COARSE.
+  grows away from N=L    -> MAPS. Re-scope every geodesic
+                            claim to the trained dt.
+
+  live training state restored
+[runner] Cell 6b-7 done in 163 s
+
+[runner] ===== Cell 6b-9 (notebook cell 21), 11:21:17 =====
+probing fock_cfc_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_nophi_xilive_sr2_st260000_pool4000M_L8probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_lr0p0012_noattn_best.pt
+   step 254500  ppl 35.65  missing 0  unexpected 0
+   L=8  dt=1  reverse-channel effective gate 0
+
+   CONSERVATIVE-ONLY MODEL (no reverse channel).  Read the arms this way:
+     - every force in this model is the gradient of a scalar potential,
+       so V = V_theta + V_phi admits a Jacobi metric and the step IS its
+       damped geodesic step, up to the LayerNorm projection.
+     - 'full' and 'cons+LN' are therefore the SAME computation, and
+       R(cons+LN) = 0 is GATE 0 restated, not a result.  Do not quote it.
+     - the numbers that ARE results: R(geo) = how far the step is from
+       the V_theta-only geodesic (i.e. what V_phi + LN contribute),
+       R(cons) = what LN alone contributes, and the V_phi attribution.
+
+   captured 24 layer steps from 3 batches
+
+GATE 0  replayed full step vs captured output, every layer step:
+   max |d| = 0.000e+00   PASS
+
+E1  deflection from the damped V_theta geodesic, R = |arm - full| / |step|
+    arm                     layer 0               layer 1               layer 2               layer 3               layer 4               layer 5               layer 6               layer 7
+                     R_h        R_v        R_h        R_v        R_h        R_v        R_h        R_v        R_h        R_v        R_h        R_v        R_h        R_v        R_h        R_v
+    geo           0.4145     0.0000     4.7239     0.0000     4.7528     0.0000     4.3028     0.0000     3.6392     0.0000     2.4203     0.0000     1.3276     0.0000     0.3312     0.0000
+    geo+LN        0.0000     0.0000     0.0000     0.0000     0.0000     0.0000     0.0000     0.0000     0.0000     0.0000     0.0000     0.0000     0.0000     0.0000     0.0000     0.0000
+    cons          0.4145     0.0000     4.7239     0.0000     4.7528     0.0000     4.3028     0.0000     3.6392     0.0000     2.4203     0.0000     1.3276     0.0000     0.3312     0.0000
+    cons+LN       0.0000     0.0000     0.0000     0.0000     0.0000     0.0000     0.0000     0.0000     0.0000     0.0000     0.0000     0.0000     0.0000     0.0000     0.0000     0.0000
+    full          0.0000     0.0000     0.0000     0.0000     0.0000     0.0000     0.0000     0.0000     0.0000     0.0000     0.0000     0.0000     0.0000     0.0000     0.0000     0.0000
+
+    step size for scale, |h_full - h_in| / |h_in| per layer: 4.244  0.109  0.092  0.111  0.141  0.203  0.338  0.932
+
+ATTRIBUTION  (R_h, deflection of position, averaged over layers)
+   R(geo)     = 2.7390   <- how far the real step is from the V_theta geodesic
+   LN alone   moves R by -2.7390   (geo -> geo+LN)
+   V_phi      moves R by +0.0000   (geo -> cons)
+   RC         moves R by +0.0000   (cons+LN -> full; full is 0 by construction)
+   cons+LN    = 0.0000   <- everything except the reverse channel
+
+   R(geo) well under 1  -> geodesics exist at the trained step; the
+   flow is PIECEWISE: exact-ish between the per-step maps. Gate 3
+   failing only means the pieces cannot be subdivided.
+   R(geo) near 1        -> the V_theta geodesic is a minority of the
+   step; the Riemannian reading fails at the trained dt as well.
+   Small R does NOT mean the deflecting term is unimportant for PPL
+   -- the reverse channel is small in norm yet worth +31.3% in trained
+      PPL (66.98 -> 87.93). The +275% ablation overstates it ~2.9x.
+
+   live training state restored
+[runner] Cell 6b-9 done in 7 s
+
+[runner] ===== Cell 6b-10 (notebook cell 22), 11:21:23 =====
+FOCK   fock_cfc_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_nophi_xilive_sr2_st260000_pool4000M_L8probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_lr0p0012_noattn_best.pt
+       step 254500  ppl 35.65  missing 0  unexpected 0
+       L=8  dt=1  reverse-channel gate 0   (conservative-only arm: no reverse channel)
+GPT-2  matched d=384 L=8 heads=6  step 130000  ppl 42.68
+PPL on these 3x4 batches:  Fock 35.99   GPT-2 40.80   (ladder ~67 / matched ~50; a wrong load shows here)
+
+captured 3 batches x 8 Fock layers, 8 GPT-2 blocks
+
+GATE 0
+   Fock : trajectory path vs spy capture, max|d| = 0.000e+00   PASS
+   GPT-2: block loop vs model(idx) logits,  max|d| = 0.000e+00   PASS
+
+(a) DIRECTION COHERENCE  c_l = cos(s_l, s_{l-1}) per token   [mean / median]
+    null: 0 for unrelated steps; +1 = pure inertia; negative = the stack undoes its last step
+   Fock  raw  l1: +0.103/+0.108   l2: +0.709/+0.729   l3: +0.766/+0.777   l4: +0.841/+0.852   l5: +0.682/+0.704   l6: +0.665/+0.670   l7: +0.686/+0.683
+   Fock  tan  l1: +0.848/+0.867   l2: +0.713/+0.733   l3: +0.770/+0.781   l4: +0.848/+0.859   l5: +0.695/+0.716   l6: +0.696/+0.700   l7: +0.875/+0.879
+   GPT-2 raw  l1: +0.114/+0.119   l2: -0.141/-0.144   l3: +0.311/+0.318   l4: -0.095/-0.101   l5: +0.263/+0.260   l6: +0.156/+0.167   l7: +0.048/+0.064
+   GPT-2 tan  l1: -0.050/-0.053   l2: +0.189/+0.189   l3: +0.375/+0.383   l4: -0.111/-0.111   l5: +0.133/+0.127   l6: +0.194/+0.197   l7: +0.177/+0.178
+   Fock: fraction of |s_{l-1}| that is radial at h_l: l1: 0.82   l2: 0.00   l3: 0.00   l4: 0.00   l5: 0.00   l6: 0.01   l7: 0.01   (l=1 is the embedding-to-sphere step; needs L>=3 for a clean value)
+
+(b) VELOCITY AS FORECAST  e_l = |h_{l+1} - forecast| / |step|   [mean / median]
+    0 = velocity predicts the step; 1 = no better than "stay put"; sqrt(2)=1.414 = the
+    finite-difference null for unrelated equal-norm steps (verified at random init)
+   Fock  true v      l0: 0.979/1.012   l1: 0.303/0.290   l2: 0.626/0.613   l3: 0.578/0.536   l4: 0.509/0.492   l5: 0.733/0.724   l6: 0.646/0.647   l7: 0.668/0.687      (l0 is the null: v_0 = 0; at l1, dt*v_1 = s_0 is the embedding-to-sphere step, so L=2 has no dynamical entry -- needs L>=3)
+   Fock  finite-diff l1: 0.501/0.485   l2: 0.841/0.825   l3: 0.642/0.633   l4: 0.538/0.529   l5: 0.717/0.704   l6: 0.725/0.726   l7: 0.741/0.758
+   GPT-2 finite-diff l1: 1.381/1.368   l2: 1.886/1.887   l3: 1.121/1.114   l4: 1.964/1.498   l5: 1.086/1.075   l6: 1.127/1.075   l7: 1.108/1.096
+   Fock inertial fraction |dt v| / |step| at l>=1: 3.233 / 2.989
+
+(c) PERTURBATION GROWTH  g_l = (|dh_l|/|h_l|) / (|dh_0|/|h_0|), median over tokens
+   eps=0.01
+      Fock  l1: 0.350   l2: 0.277   l3: 0.264   l4: 0.274   l5: 0.297   l6: 0.343   l7: 0.461   l8: 0.831      per-step geo-mean 0.977
+      GPT-2 l1: 0.419   l2: 0.309   l3: 0.459   l4: 0.632   l5: 0.599   l6: 0.588   l7: 0.609   l8: 0.796      per-step geo-mean 0.972
+   eps=0.03
+      Fock  l1: 0.350   l2: 0.277   l3: 0.264   l4: 0.274   l5: 0.297   l6: 0.343   l7: 0.462   l8: 0.829      per-step geo-mean 0.977
+      GPT-2 l1: 0.421   l2: 0.311   l3: 0.460   l4: 0.634   l5: 0.600   l6: 0.591   l7: 0.611   l8: 0.801      per-step geo-mean 0.973
+   eps=0.1
+      Fock  l1: 0.351   l2: 0.278   l3: 0.265   l4: 0.275   l5: 0.299   l6: 0.344   l7: 0.464   l8: 0.829      per-step geo-mean 0.977
+      GPT-2 l1: 0.428   l2: 0.318   l3: 0.469   l4: 0.643   l5: 0.611   l6: 0.605   l7: 0.633   l8: 0.817      per-step geo-mean 0.975
+   (linearity check: the two eps rows should agree; divergence means the perturbation is not small)
+
+SIDE BY SIDE   (Fock L=8, GPT-2 L=8; same batches, same d)
+   metric                                        Fock     GPT-2   pre-registered
+   (a) coherence, tangential, l>=1             +0.778    +0.130   Fock higher
+   (a) coherence, raw, l>=1                    +0.636    +0.094   (geometry-contaminated on the sphere)
+   (b) forecast err, finite-diff, mean          0.672     1.382   Fock lower
+   (b) forecast err, TRUE v (Fock only)         0.580         -   beats its own FD row?
+   (c) growth per step, eps=0.01                0.977     0.972   Fock at or below
+   (c) growth per step, eps=0.03                0.977     0.973   Fock at or below
+   (c) growth per step, eps=0.1                 0.977     0.975   Fock at or below
+
+   Depth is NOT matched (L=8 vs 8): (a),(b) are per-step and comparable as
+   distributions; (c) is compared per step, never as a total. See SS6.5.
+   A win on all three gives "semantic simulation" measurable content; on
+   none, the second-order state is real (gate 1) but confers no forecast
+   advantage at this depth.
+
+   live training state restored; GPT-2 released
+[runner] Cell 6b-10 done in 15 s
+
+[runner] ===== Cell 6b-12 (notebook cell 24), 11:21:38 =====
+probing fock_cfc_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_nophi_xilive_sr2_st260000_pool4000M_L8probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_lr0p0012_noattn_best.pt
+   step 254500  ppl 35.65  missing 0  unexpected 0
+   L=8  dt=1  reverse-channel effective gate 0  (TF32 off for this cell)   (conservative-only arm: no reverse channel)
+   captured 64 layer steps from 8 batches, 16,384 tokens per layer
+
+GATE 0  replayed full step vs captured output: max |d| = 0.000e+00   PASS
+
+F1  per-token deflection R_tok = |h_full - h_arm| / |step|,  16,384 tokens per layer
+    step size |step|/|h_in| median per layer: l0: 4.30  l1: 0.10  l2: 0.09  l3: 0.11  l4: 0.14  l5: 0.19  l6: 0.33  l7: 0.93
+
+   arm: conservative + LN
+   layer    RMS(E1)    mean     q05     q25     q50     q75     q95   <0.25  0.25-.75   >0.75   bimod
+   0          0.000   0.000   0.000   0.000   0.000   0.000   0.000  100.0%      0.0%    0.0%     nan
+   1          0.000   0.000   0.000   0.000   0.000   0.000   0.000  100.0%      0.0%    0.0%     nan
+   2          0.000   0.000   0.000   0.000   0.000   0.000   0.000  100.0%      0.0%    0.0%     nan
+   3          0.000   0.000   0.000   0.000   0.000   0.000   0.000  100.0%      0.0%    0.0%     nan
+   4          0.000   0.000   0.000   0.000   0.000   0.000   0.000  100.0%      0.0%    0.0%     nan
+   5          0.000   0.000   0.000   0.000   0.000   0.000   0.000  100.0%      0.0%    0.0%     nan
+   6          0.000   0.000   0.000   0.000   0.000   0.000   0.000  100.0%      0.0%    0.0%     nan
+   7          0.000   0.000   0.000   0.000   0.000   0.000   0.000  100.0%      0.0%    0.0%     nan
+
+   arm: Vtheta geodesic + LN   [PRIMARY]
+   layer    RMS(E1)    mean     q05     q25     q50     q75     q95   <0.25  0.25-.75   >0.75   bimod
+   0          0.000   0.000   0.000   0.000   0.000   0.000   0.000  100.0%      0.0%    0.0%     nan
+   1          0.000   0.000   0.000   0.000   0.000   0.000   0.000  100.0%      0.0%    0.0%     nan
+   2          0.000   0.000   0.000   0.000   0.000   0.000   0.000  100.0%      0.0%    0.0%     nan
+   3          0.000   0.000   0.000   0.000   0.000   0.000   0.000  100.0%      0.0%    0.0%     nan
+   4          0.000   0.000   0.000   0.000   0.000   0.000   0.000  100.0%      0.0%    0.0%     nan
+   5          0.000   0.000   0.000   0.000   0.000   0.000   0.000  100.0%      0.0%    0.0%     nan
+   6          0.000   0.000   0.000   0.000   0.000   0.000   0.000  100.0%      0.0%    0.0%     nan
+   7          0.000   0.000   0.000   0.000   0.000   0.000   0.000  100.0%      0.0%    0.0%     nan
+
+   arm: bare Vtheta geodesic
+   layer    RMS(E1)    mean     q05     q25     q50     q75     q95   <0.25  0.25-.75   >0.75   bimod
+   0          0.415   0.404   0.302   0.346   0.380   0.430   0.616    0.2%     99.6%    0.2%   0.538
+   1          5.074   4.910   2.422   4.241   5.008   5.757   6.803    0.0%      0.2%   99.8%   0.382
+   2          5.157   4.978   2.770   4.041   5.008   5.895   7.101    0.0%      0.0%  100.0%   0.318
+   3          4.546   4.437   2.854   3.791   4.429   5.069   6.036    0.0%      0.0%  100.0%   0.235
+   4          3.902   3.779   2.389   3.172   3.718   4.313   5.330    0.0%      0.0%  100.0%   0.229
+   5          2.643   2.536   1.463   2.120   2.522   2.883   3.470    0.0%      0.1%   99.9%   0.368
+   6          1.414   1.365   0.769   1.145   1.370   1.572   1.902    0.0%      4.4%   95.5%   0.242
+   7          0.405   0.342   0.179   0.241   0.293   0.368   0.598   29.3%     68.0%    2.7%   0.729
+
+   correlates of R_tok, primary arm, layer 7  (Spearman rank correlation; binned means by quintile of the key)
+   key                     raw rho  partial rho   quintile means of R_tok
+   position in block        +0.033       +0.033   0.000  0.000  0.000  0.000  0.000
+   semantic mass m_b        -0.020       -0.020   0.000  0.000  0.000  0.000  0.000
+   next-token loss          -0.008       -0.009   0.000  0.000  0.000  0.000  0.000
+   step size |s|/|h|        +0.004    (control)   0.000  0.000  0.000  0.000  0.000
+   R_tok layer 7 vs layer 6 (same token)   rho = +1.000
+
+READING  (primary arm = 'Vtheta geodesic + LN', layer 7)
+   tokens with R < 0.25 (near-geodesic): 100.0%    R > 0.75 (strongly forced): 0.0%    IQR [0.00, 0.00]    bimodality nan
+   -> NO FORCING: the Vtheta geodesic + LN step reproduces the full step for essentially every token (RMS 0.0000, 100.0% below 0.25). The geodesic IS the motion, per token and not merely on average. Expected on an arm with no non-gradient force; the SPARSE/UNIFORM criteria do not apply.
+   NOTE: no reverse channel, so 'conservative + LN' equals the full step by
+         construction (R = 0, gate 0 restated). The primary arm is therefore
+         'Vtheta geodesic + LN', and the row above is V_phi's per-token contribution.
+   figure -> /content/drive/MyDrive/semsimula_fock_cfc_baoab_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_nophi_xilive_sr2_st260000_pool4000M_L8probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_lr0p0012_noattn/checkpoints/f1_forcing_per_token.png
+
+   live training state restored
+[runner] Cell 6b-12 done in 13 s
+
+[runner] ===== Cell 6b-13 (notebook cell 25), 11:21:52 =====
+[6b-13] resonance imported (integrator module: model_parf_multixi)
+probing fock_cfc_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_nophi_xilive_sr2_st260000_pool4000M_L8probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_lr0p0012_noattn_best.pt
+   step 254,500  ppl 35.65  missing 0  unexpected 0
+   L=8  dt=1  T=L*dt=8  seed=20260928  8 x 4 x 512 tokens
+
+omega*dt over 131,072 (token, coordinate, layer) readings
+    layer      p05      p50      p95      max  over 2.0
+        0    2.030    2.253    2.592    3.994    96.82%
+        1    1.090    1.571    2.177    3.266    10.80%
+        2    1.312    1.783    2.340    3.526    22.89%
+        3    1.536    1.963    2.468    3.314    44.29%
+        4    1.380    1.958    2.541    3.421    45.06%
+        5    1.507    1.986    2.791    3.813    48.41%
+        6    1.740    2.608    3.517    5.206    90.53%
+        7    1.638    2.686    3.384    6.252    88.62%
+      ALL    1.350    2.075    3.052    6.252    55.93%
+
+READING
+   omega*dt p50 = 2.075 at dt = 1  ->  omega = 2.075
+   55.9% of readings are past the explicit-integrator wall of 2.
+   Under baoab_cfc_lowrank those modes are integrated EXACTLY, so this is a
+   STIFFNESS reading, not an instability: it says explicit integration
+   would have been amplifying there, and the propagator is doing the work.
+
+   (the pre-registered band is scored on the L=2 arm; this is L=8)
+   filed -> /content/drive/MyDrive/semsimula_fock_cfc_baoab_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_nophi_xilive_sr2_st260000_pool4000M_L8probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_lr0p0012_noattn/results/omega_dt_endpoint.jsonl
+
+   live training state restored
+[runner] Cell 6b-13 done in 4 s
+
+[runner] ===== Cell 7 (notebook cell 33), 11:21:55 =====
+Probe target -> fock_cfc_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_nophi_xilive_sr2_st260000_pool4000M_L8probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_lr0p0012_noattn_best.pt  step 254500  PPL 35.65
+GPU free 72.1 / 85.1 GB before probe
+========================================================================
+Fock v2.1 STRUCTURAL HEALTH
+========================================================================
+     layer  active_fra  reg_cos_si  create_ent  create_alp  rev_entrop   rev_scale  qforce_rat  destroy_me
+     0.000       1.000       0.000       0.172       0.950        None       0.000       0.000       0.055
+     1.000       1.000      -0.000       0.189       0.934        None       0.000       0.000       0.038
+     2.000       1.000      -0.000       0.060       0.977        None       0.000       0.000       0.000
+     3.000       1.000      -0.000       0.037       0.985        None       0.000       0.000       0.000
+     4.000       1.000       0.000       0.056       0.978        None       0.000       0.000       0.000
+     5.000       1.000       0.000       0.012       0.994        None       0.000       0.000       0.000
+     6.000       1.000       0.000       0.014       0.996        None       0.000       0.000       0.001
+     7.000       1.000       0.000       0.722       0.253        None       0.000       0.000       0.500
+------------------------------------------------------------------------
+summary: {'active_frac': 1.0, 'salience_mean': 0.882, 'salience_std': 0.112, 'reg_cos_sim': 0.0, 'destroy_mean': 0.074, 'qforce_ratio': 0.0, 'rev_scale': 0.0, 'create_alpha_max': 0.883, 'create_entropy': 0.158}
+  * creation attention near-DEGENERATE (entropy=0.16, 2% of max): each register locks to ~1 token -> temperature may have collapsed; raise tau_create floor
+  * reverse channel effectively OFF (|scale|=0.0e+00): the non-conservative force is not being used -> either it has no headroom here, or warmup is still ramping / gate init needs help
+
+========================================================================
+arm                         loss       ppl      dPPL
+full model                3.5500     34.81     +0.00
+  - registers (all)       3.5500     34.81     +0.00
+[runner] Cell 7 done in 16 s
+
+[runner] ===== Cell 8 (notebook cell 34), 11:22:11 =====
+Saved: /content/drive/MyDrive/semsimula_fock_cfc_baoab_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_nophi_xilive_sr2_st260000_pool4000M_L8probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_lr0p0012_noattn/results/training_curve_aniso_gaussian_owt.png
+[runner] Cell 8 done in 0 s
+
+[runner] all cells done in 0.09 h
