@@ -2,7 +2,7 @@
 
 **What this note is.** The plan for L8-PMX-K16-NP-2B, the eight-layer conservative model SR2-NP-L8 with the sixteen exact Poisson-mode wells, trained at 2.13B tokens and continued to 4.26B. It sets out why the arm runs, its own screen at step 25,000, the calls, the cost and the queue. The parent plan is [Conservative_Parity_at_2B_Plan.md](Conservative_Parity_at_2B_Plan.md). The same model at 0.53B tokens is [L8_PMX_K16_NP_Wells_at_Depth.md](L8_PMX_K16_NP_Wells_at_Depth.md). The companion arm with the mixture pair force is [SR2_mix_L8_at_2B_and_4B.md](SR2_mix_L8_at_2B_and_4B.md), whose definitions this note uses.
 
-**Status 2026-12-23: ready to launch, next on the rented A100 80 GB after FF14-4B.** The author confirmed the plan, the screen and the calls LW5 to LW8 on 2026-12-23, before the arm was set up. FF14-2B settled at 37.22, which puts the screen's threshold at 0.0145 nats. The settings file, the CPU build and the screen script are done and checked (§8).
+**Status 2026-12-24: running.** Launched on the rented A100 80 GB on 2026-12-24 at 11:32 UTC, after FF14-4B; the screen at step 25,000 falls about 26 hours later. The author confirmed the plan, the screen and the calls LW5 to LW8 on 2026-12-23, before the arm was set up. FF14-2B settled at 37.22, which puts the screen's threshold at 0.0145 nats. The settings file, the CPU build and the screen script are done and checked (§8).
 
 ---
 

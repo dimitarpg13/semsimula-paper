@@ -207,7 +207,18 @@ GN3 needs the 1.01B and 1.50B branches of both models; with 0.53B, 2.13B and 4.2
 - **Checks at step 260,000.** The causal probe passes; the trained leak probe is clean (the honest perplexity 20.28 against the standard 21.31 on the same targets); scaf is clean.
 - **The resonance monitor.** Its share of $\omega \Delta t$ readings above 2 rose through the decay to 55.6% over the last 2% of the run, against 49.1% over the 2B run's last 2%. Neither the evaluations nor the gradient norms show an effect.
 
-GN2 waits for FF14-4B.
+**FF14-4B, the result (2026-12-24).** The run continued FF14-2B's full checkpoint at step 82,500 (model, AdamW state and batch sampler) to step 260,000 on the rented A100 80 GB, in 21.2 hours for all cells (0.43 s a step), with no error and no skipped step, and saved both branch checkpoints (steps 169,000 and 260,000). From step 82,500 on it read the 4B pool, as SR2-NP-L8-4B did. Its settled perplexity is **35.41** (35.45, 35.36 and 35.42 at steps 259,000, 259,500 and 260,000); the best evaluation is 35.36, at step 259,500. SR2-NP-L8-4B's 37.10 is 1.048 times it.
+
+| call | measured | |
+| --- | --- | --- |
+| GN2 | ratio 1.048 at 4.26B against 1.045 at 2.13B, against at most 1.025 | MISS |
+| PA2 | FF14-4B 35.41, against 36.02 or above | MISS |
+
+GN3 waits for the decay branches of §4.2.
+
+- **The ratio holds.** SR2-NP-L8's settled ratio to FF14 is 1.118 at 0.53B, 1.045 at 2.13B and 1.048 at 4.26B. From 2.13B to 4.26B tokens FF14 gained 0.050 nats in log-perplexity (37.22 to 35.41) and SR2-NP-L8 0.047 (38.90 to 37.10). The additive form's first guess above (0.046 against 0.047) was right to within 0.004 nats.
+- **Where the gap is.** At the peak learning rate the conservative model's lead grew again. The ratio of SR2-NP-L8-4B to FF14-4B, over windows of evaluations, is 0.843 from step 82,500 to 100,000, 0.828 to 130,000 and 0.825 to 169,000; in the decay it is 0.824 to 200,000, 0.868 to 230,000, 0.966 to 250,000 and 1.038 over the last 10,000 steps. Over steps 120,000 to 168,000, the fractions of the 2B run's 60,000 to 84,000, it is 0.826, a lead of 0.191 nats against 0.171 at 2.13B. From the evaluations of steps 156,000 to 168,000 (the fractions of the 2B run's 78,000 to 84,000) to the settled value, FF14-4B gains 0.445 nats and SR2-NP-L8-4B 0.210, so the transformer's extra decay gain grew from 0.219 to 0.235. The lead and the extra decay gain grew by about the same, and the settled ratio stayed. SR2-NP-L8-4B is below FF14-4B at every evaluation from step 83,000 to 243,000; the two alternate up to step 254,500, and from step 255,500 on FF14-4B is below at every evaluation. As at 2B, the levels carry the difference between the two notebooks' evaluation batches (§1); the decay gains do not.
+- **Run health.** The largest rise between evaluations is +0.011 nats (step 171,500, early in the decay). The global gradient norm, logged every 200 steps, exceeds 1.0 on 2 of 433 logged steps at the peak rate (at most 1.71) and on 183 of 455 in the decay (at most 2.91, at step 230,400): on every logged step but two from step 228,400, 0.88 of the run, to the end. FF14-2B did the same from step 116,600, 0.90 of its run (at most 1.31), and the evaluations of both kept falling through it.
 
 **FF14-2B, the result (2026-12-23).** The run reached step 130,000 on the rented A100 80 GB in 15.6 hours for all cells, with no error and no skipped step, and saved all six branch checkpoints (steps 21,125, 40,000, 59,500, 82,500, 84,500 and 130,000). It read the ladder's pool in place. Its settled perplexity is **37.22** (37.24, 37.22 and 37.20 at steps 129,000, 129,500 and 130,000), and its last evaluation is also its best. SR2-NP-L8-2B's 38.90 is 1.045 times it.
 
@@ -416,7 +427,7 @@ CP1 to CP10 proposed 2026-11-28 and 2026-11-29. **CP1 to CP3, CP5 and CP6 were c
 
 The GPU is serial. These arms queue behind, or between, the arms already queued (the SR2-L8 pair-force twin, SR2-NP-L4, N-live). The order is the author's decision when the plan is started.
 
-**The queue after FF14-2B (decided 2026-12-23).** On the rented A100 80 GB, one run at a time: FF14-4B; L8-PMX-K16-NP-2B to its screen at step 25,000, and on to step 130,000 if it passes; SR2-mix-L8-2B to its screen at step 25,000; then the continuations of the runs that passed, the wells' 4B run first, then SR2-mix-L8 from its step-25,000 checkpoint ([L8_PMX_K16_NP_at_2B_and_4B.md](L8_PMX_K16_NP_at_2B_and_4B.md), §7). Stage 1 of the no-content retrain (§10) runs beside them on a Colab A100.
+**The queue after FF14-2B (decided 2026-12-23).** On the rented A100 80 GB, one run at a time: FF14-4B (ran 2026-12-23 to 2026-12-24); L8-PMX-K16-NP-2B (launched 2026-12-24) to its screen at step 25,000, and on to step 130,000 if it passes; SR2-mix-L8-2B to its screen at step 25,000; then the continuations of the runs that passed, the wells' 4B run first, then SR2-mix-L8 from its step-25,000 checkpoint ([L8_PMX_K16_NP_at_2B_and_4B.md](L8_PMX_K16_NP_at_2B_and_4B.md), §7). Stage 1 of the no-content retrain (§10) runs beside them on a Colab A100.
 
 **Wells at depth before the trunks (proposed 2026-11-29).** L8-PMX-K16-NP, SR2-NP-L8 with the 16 exact wells, asks whether the wells' 7.3% at two layers survives at eight ([L8_PMX_K16_NP_Wells_at_Depth.md](L8_PMX_K16_NP_Wells_at_Depth.md), calls LW1 to LW4 confirmed by the author on 2026-11-29). If it does, the trunk recipe is weighed between the two before the trunks take their hours. **Result (2026-12-02):** settled 48.55, 1.46% below SR2-NP-L8, LW1 misses; the trunks stay SR2-NP-L8 without wells.
 
