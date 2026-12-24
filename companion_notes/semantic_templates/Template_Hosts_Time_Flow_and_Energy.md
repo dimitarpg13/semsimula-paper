@@ -1,6 +1,6 @@
 # Where Semantic Templates Can Live: Time, Smooth Flow and Energy in Transformers and Conservative Models
 
-**What this note is.** A design and analysis note, 2026-12-23. It asks what a host model must offer for semantic templates to be read, to fire and to act, and how a decoder-only transformer and the conservative Lagrangian models compare on each count. It quotes existing measurements and adds no new run. Two tests are set out in §7. **Their calls were confirmed by the author on 2026-12-23, as written, before any extraction or score; they are binding.** Test XD runs first. Figures 2, 3 and 7 are measured; Figure 5 is a textbook model with made-up constants, Figure 4 a schematic, and Figures 1, 6, 8 and 9 are diagrams.
+**What this note is.** A design and analysis note, 2026-12-23. It asks what a host model must offer for semantic templates to be read, to fire and to act, and how a decoder-only transformer and the conservative Lagrangian models compare on each count. It quotes existing measurements; the run of test XD is reported in [Readers_Carried_Across_Depth.md](Readers_Carried_Across_Depth.md). Two tests are set out in §7. **Their calls were confirmed by the author on 2026-12-23, as written, before any extraction or score; they are binding.** Test XD has run (§7.3): XD1 hit, XD2 and XD3 missed. Test WV is next. Figures 2, 3 and 7 are measured; Figure 5 is a textbook model with made-up constants, Figure 4 a schematic, and Figures 1, 6, 8 and 9 are diagrams.
 
 **In brief.**
 - **Discrete steps are not the obstacle.** Every firing mechanism of [Template_Firing_Mechanisms.md](Template_Firing_Mechanisms.md) can be written in discrete steps: a rate becomes a chance per step, a dwell becomes a count of steps. A trained conservative model is discrete too.
@@ -9,7 +9,7 @@
 - **The energy does five jobs in the book's template theory** (§11.10): it is the match score, it makes firing an event that stays fired, it sizes an installed well, it gives the write operation a basin with bounded interference, and it sets firing rates through escape rates.
 - **What its absence does not prevent.** A transformer reads templates at the conservative models' level, pushes with standard methods, and is ahead at creating new state.
 - **A conservative stack can be trained to stay one model across step counts.** Arm KB, trained on walks of 4, 5 and 14 steps, keeps every walk from 10 to 28 steps within 0.003 nats of its 14-step walk, and its end states within 4 to 6% of that walk's. A standard transformer has no counterpart: it can drop blocks, but there is no smaller step of a block.
-- **None of the native route is demonstrated yet.** The trained wells do not capture, and a push is not influence. The hypothesis that the conservative family is the better host is the question of §7: well against steering (WV1 to WV4) and readers carried across depth (XD1 to XD3), calls confirmed 2026-12-23.
+- **None of the native route is demonstrated yet.** The trained wells do not capture, and a push is not influence. The hypothesis that the conservative family is the better host is the question of §7: well against steering (WV1 to WV4) and readers carried across depth (XD1 to XD3), calls confirmed 2026-12-23. XD has run: a reader at "Therefore" carried one layer on keeps 0.93 of its margin in SR2-NP-L8 and 0.90 in GPT-2, so reading does not separate the families (XD1 hit, XD2 and XD3 missed). WV, the writing test, is next.
 
 ---
 
@@ -33,6 +33,7 @@
 - **Host.** The model whose states are read and in which a template fires and acts.
 - **Law.** The map that takes the state from one step to the next. A host has **one law** when every step applies the same map, possibly with a known dependence on time; a stack of blocks with unrelated weights has a different law at every step.
 - **Energy.** A scalar function of the state whose descent the dynamics follows, here the potential $V$ of the conservative models plus the kinetic energy. A **well** is a local minimum of $V$; its **basin** is the region from which a damped particle without enough kinetic energy cannot leave.
+- **Template well.** A well made for one template, not learned with the model's own wells: a Gaussian dip in the potential of one layer, centred where that template's valid premises sit at "Therefore" and shaped by their spread. It has a width only in the few directions that tell the form from its fallacy twin and is flat in the rest. Its force pulls a state toward the centre, and only near it, so it acts on premises of the form and barely touches ordinary text. A template well can be added to a trained model with every other weight frozen (deployment note, I.4), which is what test WV does (§7.2), or trained into the bank (I.3). No trained model has one yet.
 - **Kick.** One block's update of the residual stream, $h \leftarrow h + f_b(h)$, with its own weights.
 - **Steering.** Adding a fixed vector to the residual stream at one block, $h_b \leftarrow h_b + \alpha v$ ([Deploying_Semantic_Templates.md](Deploying_Semantic_Templates.md), II.2).
 - **Walk.** Running a conservative stack for its total time in a chosen number of steps $N$; the **trained walk** uses the count it was trained at.
@@ -117,11 +118,11 @@ Inside one step the time is real: at 4.26B tokens each step is the path of $V_\t
 
 ![A flow in a landscape against a chain of unrelated maps](../figures/template_hosts/th_flow.png)
 
-**Figure 4 (schematic, made-up landscape and maps).** (a) Damped paths in one landscape: every step obeys the same force, and a path that enters the template well settles there. (b) A chain of eight unrelated maps: a template's region has to be drawn anew for every block (dashed, numbered by block), and "staying in the region" becomes eight separate tests.
+**Figure 4 (schematic, made-up landscape and maps).** (a) Damped paths in one landscape: every step obeys the same force, and a path that enters the template well settles there. (b) A chain of eight unrelated maps: a template's region has to be drawn anew for every block (dashed, numbered by block), and "staying in the region" becomes eight separate tests. Test XD found that GPT-2 W2 does not behave like this chain for the reader at "Therefore": its readers carry across its upper blocks almost as well as SR2-NP-L8's (§7.3).
 
 ### 4.2 Where the kicks hurt templates
 
-1. **Signatures along a trajectory.** The book defines a template by its signature along a trajectory, and F5's manuscript rule averages a template's density over the path. Under one law a signature belongs to a region of state space, so a reader fitted at one depth should hold at the next. Under unrelated blocks it need not. This is an expectation, not a measurement; test XD (§7.3) measures it.
+1. **Signatures along a trajectory.** The book defines a template by its signature along a trajectory, and F5's manuscript rule averages a template's density over the path. Under one law a signature belongs to a region of state space, so a reader fitted at one depth should hold at the next. Under unrelated blocks it need not. Test XD (§7.3) measured this at "Therefore". The expectation holds for SR2-NP-L8 (0.93 of the margin kept one layer on), but GPT-2's readers carry almost as well (0.90), so this point does not separate the families for a reader of the state. The residual stream keeps what earlier blocks wrote; the kicks concern the changes, not the state ([Readers_Carried_Across_Depth.md](Readers_Carried_Across_Depth.md)).
 2. **Firing as an event of the dynamics.** F6 needs one process and F7 a basin that persists; a chain of unrelated maps offers neither, and F7 falls back into F5 (Figure 4b).
 3. **Acting on a fired template.** A force added to one flow passes through the same law at every later step, which is what lets the deployment note bound its interference (I.4). In a transformer the same push behaves differently depending on where it lands, as the perturbation readings above show.
 4. **Chaining.** In a landscape, one template's well moves the state and the next template reads the moved state under the same law. In a transformer, chaining is limited to block boundaries that training happened to make cooperate.
@@ -268,7 +269,13 @@ $$
 U_T(h) = -D_T \exp\left(-\tfrac{1}{2} (h - \mu_T)^{\top} P_T (h - \mu_T)\right), \qquad P_T = \tfrac{1}{4} \Pi_T C_T^{-1} \Pi_T^{\top},
 $$
 
-where $\mu_T$ is the mean state at "Therefore", at the entry of layer $\ell^{\ast}$, of $T$'s valid development premises; $\Pi_T$ maps the reader's discriminant subspace at that layer back to the state space; and $C_T$ is the covariance of $T$'s valid states in that subspace. The width follows the book's sizing; the depth $D_T$ is the one fitted scalar. The term is added to the potential beside the trained wells and outside their softmax, so the trained wells are untouched, and it enters the integrator as a trained well does: its force in closed form, its quadratic part in the low-rank propagator (the well bank of `parf/model_aniso_gaussian_vtheta.py`). It acts on every token, and only near its centre.
+where $\mu_T$ is the mean state at "Therefore", at the entry of layer $\ell^{\ast}$, of $T$'s valid development premises; $\Pi_T$ maps the reader's discriminant subspace at that layer back to the state space; and $C_T$ is the covariance of $T$'s valid states in that subspace. Its force is
+
+$$
+F_T(h) = -\nabla U_T(h) = -D_T \exp\left(-\tfrac{1}{2} (h - \mu_T)^{\top} P_T (h - \mu_T)\right) P_T (h - \mu_T) ,
+$$
+
+zero at the centre, strongest at the inflection radius and fading beyond it. The width follows the book's sizing: the factor of one quarter in $P_T$ puts the inflection radius at two standard deviations of the cloud along each of its axes, the book's inflection radius at twice the width of a type mode. Along directions outside the subspace $P_T$ is zero, so the well neither pulls nor varies there. The depth $D_T$ is the one fitted scalar. The term is added to the potential beside the trained wells and outside their softmax, so the trained wells are untouched, and it enters the integrator as a trained well does: its force in closed form, its quadratic part in the low-rank propagator (the well bank of `parf/model_aniso_gaussian_vtheta.py`). It acts on every token, and only near its centre.
 
 **The steering vector (GPT-2).** At the entry of block $b^{\ast}$, at every position,
 
@@ -349,6 +356,8 @@ the share of the margin over chance that the reader refitted at layer $j$ has, k
 **Reasoning.** Successive conservative steps keep their direction (cosines 0.79 to 0.96) and apply one potential with a depth code, so the directions a reader uses should drift little from one layer to the next. Successive GPT-2 blocks compute maps about as different as unrelated ones. Against both: per-layer whitening may hide a drift or create one, and readers in high dimension can transfer by chance along shared directions such as the token's identity.
 
 **Not called.** Far transfer ($i$ to $i+2$ and beyond), backward transfer ($i+1$ to $i$), the rank score, transfer with layer $i$'s whitening, and transfer in the stored coordinates $z$.
+
+**Outcome (scored 2026-12-23).** XD1 hit: SR2-NP-L8 keeps 0.934 (0.908 to 0.959). XD2 missed: GPT-2 W2 keeps 0.898 (0.845 to 0.950). XD3 missed: the difference is 0.036 (-0.017 to 0.092). Over the layers both models enter (3 to 8), the means are equal (0.89 and 0.90). Readers carry across successive layers in both families, so the reasoning above held for the conservative model and failed for GPT-2. A reader reads the state, and GPT-2's residual stream keeps the directions that earlier blocks wrote. With layer $i$'s whitening (not called), the conservative model keeps more (0.86 against 0.68). Results, checks, figures and the readings not called are in [Readers_Carried_Across_Depth.md](Readers_Carried_Across_Depth.md).
 
 ### 7.4 What the outcomes would mean, and the cost
 

@@ -1,0 +1,15 @@
+l8 own: 9 readers fitted and read, 35s
+l8 eig: 9 readers fitted and read, 54s
+l8 done 56s
+w2 own: 9 readers fitted and read, 38s
+w2 eig: 9 readers fitted and read, 63s
+w2 done 64s
+l8 own entering h1,h2,h3,h4,h5,h6,h7,h8 | mean R(i,i+1) 0.934 [0.908, 0.959] | backward 0.994
+l8 eig entering h1,h2,h3,h4,h5,h6,h7,h8 | mean R(i,i+1) -0.123 [-0.182, -0.055] | backward 0.048
+l8 src entering h1,h2,h3,h4,h5,h6,h7,h8 | mean R(i,i+1) 0.860 [0.829, 0.892] | backward 0.978
+w2 own entering h3,h4,h5,h6,h7,h8 | mean R(i,i+1) 0.898 [0.845, 0.950] | backward 1.007
+w2 eig entering h3,h4,h5,h6,h7,h8 | mean R(i,i+1) -0.169 [-0.253, -0.090] | backward -0.162
+w2 src entering h3,h4,h5,h6,h7,h8 | mean R(i,i+1) 0.679 [0.624, 0.733] | backward 0.923
+XD1 HIT 0.934 0.908 0.959
+XD2 MISS 0.898 0.845 0.950
+XD3 MISS 0.036 -0.017 0.092

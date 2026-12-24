@@ -89,5 +89,5 @@ lay = J["l8"][FR]["layers"]
 ax.set_xticks(range(len(lay) - 1), [f"{lay[i]} to {lay[i + 1]}" for i in range(len(lay) - 1)], rotation=35, ha="right")
 ax.set_ylabel("R, reader carried one layer on")
 ax.set_title("(c) Successive layers, 95% intervals")
-ax.legend(fontsize=8, frameon=False, loc="lower left")
+ax.legend(fontsize=8, frameon=False, loc="upper center", bbox_to_anchor=(0.5, -0.3), ncol=2)
 save(fig, "xd_transfer.png")
