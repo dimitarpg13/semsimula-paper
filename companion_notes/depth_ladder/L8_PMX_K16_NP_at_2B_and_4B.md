@@ -2,7 +2,7 @@
 
 **What this note is.** The plan for L8-PMX-K16-NP-2B, the eight-layer conservative model SR2-NP-L8 with the sixteen exact Poisson-mode wells, trained at 2.13B tokens and continued to 4.26B. It sets out why the arm runs, its own screen at step 25,000, the calls, the cost and the queue. The parent plan is [Conservative_Parity_at_2B_Plan.md](Conservative_Parity_at_2B_Plan.md). The same model at 0.53B tokens is [L8_PMX_K16_NP_Wells_at_Depth.md](L8_PMX_K16_NP_Wells_at_Depth.md). The companion arm with the mixture pair force is [SR2_mix_L8_at_2B_and_4B.md](SR2_mix_L8_at_2B_and_4B.md), whose definitions this note uses.
 
-**Status 2026-12-23: planned.** The author confirmed the plan, the screen and the calls LW5 to LW8 on 2026-12-23, before the arm was set up. FF14-2B settled at 37.22, which puts the screen's threshold at 0.0145 nats.
+**Status 2026-12-23: ready to launch, next on the rented A100 80 GB after FF14-4B.** The author confirmed the plan, the screen and the calls LW5 to LW8 on 2026-12-23, before the arm was set up. FF14-2B settled at 37.22, which puts the screen's threshold at 0.0145 nats. The settings file, the CPU build and the screen script are done and checked (§8).
 
 ---
 
@@ -134,6 +134,11 @@ Stage 1 of the no-content retrain runs beside them on a Colab A100 ([Conservativ
 5. **The screen script.** The script of the mixture's note, run on this pair. On the two 0.53B runs it must reproduce the table of §3.
 6. **The threshold.** $g^{\ast} = 0.0145$ nats, from FF14-2B's settled 37.22.
 7. **A run-settings file**, `scaleup/run_settings/l8_pmx_k16_np_2b.py`.
+
+**Done on 2026-12-23.**
+
+- **Settings and build.** The settings file holds items 1 to 3. Executed locally, Cell 0 gives the tag `…nophi_xilive_pm16_pmx16_sr2_st130000_L8probe…`, the 0.53B run's wells parts with `st130000`. A CPU build through the notebook's Cells 0 to 5b at seed 0 gives 76,600,361 parameters, the 0.53B run's count. One training forward and backward on two windows of 512 validation tokens is finite, with loss 7.5153 and gradient norm 1.070. SR2-NP-L8 built the same way reads 7.5140; the losses of §3 of the 0.53B note were taken on windows of 256 tokens, so the numbers differ.
+- **The screen script**, `scaleup/debug/lead_screen.py`. It reads the two runs' `training_log.jsonl` files and prints the lead per window (both ends included; the spread is the population standard deviation), $\Lambda$ with its standard error, the rule's outcome and, once both runs have ended, the settled lead. On SR2-NP-L8 and L8-PMX-K16-NP at 0.53B tokens it reproduces all thirteen rows of the table of §3, mean and spread, and the settled lead of 0.0147. Over steps 20,000 to 25,000 of those two runs it reads $\Lambda = 0.0146$, at the threshold: the 0.53B pattern puts the screen on its edge, as LW6's 45% says.
 
 ## 9. How the outcomes read
 
