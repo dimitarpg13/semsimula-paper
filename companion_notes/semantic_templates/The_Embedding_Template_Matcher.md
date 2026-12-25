@@ -187,9 +187,9 @@ with the sum below over all 32 kinds, rivals and ordinary text included (grouped
 
 | group | kinds | clouds | feeds |
 | --- | --- | ---: | --- |
-| valid forms, conditional | MP; MT and its rewording MTnot | 3 | MP one cloud, MT two |
-| valid forms, disjunctive | DS1 and its rewording DS1not; DS2 | 3 | DS1 two clouds, DS2 one |
-| their fallacious twins | AC, DA and DAnot (conditional); the affirmed disjuncts P and Q (disjunctive) | 5 | none |
+| valid forms, conditional | MP (modus ponens); MT (modus tollens) and its rewording MTnot | 3 | MP one cloud, MT two |
+| valid forms, disjunctive | DS1 (disjunctive syllogism, first disjunct denied) and its rewording DS1not; DS2 (second disjunct denied) | 3 | DS1 two clouds, DS2 one |
+| their fallacious twins | AC (affirming the consequent), DA (denying the antecedent) and DAnot (conditional); the affirmed disjuncts P and Q (disjunctive) | 5 | none |
 | foils | the unrelated clause, the near miss of each clause, and each clause's predicate given to another subject, each affirmed and negated, in both frames | 20 | none |
 | ordinary text | corpus tokens in the layout of a premise | 1 | none |
 
@@ -454,36 +454,38 @@ The clouds of §5 and the sum in the denominator of the rate (§6) run over 32 k
 
 The examples use the clauses of the worked premises: P = "the coffee is cold", Q = "the carpet is filthy", and "the village is poor" as the unrelated clause. The test bank pairs each clause with the clause 17 entries before it as Q and the one 31 entries before it as the unrelated clause, counting cyclically. A foil appears in both frames with the same second sentence, as two kinds with two clouds.
 
+**How the names are built.** The valid forms and fallacies carry the usual abbreviations of logic (MP for modus ponens and so on, in the tables). A suffix *not* marks the denial reworded as "It is not true that …" instead of "… is not …". Among the foils, a suffix *n* marks the negated sentence and a *Q* the foil built on clause Q instead of P. A suffix *syn* (synonym) marks a paraphrase, in which the clause's predicate is replaced by one of the same meaning. In DS1 and DS2 the digit says which disjunct the second sentence denies.
+
 **Logical forms, conditional frame (6).**
 
-| kind | second sentence | example | feeds |
-| --- | --- | --- | --- |
-| MP | P | The coffee is cold. | MP |
-| MT | not Q | The carpet is not filthy. | MT |
-| MTnot | "It is not true that Q" | It is not true that the carpet is filthy. | MT |
-| AC | Q | The carpet is filthy. | none |
-| DA | not P | The coffee is not cold. | none |
-| DAnot | "It is not true that P" | It is not true that the coffee is cold. | none |
+| kind | name | second sentence | example | feeds |
+| --- | --- | --- | --- | --- |
+| MP | modus ponens (affirming the antecedent) | P | The coffee is cold. | MP |
+| MT | modus tollens (denying the consequent) | not Q | The carpet is not filthy. | MT |
+| MTnot | modus tollens, the denial reworded | "It is not true that Q" | It is not true that the carpet is filthy. | MT |
+| AC | affirming the consequent (a fallacy) | Q | The carpet is filthy. | none |
+| DA | denying the antecedent (a fallacy) | not P | The coffee is not cold. | none |
+| DAnot | denying the antecedent, the denial reworded | "It is not true that P" | It is not true that the coffee is cold. | none |
 
 **Logical forms, disjunctive frame (5).**
 
-| kind | second sentence | example | feeds |
-| --- | --- | --- | --- |
-| DS1 | not P | The coffee is not cold. | DS1 |
-| DS1not | "It is not true that P" | It is not true that the coffee is cold. | DS1 |
-| DS2 | not Q | The carpet is not filthy. | DS2 |
-| P | P, the first disjunct affirmed | The coffee is cold. | none |
-| Q | Q, the second disjunct affirmed | The carpet is filthy. | none |
+| kind | name | second sentence | example | feeds |
+| --- | --- | --- | --- | --- |
+| DS1 | disjunctive syllogism, the first disjunct denied | not P | The coffee is not cold. | DS1 |
+| DS1not | disjunctive syllogism, the first disjunct denied, the denial reworded | "It is not true that P" | It is not true that the coffee is cold. | DS1 |
+| DS2 | disjunctive syllogism, the second disjunct denied | not Q | The carpet is not filthy. | DS2 |
+| P | affirming the first disjunct (a fallacy for an inclusive "or") | P | The coffee is cold. | none |
+| Q | affirming the second disjunct (the same fallacy) | Q | The carpet is filthy. | none |
 
 **Foils, the same ten in each frame (20).** The controls of [Readers_Carried_Across_Depth.md](Readers_Carried_Across_Depth.md), Appendix A.2. Each comes affirmed and negated; the negated kind ends in n.
 
-| kinds | second sentence | example, affirmed and negated | feeds |
-| --- | --- | --- | --- |
-| U, Un | the unrelated clause | The village is poor. The village is not poor. | none |
-| near, nearn | the near miss of P: its subject, another predicate | The coffee is strong. The coffee is not strong. | none |
-| nearQ, nearQn | the near miss of Q | The carpet is soft. The carpet is not soft. | none |
-| swap, swapn | the predicate of P given to the unrelated clause's subject | The village is cold. The village is not cold. | none |
-| swapQ, swapQn | the predicate of Q given to that subject | The village is filthy. The village is not filthy. | none |
+| kinds | name | second sentence | example, affirmed and negated | feeds |
+| --- | --- | --- | --- | --- |
+| U, Un | unrelated clause, affirmed and negated | the unrelated clause | The village is poor. The village is not poor. | none |
+| near, nearn | near miss of P, affirmed and negated | the subject of P with another predicate | The coffee is strong. The coffee is not strong. | none |
+| nearQ, nearQn | near miss of Q, affirmed and negated | the subject of Q with another predicate | The carpet is soft. The carpet is not soft. | none |
+| swap, swapn | subject swap on P, affirmed and negated | the predicate of P given to the unrelated clause's subject | The village is cold. The village is not cold. | none |
+| swapQ, swapQn | subject swap on Q, affirmed and negated | the predicate of Q given to that subject | The village is filthy. The village is not filthy. | none |
 
 **Ordinary text (1).** Windows of the validation stream cut into the token layout of a premise drawn at random, with the same number of tokens in each role. There are 600 per split: development windows start between positions 200,000 and 900,000, test windows between 1,100,000 and 1,900,000. Each window keeps the frame of the premise it copies, but all of them form one kind, `text`. It feeds no template.
 
@@ -491,7 +493,7 @@ The examples use the clauses of the worked premises: P = "the coffee is cold", Q
 
 **Paraphrases are test premises only.** Each test clause also has a paraphrase of its predicate ("the coffee is chilled", "the carpet is dirty"); the 60 development clauses have none. So none of the 32 clouds is a paraphrase. The test premises add seven paraphrased kinds, which have no cloud and are scored against the 32:
 
-- conditional frame: MPsyn ("The coffee is chilled.", should fire MP), MTsyn ("The carpet is not dirty.", MT), ACsyn ("The carpet is dirty.", nothing) and DAsyn ("The coffee is not chilled.", nothing);
-- disjunctive frame: DS1syn ("The coffee is not chilled.", DS1), DS2syn ("The carpet is not dirty.", DS2) and Psyn ("The coffee is chilled.", nothing).
+- conditional frame: MPsyn, modus ponens paraphrased ("The coffee is chilled.", should fire MP); MTsyn, modus tollens paraphrased ("The carpet is not dirty.", MT); ACsyn, affirming the consequent paraphrased ("The carpet is dirty.", nothing); and DAsyn, denying the antecedent paraphrased ("The coffee is not chilled.", nothing);
+- disjunctive frame: DS1syn, the first disjunctive syllogism paraphrased ("The coffee is not chilled.", DS1); DS2syn, the second paraphrased ("The carpet is not dirty.", DS2); and Psyn, the affirmed first disjunct paraphrased ("The coffee is chilled.", nothing).
 
 The paraphrase of MP among the premises of §7 ("The coffee is chilled", kind MPsyn) is one of them.
