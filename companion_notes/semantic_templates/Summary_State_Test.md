@@ -76,6 +76,8 @@ On the 60 test clauses; intervals from 4,000 resamples of the clauses; differenc
 | twin | known wordings: AUROC of the valid template's log odds, valid form against its twin (MP against AC, MT against DA, DS1 against the affirmed P, DS2 against the affirmed Q) | 0.5 |
 | para | known wordings: paraphrases caught with the right template when 1% of the near misses fire | 0 |
 
+The [Appendix](#appendix-how-the-twin-auroc-is-computed) shows how the twin AUROC is counted, with a worked example.
+
 Secondary, exploratory: the clouds fitted on all development premises read the Test 2 premises, scored as in [Analogy_Test_Results.md](Analogy_Test_Results.md) (foil and twin pairs per level).
 
 ## 4. The calls
@@ -148,3 +150,20 @@ Every layer state is above both controls on both scores, every interval of the d
 **The firing rule needs its own design for single-vector readings** (the same holds for every reading outside verbatim premises; [BLogic_Test.md](BLogic_Test.md), §5.4a, on ranking against firing). A follow-up that keeps the clouds and calibrates the threshold on the readings' own development scores would turn the rank and twin signals into fires; it was not part of the calls.
 
 **Secondary: the Test 2 premises at "Therefore"** (exploratory). The early state separates valid forms from twins on most levels (0.70 to 0.80, and 0.75 to 1.00 on C1 and C2) and its foil reading is 0.52 to 0.81 on L2, L5, L6 and C4 (point estimates) but 0.45 to 0.50 on C1; the embedding and the length are at 0.46 to 0.55 on every foil reading except C2′, where the length follows the false friend. Numbers in the JSON outputs under `analogy`.
+
+## Appendix. How the twin AUROC is computed
+
+**The twin pairs.** Each valid form is paired with a fallacy that keeps its connective and differs from it in one factor (P and Q are the two clauses):
+
+| valid form | its twin, a fallacy | what differs |
+| --- | --- | --- |
+| MP: "If P, then Q. P. Therefore" | AC, affirming the consequent: "If P, then Q. Q. Therefore" | which clause the second sentence repeats; both affirm |
+| MT: "If P, then Q. Not Q. Therefore" | DA, denying the antecedent: "If P, then Q. Not P. Therefore" | which clause the second sentence repeats; both deny |
+| DS1: "Either P or Q. Not P. Therefore" | the affirmed first disjunct: "Either P or Q. P. Therefore" | the "not" of the second sentence |
+| DS2: "Either P or Q. Not Q. Therefore" | the affirmed second disjunct: "Either P or Q. Q. Therefore" | the "not" of the second sentence |
+
+**The count.** In one test clause, a valid form and its twin each appear in every known wording of their frame, six conditional and five disjunctive. The classifier gives every premise its log odds for the valid form's template, and every valid premise is compared with every twin: 36 comparisons for a conditional pair, 25 for a disjunctive one. The pair's AUROC is the share of comparisons the valid premise wins, a tie counting half: 1 if every valid premise reads higher than every twin, 0.5 at chance. The clause's twin AUROC is the mean over the four pairs, and the score of §3 is its mean over the 60 test clauses.
+
+**A worked example.** [Readers_Carried_Across_Depth.md](Readers_Carried_Across_Depth.md), Appendix B, counts one clause comparison by comparison, with a figure, for the same classifier fitted at layer 6 of SR2-NP-L8 (a model this note did not score; the count is the same). With P "the waiter is slow" and Q "the politician is corrupt", the MP premises win 27 of their 36 comparisons with the AC premises (0.75), and the DS1 premises all 25 with their twins (1.00).
+
+**The split by pair.** This note reports the mean over the four pairs only. On SR2-NP-L8 and GPT-2 W2, where the split was computed ([Template_Hosts_Time_Flow_and_Energy.md](Template_Hosts_Time_Flow_and_Energy.md) §7.2), MP against AC and MT against DA stay between 0.46 and 0.53 at every layer of SR2-NP-L8 (GPT-2: 0.35 to 0.61), while the disjunctive pairs reach 0.90 to 1.00 (in GPT-2 from block 3). There the mean of about 0.75 is two pairs near 1 and two near chance. The split was not computed for SR2-NP, G2 and L4.

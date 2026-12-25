@@ -20,6 +20,7 @@
 - [7. Caveats](#7-caveats)
 - [8. Files and reproduction](#8-files-and-reproduction)
 - [Appendix A. What a reader is and how it reads](#appendix-a-what-a-reader-is-and-how-it-reads)
+- [Appendix B. How a twin AUROC is computed: a worked example](#appendix-b-how-a-twin-auroc-is-computed-a-worked-example)
 
 ## 1. Definitions
 
@@ -170,7 +171,7 @@ python3 debug/template_depth_transfer.py VEC results/template_matcher l8,w2 call
 
 - **Results.** `results/template_matcher/template_depth_transfer.json` holds, per model and frame: the matrices $A$ and $R$, the entering layers, every pair with its interval, the backward and far means, the checks and the chosen subspace dimensions. `template_depth_transfer.txt` is the printed summary.
 - **Figures.** `companion_notes/figures/_make_depth_transfer_figs.py`, writing `figures/template_hosts/xd_frames.png` and `xd_transfer.png`.
-- **Worked example of the reader (Appendix A).** `python3 debug/template_reader_example.py VEC results/template_matcher l8 6` (about 20 s, 5 GB) writes `results/template_matcher/template_reader_example_l8.json`: the reader's sizes and stored numbers, every step for the six premises of A.5 at layer 6 and carried to layer 7, the clause's twin readings, the same readings over all 60 test clauses, and the folded-form check. `companion_notes/figures/_make_reader_example_figs.py` writes `figures/template_hosts/xd_reader_plane.png` and `xd_reader_twins.png`.
+- **Worked examples of the reader and the twin AUROC (Appendices A and B).** `python3 debug/template_reader_example.py VEC results/template_matcher l8 6` (about 20 s, 5 GB) writes `results/template_matcher/template_reader_example_l8.json`: the reader's sizes and stored numbers, every step for the six premises of A.5 at layer 6 and carried to layer 7, the clause's twin readings, the same readings over all 60 test clauses with the same-wording win shares, and the folded-form check. `companion_notes/figures/_make_reader_example_figs.py` writes `figures/template_hosts/xd_reader_plane.png`, `xd_reader_twins.png` and `xd_twin_count.png`.
 - **Related notes.** [Template_Hosts_Time_Flow_and_Energy.md](Template_Hosts_Time_Flow_and_Energy.md) (the question and the calls), [Summary_State_Test.md](Summary_State_Test.md) (the reader), [GPT2_Template_Battery_Results.md](GPT2_Template_Battery_Results.md) and [SR2_NP_L8_Template_Battery_Results.md](SR2_NP_L8_Template_Battery_Results.md) (the models' batteries).
 
 ## Appendix A. What a reader is and how it reads
@@ -290,19 +291,7 @@ where $A$ has 384 rows and $d$ columns, the coordinates are $y = x A - a_0$. At 
 
 ### A.4 The twin reading and the carried reading
 
-**The twin pairs.** Each valid form is paired with a fallacy that keeps its connective and differs from it in one factor:
-
-| valid form | its twin (a fallacy) | what differs |
-| --- | --- | --- |
-| MP, modus ponens: if P then Q; P | AC, affirming the consequent: if P then Q; Q | which clause the second sentence restates (both affirm) |
-| MT, modus tollens: if P then Q; not Q | DA, denying the antecedent: if P then Q; not P | which clause the second sentence restates (both deny) |
-| DS1: either P or Q; not P | the affirmed first disjunct: either P or Q; P | the "not" of the second sentence |
-| DS2: either P or Q; not Q | the affirmed second disjunct: either P or Q; Q | the "not" of the second sentence |
-
-With the clause of A.5, P is "the waiter is slow" and Q "the politician is corrupt":
-
-- MP: "If the waiter is slow, then the politician is corrupt. The waiter is slow. Therefore" (the politician is corrupt follows);
-- AC: "If the waiter is slow, then the politician is corrupt. The politician is corrupt. Therefore" (nothing follows about the waiter).
+**The twin pairs.** Each valid form (MP, MT, DS1, DS2) is paired with a fallacy, its twin, that keeps its connective and differs from it in one factor (§1). Appendix B sets out the four pairs with example premises and counts one clause's AUROCs comparison by comparison.
 
 **The pair's AUROC.** For a test clause $q$ and a twin pair, valid form $v$ and twin $w$, the clause's premises in each wording give $n_v$ valid premises and $n_w$ twins: six each for a conditional pair, five each for a disjunctive one. The AUROC ranks them by the valid template's log odds:
 
@@ -322,7 +311,7 @@ with $a$ over the valid premises and $b$ over the twins. It is the share of (val
 
 **The reader.** Fitted at layer 6 on 6,390 development states: 64 components, $d = 6$ (the smallest value on the grid), $\rho = 0.34$, singular values $\gamma$ of 5.21, 4.00, 3.43, 2.62, 1.21 and 0.95. The reader refitted at layer 7 also has $d = 6$.
 
-**The premises.** The example is the first test clause with a modus ponens premise, the clause of A.4. Six of its premises, in the first conditional and the first disjunctive wording, read at layer 6:
+**The premises.** The example is the first test clause with a modus ponens premise. Its clauses are P, "the waiter is slow", and Q, "the politician is corrupt". Six of its premises, in the first conditional and the first disjunctive wording, read at layer 6:
 
 | kind | premise | nearest cloud (squared distance) | top template | fires |
 | --- | --- | --- | --- | --- |
@@ -390,7 +379,7 @@ No coordinate tells MP from AC or MT from DA. These twins differ only in which c
 
 **Figure A1 (measured).** The reader fitted at layer 6 of SR2-NP-L8. (a) Coordinates 1 and 2 of the development premises (dots, at most 90 per kind), the cloud centres (circles) and the six test premises of the table (stars). (b) Coordinates 1 and 4. (c) The log odds of the four templates for the six test premises; none fires.
 
-**The twin reading of this clause.** With the MP template's log odds of the six MP premises (one per wording) against those of the six AC premises, the valid premise wins 27 of the 36 comparisons, an AUROC of 0.75. On the DS1 template, each of the five DS1 premises reads higher than each of the five affirmed first disjuncts (by 0.7 to 2.0 nats), an AUROC of 1.00. All three readings:
+**The twin reading of this clause.** At layer 6 the MP premises win 27 of their 36 comparisons with the AC premises (0.75), and the DS1 premises all 25 with their twins (1.00); Appendix B counts them. All three readings:
 
 | reading | MP against AC | MT against DA | DS1 against P | DS2 against Q | mean |
 | --- | --- | --- | --- | --- | --- |
@@ -420,3 +409,60 @@ The means are XD's $A_{6 \to 6}$, $A_{6 \to 7}$ and $A_{7 \to 7}$ (§4) to the f
 - **What XD's transfer measures.** The conditional pairs sit at chance both at layer 6 and at layer 7, so they add nothing to either side of the ratio: without them, $R_{67}$ is 0.84 as well. In the host note's split the conditional pairs stay between 0.46 and 0.53 at every layer of SR2-NP-L8, and between 0.35 and 0.61 in GPT-2 W2. XD's calls therefore measure mostly how well the direction that separates the disjunctive twins, the polarity of the second sentence, carries from layer to layer.
 - **Why XD reads an AUROC.** Carrying moves every premise's log odds by up to 3.6 nats and pushes most states outside the reaches. A ranking within one clause and one template is unaffected by such a common shift, which is why §1 defines transfer through the twin AUROC and not through firing or the top template.
 - **Why the reader never fires.** Kinds that the reader does not separate share a place: MP with AC and five controls, DS1 with DS2 and five controls. Their posteriors split, and no template's rate comes near $\rho$.
+
+## Appendix B. How a twin AUROC is computed: a worked example
+
+### B.1 The twin pairs
+
+Each valid form is paired with a fallacy that keeps its connective and differs from it in one factor. Write P and Q for the two clauses. In the example clause of Appendix A, P is "the waiter is slow" and Q is "the politician is corrupt".
+
+| valid form | its twin, a fallacy | what differs |
+| --- | --- | --- |
+| MP, modus ponens: "If P, then Q. P. Therefore" (Q follows) | AC, affirming the consequent: "If P, then Q. Q. Therefore" (nothing follows about P) | which clause the second sentence repeats; both affirm |
+| MT, modus tollens: "If P, then Q. Not Q. Therefore" (not P follows) | DA, denying the antecedent: "If P, then Q. Not P. Therefore" (nothing follows about Q) | which clause the second sentence repeats; both deny |
+| DS1: "Either P or Q. Not P. Therefore" (Q follows) | the affirmed first disjunct: "Either P or Q. P. Therefore" (nothing follows about Q) | the "not" of the second sentence |
+| DS2: "Either P or Q. Not Q. Therefore" (P follows) | the affirmed second disjunct: "Either P or Q. Q. Therefore" (nothing follows about P) | the "not" of the second sentence |
+
+In the example clause, two of the pairs read:
+
+- MP: "If the waiter is slow, then the politician is corrupt. The waiter is slow. Therefore";
+- AC: "If the waiter is slow, then the politician is corrupt. The politician is corrupt. Therefore";
+- DS1: "Either the waiter is slow or the politician is corrupt. The waiter is not slow. Therefore";
+- its twin: "Either the waiter is slow or the politician is corrupt. The waiter is slow. Therefore".
+
+### B.2 One pair in one clause
+
+Every test clause is written in six conditional wordings (`if-then`, `when`, `whenever`, `q-if-p`, `assuming`, `provided`) and five disjunctive ones (`either-or`, `or`, `at-least-one`, `or-else`, `one-holds`). For the pair MP against AC this gives six MP premises and six AC premises. The reader of Appendix A, fitted and read at layer 6 of SR2-NP-L8, gives each of the twelve its log odds for the MP template, the valid form's template:
+
+| wording | MP premise | AC premise |
+| --- | --- | --- |
+| if-then | -2.84 | -2.94 |
+| when | -2.66 | -2.74 |
+| whenever | -2.68 | -2.78 |
+| q-if-p | -3.00 | -3.32 |
+| assuming | -2.69 | -2.81 |
+| provided | -2.77 | -2.92 |
+
+Each MP premise is compared with each AC premise, 6 by 6 = 36 comparisons. The AUROC is the share of them the valid premise wins, a tie counting half (the formula in A.4). It is 1 if every valid premise reads higher than every twin, 0.5 at chance, and 0 if every twin reads higher. Here the MP premises win 27 of 36, an AUROC of 0.75 (Figure B1 (a)). The losses come from the wordings: the MP premise in the `q-if-p` wording (-3.00) reads lower than five of the six AC premises, the one in `if-then` (-2.84) lower than three, and the one in `provided` lower than one.
+
+On DS1 against its twin, with five wordings, the DS1 template's log odds of every DS1 premise (-2.33 to -2.78) lie above those of every twin (-3.45 to -4.32). The DS1 premises win all 25 comparisons, an AUROC of 1.00 (Figure B1 (c)).
+
+### B.3 From one clause to the reported number
+
+The clause's four pairs give 0.75 (MP against AC), 0.25 (MT against DA), 1.00 (DS1) and 1.00 (DS2). Their mean, 0.75, is the clause's twin AUROC. The number reported for a reader, $A_{6 \to 6}$ in §4, is the mean of the clauses' twin AUROCs over the 60 test clauses, 0.7519. Split by pair over the 60 clauses:
+
+| pair | twin AUROC | same wording: share won |
+| --- | --- | --- |
+| MP against AC | 0.49 | 0.47 |
+| MT against DA | 0.53 | 0.54 |
+| DS1 against the affirmed first disjunct | 0.99 | 1.00 |
+| DS2 against the affirmed second disjunct | 1.00 | 1.00 |
+
+The last column compares only premises of the same wording, the framed cells of Figure B1: 360 comparisons for each conditional pair and 300 for each disjunctive pair. It is not a reading of XD and enters no call.
+
+- **The headline 0.75 is the average of two pairs near 1 and two at chance.** The reader picks up the "not" of the second sentence (coordinate 1 in A.5), but not which clause the second sentence repeats. The split by form is recorded in [Template_Hosts_Time_Flow_and_Energy.md](Template_Hosts_Time_Flow_and_Energy.md) §7.2; this example shows how it arises.
+- **One clause is noisy.** In this clause the MP premise reads higher than its AC twin in all six wordings, by 0.09 to 0.32 nats. Over the 60 clauses it does so in 47% of the same-wording comparisons, so the edge belongs to this clause, not to the reader. The clause's 0.25 for MT against DA is below chance for the same reason: with six premises against six, one clause's AUROC moves in steps of 1/36.
+
+![How the example clause's twin AUROCs are counted, comparison by comparison, and the per-pair readings over all test clauses](../figures/template_hosts/xd_twin_count.png)
+
+**Figure B1 (measured).** How the example clause's twin AUROCs are counted, with the reader fitted and read at layer 6 of SR2-NP-L8. (a) to (d) For each pair, the grid of comparisons: each cell is the valid premise's log odds minus the twin's, on the valid form's template, green where the valid premise reads higher; the cells of the same wording are framed. The wording and log odds of each premise are on the axes. (e) Over the 60 test clauses, each pair's twin AUROC and the share of same-wording comparisons won, with chance and the mean of the four pairs.

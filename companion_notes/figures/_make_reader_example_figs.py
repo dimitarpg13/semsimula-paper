@@ -1,14 +1,17 @@
 """Figures for Appendix A of semantic_templates/Readers_Carried_Across_Depth.md: how the reader at "Therefore" is built and reads.
 
 Reads notebooks/conservative_arch/scaleup/results/template_matcher/template_reader_example_l8.json (debug/template_reader_example.py:
-the reader of tests XD and WV fitted at layer 6 of SR2-NP-L8, and one test clause pair read by it) and template_depth_transfer.json
-(test XD), and writes into figures/template_hosts/:
+the reader of tests XD and WV fitted at layer 6 of SR2-NP-L8, and one test clause pair read by it), and writes into figures/template_hosts/:
   xd_reader_plane.png  measured. The development premises in the reader's discriminant coordinates, by kind, with the cloud
                        centres of the main kinds and the six example test premises: (a) coordinates 1 and 2, (b) coordinates 1
                        and 4; (c) the example premises' log odds for the four templates.
   xd_reader_twins.png  measured. The twin reading of the example clause: per twin pair, the valid template's log odds of the valid
                        premises and of the twins, one dot per wording, (a) fitted and read at layer 6, (b) fitted at layer 6 and read
                        at layer 7 with nothing refitted, (c) refitted at layer 7; the per-pair AUROC above each pair.
+  xd_twin_count.png    measured. How the example clause's twin AUROCs are counted at layer 6: (a) to (d) for each twin pair the
+                       grid of valid-against-twin comparisons (valid minus twin log odds, green where the valid premise wins,
+                       same-wording cells framed); (e) over all 60 test clauses, each pair's twin AUROC and its same-wording
+                       win share, with chance and the mean of the four pairs.
 """
 import json
 from pathlib import Path
@@ -141,6 +144,53 @@ def twins():
     save(fig, "xd_reader_twins.png")
 
 
+def count():
+    tw = J["example_clause_twins"]["fit here, read here"]
+    allc = J["all_clauses_twins"]["fit here, read here"]
+    fig = plt.figure(figsize=(17, 9.6))
+    gs = fig.add_gridspec(2, 3, width_ratios=[1, 1, 0.95], wspace=0.42, hspace=0.55)
+    slots = [gs[0, 0], gs[0, 1], gs[1, 0], gs[1, 1]]
+    for k, ((pair, r), sl) in enumerate(zip(tw.items(), slots)):
+        ax = fig.add_subplot(sl)
+        v, w = np.array(r["valid_log_odds"]), np.array(r["twin_log_odds"])
+        diff = v[:, None] - w[None, :]
+        won = (diff > 0) + 0.5 * (diff == 0)
+        ax.imshow(np.where(diff > 0, 1.0, 0.0), cmap=plt.matplotlib.colors.ListedColormap(["#FCA5A5", "#86EFAC"]), vmin=0, vmax=1, aspect="equal")
+        for i in range(len(v)):
+            for j in range(len(w)):
+                ax.text(j, i, f"{diff[i, j]:+.4f}" if abs(diff[i, j]) < 0.005 else f"{diff[i, j]:+.2f}", ha="center", va="center", fontsize=8 if abs(diff[i, j]) >= 0.005 else 7, color=INK)
+                if r["valid_wordings"][i] == r["twin_wordings"][j]:
+                    ax.add_patch(plt.Rectangle((j - 0.5, i - 0.5), 1, 1, fill=False, lw=1.6, ec=INK))
+        vf, tf = pair.split(" vs ")
+        ax.set_yticks(range(len(v)), [f"{wd}  {x:.2f}" for wd, x in zip(r["valid_wordings"], v)], fontsize=8.5)
+        ax.set_xticks(range(len(w)), [f"{wd}  {x:.2f}" for wd, x in zip(r["twin_wordings"], w)], fontsize=8, rotation=35, ha="right", rotation_mode="anchor")
+        ax.set_ylabel(f"{vf} premise: wording, log odds", fontsize=9.5)
+        ax.set_xlabel(f"{tf} premise (twin): wording, log odds", fontsize=9.5)
+        n_won, n = won.sum(), won.size
+        ax.set_title(f"({'abcd'[k]}) {vf} against {tf}, {vf} template\n{n_won:g} of {n} comparisons won: AUROC {r['auroc']:.2f}", fontsize=10.5)
+    ax = fig.add_subplot(gs[:, 2])
+    pairs = list(allc["per_pair"])
+    x = np.arange(len(pairs))
+    pooled = [allc["per_pair"][q] for q in pairs]
+    same = [allc["same_wording_wins"][q]["share"] for q in pairs]
+    ax.bar(x - 0.19, pooled, 0.36, color=BLUE, label="twin AUROC (all wordings against all)")
+    ax.bar(x + 0.19, same, 0.36, color=PURPLE, alpha=0.75, label="same wording: share won")
+    for xi, a_, s_ in zip(x, pooled, same):
+        ax.text(xi - 0.19, a_ + 0.015, f"{a_:.2f}", ha="center", fontsize=9)
+        ax.text(xi + 0.19, s_ + 0.015, f"{s_:.2f}", ha="center", fontsize=9)
+    ax.axhline(0.5, color=MUTED, lw=1, ls=":", label="chance")
+    ax.axhline(allc["mean"], color=INK, lw=1.2, ls="--", label=f"twin AUROC, mean of the four pairs: {allc['mean']:.3f}")
+    ax.set_xticks(x, [q.replace(" vs ", "\nagainst ") for q in pairs], fontsize=9.5)
+    ax.set_ylim(0, 1.18)
+    ax.set_ylabel("over the 60 test clauses")
+    ax.set_title(f"(e) all {allc['n_clauses']} test clauses, layer 6", fontsize=10.5)
+    ax.legend(fontsize=9, loc="upper left", frameon=False)
+    fig.suptitle("How a twin AUROC is counted: one test clause, the reader fitted and read at layer 6 of SR2-NP-L8\n"
+                 "cells: valid minus twin log odds, green where the valid premise reads higher; framed cells: the same wording", fontsize=12, y=1.0)
+    save(fig, "xd_twin_count.png")
+
+
 if __name__ == "__main__":
     plane()
     twins()
+    count()
