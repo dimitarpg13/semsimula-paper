@@ -2,7 +2,7 @@
 
 **What this note is.** A short, readable summary of the 2B-token series of the depth ladder, written 2026-11-17. It covers the plan and its calls (the 2B-token block of §5.13, pre-registered 2026-10-22), the first 2B run, SR2-2B ([protocol, `p-sr2-2b-setup`](https://github.com/dimitarpg13/semsimula-paper/blob/0e3e3f22199a5595d86c15c39a27319746b55ae2/companion_notes/Depth_Ladder_and_Matched_Baseline_Protocol.md#p-sr2-2b-setup) and [protocol, `p-sr2-2b-result`](https://github.com/dimitarpg13/semsimula-paper/blob/0e3e3f22199a5595d86c15c39a27319746b55ae2/companion_notes/Depth_Ladder_and_Matched_Baseline_Protocol.md#p-sr2-2b-result)), the decay-gain calls DG1 and DG2 and the decay branches DB1 to DB3 ([protocol, `p-decay-branch-setup`](https://github.com/dimitarpg13/semsimula-paper/blob/0e3e3f22199a5595d86c15c39a27319746b55ae2/companion_notes/Depth_Ladder_and_Matched_Baseline_Protocol.md#p-decay-branch-setup)), and the well-occupancy calls OC1 to OC3 ([protocol, `p-well-occupancy-setup`](https://github.com/dimitarpg13/semsimula-paper/blob/0e3e3f22199a5595d86c15c39a27319746b55ae2/companion_notes/Depth_Ladder_and_Matched_Baseline_Protocol.md#p-well-occupancy-setup)). Every number, verdict and date is copied from the [protocol](https://github.com/dimitarpg13/semsimula-paper/blob/0e3e3f22199a5595d86c15c39a27319746b55ae2/companion_notes/Depth_Ladder_and_Matched_Baseline_Protocol.md), which keeps the full log and remains the record of truth. The matched GPT-2 at 2B tokens (G2B) appears only as the comparison number.
 
-**Status in one line.** SR2-2B has run and is scored: RT3 MISS, DG1 refuted, DG2 HIT, OC1 MISS, OC2 MISS, OC3 HIT. The other 2B arms (PMX-2B, FO-b-PMX-2B, FO-b-2B) and the decay branches have no result in the entries read here, so most TL calls are still open.
+**Status in one line.** SR2-2B has run and is scored: RT3 MISS, DG1 refuted, DG2 HIT, OC1 MISS, OC2 MISS, OC3 HIT. The other 2B arms (PMX-2B, FO-b-PMX-2B, FO-b-2B) and the decay branches have no result in the entries read here, so most TL calls are still open. FO-b-2B is queued on the rented A100 after PMX-K16-2B (the author's decision, 2026-12-25; plan [FO_b_at_2B_Two_Layers.md](FO_b_at_2B_Two_Layers.md)).
 
 ---
 
@@ -195,7 +195,7 @@ An optional decayed 1B point (a branch from step 37,500 with a 65,000-step sched
 | OC3 | 70% | HIT |
 | TL2 | 60% | condition holds on SR2-2B; scored when three of four arms have run |
 | TL1 | 80% | waits for descent_readout.py to support SR2 |
-| TL3, TL5, TL6 | 55%, 65%, 50% | wait for FO-b-2B |
+| TL3, TL5, TL6 | 55%, 65%, 50% | wait for FO-b-2B, queued 2026-12-25 ([FO_b_at_2B_Two_Layers.md](FO_b_at_2B_Two_Layers.md)) |
 | TL4, TL7 to TL10, MS4 | as registered | wait for the first-order and PMX 2B arms |
 | DB1 to DB3 | 65%, 50%, 50% | no branch result recorded |
 
@@ -212,6 +212,6 @@ An optional decayed 1B point (a branch from step 37,500 with a 65,000-step sched
 
 **Open.**
 
-- The first-order twin FO-b-2B and the PMX pair at 2B, and with them most TL calls and MS4.
+- The first-order twin FO-b-2B (queued, [FO_b_at_2B_Two_Layers.md](FO_b_at_2B_Two_Layers.md)) and the PMX pair at 2B, and with them most TL calls and MS4.
 - The decay branches DB1 to DB3.
 - Whether the deleted training file was the first 2B tokens of the rebuilt stream.

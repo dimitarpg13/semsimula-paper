@@ -129,6 +129,8 @@ FF14-4B, continued from FF14-2B at the same step, is its reference.
 | SR2-mix-L8-2B, the whole run | about 94 h | 130,000 steps at about 2.6 s: SR2-NP-L8-2B's 2.42 s with evaluations, plus the mixture's 7% at two layers if it holds at eight |
 | SR2-mix-L8-4B, from step 82,500 | about 122 h | 177,500 steps at about 2.5 s: SR2-NP-L8-4B's 2.30 s with evaluations, plus 7% |
 
+**The queue now (2026-12-25).** The wells run stopped at its screen. PMX-K16-2B runs first, then FO-b-2B, SR2-2B's first-order twin ([FO_b_at_2B_Two_Layers.md](FO_b_at_2B_Two_Layers.md)), then this arm to its screen at step 25,000.
+
 **The queue after FF14-2B (decided 2026-12-23).** On the rented A100 80 GB, one run at a time: FF14-4B; L8-PMX-K16-NP-2B, the wells arm, to its own screen at step 25,000 and on to step 130,000 if it passes ([L8_PMX_K16_NP_at_2B_and_4B.md](L8_PMX_K16_NP_at_2B_and_4B.md), §7); SR2-mix-L8-2B to its screen at step 25,000; then the continuations of the runs that passed, the wells' 4B run first, then SR2-mix-L8 from its step-25,000 checkpoint to step 130,000 and on to 4.26B tokens. Stage 1 of the no-content retrain, SR2-NP-L8-NC at 0.53B tokens ([Conservative_Parity_at_2B_Plan.md](Conservative_Parity_at_2B_Plan.md), §10), runs beside them on a Colab A100: about 22 h on an 80 GB card, or about 33 h on a 40 GB card with layer checkpointing on (two sessions).
 
 ## 8. Before launch

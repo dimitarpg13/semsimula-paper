@@ -179,6 +179,8 @@ The wells cost 1.53 times per step at eight layers on the A100 80 GB: a median o
 | L8-PMX-K16-NP-2B, the whole run | about 134 h | 130,000 steps at about 3.7 s: SR2-NP-L8-2B's 2.42 s with evaluations, times 1.53 |
 | L8-PMX-K16-NP-4B, from step 82,500 | about 174 h | 177,500 steps at about 3.5 s: SR2-NP-L8-4B's 2.30 s with evaluations, times 1.53 |
 
+**The queue after the screen (2026-12-25).** On the rented A100 80 GB: PMX-K16-2B, training since 2026-12-25; then FO-b-2B, SR2-2B's first-order twin, which the author put before the mixture arm ([FO_b_at_2B_Two_Layers.md](FO_b_at_2B_Two_Layers.md)); then SR2-mix-L8-2B to its screen at step 25,000.
+
 **The queue (changed 2026-12-24).** On the rented A100 80 GB, one run at a time: FF14-4B (done); L8-PMX-K16-NP-2B to step 25,000, where it stops unless $\Lambda \ge 0.0165$ (§4); PMX-K16-2B at two layers, about 49 hours ([PMX_K16_at_2B_Two_Layers.md](PMX_K16_at_2B_Two_Layers.md), §5); then SR2-mix-L8-2B to its screen at step 25,000. If the wells run goes on, PMX-K16-2B runs on a Colab A100 beside it instead. The queue decided on 2026-12-23 was:
 
 1. FF14-4B;

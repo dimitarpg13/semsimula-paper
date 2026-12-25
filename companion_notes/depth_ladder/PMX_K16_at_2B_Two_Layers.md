@@ -94,7 +94,7 @@ Proposed on 2026-12-24 and confirmed by the author the same day, as written, bef
 ## 5. Cost and queue
 
 - **Speed.** SR2-2B ran at about 1.05 s per step with evaluations on an A100 80 GB. At eight layers the wells add about 0.15 s per layer per step on the rented A100 (3.45 s against 2.26), so about 1.35 s per step is expected: about 49 hours for 130,000 steps, about USD 77 at the rented card's rate. The first 500 steps measure it.
-- **Queue (2026-12-24).** On the rented A100 80 GB: L8-PMX-K16-NP-2B to step 25,000, where it stops unless its screen value is at least 0.0165 nats, clearly above the 0.53B run's settled lead of 0.0147 (the author's amendment of 2026-12-24, before the screen; [L8_PMX_K16_NP_at_2B_and_4B.md](L8_PMX_K16_NP_at_2B_and_4B.md), §4); then this run; then SR2-mix-L8-2B to its screen at step 25,000. If the eight-layer run goes on, this run takes a Colab A100 instead, in about three sessions.
+- **Queue (2026-12-24).** On the rented A100 80 GB: L8-PMX-K16-NP-2B to step 25,000, where it stops unless its screen value is at least 0.0165 nats, clearly above the 0.53B run's settled lead of 0.0147 (the author's amendment of 2026-12-24, before the screen; [L8_PMX_K16_NP_at_2B_and_4B.md](L8_PMX_K16_NP_at_2B_and_4B.md), §4); then this run; then FO-b-2B, SR2-2B's first-order twin (the author's decision of 2026-12-25, [FO_b_at_2B_Two_Layers.md](FO_b_at_2B_Two_Layers.md)); then SR2-mix-L8-2B to its screen at step 25,000. If the eight-layer run goes on, this run takes a Colab A100 instead, in about three sessions.
 - **Drive.** The run has its own folder (§6). With the nine snapshots, the 7,500-step grid and a full checkpoint at every new best, as for SR2-2B, about 80 GB.
 
 ## 6. Before launch
