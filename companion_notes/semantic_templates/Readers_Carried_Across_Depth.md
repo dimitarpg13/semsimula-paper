@@ -178,7 +178,7 @@ python3 debug/template_depth_transfer.py VEC results/template_matcher l8,w2 call
 
 ### A.1 What a reader is
 
-A reader is a measuring instrument applied to recorded states. It is not part of either model and uses none of their weights. The extraction runs each premise through the model once and saves the whitened state of every token entering every layer (§2.1). The reader uses the state of "Therefore", 384 numbers per layer. It is a fixed sequence of linear-algebra operations applied to those saved vectors afterwards. Nothing it computes goes back into the model.
+A reader is a measuring instrument applied to recorded states. It is not part of either model and uses none of their weights. The extraction runs each premise through the model once and saves the whitened state of every particle of the premise entering every layer (§2.1). The particles are the premise's tokens that the matchers read: the connective, the two clauses, the second sentence and "Therefore" ([The_Embedding_Template_Matcher.md](The_Embedding_Template_Matcher.md) §1). The reader uses the state of "Therefore", 384 numbers per layer. It is a fixed sequence of linear-algebra operations applied to those saved vectors afterwards. Nothing it computes goes back into the model.
 
 Fitted at one layer, a reader stores 25,697 numbers:
 

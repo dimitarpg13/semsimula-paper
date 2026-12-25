@@ -4,7 +4,7 @@
 
 **In brief.**
 - The matcher sees the angles and lengths between the premise's token vectors, never the tokens. In the embedding two copies of the same token have cosine 0.96 to 1.00, two different tokens about 0.0 to 0.2. So the geometry is a picture of **which words repeat**.
-- One coordinate does almost all the work for modus ponens: the second-worst match of the second sentence to clause 1. It is 0.99 when the second sentence repeats clause 1 word for word and 0.1 to 0.2 otherwise. Replacing it alone with the near miss's value moves the log odds of the MP template by -40; no other single coordinate moves them by more than 3.
+- One coordinate tells whether the second sentence repeats clause 1 word for word: the second-worst match of the second sentence to clause 1. It is 0.99 when it does, in modus ponens and equally in the affirmed disjunct ("Either P or Q. P."), and 0.0 to 0.2 for most other kinds; paraphrases reach 0.63 and the first disjunctive syllogism 0.66 (90th percentiles). For the worked premise it is the only coordinate whose replacement alone, by its value in the near miss, takes the MP rate below the threshold: the log odds of the MP template fall from 15.3 to -25.1, while every other single replacement leaves them at 12.7 or more. These changes are not shares of the work, because the log odds follow whichever rival cloud is nearest (§8). The coordinate does not decide the form alone: only the connective's position separates modus ponens from the affirmed disjunct (next point).
 - Which logical form, given the repetition, is decided by **the connective's position**: the connective's own word vector, read along the axis from the disjunctive to the conditional wordings. Modus ponens and an affirmed disjunct ("Either P or Q. P.") have nearly the same coordinates otherwise, and so do the denied antecedent and the first disjunctive syllogism.
 - This explains each result of the embedding matcher. It does well on exact premises, a paraphrase falls with the near misses, and "unless" (whose connective sits on the conditional side) fires the conditional templates.
 
@@ -227,10 +227,24 @@ The "when" wording gives the same decisions as "if-then" on all eight of its pre
 | odd particle 8: cosine to "Therefore" | 0.021 | -0.020 | -0.19 |
 | odd particle 6: log length | 3.248 | 3.110 | -0.14 |
 
-The first swap alone takes the log odds from 15.3 to -25.1: the MP rate falls from 1.000 to about $10^{-11}$ and the premise no longer fires. Each of the other nine leaves the MP rate above 0.999 (log odds at least 12.7), and their changes add to -5.6 (one swap at a time; coordinates are correlated, so the changes do not add exactly, §10). Two things explain the gap:
+The first swap alone takes the log odds from 15.3 to -25.1: the MP rate falls from 1.000 to about $10^{-11}$ and the premise no longer fires. Each of the other nine leaves the MP rate above 0.999 (log odds at least 12.7), and their changes add to -5.6 (one swap at a time; why such changes do not add, and what they leave out, is in the reading below). Two things explain the gap:
 
 - **The coordinate barely varies within a kind.** In standard deviations over all development premises the change is not extreme (0.825 against $s = 0.27$, about 3.1; "odd particle 2: cosine to its neighbour" moves by 2.8 and is not in the top ten). But the directions are whitened by the covariance within the kinds (§5), and within a kind this coordinate hardly moves: from the 10th to the 90th percentile of the test premises, 0.985 to 0.998 for MP and 0.089 to 0.163 for the near miss. Measured against that spread, 0.987 against 0.162 is a jump of many spreads, so the fit gives the coordinate a large weight.
 - **One piece of information, not one entry.** "Clause 1 to second sentence, worst 2" has the same two values and moves the odds by only -2.6. The two coordinates carry the same information, whether the second sentence restates clause 1 completely, and the fit put the weight on one of them. So the "one coordinate" is best read as that one piece of information.
+
+**What a change in log odds measures.** The log odds of MP compare its cloud with all the others at once, and they stay close to the margin against the nearest rival cloud $q$, which is $\tfrac{1}{2} (D_q - D_{\mathrm{MP}})$ with $D$ the squared distance to a centre. For the worked premise the nearest rival is the affirmed disjunct, with a margin of 15.3. The near-miss cloud is much further: its margin is 86.6, and the denied antecedent's 77.6. Three things follow.
+
+- **Small changes can hide large moves.** A swap that moves the premise toward the near-miss cloud by up to about 70 barely changes the log odds, because the affirmed disjunct stays the nearest rival. The small changes of the other nine swaps therefore do not show that they carry little about the near miss.
+- **The large change is read against another rival.** The -40.4 compares the swapped premise with whichever rival cloud is nearest after the swap, not with the near-miss cloud. Replacing all 91 coordinates by the near miss's moves the log odds by -86.5 (to the near miss's own -71.2), the margin against the near-miss cloud by -157.9, and the margin against the denied antecedent's cloud by -111.4.
+- **Against one fixed rival the changes add exactly.** With the rival $q$ fixed, the margin
+
+$$
+L_{\mathrm{MP}} - L_q = y^{\top} (m_{\mathrm{MP}} - m_q) + \tfrac{1}{2} \left( \lVert m_q \rVert^2 - \lVert m_{\mathrm{MP}} \rVert^2 \right), \qquad L_p = -\tfrac{1}{2} \lVert y - m_p \rVert^2 ,
+$$
+
+  is linear in $y$, and $y$ is linear in the coordinates (§5). The changes of single swaps then add up to the change of the full move, however the coordinates are correlated. The log odds do not add because they follow whichever rival is nearest, and that rival changes between swaps.
+
+The share of the work a coordinate does is therefore its part of the full move against one fixed rival, the near-miss cloud for the near miss. That split needs the projection $B$, which the walkthrough file does not store, and it has not been computed. Until then, the safe statement is the one of the table: for the worked premise this is the only coordinate whose replacement alone, by the value of any of the four premises, takes the MP rate below the threshold.
 
 One number turns a fire into a rejection. In the denied antecedent the extra particle "not" is unmatched, so "The" moves from the worst place to the second, and the coordinate falls from 0.99 to 0.09.
 
@@ -238,7 +252,7 @@ One number turns a fire into a rejection. In the denied antecedent the extra par
 
 **Figure 3.** The three coordinates that carry the decision, per kind of premise, over all test clauses and wordings.
 
-- **Second-worst match to clause 1:** 0.99 for MP and for the affirmed disjunct, which repeat clause 1 exactly, and 0.0 to 0.2 for everything else. Paraphrases spread from 0.08 to 0.63 (10 to 90%), depending on how similar the two predicates' embeddings are.
+- **Second-worst match to clause 1:** 0.99 for MP and for the affirmed disjunct, which repeat clause 1 exactly, and 0.0 to 0.2 for most other kinds (10th to 90th percentile). Two kinds spread higher: paraphrases from 0.08 to 0.63, depending on how similar the two predicates' embeddings are, and the first disjunctive syllogism from 0.07 to 0.66, with its 75th and 90th percentiles both at 0.66.
 - **Second-worst match to clause 2:** high (0.99) only for the affirmed consequent, which repeats clause 2. Modus tollens and the second disjunctive syllogism are read in the coordinates of clause 2 with the negation, through the last particles.
 - **The connective's position:** the conditional premises at 0.28 to 0.40, the disjunctive at -0.39 to -0.56, and "unless" at 0.09. **The four valid forms and their twins have nearly the same coordinates apart from this one.** In the worked clause pair, MP and the affirmed disjunct both read 0.089, 0.987, 0.998 (if-then) against 0.094, 0.985, 0.998 (either-or) for the second sentence against clause 1, and the denied antecedent and DS1 likewise.
 
@@ -261,7 +275,7 @@ One number turns a fire into a rejection. In the denied antecedent the extra par
 - SR2-2B only, one checkpoint; the known-wording fit on all development premises. The unseen-wording numbers of the earlier reports refit the clouds without the tested wording.
 - The 8 particles and the position were set after the first results ([Template_Matcher_From_Geometry.md](Template_Matcher_From_Geometry.md), §4.3).
 - The test clauses were drafted by the agent and await the author's check.
-- The swap reading of §8 changes one coordinate at a time. Coordinates are correlated, so the changes do not add up, and the reading says what moves the decision, not how the clouds were learned.
+- The swap reading of §8 changes one coordinate at a time and reads the log odds, which follow whichever rival cloud is nearest. Changes of the log odds therefore do not add up and are not shares of the work; against one fixed rival they add exactly (§8). The reading says what moves the decision, not how the clouds were learned.
 
 ## 11. Reproduce and files
 
