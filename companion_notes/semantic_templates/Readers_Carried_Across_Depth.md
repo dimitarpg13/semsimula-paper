@@ -19,6 +19,7 @@
 - [6. What the outcome means](#6-what-the-outcome-means)
 - [7. Caveats](#7-caveats)
 - [8. Files and reproduction](#8-files-and-reproduction)
+- [Appendix A. What a reader is and how it reads](#appendix-a-what-a-reader-is-and-how-it-reads)
 
 ## 1. Definitions
 
@@ -29,6 +30,8 @@
   - the state reduced to 64 principal components of the development premises;
   - one Gaussian cloud per kind of premise in a discriminant subspace;
   - the subspace's dimension chosen by the five-fold content-wise development score over 6, 10, 15, 20, 25 and 31.
+
+  [Appendix A](#appendix-a-what-a-reader-is-and-how-it-reads) sets out what the reader is, how it is built and how it reads one premise, with a worked example at layer 6 of SR2-NP-L8.
 - **Twin AUROC.** On test premises with known wordings, per test clause: the AUROC of the valid template's log odds, valid form against its twin, averaged over the four pairs. $A_{i \to j}$ is its mean over the 60 clauses when the reader is fitted at layer $i$ and reads layer $j$.
 - **Transfer ratio.** The share of the margin over chance that the reader refitted at layer $j$ has, kept by the reader carried from layer $i$:
 
@@ -153,6 +156,7 @@ The difference comes mostly from the step from layer 6 to 7, where both fall: SR
 - **Weak, low-dimensional readers.** Own twin AUROC is about 0.73 to 0.75, and the chosen subspace has 6 dimensions at most layers of both models (10 to 20 at SR2-NP-L8's layers 1 to 4). A low-dimensional reader needs only a few shared directions to transfer, so this test cannot see differences in how the rest of the state moves.
 - **Unequal depth ranges.** GPT-2 enters only from block 3, so its mean covers the upper layers, where SR2-NP-L8's own pairs are lowest. Over the same layers the two means are equal (§4), so the range does not hide a difference.
 - **One position.** The reader sees the state at "Therefore" only. Transfer along the premise, and of templates that span several tokens, was not measured.
+- **What the margin is made of.** The twin margin over chance comes from the two disjunctive pairs, which differ from their valid forms by the "not" of the second sentence; the conditional pairs sit near chance (Appendix A.5 and A.6). The transfer of §4 is therefore mostly the transfer of the direction that reads that "not". Whether a reader of which clause the second sentence restates would carry as well could not be measured: readers of this kind do not separate the conditional twins well at any layer of either model ([Template_Hosts_Time_Flow_and_Energy.md](Template_Hosts_Time_Flow_and_Energy.md) §7.2).
 
 ## 8. Files and reproduction
 
@@ -166,4 +170,253 @@ python3 debug/template_depth_transfer.py VEC results/template_matcher l8,w2 call
 
 - **Results.** `results/template_matcher/template_depth_transfer.json` holds, per model and frame: the matrices $A$ and $R$, the entering layers, every pair with its interval, the backward and far means, the checks and the chosen subspace dimensions. `template_depth_transfer.txt` is the printed summary.
 - **Figures.** `companion_notes/figures/_make_depth_transfer_figs.py`, writing `figures/template_hosts/xd_frames.png` and `xd_transfer.png`.
+- **Worked example of the reader (Appendix A).** `python3 debug/template_reader_example.py VEC results/template_matcher l8 6` (about 20 s, 5 GB) writes `results/template_matcher/template_reader_example_l8.json`: the reader's sizes and stored numbers, every step for the six premises of A.5 at layer 6 and carried to layer 7, the clause's twin readings, the same readings over all 60 test clauses, and the folded-form check. `companion_notes/figures/_make_reader_example_figs.py` writes `figures/template_hosts/xd_reader_plane.png` and `xd_reader_twins.png`.
 - **Related notes.** [Template_Hosts_Time_Flow_and_Energy.md](Template_Hosts_Time_Flow_and_Energy.md) (the question and the calls), [Summary_State_Test.md](Summary_State_Test.md) (the reader), [GPT2_Template_Battery_Results.md](GPT2_Template_Battery_Results.md) and [SR2_NP_L8_Template_Battery_Results.md](SR2_NP_L8_Template_Battery_Results.md) (the models' batteries).
+
+## Appendix A. What a reader is and how it reads
+
+### A.1 What a reader is
+
+A reader is a measuring instrument applied to recorded states. It is not part of either model and uses none of their weights. The extraction runs each premise through the model once and saves the whitened state of every token entering every layer (§2.1). The reader uses the state of "Therefore", 384 numbers per layer. It is a fixed sequence of linear-algebra operations applied to those saved vectors afterwards. Nothing it computes goes back into the model.
+
+Fitted at one layer, a reader stores 25,697 numbers:
+
+| part | what it is | numbers |
+| --- | --- | --- |
+| centre | the mean of the development states | 384 |
+| principal components | 64 directions in the 384-dimensional state | 24,576 |
+| standardisation | the mean and standard deviation of each component | 128 |
+| discriminant map | from the 64 components to 6 coordinates | 384 |
+| cloud centres | one point per kind of premise, 32 kinds, 6 coordinates each | 192 |
+| reaches | one radius per kind | 32 |
+| firing threshold | one number | 1 |
+
+With them goes a label table that says which template, if any, each kind belongs to (A.2). The whitening of §2.2 comes from the layer's ordinary-text statistics and is shared by every reader of that layer.
+
+Every step before the distances is affine, so the whole chain folds into one matrix of 384 rows and 6 columns and an offset (A.3). **Reading a premise means taking six weighted sums of the 384 numbers of the state at "Therefore", then comparing the six results with 32 stored points.**
+
+```mermaid
+flowchart LR
+  subgraph FIT["fitting, once per layer, on the development premises"]
+    direction TB
+    F1["6,390 states at Therefore"] --> F2["64 principal components"]
+    F2 --> F3["standardise"]
+    F3 --> F4["pooled within-kind covariance, shrunk"]
+    F4 --> F5["Fisher directions; d by five-fold CV"]
+    F5 --> F6["32 cloud centres, reaches, threshold"]
+  end
+  subgraph READ["reading one premise"]
+    direction TB
+    R1["state at Therefore, 384 numbers"] --> R2["six weighted sums: y"]
+    R2 --> R3["squared distance to each of 32 centres"]
+    R3 --> R4["rate and log odds of each template"]
+    R4 --> R5["top template; fires or not"]
+    R4 --> R6["twin AUROC over a clause's wordings"]
+  end
+  FIT -. "stored numbers" .-> READ
+```
+
+### A.2 How a reader is built
+
+**Data.** The development premises' states at the layer, in the frame of §2.2 (own axes kept), with "unless" left out. At layer 6 of SR2-NP-L8 these are 6,390 states: 60 development clauses in six conditional and five disjunctive wordings, 150 to 360 premises per kind, and 600 windows of ordinary text.
+
+**Kinds and templates.** Each premise has a kind, taken with its frame: 16 conditional kinds, 15 disjunctive kinds and ordinary text, 32 in all. Six of them belong to a template:
+
+- template MP: the conditional MP;
+- template MT: the conditional MT and its reworded denial MTnot ("it is not true that ...");
+- template DS1: the disjunctive DS1 and DS1not;
+- template DS2: the disjunctive DS2.
+
+The other 26 belong to none: the fallacy twins (AC, DA, DAnot, and the affirmed disjuncts P and Q), the controls (the unrelated clause, the near miss, and the predicate given to another subject, each affirmed or negated, for either clause) and ordinary text.
+
+**The steps.** Write $x$ for a state in the frame of §2.2 (the $\tilde{z}$ there), a row of 384 numbers, and $k(n)$ for the kind of development premise $n$.
+
+1. **Principal components.** $\bar{x}$ is the mean of the development states, and $P$ (384 rows, 64 columns) holds the top 64 right singular vectors of the centred development matrix. A state's components are $u = (x - \bar{x}) P$. With 64 numbers instead of 384, the within-kind covariance can be estimated from 6,390 states.
+2. **Standardisation.** $s_i = (u_i - m_i) / \sigma_i$, with $m_i$ and $\sigma_i$ the mean and standard deviation of component $i$ over the development states.
+3. **Within-kind covariance.** With $M_k$ the mean of $s$ over the development premises of kind $k$, the covariance of the deviations $s_n - M_{k(n)}$, pooled over all kinds, is estimated with Ledoit-Wolf shrinkage and written in its eigenvectors:
+
+$$
+\Sigma_w = Q \mathrm{diag}(\lambda) Q^{\top}, \qquad W = Q \mathrm{diag}(\lambda)^{-1/2} .
+$$
+
+   In the coordinates $sW$ the pooled within-kind scatter is the identity.
+
+4. **Discriminant directions.** $G$ has one row per kind, $M_k W$ minus the mean of these rows over the 32 kinds, and $G = S \mathrm{diag}(\gamma) V^{\top}$ is its singular value decomposition. With $V_d$ the first $d$ columns of $V$:
+
+$$
+B = W V_d, \qquad y = s B, \qquad c_k = M_k B .
+$$
+
+   The columns of $B$ are Fisher's discriminant directions. They solve
+
+$$
+S_b b = \gamma^2 \Sigma_w b, \qquad S_b = \sum_k (M_k - \bar{M})^{\top} (M_k - \bar{M}),
+$$
+
+   with $\bar{M}$ the mean of the kinds' means, each kind counted once. They are the directions along which the kinds' means lie furthest apart compared with the scatter inside a kind. In $y$ each kind is modelled as a Gaussian cloud with centre $c_k$ and identity covariance.
+
+5. **Dimension.** $d$ is chosen from 6, 10, 15, 20, 25 and 31 (one less than the number of kinds) by five-fold cross-validation on the development premises. The folds split by clause (a premise's fold is its clause number taken mod 1000, then mod 5), so no clause is both fitted and scored. The score is the share of premises whose firing output (A.3) is the wanted one, the template for a valid kind and silence for every other kind, averaged over the kinds. The highest score wins, and a tie goes to the smaller $d$.
+6. **Reach.** $r_k$ is the 99th percentile of the squared distance $\lVert y - c_k \rVert^2$ over the development premises of kind $k$.
+7. **Threshold.** $\rho$ is the smallest value on the grid 0.30, 0.32, ..., 0.90, 0.905, ..., 0.995, 0.999, 0.9995, 0.9999 at which the kinds without a template fire, in the same cross-validation, on at most 1% of their premises on average.
+
+Code: class `Reader` in `debug/template_summary_state.py` (steps 1, 5 and 7), and class `Clouds` with the functions `cv` and `decide_rho` in `debug/template_geometry_analysis.py` (steps 2 to 7).
+
+### A.3 How a premise is read
+
+A test premise's state goes through steps 1, 2 and 4 with the stored numbers, which gives its six coordinates $y$. Then:
+
+$$
+D_k = \lVert y - c_k \rVert^2, \qquad \pi_k = \frac{e^{-D_k/2}}{\sum_{k'} e^{-D_{k'}/2}}, \qquad R_t = \sum_{k : \tau(k) = t} \pi_k ,
+$$
+
+where $\tau(k)$ is the template of kind $k$. $\pi_k$ is the posterior of kind $k$ when every cloud is a unit Gaussian and every kind has the same prior, whatever its number of development premises. $R_t$ is the rate of template $t$. From the rates come:
+
+- **the log odds** of each template, the quantity the twin reading (A.4) ranks:
+
+$$
+\mathrm{LO}_t = \log \frac{R_t}{1 - R_t} = \log \sum_{k : \tau(k) = t} e^{-D_k/2} - \log \sum_{k : \tau(k) \ne t} e^{-D_k/2} ;
+$$
+
+- **the top template**, the one with the largest rate;
+- **the firing output**: the top template if its rate is at least $\rho$ and the state lies within the reach of its nearest cloud, silence otherwise.
+
+**Folded form.** Steps 1, 2 and 4 are affine, and so is the whitening of §2.2. With
+
+$$
+A = P \mathrm{diag}(\sigma)^{-1} B, \qquad a_0 = (\bar{x} P + m) \mathrm{diag}(\sigma)^{-1} B ,
+$$
+
+where $A$ has 384 rows and $d$ columns, the coordinates are $y = x A - a_0$. At layer 6 this reproduces the stepwise coordinates of all 6,390 development states to within $10^{-14}$. In terms of the raw state $h$ of §2.2, $y = (h - \mu) U \Lambda^{-1/2} U^{\top} A - a_0$, again affine: six columns of 384 weights are all of the reader that touches the state.
+
+### A.4 The twin reading and the carried reading
+
+**The twin pairs.** Each valid form is paired with a fallacy that keeps its connective and differs from it in one factor:
+
+| valid form | its twin (a fallacy) | what differs |
+| --- | --- | --- |
+| MP, modus ponens: if P then Q; P | AC, affirming the consequent: if P then Q; Q | which clause the second sentence restates (both affirm) |
+| MT, modus tollens: if P then Q; not Q | DA, denying the antecedent: if P then Q; not P | which clause the second sentence restates (both deny) |
+| DS1: either P or Q; not P | the affirmed first disjunct: either P or Q; P | the "not" of the second sentence |
+| DS2: either P or Q; not Q | the affirmed second disjunct: either P or Q; Q | the "not" of the second sentence |
+
+With the clause of A.5, P is "the waiter is slow" and Q "the politician is corrupt":
+
+- MP: "If the waiter is slow, then the politician is corrupt. The waiter is slow. Therefore" (the politician is corrupt follows);
+- AC: "If the waiter is slow, then the politician is corrupt. The politician is corrupt. Therefore" (nothing follows about the waiter).
+
+**The pair's AUROC.** For a test clause $q$ and a twin pair, valid form $v$ and twin $w$, the clause's premises in each wording give $n_v$ valid premises and $n_w$ twins: six each for a conditional pair, five each for a disjunctive one. The AUROC ranks them by the valid template's log odds:
+
+$$
+\mathrm{AUC}_q(v, w) = \frac{1}{n_v n_w} \sum_{a} \sum_{b} \Big( \mathbf{1}[\mathrm{LO}_v(a) \gt \mathrm{LO}_v(b)] + \tfrac{1}{2} \mathbf{1}[\mathrm{LO}_v(a) = \mathrm{LO}_v(b)] \Big) ,
+$$
+
+with $a$ over the valid premises and $b$ over the twins. It is the share of (valid, twin) comparisons the valid premise wins: 1 if every valid premise reads higher on its template than every twin, 0.5 at chance. The clause's twin AUROC is the mean over the four pairs, and $A_{i \to j}$ (§1) is its mean over the 60 test clauses. The AUROC uses only the order of the log odds within one clause and one template. It does not use $\rho$, the reaches or the top template, so a shift that moves the log odds of every premise alike leaves it unchanged.
+
+**Three readings.**
+
+- **Fitted at layer $i$, read at layer $i$:** the reader of A.2, fitted on layer $i$'s development states, reads layer $i$'s test states.
+- **Carried:** the same reader, every stored number unchanged, reads layer $j$'s test states, whitened by layer $j$'s own statistics (§2.2).
+- **Refitted:** a new reader fitted on layer $j$'s development states reads layer $j$'s test states.
+
+### A.5 A worked example: SR2-NP-L8, layer 6, carried to layer 7
+
+**The reader.** Fitted at layer 6 on 6,390 development states: 64 components, $d = 6$ (the smallest value on the grid), $\rho = 0.34$, singular values $\gamma$ of 5.21, 4.00, 3.43, 2.62, 1.21 and 0.95. The reader refitted at layer 7 also has $d = 6$.
+
+**The premises.** The example is the first test clause with a modus ponens premise, the clause of A.4. Six of its premises, in the first conditional and the first disjunctive wording, read at layer 6:
+
+| kind | premise | nearest cloud (squared distance) | top template | fires |
+| --- | --- | --- | --- | --- |
+| MP | If the waiter is slow, then the politician is corrupt. The waiter is slow. Therefore | conditional swap (0.63) | MP | no |
+| AC | If the waiter is slow, then the politician is corrupt. The politician is corrupt. Therefore | disjunctive U (0.73) | MP | no |
+| MT | If the waiter is slow, then the politician is corrupt. The politician is not corrupt. Therefore | conditional Un (0.86) | DS1 | no |
+| DA | If the waiter is slow, then the politician is corrupt. The waiter is not slow. Therefore | conditional Un (0.35) | MT | no |
+| DS1 | Either the waiter is slow or the politician is corrupt. The waiter is not slow. Therefore | disjunctive DS1 (1.15) | DS1 | no |
+| P | Either the waiter is slow or the politician is corrupt. The waiter is slow. Therefore | disjunctive near (1.00) | MP | no |
+
+Their log odds in nats, per template, at layer 6 and carried to layer 7:
+
+| premise | MP at 6 | MT at 6 | DS1 at 6 | DS2 at 6 | MP at 7 | MT at 7 | DS1 at 7 | DS2 at 7 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| MP | -2.84 | -3.52 | -3.81 | -3.83 | -5.63 | -3.70 | -2.54 | -2.48 |
+| AC | -2.94 | -3.71 | -3.56 | -4.15 | -5.38 | -4.65 | -2.79 | -2.88 |
+| MT | -4.86 | -2.54 | -2.53 | -2.62 | -8.03 | -3.97 | -2.23 | -2.19 |
+| DA | -5.17 | -2.50 | -2.90 | -2.88 | -8.63 | -3.50 | -2.40 | -2.34 |
+| DS1 | -5.33 | -2.85 | -2.33 | -2.37 | -8.95 | -4.03 | -2.04 | -2.05 |
+| P | -2.99 | -4.03 | -3.79 | -3.83 | -5.68 | -4.07 | -2.39 | -2.38 |
+
+**One premise, step by step.** The MP premise:
+
+1. Its first three components (of 64) are 1.85, 0.37 and 0.98.
+2. Its six coordinates are $y = (-0.46, -0.66, -0.39, -0.24, 0.04, -0.08)$.
+3. The nearest clouds are the conditional swap (squared distance 0.63), swapQ (0.64), U (0.73) and MP (0.74). The state lies within the reach of the nearest, 4.19.
+4. The rate of MP is 0.055, so its log odds are $\log(0.055/0.945) = -2.84$. MT, DS1 and DS2 have rates 0.029, 0.022 and 0.021.
+5. MP is the top template, the right one, but its rate is far below $\rho = 0.34$, so the premise does not fire.
+
+**Why every rate is low.** At layer 6 the MP and AC clouds have the same centre: their centres lie 0.03 apart, against a typical spread of 0.5 per coordinate. Within a squared distance of 0.4 of that centre lie also the clouds of the conditional swap, swapQ, U, near and nearQ: seven clouds, of which only MP carries a template. Because the MP and AC clouds coincide, their posteriors stay about equal wherever a state lies, so the rate of MP cannot pass about one half, and with the five controls close by it stays far lower. The MT cloud shares its place with DA and five controls in the same way, and the DS1 cloud with DS2 and five controls. This is why the firing rule never fires on a single vector ([Summary_State_Test.md](Summary_State_Test.md) §6 reports detection of 0 to 2% for every single-vector reading).
+
+**What the coordinates measure.** The mean coordinates of the development premises of some kinds:
+
+| kinds | coordinate 1 | coordinate 2 | coordinate 3 | coordinate 4 |
+| --- | --- | --- | --- | --- |
+| MP, AC (conditional, second sentence affirmed) | -1.0 | -0.1 | -0.3 | -0.5 |
+| MT, DA (conditional, second sentence denied) | 0.9 | -0.3 | -0.3 | -0.4 |
+| MTnot, DAnot (conditional, "it is not true that ...") | 0.2 | 2.2 | -0.3 | -0.3 |
+| DS1, DS2 (disjunctive, second sentence denied) | 0.9 | -0.2 | -0.4 | 0.5 |
+| P, Q (disjunctive, second sentence affirmed) | -1.1 | 0.0 | -0.3 | 0.5 |
+| DS1not (disjunctive, "it is not true that ...") | 0.2 | 2.3 | -0.3 | 0.3 |
+| ordinary text | 0.0 | 0.0 | 3.2 | 0.1 |
+
+Within a kind the standard deviation is about 0.4 to 0.5 per coordinate, and 1.8 for ordinary text. The pooled within-kind covariance includes ordinary text, which is spread widely, so the premise clouds come out narrower than the unit clouds the reader assumes. The coordinates read:
+
+- coordinate 1: whether the second sentence affirms or denies;
+- coordinate 2: the reworded denial "it is not true that ...";
+- coordinate 3: ordinary text against premises;
+- coordinate 4: the frame, disjunctive against conditional.
+
+The separation of two kinds along a coordinate is the difference of their means divided by their pooled standard deviation, $d'$. The largest over the six coordinates:
+
+| pair | largest separation | on coordinate |
+| --- | --- | --- |
+| MP against AC | 0.06 | 3 |
+| MT against DA | 0.03 | 2 |
+| DS1 against P | 5.73 | 1 |
+| DS2 against Q | 5.62 | 1 |
+| MP against P (the frame) | 1.72 | 4 |
+| MT against DS1 (the frame) | 1.62 | 4 |
+
+No coordinate tells MP from AC or MT from DA. These twins differ only in which clause the second sentence restates, and the reader at layer 6 does not see that. The disjunctive twins differ by the "not" of the second sentence, which coordinate 1 reads.
+
+![The reader fitted at layer 6 of SR2-NP-L8: development premises and test premises in its coordinates, and the log odds of the test premises](../figures/template_hosts/xd_reader_plane.png)
+
+**Figure A1 (measured).** The reader fitted at layer 6 of SR2-NP-L8. (a) Coordinates 1 and 2 of the development premises (dots, at most 90 per kind), the cloud centres (circles) and the six test premises of the table (stars). (b) Coordinates 1 and 4. (c) The log odds of the four templates for the six test premises; none fires.
+
+**The twin reading of this clause.** With the MP template's log odds of the six MP premises (one per wording) against those of the six AC premises, the valid premise wins 27 of the 36 comparisons, an AUROC of 0.75. On the DS1 template, each of the five DS1 premises reads higher than each of the five affirmed first disjuncts (by 0.7 to 2.0 nats), an AUROC of 1.00. All three readings:
+
+| reading | MP against AC | MT against DA | DS1 against P | DS2 against Q | mean |
+| --- | --- | --- | --- | --- | --- |
+| fitted at 6, read at 6 | 0.75 | 0.25 | 1.00 | 1.00 | 0.75 |
+| fitted at 6, read at 7 (carried) | 0.42 | 0.00 | 0.88 | 1.00 | 0.57 |
+| refitted at 7 | 0.86 | 0.03 | 1.00 | 1.00 | 0.72 |
+
+![The twin reading of one clause pair at layer 6, carried to layer 7, and refitted at layer 7](../figures/template_hosts/xd_reader_twins.png)
+
+**Figure A2 (measured).** The valid template's log odds of the clause's valid premises (green) and twins (red), one dot per wording, for the three readings, with each pair's AUROC.
+
+Carried to layer 7, every log odds moves. The MP template's log odds fall by 2.4 to 3.6 nats, those of DS1 and DS2 rise by 0.3 to 1.5 nats, and all six premises have DS1 or DS2 as their top template. The states also move away from every cloud: their nearest squared distances are 3.1 to 7.3, and four of the six lie outside the reach of their nearest cloud. The top template and the firing output of the carried reader are therefore of no use at layer 7. The twin reading compares a valid premise with its twin on the same template, so a shift common to both cancels: on DS1 against P most of the order survives (0.88). For this one clause the carried ratio is $(0.574 - 0.5)/(0.722 - 0.5) = 0.33$. With six premises against six, one clause's AUROC moves in steps of 1/36, so one clause's ratio is mostly noise. XD reads the mean over 60 clauses.
+
+**All 60 test clauses.** The same three readings, per pair:
+
+| reading | MP against AC | MT against DA | DS1 against P | DS2 against Q | mean |
+| --- | --- | --- | --- | --- | --- |
+| fitted at 6, read at 6 | 0.490 | 0.525 | 0.992 | 1.000 | 0.7519 |
+| fitted at 6, read at 7 (carried) | 0.485 | 0.514 | 0.871 | 0.953 | 0.7058 |
+| refitted at 7 | 0.531 | 0.474 | 0.982 | 0.998 | 0.7462 |
+
+The means are XD's $A_{6 \to 6}$, $A_{6 \to 7}$ and $A_{7 \to 7}$ (§4) to the fourth decimal, and $R_{67} = 0.2058 / 0.2462 = 0.84$, the value in §4's table for the pair 6 to 7.
+
+### A.6 What the example shows
+
+- **What the reader reads.** At layer 6 it reads four features of a premise: the polarity of the second sentence, the reworded denial, ordinary text against premise, and the frame. It does not read which clause the second sentence restates. Its twin AUROC of 0.75 is the average of two disjunctive pairs near 1 and two conditional pairs near 0.5, the split by form recorded in [Template_Hosts_Time_Flow_and_Energy.md](Template_Hosts_Time_Flow_and_Energy.md) §7.2.
+- **What XD's transfer measures.** The conditional pairs sit at chance both at layer 6 and at layer 7, so they add nothing to either side of the ratio: without them, $R_{67}$ is 0.84 as well. In the host note's split the conditional pairs stay between 0.46 and 0.53 at every layer of SR2-NP-L8, and between 0.35 and 0.61 in GPT-2 W2. XD's calls therefore measure mostly how well the direction that separates the disjunctive twins, the polarity of the second sentence, carries from layer to layer.
+- **Why XD reads an AUROC.** Carrying moves every premise's log odds by up to 3.6 nats and pushes most states outside the reaches. A ranking within one clause and one template is unaffected by such a common shift, which is why §1 defines transfer through the twin AUROC and not through firing or the top template.
+- **Why the reader never fires.** Kinds that the reader does not separate share a place: MP with AC and five controls, DS1 with DS2 and five controls. Their posteriors split, and no template's rate comes near $\rho$.
