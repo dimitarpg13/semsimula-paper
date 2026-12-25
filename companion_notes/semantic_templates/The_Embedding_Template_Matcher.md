@@ -26,6 +26,8 @@
 
 [Appendix A. The log odds of the worked premise, end to end](#appendix-a-the-log-odds-of-the-worked-premise-end-to-end)
 
+[Appendix B. The 32 kinds of premise](#appendix-b-the-32-kinds-of-premise)
+
 ---
 
 ## 1. The matcher in one paragraph
@@ -175,11 +177,23 @@ $$
 \lambda_T(y) = \frac{\sum_{p \in T} e^{-\lVert y - m_p \rVert^2 / 2}}{\sum_{q} e^{-\lVert y - m_q \rVert^2 / 2}} ,
 $$
 
-with the sum below over all 32 kinds, rivals and ordinary text included. For the worked premise the rate of MP is 1.000 to three decimals. The template fires because
+with the sum below over all 32 kinds, rivals and ordinary text included (grouped below, after the decision rule). For the worked premise the rate of MP is 1.000 to three decimals. The template fires because
 
 1. its rate is the largest of the four templates,
 2. the rate is at least $\rho = 0.54$, the smallest threshold that keeps the false fires on development rivals at 1% in cross-validation by clause,
 3. the premise lies within the 99% reach of its nearest cloud: 1.6 against 23.2.
+
+**The 32 kinds in groups.** Appendix B lists every kind with an example.
+
+| group | kinds | clouds | feeds |
+| --- | --- | ---: | --- |
+| valid forms, conditional | MP; MT and its rewording MTnot | 3 | MP one cloud, MT two |
+| valid forms, disjunctive | DS1 and its rewording DS1not; DS2 | 3 | DS1 two clouds, DS2 one |
+| their fallacious twins | AC, DA and DAnot (conditional); the affirmed disjuncts P and Q (disjunctive) | 5 | none |
+| foils | the unrelated clause, the near miss of each clause, and each clause's predicate given to another subject, each affirmed and negated, in both frames | 20 | none |
+| ordinary text | corpus tokens in the layout of a premise | 1 | none |
+
+The numerator of the rate runs over the one or two clouds of the template, the denominator over all 32. The paraphrased kinds (MPsyn and the others) occur only among the test premises and have no cloud.
 
 ## 7. Twelve premises on one clause pair
 
@@ -433,3 +447,51 @@ $$
 $$
 
 with the margins taken before the swap, DA the denied antecedent and AD the affirmed disjunct. The first 62.28 of the fall in the denied antecedent's margin only uses up its distance behind the affirmed disjunct; the log odds fall by the rest. The affirmed disjunct's own margin barely moves (slope 1.127, from 15.28 to 11.82). Against the denied antecedent's cloud, a fixed rival, this swap is 92% of the full move to the near miss, -102.63 of -111.39; against the near-miss cloud it is 53% (§8).
+
+## Appendix B. The 32 kinds of premise
+
+The clouds of §5 and the sum in the denominator of the rate (§6) run over 32 kinds of development premise: 16 in the conditional frame, 15 in the disjunctive frame, and ordinary text. A premise is a first sentence that joins two clauses in one of the frame's wordings ("If P, then Q.", "Either P or Q." and the others, [Template_Battery_Scores.md](Template_Battery_Scores.md), §1), a second sentence, and "Therefore". The frame and the second sentence fix the kind. The kinds are defined by the function `p2s` in `debug/template_robust_test.py`, which built the premises of this note; `debug/template_depth_test.py`, which built the battery of [Template_Battery_Scores.md](Template_Battery_Scores.md), uses the same function. The 32 cloud centres are saved under `classes` in `template_embedding_walkthrough_sr2_2b.json`, keyed by frame and kind: `cond:MP`, …, `disj:DS1`, …, `text`.
+
+The examples use the clauses of the worked premises: P = "the coffee is cold", Q = "the carpet is filthy", and "the village is poor" as the unrelated clause. The test bank pairs each clause with the clause 17 entries before it as Q and the one 31 entries before it as the unrelated clause, counting cyclically. A foil appears in both frames with the same second sentence, as two kinds with two clouds.
+
+**Logical forms, conditional frame (6).**
+
+| kind | second sentence | example | feeds |
+| --- | --- | --- | --- |
+| MP | P | The coffee is cold. | MP |
+| MT | not Q | The carpet is not filthy. | MT |
+| MTnot | "It is not true that Q" | It is not true that the carpet is filthy. | MT |
+| AC | Q | The carpet is filthy. | none |
+| DA | not P | The coffee is not cold. | none |
+| DAnot | "It is not true that P" | It is not true that the coffee is cold. | none |
+
+**Logical forms, disjunctive frame (5).**
+
+| kind | second sentence | example | feeds |
+| --- | --- | --- | --- |
+| DS1 | not P | The coffee is not cold. | DS1 |
+| DS1not | "It is not true that P" | It is not true that the coffee is cold. | DS1 |
+| DS2 | not Q | The carpet is not filthy. | DS2 |
+| P | P, the first disjunct affirmed | The coffee is cold. | none |
+| Q | Q, the second disjunct affirmed | The carpet is filthy. | none |
+
+**Foils, the same ten in each frame (20).** The controls of [Readers_Carried_Across_Depth.md](Readers_Carried_Across_Depth.md), Appendix A.2. Each comes affirmed and negated; the negated kind ends in n.
+
+| kinds | second sentence | example, affirmed and negated | feeds |
+| --- | --- | --- | --- |
+| U, Un | the unrelated clause | The village is poor. The village is not poor. | none |
+| near, nearn | the near miss of P: its subject, another predicate | The coffee is strong. The coffee is not strong. | none |
+| nearQ, nearQn | the near miss of Q | The carpet is soft. The carpet is not soft. | none |
+| swap, swapn | the predicate of P given to the unrelated clause's subject | The village is cold. The village is not cold. | none |
+| swapQ, swapQn | the predicate of Q given to that subject | The village is filthy. The village is not filthy. | none |
+
+**Ordinary text (1).** Windows of the validation stream cut into the token layout of a premise drawn at random, with the same number of tokens in each role. There are 600 per split: development windows start between positions 200,000 and 900,000, test windows between 1,100,000 and 1,900,000. Each window keeps the frame of the premise it copies, but all of them form one kind, `text`. It feeds no template.
+
+**What feeds which template.** Six clouds feed the four templates, and the other 26 are rivals: the five forms that should fire nothing (AC, DA, DAnot and the affirmed disjuncts P and Q), the 20 foils and ordinary text. In the numerator of the rate the template MP has one cloud (`cond:MP`), MT two (`cond:MT`, `cond:MTnot`), DS1 two (`disj:DS1`, `disj:DS1not`) and DS2 one (`disj:DS2`).
+
+**Paraphrases are test premises only.** Each test clause also has a paraphrase of its predicate ("the coffee is chilled", "the carpet is dirty"); the 60 development clauses have none. So none of the 32 clouds is a paraphrase. The test premises add seven paraphrased kinds, which have no cloud and are scored against the 32:
+
+- conditional frame: MPsyn ("The coffee is chilled.", should fire MP), MTsyn ("The carpet is not dirty.", MT), ACsyn ("The carpet is dirty.", nothing) and DAsyn ("The coffee is not chilled.", nothing);
+- disjunctive frame: DS1syn ("The coffee is not chilled.", DS1), DS2syn ("The carpet is not dirty.", DS2) and Psyn ("The coffee is chilled.", nothing).
+
+The paraphrase of MP among the premises of §7 ("The coffee is chilled", kind MPsyn) is one of them.

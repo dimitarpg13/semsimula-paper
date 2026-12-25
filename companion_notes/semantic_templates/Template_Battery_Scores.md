@@ -20,7 +20,7 @@
 
 ## 1. The items
 
-**Contents.** A content $c$ is a pair of clauses $(P, Q)$, each a subject and a predicate. There are 60 development contents and 60 test contents with no subject in common (`template_robust_clauses.py`, `template_fresh_clauses.py`). Every clause comes with its negation, a paraphrase of the predicate (same subject) and a near miss (same subject, an unrelated predicate). Test content 6, for example:
+**Contents.** A content $c$ is a pair of clauses $(P, Q)$, each a subject and a predicate. There are 60 development contents and 60 test contents with no subject in common (`template_robust_clauses.py`, `template_fresh_clauses.py`). Every clause comes with its negation and a near miss (same subject, an unrelated predicate). A test clause also comes with a paraphrase of the predicate (same subject); the development clauses have none. Test content 6, for example:
 
 | | clause | negation | paraphrase | near miss |
 | --- | --- | --- | --- | --- |
@@ -61,7 +61,7 @@ and in "Either P or Q.":
 - DS1: "Either the bus is late or the spy is caught. The bus is not late. Therefore"
 - P: "Either the bus is late or the spy is caught. The bus is late. Therefore"
 
-Some valid forms and fallacies are twins that differ only in the connective: MP and the affirmed first disjunct (P) have the same second sentence, and so do DS1 and DA. Every test content has exactly one premise of each kind in each wording of its frame. The matcher's clouds are fitted on every kind of development premise, which also include the near misses, the paraphrases, other subjects, unrelated clauses and ordinary text; R1 scores the nine above.
+Some valid forms and fallacies are twins that differ only in the connective: MP and the affirmed first disjunct (P) have the same second sentence, and so do DS1 and DA. Every test content has exactly one premise of each kind in each wording of its frame. The matcher's clouds are fitted on the 32 kinds of development premise. Besides the logical forms, these are the near misses, other subjects given a clause's predicate, unrelated clauses and ordinary text; all 32 are listed in [The_Embedding_Template_Matcher.md](The_Embedding_Template_Matcher.md), Appendix B. None of them is a paraphrase: the development clauses have none, so the paraphrased kinds of §6 and §7 occur only among the test premises and are scored against clouds fitted without them. R1 scores the nine above.
 
 **Wordings and kinds are two separate axes.** A wording is how the first sentence phrases the connective (the table of wordings above); a kind is the logical form, set by the second sentence (the table of kinds). Each kind is written in every wording of its frame, so one test content gives $5 \times 6 = 30$ conditional premises (five kinds in six wordings) and $4 \times 5 = 20$ disjunctive ones (four kinds in five wordings), 50 in all.
 

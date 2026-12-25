@@ -228,7 +228,7 @@ flowchart LR
 - template DS1: the disjunctive DS1 and DS1not;
 - template DS2: the disjunctive DS2.
 
-The other 26 belong to none: the fallacy twins (AC, DA, DAnot, and the affirmed disjuncts P and Q), the controls (the unrelated clause, the near miss, and the predicate given to another subject, each affirmed or negated, for either clause) and ordinary text.
+The other 26 belong to none: the fallacy twins (AC, DA, DAnot, and the affirmed disjuncts P and Q), the controls (the unrelated clause, the near miss, and the predicate given to another subject, each affirmed or negated, for either clause) and ordinary text. [The_Embedding_Template_Matcher.md](The_Embedding_Template_Matcher.md), Appendix B, lists all 32 with an example of each.
 
 **The steps.** Write $x$ for a state in the frame of §2.2 (the $\tilde{z}$ there), a row of 384 numbers, and $k(n)$ for the kind of development premise $n$.
 

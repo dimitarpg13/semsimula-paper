@@ -78,7 +78,7 @@ The number $m$ of particles and the number of directions are chosen on the devel
 | DS1, disjunctive syllogism | disjunctive in P, Q | not P |
 | DS2, disjunctive syllogism | disjunctive in P, Q | not Q |
 
-**Rivals.** Premises on which no template should fire: affirming the consequent (AC, second sentence $Q$ in a conditional frame), denying the antecedent (DA, second sentence not $P$), an affirmed disjunct ($P$ or $Q$ in a disjunctive frame), a near miss (the same subject with another predicate), another subject with the same predicate, an unrelated clause, and ordinary text in the same layout.
+**Rivals.** Premises on which no template should fire: affirming the consequent (AC, second sentence $Q$ in a conditional frame), denying the antecedent (DA, second sentence not $P$), an affirmed disjunct ($P$ or $Q$ in a disjunctive frame), a near miss (the same subject with another predicate), another subject with the same predicate, an unrelated clause, and ordinary text in the same layout. With the valid forms these make 32 kinds of premise, each with its own cloud, listed with examples in [The_Embedding_Template_Matcher.md](The_Embedding_Template_Matcher.md), Appendix B.
 
 **Wording.** Twelve ways of writing the first sentence: six conditional (if-then, when, whenever, Q if P, assuming, provided) and six disjunctive (either-or, or, at least one, or else, unless, one of these holds).
 
