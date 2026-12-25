@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """The embedding-based template matcher, one premise at a time (2026-11-25).
     python3 template_embedding_walkthrough.py RUNDIR OUTDIR stem
+RUNDIR holds robust_<stem>.pkl from template_robust_test.py, or is a copy of the dataset repo semsimula-template-battery
+(features/robust_<stem>.npz with data/robust.jsonl); template_robust_io.load_robust reads either.
 The matcher of template_geometry_frame.py on the embedding h0 (m = 8 particles, d = 10, connective's position included), fitted on
 all development premises (the known-wording fit). Written out: the clouds (centres, reach, threshold, what each direction reads), and
 for a set of test premises on one clause pair ("the coffee is cold", "the carpet is filthy") every step of the decision: the tokens of
@@ -13,7 +15,7 @@ _A = Path(__file__).with_name('template_geometry_analysis.py').read_text(); _A =
 _F = Path(__file__).with_name('template_geometry_frame.py').read_text(); exec(_F[_F.index("class Frame:"):_F.index("\nout = {}\nfor s in STEMS")])
 import tiktoken
 enc = tiktoken.get_encoding('gpt2'); s = STEMS[0]; m_, d_ = 8, 10
-D_ = pickle.load(open(RUN / f'robust_{s}.pkl', 'rb')); M, Rr = D_['meta'], D_['res']; K = np.array([x['kind'] for x in M]); want = np.array([x['want'] for x in M], object); wi = np.array([x['wording'] for x in M]); sp = np.array([x['split'] for x in M]); fr = np.array([x['frame'] for x in M]); g = np.array([x['content'] for x in M])
+D_ = load_robust(RUN, s); M, Rr = D_['meta'], D_['res']; K = np.array([x['kind'] for x in M]); want = np.array([x['want'] for x in M], object); wi = np.array([x['wording'] for x in M]); sp = np.array([x['split'] for x in M]); fr = np.array([x['frame'] for x in M]); g = np.array([x['content'] for x in M])
 lab = np.array(['text' if k == 'text' else f'{f}:{k}' for k, f in zip(K, fr)]); dev, te = sp == 'dev', sp == 'test'
 X = np.stack([coords(r['st'][0], r['roles'], m_) for r in Rr]); C0 = np.stack([r['st'][0]['c'].astype(np.float64) for r in Rr]); C0 /= np.linalg.norm(C0, axis=1, keepdims=True)
 F_ = Frame([C0[dev]], wi[dev], fr[dev]); XF = np.c_[X, F_([C0])]; c = Clouds(XF[dev], lab[dev], want[dev], d_); rho = cvf(X[dev], [C0[dev]], lab[dev], want[dev], g[dev], wi[dev], fr[dev], d_)[0]

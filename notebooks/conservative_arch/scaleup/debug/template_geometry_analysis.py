@@ -2,6 +2,8 @@
 """Geometry-only two-part templates: clouds of premise figures, how many particles they need, and the smallest subspace
 that holds them (2026-11-25; written before any result of this version was seen).
     python3 template_geometry_analysis.py RUNDIR OUTDIR stem[,stem...]
+RUNDIR holds robust_<stem>.pkl from template_robust_test.py, or is a copy of the dataset repo semsimula-template-battery
+(features/robust_<stem>.npz with data/robust.jsonl); template_robust_io.load_robust reads either.
 
 Input per premise and state: the cosines between all particles (token states centred and whitened by ordinary text) and
 their norms. No token identity, no word list, no corpus frequency. h1 and h2 are the matcher; h0 is a reference only.
@@ -22,6 +24,7 @@ import json, pickle, sys
 from pathlib import Path
 import numpy as np
 from sklearn.covariance import LedoitWolf
+sys.path.insert(0, str(Path(__file__).resolve().parent)); from template_robust_io import load_robust   # the run's pickle or the dataset's npz
 RUN, OUT = Path(sys.argv[1]), Path(sys.argv[2]); STEMS = sys.argv[3].split(','); OUT.mkdir(parents=True, exist_ok=True)
 WC = {'cond': ['if-then', 'when', 'whenever', 'q-if-p', 'assuming', 'provided'], 'disj': ['either-or', 'or', 'at-least-one', 'or-else', 'unless', 'one-holds']}
 DIFF = {'unrelated': ('U', 'Un'), 'near miss': ('near', 'nearn', 'nearQ', 'nearQn'), 'other subject': ('swap', 'swapn', 'swapQ', 'swapQn')}
@@ -85,7 +88,7 @@ def report(F, K, want, g, llr, m):
     r['AUROC paraphrase / near miss'] = auroc(llr[sy], llr[m & np.isin(K, DIFF['near miss'])]); r['AUROC paraphrase / other subject'] = auroc(llr[sy], llr[m & np.isin(K, DIFF['other subject'])]); r['AUROC paraphrase / unrelated'] = auroc(llr[sy], llr[m & np.isin(K, DIFF['unrelated'])]); return r
 res = {}; np.random.seed(0)
 for s in STEMS:
-    d = pickle.load(open(RUN / f'robust_{s}.pkl', 'rb')); M, Rr = d['meta'], d['res']; K = np.array([x['kind'] for x in M]); want = np.array([x['want'] for x in M], object); wi = np.array([x['wording'] for x in M]); sp = np.array([x['split'] for x in M]); fr = np.array([x['frame'] for x in M]); g = np.array([x['content'] for x in M])
+    d = load_robust(RUN, s); M, Rr = d['meta'], d['res']; K = np.array([x['kind'] for x in M]); want = np.array([x['want'] for x in M], object); wi = np.array([x['wording'] for x in M]); sp = np.array([x['split'] for x in M]); fr = np.array([x['frame'] for x in M]); g = np.array([x['content'] for x in M])
     lab = np.array(['text' if k == 'text' else f'{f}:{k}' for k, f in zip(K, fr)]); dev, te = sp == 'dev', sp == 'test'; stw = np.array([w == 'text' for w in wi])
     for lv in ((1,), (2,), (1, 2), (0,)):
         nm = f"{s} {'+'.join(f'h{l}' for l in lv)}"; q = res[nm] = {}; Xm = {m: np.concatenate([np.stack([coords(r['st'][l], r['roles'], m) for r in Rr]) for l in lv], 1) for m in MS}

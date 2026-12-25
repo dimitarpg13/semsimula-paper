@@ -20,7 +20,7 @@ def cvf(X, Cs, lab, want, g, w, f, d):
     rho = decide_rho(R, t, ins, want, lab); F = np.where((R.max(1) >= rho) & ins, t, ''); ok = F == want; return rho, float(np.mean([ok[lab == k].mean() for k in sorted(set(lab))]))
 out = {}
 for s in STEMS:
-    D_ = pickle.load(open(RUN / f'robust_{s}.pkl', 'rb')); M, Rr = D_['meta'], D_['res']; K = np.array([x['kind'] for x in M]); want = np.array([x['want'] for x in M], object); wi = np.array([x['wording'] for x in M]); sp = np.array([x['split'] for x in M]); fr = np.array([x['frame'] for x in M]); g = np.array([x['content'] for x in M])
+    D_ = load_robust(RUN, s); M, Rr = D_['meta'], D_['res']; K = np.array([x['kind'] for x in M]); want = np.array([x['want'] for x in M], object); wi = np.array([x['wording'] for x in M]); sp = np.array([x['split'] for x in M]); fr = np.array([x['frame'] for x in M]); g = np.array([x['content'] for x in M])
     lab = np.array(['text' if k == 'text' else f'{f}:{k}' for k, f in zip(K, fr)]); dev, te = sp == 'dev', sp == 'test'; stw = wi == 'text'
     for lv, m_ in (((1,), 6), ((2,), 4), ((1, 2), 4), ((0,), 8)):
         nm = f"{s} {'+'.join(f'h{l}' for l in lv)}"; X = np.concatenate([np.stack([coords(r['st'][l], r['roles'], m_) for r in Rr]) for l in lv], 1); Cs = []

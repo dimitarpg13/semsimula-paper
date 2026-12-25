@@ -13,7 +13,7 @@ HARD = {'near miss': {'MP': 'near', 'MT': 'nearQn', 'DS1': 'nearn', 'DS2': 'near
 SY = {'MP': 'MPsyn', 'MT': 'MTsyn', 'DS1': 'DS1syn', 'DS2': 'DS2syn'}
 out = {}
 for s in STEMS:
-    d = pickle.load(open(RUN / f'robust_{s}.pkl', 'rb')); M, Rr = d['meta'], d['res']; K = np.array([x['kind'] for x in M]); want = np.array([x['want'] for x in M], object); wi = np.array([x['wording'] for x in M]); sp = np.array([x['split'] for x in M]); fr = np.array([x['frame'] for x in M]); g = np.array([x['content'] for x in M])
+    d = load_robust(RUN, s); M, Rr = d['meta'], d['res']; K = np.array([x['kind'] for x in M]); want = np.array([x['want'] for x in M], object); wi = np.array([x['wording'] for x in M]); sp = np.array([x['split'] for x in M]); fr = np.array([x['frame'] for x in M]); g = np.array([x['content'] for x in M])
     lab = np.array(['text' if k == 'text' else f'{f}:{k}' for k, f in zip(K, fr)]); dev, te = sp == 'dev', sp == 'test'; stw = wi == 'text'
     for lv in ((1,), (2,), (1, 2), (0,)):
         nm = f"{s} {'+'.join(f'h{l}' for l in lv)}"; q = out[nm] = {}; Xm = {m: np.concatenate([np.stack([coords(r['st'][l], r['roles'], m) for r in Rr]) for l in lv], 1) for m in range(1, 9)}

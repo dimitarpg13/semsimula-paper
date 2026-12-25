@@ -2,7 +2,8 @@
 """The swaps of the embedding matcher read against fixed rival clouds (companion_notes/semantic_templates/
 The_Embedding_Template_Matcher.md, §8). Descriptive; no call.
     python3 template_embedding_fixed_rival.py RUNDIR OUTDIR stem
-Rebuilds the matcher of template_embedding_walkthrough.py from RUNDIR/robust_<stem>.pkl (that script is executed up to its refit
+Rebuilds the matcher of template_embedding_walkthrough.py from RUNDIR/robust_<stem>.pkl or a copy of the dataset repo
+semsimula-template-battery (template_robust_io.load_robust; that script is executed up to its refit
 without the connective's position, so the fit is the same code) and first checks the rebuild against the stored
 OUTDIR/template_embedding_walkthrough_<stem>.json: threshold, cloud centres, base log odds of the MP template, and every stored swap.
 
@@ -14,6 +15,9 @@ clause pair and each premise whose values are swapped in (near miss, paraphrase,
   - for the fixed rivals (the cloud nearest the swapped-in premise, the near-miss, denied-antecedent and affirmed-disjunct clouds):
     each coordinate's change of the margin, its share of the full move's change, and the sum of the single changes (the check);
   - for each single swap, the change of the log odds and the rival cloud nearest after it.
+It also writes the end-to-end calculation of the worked premise's log odds before and after the swap of the deciding coordinate
+("premise 2 to clause 1, worst 2") by the near miss's value: the standardised step, that coordinate's row of B, the projection before
+and after, the squared distances, every margin's slope and value, and the log odds from the margins (checked against llr).
 Also stores the projection (mu0, sd, B) and the centres, which the walkthrough file does not. Writes
 OUTDIR/template_embedding_fixed_rival_<stem>.json."""
 import json, sys
@@ -44,6 +48,29 @@ def nearest_rival(xf):
 
 
 m0 = margins(base); res = {}
+
+# the end-to-end calculation of the worked premise's log odds, before and after the swap of the deciding coordinate by the near
+# miss's value (the note's appendix): every quantity from the standardised coordinate to the decision
+jd = nms.index('premise 2 to clause 1, worst 2'); o_near = XF[idx['if-then:near']]
+x_a = base.copy(); x_a[jd] = o_near[jd]
+y_b = ((base - c.mu0) / c.sd) @ c.B; dz = float((o_near[jd] - base[jd]) / c.sd[jd]); dy = dz * c.B[jd]; y_a = y_b + dy
+mb, ma = margins(base), margins(x_a)
+lo_m = lambda mg: float(-np.logaddexp.reduce(-np.delete(mg, i_mp)))      # log odds = -log sum over rivals of exp(-margin)
+show = ['cond:MP', 'disj:P', 'cond:DA', 'cond:near']
+e2e = dict(coordinate=nms[jd], value_mp=float(base[jd]), value_near=float(o_near[jd]), mean=float(c.mu0[jd]), sd=float(c.sd[jd]), dz=dz,
+           row_of_B=c.B[jd].tolist(), y_before=y_b.tolist(), dy=dy.tolist(), y_after=y_a.tolist(),
+           y_after_check=float(np.abs(y_a - ((x_a - c.mu0) / c.sd) @ c.B).max()),
+           centres={q: c.C[ids[q]].tolist() for q in show},
+           sq_before={q: ((y_b - c.C[ids[q]]) ** 2).tolist() for q in show}, sq_after={q: ((y_a - c.C[ids[q]]) ** 2).tolist() for q in show},
+           d2_before={k: float(((y_b - c.C[ids[k]]) ** 2).sum()) for k in c.cl}, d2_after={k: float(((y_a - c.C[ids[k]]) ** 2).sum()) for k in c.cl},
+           slope={k: float(c.B[jd] @ (c.C[i_mp] - c.C[ids[k]])) for k in c.cl},
+           margins_before={k: float(mb[ids[k]]) for k in c.cl}, margins_after={k: float(ma[ids[k]]) for k in c.cl},
+           log_odds_before=lo_m(mb), log_odds_after=lo_m(ma), llr_before=float(llr(base)), llr_after=float(llr(x_a)),
+           nearest_rivals_after=[(c.cl[k], float(ma[k])) for k in np.argsort(ma) if k != i_mp][:5],
+           y_before_matches_stored=float(np.abs(y_b - np.array(stored['work']['if-then:MP']['y'])).max()))
+print('\nend to end:', {k: e2e[k] for k in ('value_mp', 'value_near', 'sd', 'dz', 'log_odds_before', 'log_odds_after', 'llr_after', 'y_after_check', 'y_before_matches_stored')})
+print('  slope of the margin per unit of z, and margins before -> after:', {q: (round(e2e['slope'][q], 3), round(e2e['margins_before'][q], 3), round(e2e['margins_after'][q], 3)) for q in show[1:]})
+print('  nearest rivals after the swap:', [(a, round(b, 3)) for a, b in e2e['nearest_rivals_after']])
 for other in ('near', 'MPsyn', 'DA', 'U'):
     o = XF[idx[f'if-then:{other}']]
     own = nearest_rival(o)
@@ -77,6 +104,6 @@ for other in ('near', 'MPsyn', 'DA', 'U'):
         print(f"  log odds swap {p['coordinate']}: {p['log_odds_change']:.2f}, nearest rival after: {p['nearest_rival_after']}")
 
 result = dict(stem=s, check=check, coordinates=nms, mu0=c.mu0.tolist(), sd=c.sd.tolist(), B=c.B.tolist(),
-              classes=c.cl, centres=c.C.tolist(), base_margins={k: float(m0[ids[k]]) for k in c.cl}, swaps=res)
+              classes=c.cl, centres=c.C.tolist(), base_margins={k: float(m0[ids[k]]) for k in c.cl}, end_to_end=e2e, swaps=res)
 (OUT / f'template_embedding_fixed_rival_{s}.json').write_text(json.dumps(result, indent=1))
 print('wrote', OUT / f'template_embedding_fixed_rival_{s}.json')

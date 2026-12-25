@@ -4,7 +4,7 @@
 
 **In brief.**
 - The matcher sees the angles and lengths between the premise's token vectors, never the tokens. In the embedding two copies of the same token have cosine 0.96 to 1.00, two different tokens about 0.0 to 0.2. So the geometry is a picture of **which words repeat**.
-- One coordinate tells whether the second sentence repeats clause 1 word for word: the second-worst match of the second sentence to clause 1. It is 0.99 when it does, in modus ponens and equally in the affirmed disjunct ("Either P or Q. P."), and 0.0 to 0.2 for most other kinds; paraphrases reach 0.63 and the first disjunctive syllogism 0.66 (90th percentiles). For the worked premise it is the only coordinate whose replacement alone, by its value in the near miss, takes the MP rate below the threshold: the log odds of the MP template fall from 15.3 to -25.1, while every other single replacement leaves them at 12.7 or more. These changes are not shares of the work, because the log odds follow whichever rival cloud is nearest (§8). The coordinate does not decide the form alone: only the connective's position separates modus ponens from the affirmed disjunct (next point).
+- One coordinate tells whether the second sentence repeats clause 1 word for word: the second-worst match of the second sentence to clause 1. It is 0.99 when it does, in modus ponens and equally in the affirmed disjunct ("Either P or Q. P."), and 0.0 to 0.2 for most other kinds; paraphrases reach 0.63 and the first disjunctive syllogism 0.66 (90th percentiles). For the worked premise it is the only coordinate whose replacement alone, by its value in the near miss, takes the MP rate below the threshold: the log odds of the MP template fall from 15.3 to -25.1, while every other single replacement leaves them at 12.7 or more. These changes are not shares of the work, because the log odds follow whichever rival cloud is nearest. Measured against the near-miss cloud, the coordinate supplies 53% of the move from MP to the near miss and the next coordinate 17% (§8; Appendix A computes the log odds step by step). The coordinate does not decide the form alone: only the connective's position separates modus ponens from the affirmed disjunct (next point).
 - Which logical form, given the repetition, is decided by **the connective's position**: the connective's own word vector, read along the axis from the disjunctive to the conditional wordings. Modus ponens and an affirmed disjunct ("Either P or Q. P.") have nearly the same coordinates otherwise, and so do the denied antecedent and the first disjunctive syllogism.
 - This explains each result of the embedding matcher. It does well on exact premises, a paraphrase falls with the near misses, and "unless" (whose connective sits on the conditional side) fires the conditional templates.
 
@@ -23,6 +23,8 @@
 9. [Why it works, and where it breaks](#9-why-it-works-and-where-it-breaks)
 10. [Caveats](#10-caveats)
 11. [Reproduce and files](#11-reproduce-and-files)
+
+[Appendix A. The log odds of the worked premise, end to end](#appendix-a-the-log-odds-of-the-worked-premise-end-to-end)
 
 ---
 
@@ -227,15 +229,15 @@ The "when" wording gives the same decisions as "if-then" on all eight of its pre
 | odd particle 8: cosine to "Therefore" | 0.021 | -0.020 | -0.19 |
 | odd particle 6: log length | 3.248 | 3.110 | -0.14 |
 
-The first swap alone takes the log odds from 15.3 to -25.1: the MP rate falls from 1.000 to about $10^{-11}$ and the premise no longer fires. Each of the other nine leaves the MP rate above 0.999 (log odds at least 12.7), and their changes add to -5.6 (one swap at a time; why such changes do not add, and what they leave out, is in the reading below). Two things explain the gap:
+The first swap alone takes the log odds from 15.3 to -25.1: the MP rate falls from 1.000 to about $10^{-11}$ and the premise no longer fires (Appendix A works this out step by step). Each of the other nine leaves the MP rate above 0.999 (log odds at least 12.7), and their changes add to -5.6 (one swap at a time; why such changes do not add, and what they leave out, is in the reading below). Two things explain the gap:
 
 - **The coordinate barely varies within a kind.** In standard deviations over all development premises the change is not extreme (0.825 against $s = 0.27$, about 3.1; "odd particle 2: cosine to its neighbour" moves by 2.8 and is not in the top ten). But the directions are whitened by the covariance within the kinds (§5), and within a kind this coordinate hardly moves: from the 10th to the 90th percentile of the test premises, 0.985 to 0.998 for MP and 0.089 to 0.163 for the near miss. Measured against that spread, 0.987 against 0.162 is a jump of many spreads, so the fit gives the coordinate a large weight.
 - **One piece of information, not one entry.** "Clause 1 to second sentence, worst 2" has the same two values and moves the odds by only -2.6. The two coordinates carry the same information, whether the second sentence restates clause 1 completely, and the fit put the weight on one of them. So the "one coordinate" is best read as that one piece of information.
 
 **What a change in log odds measures.** The log odds of MP compare its cloud with all the others at once, and they stay close to the margin against the nearest rival cloud $q$, which is $\tfrac{1}{2} (D_q - D_{\mathrm{MP}})$ with $D$ the squared distance to a centre. For the worked premise the nearest rival is the affirmed disjunct, with a margin of 15.3. The near-miss cloud is much further: its margin is 86.6, and the denied antecedent's 77.6. Three things follow.
 
-- **Small changes can hide large moves.** A swap that moves the premise toward the near-miss cloud by up to about 70 barely changes the log odds, because the affirmed disjunct stays the nearest rival. The small changes of the other nine swaps therefore do not show that they carry little about the near miss.
-- **The large change is read against another rival.** The -40.4 compares the swapped premise with whichever rival cloud is nearest after the swap, not with the near-miss cloud. Replacing all 91 coordinates by the near miss's moves the log odds by -86.5 (to the near miss's own -71.2), the margin against the near-miss cloud by -157.9, and the margin against the denied antecedent's cloud by -111.4.
+- **Small changes can hide large moves.** A swap that moves the premise toward the near-miss cloud by up to about 70 barely changes the log odds, because the affirmed disjunct stays the nearest rival. "Clause 1 to second sentence, worst 2" moves the log odds by -2.6 and MP's margin over the near-miss cloud by -18.1. The small changes of the other nine swaps therefore do not show that they carry little about the near miss.
+- **The large change is read against another rival.** After the swap the nearest rival is the denied antecedent's cloud, so the -40.4 compares the swapped premise with that cloud, not with the near-miss cloud. Replacing all 91 coordinates by the near miss's moves the log odds by -86.5 (to the near miss's own -71.2), the margin against the near-miss cloud by -157.9, and the margin against the denied antecedent's cloud by -111.4.
 - **Against one fixed rival the changes add exactly.** With the rival $q$ fixed, the margin
 
 $$
@@ -244,7 +246,31 @@ $$
 
   is linear in $y$, and $y$ is linear in the coordinates (§5). The changes of single swaps then add up to the change of the full move, however the coordinates are correlated. The log odds do not add because they follow whichever rival is nearest, and that rival changes between swaps.
 
-The share of the work a coordinate does is therefore its part of the full move against one fixed rival, the near-miss cloud for the near miss. That split needs the projection $B$, which the walkthrough file does not store, and it has not been computed. Until then, the safe statement is the one of the table: for the worked premise this is the only coordinate whose replacement alone, by the value of any of the four premises, takes the MP rate below the threshold.
+**The shares, against fixed rivals.** The share of the work a coordinate does is its part of the full move against one fixed rival. For the near miss, against the near-miss cloud, the full move takes MP's margin from 86.6 to -71.2, a change of -157.9. The ten single swaps that move that margin most:
+
+| coordinate swapped alone | change of the margin over the near-miss cloud | share of the full move |
+| --- | ---: | ---: |
+| second sentence to clause 1, worst 2 | -83.96 | 53% |
+| last particles, clause 1 | -26.95 | 17% |
+| clause 1 to second sentence, worst 2 | -18.10 | 11% |
+| mean states, clause 1 | -8.99 | 6% |
+| odd particle 3: log length | -6.52 | 4% |
+| odd particle 2: cosine to the mean of the second sentence | -4.59 | 3% |
+| odd particle 4: cosine to its neighbour | -4.04 | 3% |
+| odd particle 2: log length | -2.84 | 2% |
+| odd particle 5: cosine to its neighbour | -2.03 | 1% |
+| odd particle 6: cosine to its neighbour | -1.04 | 1% |
+
+The single changes of all 91 coordinates add up to the full move, -157.85, as they must against a fixed rival. The share of the first coordinate against other rivals:
+
+| premise swapped in | against the cloud nearest that premise | against the denied antecedent's cloud | against the affirmed disjunct's cloud |
+| --- | ---: | ---: | ---: |
+| near miss | 53% (near miss) | 92% | 51% |
+| paraphrase | 53% (near miss) | 91% | 48% |
+| denied antecedent | 73% (denied antecedent) | 73% | 73% |
+| unrelated | 38% (unrelated) | 94% | 36% |
+
+So the coordinate supplies about half of the move from MP to the near miss. Read through the log odds it seems to do nearly all of it, because after its swap the nearest rival is the denied antecedent's cloud, against which it supplies 92%. It remains the only coordinate whose replacement alone, by the value of any of the four premises, takes the MP rate below the threshold.
 
 One number turns a fire into a rejection. In the denied antecedent the extra particle "not" is unmatched, so "The" moves from the worst place to the second, and the coordinate falls from 0.99 to 0.09.
 
@@ -281,8 +307,129 @@ One number turns a fire into a rejection. In the denied antecedent the extra par
 
 ```bash
 cd notebooks/conservative_arch/scaleup
-python3 debug/template_embedding_walkthrough.py RUN results/template_matcher sr2_2b    # RUN holds robust_sr2_2b.pkl
+python3 debug/template_embedding_walkthrough.py RUN results/template_matcher sr2_2b    # RUN holds robust_sr2_2b.pkl, or is a copy of the dataset
+python3 debug/template_embedding_fixed_rival.py RUN results/template_matcher sr2_2b    # §8 shares and Appendix A
 python3 ../../../companion_notes/figures/_make_template_embedding_figs.py
 ```
 
-`results/template_matcher/template_embedding_walkthrough_sr2_2b.json` holds the standardisation, all 32 cloud centres and reaches, the threshold, the loadings of the directions, every step of §3 to §7 for the 30 worked premises (tokens, cosine matrix, lengths, coordinates, projection, distances, rates, decision), the swaps of §8 and the distributions of Figure 3. The premise geometry `robust_sr2_2b.pkl` comes from `debug/template_robust_test.py`.
+`results/template_matcher/template_embedding_walkthrough_sr2_2b.json` holds the standardisation, all 32 cloud centres and reaches, the threshold, the loadings of the directions, every step of §3 to §7 for the 30 worked premises (tokens, cosine matrix, lengths, coordinates, projection, distances, rates, decision), the swaps of §8 and the distributions of Figure 3. The premise geometry `robust_sr2_2b.pkl` comes from `debug/template_robust_test.py` (SR2-2B's best checkpoint, step 126,500; 49 minutes on 8 threads). The same geometry is published without pickle in the dataset [semsimula-template-battery](https://huggingface.co/datasets/dimitarpg13/semsimula-template-battery): `features/robust_sr2_2b.npz`, with the premises in `data/robust.jsonl`. Both scripts accept a copy of the dataset as `RUN` (the loader is `debug/template_robust_io.py`), and from it they reproduce the two result files to within $3 \times 10^{-13}$.
+
+`results/template_matcher/template_embedding_fixed_rival_sr2_2b.json` holds the projection $B$ with the standardisation and the centres, every quantity of Appendix A, and the swaps of §8 read against fixed rival clouds. The script refits the matcher with the walkthrough's code and first checks it against the walkthrough file: threshold, centres, base log odds and every stored swap agree to within $10^{-13}$.
+
+## Appendix A. The log odds of the worked premise, end to end
+
+The worked premise is "If the coffee is cold, then the carpet is filthy. The coffee is cold. Therefore" (§3 to §6). This appendix computes its log odds for the MP template from its projected point, before and after the swap of §8 that turns the fire into a rejection. Every number is in `template_embedding_fixed_rival_sr2_2b.json` (§11).
+
+### A.1 Rate, log odds and margins
+
+Each of the 32 kinds is a unit Gaussian cloud in the ten projected directions (§5). Write $d_q^2 = \lVert y - m_q \rVert^2$ for the squared distance of the premise's point $y$ to the centre of cloud $q$. The MP template has one cloud, the conditional MP, so its rate (§6) is
+
+$$
+\lambda = \frac{e^{-d_{\mathrm{MP}}^2 / 2}}{\sum_{q} e^{-d_q^2 / 2}} ,
+$$
+
+with the sum over all 32 clouds. The log odds are the natural log of MP's density over that of all the other clouds:
+
+$$
+\mathrm{LO} = \log \frac{\lambda}{1 - \lambda} = -\log \sum_{q \ne \mathrm{MP}} e^{-M_q}, \qquad M_q = \tfrac{1}{2} \left( d_q^2 - d_{\mathrm{MP}}^2 \right) .
+$$
+
+$M_q$ is MP's margin over rival $q$. The log odds lie between the smallest margin minus $\log 31$ and the smallest margin, so they follow the nearest rival. The threshold on the rate, $\rho = 0.54$, is $\mathrm{LO} \ge \log(0.54/0.46) = 0.16$.
+
+### A.2 Before the swap
+
+The point $y$ of the worked premise and its squared difference to four centres, direction by direction:
+
+| direction | point | MP | affirmed disjunct | denied antecedent | near miss |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 6.976 | 0.000 | 0.016 | 0.395 | 24.276 |
+| 2 | 7.589 | 0.142 | 0.060 | 45.611 | 15.989 |
+| 3 | -4.010 | 0.233 | 0.895 | 8.784 | 26.780 |
+| 4 | 7.232 | 0.010 | 7.286 | 46.777 | 33.378 |
+| 5 | -0.148 | 0.005 | 21.484 | 5.644 | 7.224 |
+| 6 | -2.269 | 0.016 | 0.559 | 4.848 | 9.166 |
+| 7 | 1.156 | 0.296 | 1.090 | 18.086 | 0.299 |
+| 8 | 3.143 | 0.005 | 0.106 | 8.489 | 32.942 |
+| 9 | -0.974 | 0.795 | 0.632 | 4.267 | 0.001 |
+| 10 | 1.295 | 0.074 | 0.000 | 13.779 | 24.734 |
+| squared distance | | 1.577 | 32.129 | 156.681 | 174.789 |
+
+The margins are
+
+- affirmed disjunct: $\tfrac{1}{2}(32.129 - 1.577) = 15.276$;
+- denied antecedent: $\tfrac{1}{2}(156.681 - 1.577) = 77.552$;
+- near miss: $\tfrac{1}{2}(174.789 - 1.577) = 86.606$;
+- the next two, the other-subject clouds, 82.07 (disjunctive) and 82.80 (conditional); all the others are larger.
+
+The affirmed disjunct is the nearest rival by 62 units, so
+
+$$
+\mathrm{LO} = -\log \left( e^{-15.276} + e^{-77.552} + \dots \right) = 15.276 ,
+$$
+
+where the other terms change the result by less than $10^{-26}$. The odds are $e^{15.276} = 4.3 \times 10^{6}$ to 1 for MP, $\lambda = 0.9999998$, and MP fires (§6).
+
+### A.3 The swap
+
+The coordinate "second sentence to clause 1, worst 2" takes the near miss's value, 0.16211 in place of 0.98682. Its development mean is 0.14516 and its standard deviation 0.26912, so its standardised value goes from 3.127 to 0.063:
+
+$$
+\Delta z = \frac{0.16211 - 0.98682}{0.26912} = -3.064 .
+$$
+
+The projection $y = B^{\top} z$ (§5) moves the point along that coordinate's row $b$ of $B$, $\Delta y = \Delta z \cdot b$:
+
+| direction | row of B | change of the point | point after | MP | affirmed disjunct | denied antecedent | near miss |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | -0.054 | 0.165 | 7.141 | 0.026 | 0.086 | 0.630 | 25.929 |
+| 2 | 1.444 | -4.426 | 3.163 | 16.398 | 17.482 | 5.418 | 0.183 |
+| 3 | 0.093 | -0.284 | -4.294 | 0.588 | 1.513 | 10.545 | 29.795 |
+| 4 | 1.574 | -4.824 | 2.408 | 22.297 | 4.514 | 4.062 | 0.909 |
+| 5 | 0.555 | -1.701 | -1.849 | 3.136 | 40.147 | 0.455 | 0.973 |
+| 6 | -0.472 | 1.448 | -0.821 | 1.750 | 0.490 | 0.569 | 2.496 |
+| 7 | 0.970 | -2.973 | -1.816 | 12.369 | 16.134 | 1.638 | 12.389 |
+| 8 | 1.133 | -3.471 | -0.328 | 11.548 | 9.897 | 0.311 | 5.145 |
+| 9 | -0.195 | 0.598 | -0.375 | 0.086 | 0.039 | 2.153 | 0.321 |
+| 10 | 1.017 | -3.118 | -1.823 | 8.096 | 9.635 | 0.353 | 3.443 |
+| squared distance | | | | 76.294 | 99.937 | 26.135 | 81.583 |
+
+The last four columns are the squared differences to the four centres after the swap. The point has left MP's cloud: its squared distance to MP's centre is 76.3, against a 99% reach of 23.2, and the nearest centre is now the denied antecedent's.
+
+**The margins move in straight lines.** The terms in $\lVert y \rVert^2$ cancel in a margin,
+
+$$
+M_q = y^{\top} (m_{\mathrm{MP}} - m_q) + \tfrac{1}{2} \left( \lVert m_q \rVert^2 - \lVert m_{\mathrm{MP}} \rVert^2 \right) ,
+$$
+
+so the swap changes each margin by $\Delta M_q = \Delta z \cdot g_q$, with the slope $g_q = b^{\top} (m_{\mathrm{MP}} - m_q)$:
+
+| rival cloud | margin before | slope | change | margin after |
+| --- | ---: | ---: | ---: | ---: |
+| denied antecedent | 77.552 | 33.491 | -102.631 | -25.079 |
+| first disjunctive syllogism | 92.334 | 33.712 | -103.306 | -10.972 |
+| other subject, conditional | 82.801 | 28.402 | -87.035 | -4.234 |
+| other subject, negated, conditional | 99.332 | 31.646 | -96.976 | 2.356 |
+| near miss | 86.606 | 27.399 | -83.961 | 2.645 |
+| affirmed disjunct | 15.276 | 1.127 | -3.453 | 11.822 |
+
+Three rivals are now nearer than MP (negative margins), and the denied antecedent leads by 14.1.
+
+### A.4 After the swap
+
+$$
+\mathrm{LO} = -\log \left( e^{25.079} + e^{10.972} + e^{4.234} + e^{-2.356} + \dots \right) = -25.079 - \log \left( 1 + e^{-14.107} + \dots \right) = -25.079 .
+$$
+
+- **Rate.** $\lambda = 1 / (1 + e^{25.079}) = 1.28 \times 10^{-11}$, odds of $7.8 \times 10^{10}$ to 1 against MP.
+- **Change.** $-25.079 - 15.276 = -40.355$, the -40.4 of §8.
+- **Decision.** -25.08 is below 0.16, so MP does not fire.
+
+### A.5 Why the change is -40 and not -103
+
+Before the swap the log odds are set by the affirmed disjunct, after it by the denied antecedent:
+
+$$
+\Delta \mathrm{LO} \approx \left( M_{\mathrm{DA}} + \Delta M_{\mathrm{DA}} \right) - M_{\mathrm{AD}} = (77.552 - 15.276) - 102.631 = -40.355 ,
+$$
+
+with the margins taken before the swap, DA the denied antecedent and AD the affirmed disjunct. The first 62.28 of the fall in the denied antecedent's margin only uses up its distance behind the affirmed disjunct; the log odds fall by the rest. The affirmed disjunct's own margin barely moves (slope 1.127, from 15.28 to 11.82). Against the denied antecedent's cloud, a fixed rival, this swap is 92% of the full move to the near miss, -102.63 of -111.39; against the near-miss cloud it is 53% (§8).

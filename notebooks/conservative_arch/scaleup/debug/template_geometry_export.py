@@ -11,7 +11,7 @@ _A = Path(__file__).with_name('template_geometry_analysis.py').read_text(); _A =
 _F = Path(__file__).with_name('template_geometry_frame.py').read_text(); exec(_F[_F.index("class Frame:"):_F.index("\nout = {}\nfor s in STEMS")])
 from scipy import stats
 s = STEMS[0]; m_, d_, lv = 4, 10, (1, 2)
-D_ = pickle.load(open(RUN / f'robust_{s}.pkl', 'rb')); M, Rr = D_['meta'], D_['res']; K = np.array([x['kind'] for x in M]); want = np.array([x['want'] for x in M], object); wi = np.array([x['wording'] for x in M]); sp = np.array([x['split'] for x in M]); fr = np.array([x['frame'] for x in M]); g = np.array([x['content'] for x in M])
+D_ = load_robust(RUN, s); M, Rr = D_['meta'], D_['res']; K = np.array([x['kind'] for x in M]); want = np.array([x['want'] for x in M], object); wi = np.array([x['wording'] for x in M]); sp = np.array([x['split'] for x in M]); fr = np.array([x['frame'] for x in M]); g = np.array([x['content'] for x in M])
 lab = np.array(['text' if k == 'text' else f'{f}:{k}' for k, f in zip(K, fr)]); dev, te = sp == 'dev', sp == 'test'
 X = np.concatenate([np.stack([coords(r['st'][l], r['roles'], m_) for r in Rr]) for l in lv], 1); Cs = []
 for l in lv: C = np.stack([r['st'][l]['c'].astype(np.float64) for r in Rr]); Cs.append(C / np.linalg.norm(C, axis=1, keepdims=True))
