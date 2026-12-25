@@ -179,7 +179,7 @@ A premise of $n$ particles has $n(n-1)/2$ cosines. The relational coordinates ke
 
 ### 4.1 Material
 
-- **Clauses.** 60 development clauses, from an earlier test; 60 fresh test clauses with none of the same subjects, drafted by the agent for the author to check. Each test clause has a subject-keeping paraphrase and a near miss. Examples: "the coffee is cold", paraphrase "is chilled", near miss "is strong".
+- **Clauses.** 60 development clauses, from an earlier test; 60 fresh test clauses with none of the same subjects, drafted by the agent and checked by the author. Each test clause has a subject-keeping paraphrase and a near miss. Examples: "the coffee is cold", paraphrase "is chilled", near miss "is strong".
 - **Premises.** Two clauses per item; second sentences for all kinds of §1. 21,180 premises in all, of which 14,280 are test premises.
 - **Models.** Four checkpoints of two-layer models with the pair force: SR2 (0.5B tokens) and SR2-2B (2.1B tokens), each at its best checkpoint and at step 500, which is inside the warm-up and serves as the untrained reference.
 - **Context.** Every premise follows 48 tokens of OpenWebText and a blank line.
@@ -392,7 +392,7 @@ Step-500 models already fire on 80 to 100% of exact premises with known wordings
 
 - **Post hoc parts** are marked in §4.3 and in every table that uses them. The position of the connective was motivated by the confusion of MP with an affirmed disjunct on these same test clauses.
 - **Clause boundaries are given.** The matcher is told which tokens form each clause.
-- **One seed per model, one prefix.** Clauses and paraphrases were drafted by the agent and await the author's check. Some are odd as disjunctions.
+- **One seed per model, one prefix.** Clauses and paraphrases were drafted by the agent and checked by the author. Some are odd as disjunctions.
 - **The wording "unless"** was filed with the disjunctions by the agent; the fallacy rates of §5.3 to §5.5 for unseen wordings carry it (§5.4).
 - **Reported as 2.1% and corrected here.** An earlier summary gave "0%" for the affirmed disjunct at known wordings; it is 0.4% (3 of 720). The pooled rate for unseen wordings was given without the fallacy split; §5.4 gives both.
 - **Two layers only.** The states are taken at layer boundaries: no depth axis.

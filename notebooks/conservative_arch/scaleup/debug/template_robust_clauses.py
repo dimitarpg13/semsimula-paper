@@ -1,4 +1,4 @@
-"""Fresh test clauses for the robust template matcher (2026-11-25), drafted for the author to check. None of these subjects
+"""Fresh test clauses for the robust template matcher (2026-11-25), drafted by the agent and checked by the author. None of these subjects
 is used in the clause sets that shaped the design. Each row: subject | predicate | its negation || paraphrase of the
 predicate, same subject | its negation || near miss: another predicate, same subject | its negation."""
 RAW = """
