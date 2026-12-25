@@ -1,0 +1,27 @@
+checkpoint: fock_cfc_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_nophi_xilive_pm16_pmx16_sr2_st130000_L8probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_lr0p0012_noattn_step25000.pt  (OpenWebText validation tokens)
+WELLS: CLOCK OR FIXED LANDSCAPE? tag  K = 16  (fock_cfc_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_nophi_xilive_pm16_pmx16_sr2_st130000_L8probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_lr0p0012_noattn_step25000.pt; 4 x 4 x 512 tokens, batch seed 20261009)
+   base perplexity 60.61
+   perplexity change by position bucket (paired by sequence; per-sequence spread in brackets)
+   variant                   all           t 0-15          t 16-63         t 64-127        t 128-255        t 256-511
+   static         +0.23% ( 0.84)    +7.69% (14.58)    -0.06% ( 4.12)    +0.65% ( 1.83)    -0.14% ( 0.56)    -0.09% ( 0.46)
+   static_128     -0.08% ( 0.24)    +0.00% ( 0.00)    +0.00% ( 0.00)    +0.00% ( 0.00)    -0.01% ( 0.24)    -0.15% ( 0.48)
+   off           +47.47% ( 5.51)   +10.13% (11.13)   +36.26% (10.42)   +49.00% (10.80)   +53.61% (10.14)   +48.96% ( 9.58)
+   base perplexity by bucket: t 0-15: 133.9, t 16-63: 72.7, t 64-127: 73.1, t 128-255: 61.9, t 256-511: 52.6
+      364.85 real      2137.81 user       360.10 sys
+         16923062272  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+            46810606  page reclaims
+                 335  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                2209  voluntary context switches
+             2923102  involuntary context switches
+       5921286889191  instructions retired
+       7190050775074  cycles elapsed
+          6770241536  peak memory footprint

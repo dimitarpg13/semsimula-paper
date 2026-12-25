@@ -22,13 +22,19 @@ What it computes, from the two runs' training_log.jsonl files (the lines that ca
 Usage:
   python3 lead_screen.py REF_LOG ARM_LOG [--windows a-b,a-b,...] [--factor 1] [--gstar 0.0145]
 
+Either log may be a run's training_log.jsonl or its console log (the '>>> EVAL step ...' lines, rounded to four
+decimals). On a VM whose Drive is mounted with rclone the training log can lose records (L8-PMX-K16-NP-2B's lacks the
+evaluations at steps 11,000, 15,000, 20,000, 25,000 and 30,000); the console log, on the VM's own disk, has them all.
+
 Checked on 2026-12-23: with the windows of the wells note's section 3, on SR2-NP-L8 and L8-PMX-K16-NP at 0.53B
 tokens, it reproduces that table's thirteen rows (mean and spread); on SR2-NP and SR2-mix at two layers, the means
-of the mixture note's section 3.
+of the mixture note's section 3. Checked on 2026-12-25: L8-PMX-K16-NP-2B's console log gives its 61 evaluations to step
+30,500 and the screen value -0.01483 nats; its training log, with 9 of the 11 screen evaluations, -0.01500.
 """
 import argparse
 import json
 import math
+import re
 from pathlib import Path
 
 import numpy as np
@@ -38,9 +44,18 @@ SCREEN_STEPS = list(range(20_000, 25_001, 500))
 S_REF, S_FF = 38.900211, 37.222004
 
 
+EVAL_LINE = re.compile(r'>>> EVAL step ([\d,]+)\s+val_loss=([0-9.]+)')
+
+
 def val_losses(path):
+    """A run's evaluations, by step: from its training_log.jsonl (the lines with "val_loss") or from its console log
+    (the lines '>>> EVAL step 25,000  val_loss=4.0715 ...', rounded to four decimals)."""
     out = {}
     for line in Path(path).read_text().splitlines():
+        m = EVAL_LINE.search(line)
+        if m:
+            out[int(m.group(1).replace(',', ''))] = float(m.group(2))
+            continue
         if '"val_loss"' not in line:
             continue
         d = json.loads(line)

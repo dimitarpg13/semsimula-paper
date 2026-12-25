@@ -2,7 +2,7 @@
 
 **What this note is.** The plan for L8-PMX-K16-NP-2B, the eight-layer conservative model SR2-NP-L8 with the sixteen exact Poisson-mode wells, trained at 2.13B tokens and continued to 4.26B. It sets out why the arm runs, its own screen at step 25,000, the calls, the cost and the queue. The parent plan is [Conservative_Parity_at_2B_Plan.md](Conservative_Parity_at_2B_Plan.md). The same model at 0.53B tokens is [L8_PMX_K16_NP_Wells_at_Depth.md](L8_PMX_K16_NP_Wells_at_Depth.md). The companion arm with the mixture pair force is [SR2_mix_L8_at_2B_and_4B.md](SR2_mix_L8_at_2B_and_4B.md), whose definitions this note uses.
 
-**Status 2026-12-24: running; it goes past step 25,000 only if the lead has clearly widened.** Launched on the rented A100 80 GB on 2026-12-24 at 11:32 UTC, after FF14-4B; step 25,000 falls about 26 hours later. On 2026-12-24, before the screen, the author amended the rule: the run continues to step 130,000 only if the screen value is at least 0.0165 nats, clearly above the 0.53B run's settled lead of 0.0147, and stops at step 25,000 otherwise (§4). If it stops, the two-layer wells run [PMX_K16_at_2B_Two_Layers.md](PMX_K16_at_2B_Two_Layers.md) takes the card next; if it goes on, that run moves to a Colab A100 beside it (§7). LW5 and LW6 are scored on the screen value as written; LW7 and LW8 only if the run goes on and finishes. The author confirmed the plan, the screen and the calls LW5 to LW8 on 2026-12-23, before the arm was set up. FF14-2B settled at 37.22, which puts the screen's threshold at 0.0145 nats. The settings file, the CPU build and the screen script are done and checked (§8).
+**Status 2026-12-25: screened; the run stops.** The screen value is $-0.0148$ nats (standard error 0.0013): over steps 20,000 to 25,000 the wells trail SR2-NP-L8-2B by about 1.5% in perplexity, against a bar of $+0.0165$ (§4, the screen read). LW5 and LW6 missed; LW7 and LW8 lapse unscored (§5). Removing the wells costs +47% in perplexity at step 25,000 and +73% at step 30,000 (§4, the wells-off reading): the model leans on the wells, more as it trains, while they bring it nothing. The full checkpoints at steps 25,000 and 30,000 keep the run resumable. The two-layer wells run [PMX_K16_at_2B_Two_Layers.md](PMX_K16_at_2B_Two_Layers.md) takes the card next (§7). The author confirmed the plan, the screen and the calls LW5 to LW8 on 2026-12-23, before the arm was set up, and raised the bar to 0.0165 nats on 2026-12-24, before the screen.
 
 ---
 
@@ -89,6 +89,54 @@ The screen value $\Lambda$ is the mean lead over the eleven evaluations from ste
 - **If PA1 hits.** If FF14-2B settles at 37.77 or above, $g^{\ast} \le 0$: the screen has no parity threshold, and whether the run continues is decided again.
 - **A stop is not final.** The run saves a full checkpoint at step 25,000 (§8) and can resume from it.
 
+**The screen, read on 2026-12-25.** From the run's log, which had reached step 30,600 when it was read, against SR2-NP-L8-2B's training log, with `scaleup/debug/lead_screen.py --gstar 0.0165`. The lead is $\lambda(s) = \ln P_{\mathrm{ref}}(s) - \ln P_{\mathrm{arm}}(s)$ at each shared evaluation, positive when the wells are ahead. Each window includes both ends; the spread is the population standard deviation over its evaluations.
+
+| steps | evaluations | mean lead (nats) | spread (nats) |
+| --- | ---: | ---: | ---: |
+| 500 to 3,000 | 6 | +0.0331 | 0.0235 |
+| 3,000 to 8,000 | 11 | +0.0231 | 0.0229 |
+| 8,000 to 12,000 | 9 | −0.0089 | 0.0020 |
+| 12,000 to 16,000 | 9 | −0.0110 | 0.0039 |
+| 16,000 to 20,000 | 9 | −0.0081 | 0.0028 |
+| **20,000 to 25,000 (the screen)** | 11 | **−0.0148** | 0.0041 |
+| 25,000 to 30,500 | 12 | −0.0129 | 0.0034 |
+
+- **The screen value.** The eleven leads of the window run from $-0.0093$ (step 21,000) to $-0.0228$ (step 24,500), every one negative. Their mean is $\Lambda = -0.0148$ nats with a standard error of 0.0013, against the bar of $+0.0165$: **stop**. In perplexity the wells read about 1.5% higher than SR2-NP-L8-2B over the window.
+- **Against the 0.53B run.** At the same steps the 0.53B run's lead was $+0.0146$; at the same count of peak-rate steps, $+0.0125$. The 2B run is 0.027 to 0.029 nats below both. At 0.53B the wells were never more than 0.009 nats behind, and only between steps 4,500 and 8,000; at 2B they have been behind at every evaluation from step 8,000 on, and by more.
+- **The band.** $\Lambda$ lies below the lowest band of "How a stop reads": the lead has not come back by step 25,000, nor by step 30,500. On that band's reading the substitution holds through a stable phase four times longer, and the 0.53B run's late return belongs to the end of that run's schedule. The 2B run adds a cost: over these peak-rate steps the wells at eight layers are not neutral but behind. The model still routes through them, and more as it trains (the wells-off reading below).
+- **Precision.** The arm's losses come from its console log, rounded to four decimals; the reference's from its training log. On SR2-NP-L8-2B's own evaluations the two sources differ by at most $5 \times 10^{-5}$ nats, far below the standard error. The arm's own training log, copied from Drive after the stop, lacks five evaluations (steps 11,000, 15,000, 20,000, 25,000 and 30,000), lost in writing through the VM's Drive mount; the console log has them all. On the nine screen evaluations the training log keeps, it gives $-0.0150$ nats (standard error 0.0016), and its leads equal the console's to the rounding.
+- **One seed.** As everywhere on the ladder, one seed per arm.
+
+**The wells-off reading, 2026-12-25.** How much the trained model routes through its wells, read on the checkpoints at steps 25,000 and 30,000 with `scaleup/debug/pm_static_landscape.py`, exactly as at 0.53B tokens ([Wells_at_Eight_Layers_Over_Training.md](Wells_at_Eight_Layers_Over_Training.md), R3). The data are 16 OpenWebText validation sequences of 512 tokens (four batches of four, batch seed 20261009), the same sequences as the 0.53B readings. Each sequence goes through the model once unmodified and once per variant, inference only. The variants change the wells' occupations $\phi_v(t)$, the quantity that sets how deep well $v$ is at position $t$:
+
+- **off:** every $\phi_v(t)$ set to zero, so no well acts at any layer;
+- **frozen:** every $\phi_v(t)$ replaced by its late value, the mean over the batch and positions 256 to 511, so the same landscape acts at every position;
+- **frozen from 128:** the real $\phi_v(t)$ before position 128, the late value from position 128 on.
+
+For sequence $i$, $\Delta_i$ is the variant's mean loss per token minus the unmodified model's. The change reported is $e^{\bar{\Delta}} - 1$, with $\bar{\Delta}$ the mean of $\Delta_i$ over the 16 sequences; the spread in brackets is the sample standard deviation of $\Delta_i$, times 100. The base perplexity is the unmodified model's on these 16 sequences, not the evaluation's.
+
+| run | step | phase of the schedule | steps at the peak rate | base perplexity | wells off | frozen | frozen from 128 |
+| --- | ---: | --- | ---: | ---: | ---: | ---: | ---: |
+| 0.53B | 1,500 | warmup (to 1,625) | 0 | 174.94 | +17.4% (4.7) | +0.25% | +0.04% |
+| 0.53B | 5,000 | stable | 3,375 | 91.43 | +13.9% (3.1) | +0.29% | 0.00% |
+| 0.53B | 25,500 | decay (from 21,125) | 19,500 | 56.54 | +156.4% (13.3) | +0.77% | +0.10% |
+| 2B | 25,000 | stable | 18,500 | 60.61 | +47.5% (5.5) | +0.23% | −0.08% |
+| 2B | 30,000 | stable | 23,500 | 58.83 | +73.0% (6.7) | +0.32% | +0.04% |
+
+- **Reliance without value.** Without its wells the 2B model is 47% worse at step 25,000 and 73% worse at step 30,000. Over the same steps the wells leave it behind its twin trained without them: the leads are $-0.0148$ and $-0.0129$ nats in the windows ending at steps 25,000 and 30,500. The model routes much of its prediction through the wells, and the twin, which never had them, does better. That is the substitution's signature, in reliance and in value, at 2B tokens.
+- **Growing at the peak rate.** From step 25,000 to step 30,000, $\bar{\Delta}$ grows from 0.388 to 0.548 nats, with standard errors of 0.014 and 0.017, at a constant learning rate, while the lead stays where it was. The reliance grows without any decay of the learning rate.
+- **The same role.** Freezing the occupations costs only in the first 16 tokens (+7.7% at both steps) and nothing measurable from position 128 on. At 2B the wells are what they were at 0.53B: a fixed landscape plus a clock for the start of the window.
+- **Against the 0.53B run.** The 0.53B reading of +156% was taken 4,375 steps into that run's decay; the 2B readings are at the peak rate. The 0.53B run has no reading between steps 5,000 (+14%) and 25,500, so whether the 2B model leans on its wells more or less than the 0.53B model did after as many steps at the peak rate is open. The 0.53B run's grid checkpoint at step 15,000, if it is still on Drive, would settle it.
+- **What it measures.** Removing the wells shows how much the trained model routes through them, not what they are worth: a model trained without them routes through something else. Their worth is the paired lead against SR2-NP-L8-2B, negative here.
+
+To rerun, from `scaleup/debug`, with the run folder `F` in `~/Downloads` and `C` a checkpoint file in its `checkpoints/`:
+
+```bash
+python3 pm_static_landscape.py OUT tag threads=6 folder=$F ckpt=$C
+```
+
+Each checkpoint takes about 6 minutes and 17 GB of memory on CPU. The outputs are `scaleup/results/wells_at_depth/pm_static_landscape_l8pmx2b_step25000_output.txt` and `pm_static_landscape_l8pmx2b_step30000_output.txt`.
+
 ## 5. The calls
 
 Proposed and confirmed by the author on 2026-12-23, before the arm was set up. LW7 and LW8 are scored only if the run passes the screen; if it stops, they lapse unscored. LW1 to LW4 were the same model's calls at 0.53B tokens.
@@ -108,6 +156,8 @@ Proposed and confirmed by the author on 2026-12-23, before the arm was set up. L
 - **LW8.** As for the mixture's ML4: SR2-NP-L8's 4B run kept its lead through the decay, and FF14-4B has not run.
 
 The settled gain over SR2-NP-L8-2B, the lead over the rest of the stable phase, and the comparison with the mixture's screen value are reported, not called.
+
+**Scored 2026-12-25 (§4, the screen read).** LW5 **missed**: the screen value is $-0.0148$ nats, not positive. LW6 **missed**: it is below the threshold of 0.0145 nats and below the run's bar of 0.0165. LW7 and LW8 lapse unscored, as the run stops.
 
 ## 6. The 4B continuation
 

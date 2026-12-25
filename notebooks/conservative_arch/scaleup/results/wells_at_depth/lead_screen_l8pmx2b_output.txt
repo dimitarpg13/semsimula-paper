@@ -1,0 +1,15 @@
+reference: 260 evaluations to step 130,000   arm: 61 to step 30,500   shared: 61
+
+steps              n   mean lead (nats)   spread (nats)
+    500 to   3,000   6   +0.0331            0.0235
+  3,000 to   8,000  11   +0.0231            0.0229
+  8,000 to  12,000   9   -0.0089            0.0020
+ 12,000 to  16,000   9   -0.0110            0.0039
+ 16,000 to  20,000   9   -0.0081            0.0028
+ 20,000 to  25,000  11   -0.0148            0.0041
+ 25,000 to  30,500  12   -0.0129            0.0034
+
+screen window, steps 20,000 to 25,000: 11 of 11 evaluations shared
+   20k -0.0147  20.5k -0.0156  21k -0.0093  21.5k -0.0210  22k -0.0131  22.5k -0.0179  23k -0.0119  23.5k -0.0136  24k -0.0099  24.5k -0.0228  25k -0.0134
+   Lambda = -0.01483 nats (standard error 0.0013); threshold 1 x g* = 0.01650
+   rule: STOP after step 25,000
