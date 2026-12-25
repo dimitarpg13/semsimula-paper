@@ -2,11 +2,11 @@
 
 **What this note is.** The results of SR2-NP-L8-2B, the eight-layer conservative model trained on 2.13B tokens of OpenWebText: its perplexity against the GPT-2 references, its calls, how far its layers stay on their flows, the conservativity and causality checks, and the training incidents. The plan, the calls' reasoning and the decisions are in [Conservative_Parity_at_2B_Plan.md](Conservative_Parity_at_2B_Plan.md); this note gathers what the run showed, for the book to cite.
 
-**Status (2026-12-13).** The run ended on 2026-12-08 and was scored on 2026-12-08 and 2026-12-09. CP1, CP2 and CP6 hit; CP14 and CP15 wait for FF14-2B; CP3 and CP5 wait for evaluations not yet made. Of the flow-retention calls FL2 and FL3 hit, and FL1, FL4 and FL5 miss. The near-parity calls GN1 to GN3 (plan §4.3) were confirmed by the author on 2026-12-13, before FF14-2B has run.
+**Status (2026-12-25).** The run ended on 2026-12-08 and was scored on 2026-12-08 and 2026-12-09. CP1, CP2 and CP6 hit; CP14 and CP15 miss on FF14-2B's result (2026-12-23); CP3 and CP5 wait for evaluations not yet made. Of the flow-retention calls FL2 and FL3 hit, and FL1, FL4 and FL5 miss. Of the near-parity calls (plan §4.3) GN1 hits and PA1 misses at this budget. The run was continued to 4.26B tokens: [Eight_Layers_at_Four_Billion_Tokens.md](Eight_Layers_at_Four_Billion_Tokens.md).
 
 **In short.**
 
-- SR2-NP-L8-2B settles at 38.90, 0.911 times G2B, the GPT-2 of the same depth, width and tokens (42.69). G2B has 33.7M parameters against SR2-NP-L8's 76.6M. Against FF14, the GPT-2 that also matches its parameters, only the 0.53B point exists, where SR2-NP-L8 is 1.118 times it.
+- SR2-NP-L8-2B settles at 38.90, 0.911 times G2B, the GPT-2 of the same depth, width and tokens (42.69). G2B has 33.7M parameters against SR2-NP-L8's 76.6M. Against FF14, the GPT-2 that also matches its parameters, it is 1.045 times FF14-2B's 37.22, against 1.118 at 0.53B.
 - From 0.53B to 2.13B tokens SR2-NP-L8's log-perplexity fell by 0.236 nats, GPT-2's by 0.125.
 - At the end of the stable phase SR2-NP-L8-2B was 23% below G2B; the decay gave G2B 0.368 nats and SR2-NP-L8-2B 0.205.
 - Layers 1 to 7, put on their flows together, keep the stack 0.182 nats from the trained model and converge. One at a time they no longer keep the high-order agreement they had at 0.53B, and layer 0 has left its flow: the whole stack on its per-layer flow is 1.42 nats away, against 0.20 at 0.53B.
@@ -39,12 +39,12 @@
 | --- | ---: | ---: | ---: |
 | SR2-NP-L8 | 76.6M | 49.27 | 38.90 |
 | W2 and G2B, GPT-2 at the same depth and width | 33.7M | 48.37 | 42.69 |
-| FF14, GPT-2 matched in depth, width and parameters | 76.6M | 44.07 | not trained |
+| FF14, GPT-2 matched in depth, width and parameters | 76.6M | 44.07 | 37.22 |
 | SR2-NP-L8 over the GPT-2 of the same depth and width | | 1.019 | 0.911 |
-| SR2-NP-L8 over FF14 | | 1.118 | open |
+| SR2-NP-L8 over FF14 | | 1.118 | 1.045 |
 
 - **Against G2B the order reverses with tokens.** At 0.53B SR2-NP-L8 was 1.9% above W2; at 2.13B it is 8.9% below G2B. Its log-perplexity fell by 0.236 nats between the budgets, GPT-2's by 0.125.
-- **The size qualification.** G2B has 33.7M parameters, SR2-NP-L8 76.6M. A model with 2.3 times the parameters is expected to gain more from data whatever its architecture, so the reversal alone does not separate architecture from size. FF14 has SR2-NP-L8's width, depth and parameter count; trained at 2.13B, it separates them (§7).
+- **The size qualification.** G2B has 33.7M parameters, SR2-NP-L8 76.6M. A model with 2.3 times the parameters is expected to gain more from data whatever its architecture, so the reversal alone does not separate architecture from size. FF14 has SR2-NP-L8's width, depth and parameter count, and separates them: trained at 2.13B it settles at 37.22, and SR2-NP-L8-2B is 1.045 times it. FF14 gained 0.169 nats from the tokens, more than GPT-2 and less than SR2-NP-L8, so part of the reversal against G2B is the size (plan §4.3).
 - **The decay.** Before the learning-rate decay, over the five evaluations at steps 82,500 to 84,500, SR2-NP-L8-2B's mean perplexity is 47.75, against 61.69 for G2B over the same steps: 23% below it. The decay gain, that mean's log-perplexity less the settled value ([Two_Billion_Token_Runs.md](Two_Billion_Token_Runs.md), §5), is 0.205 nats for SR2-NP-L8-2B and 0.368 for G2B. At 0.53B the same pattern held against FF14: SR2-NP-L8 was 7 to 10% below it before the decay, and the decay gave FF14 0.381 nats against SR2-NP-L8's 0.184 ([FF14_Parameter_Matched_GPT2.md](FF14_Parameter_Matched_GPT2.md), §6).
 - **Against the two-layer core.** SR2-2B, the two-layer conservative core at the same budget, settled at 48.58. Eight layers take 2.13B tokens to 0.80 times that.
 
@@ -59,15 +59,15 @@ All confirmed by the author on 2026-12-04, during the run's second session, afte
 | CP3 | on identical held-out tokens, the interval of the ratio to G2B has its upper end at most 1.02 | 50% | open: the same-token evaluation has not been run |
 | CP5 | over four budgets, SR2-NP-L8's fitted rate of gain from data exceeds GPT-2's, its interval above zero | 35% | open: needs the decay branches |
 | CP6 | every layer passes the conservativity test | 95% | hit (§5) |
-| CP14 | settles at most 1.02 times FF14-2B | 35% | open: FF14-2B not trained |
-| CP15 | settles at or below FF14-2B | 20% | open |
+| CP14 | settles at most 1.02 times FF14-2B | 35% | miss: 1.045 times FF14-2B's 37.22 |
+| CP15 | settles at or below FF14-2B | 20% | miss |
 | FL1 | each layer from 1 on is close to its own flow | 55% | miss (§4) |
 | FL2 | with layers 1 to 7 on their flows, the stack converges | 85% | hit |
 | FL3 | that stack is within 0.20 nats of the trained model | 55% | hit |
 | FL4 | the whole stack's penalty stays below SR2-2B's 0.922 nats | 75% | miss |
 | FL5 | successive layers keep their direction, and their maps differ by less than half a step | 55% | miss |
 
-The plan's rule for a 4B run, FL1, FL2 and CP1 all hit, is not met. The author decided on 2026-12-09 to run the 4B arm anyway, trained at several step sizes, with its recipe chosen after the branch probes (plan §4.3).
+The plan's rule for a 4B run, FL1, FL2 and CP1 all hit, is not met. The author decided on 2026-12-09 to run the 4B arm anyway, with its recipe chosen after the branch probes, and on 2026-12-17 chose the fixed step, continued from this run's full checkpoint at step 82,500 (plan §4.3). It ran: [Eight_Layers_at_Four_Billion_Tokens.md](Eight_Layers_at_Four_Billion_Tokens.md).
 
 ## 4. Flow retention
 
@@ -104,12 +104,12 @@ Read on the best checkpoint, step 126,500, with the scripts, options and batches
 
 ## 7. What is open
 
-- **FF14-2B.** The test of the near-parity conjecture (plan §4.3): does SR2-NP-L8's gap to the parameter-matched GPT-2 close as the token budget grows? If FF14 gains what GPT-2 gained between the budgets, it settles near 38.9 and the ratio falls to about 1.00; if it gains what SR2-NP-L8 gained, the ratio stays near 1.118. These are the two ends, not predictions. FF14-2B scores CP14, CP15 and GN1. It must save full checkpoints at the branch steps before it launches (plan §4.3).
+- **FF14-2B ran** (2026-12-23): settled 37.22, so the ratio fell from 1.118 to 1.045, between the two ends set before it ran (about 1.00 if FF14 gained what GPT-2 gained, 1.118 if it gained what SR2-NP-L8 gained). GN1 hits; CP14, CP15 and PA1 miss. At 4.26B the ratio is 1.048 ([Eight_Layers_at_Four_Billion_Tokens.md](Eight_Layers_at_Four_Billion_Tokens.md)).
 - **CP3,** on identical held-out tokens, and **CP5,** which needs the decay branches at 1.01B and 1.50B.
 - **The variable-step arm** of the flow-retention test, from scratch or as a decay branch from the probe's checkpoint; the choice waits for the LayerNorm investigation (plan §4.4).
-- **The Poisson-mode wells at 2.13B.** At 0.53B the 16 exact wells are worth 7.35% at two layers and 1.46% at eight ([L8_PMX_K16_NP_Wells_at_Depth.md](L8_PMX_K16_NP_Wells_at_Depth.md)), mostly as a head start that depth catches up by step 5,000 ([Wells_at_Eight_Layers_Over_Training.md](Wells_at_Eight_Layers_Over_Training.md)). No model with the wells has been trained beyond 0.53B, so whether the plain eight-layer model loses nothing by leaving them out at 2.13B is untested; L8-PMX-K16-NP at 2.13B answers it. Not scheduled.
+- **The Poisson-mode wells at 2.13B.** At 0.53B the 16 exact wells are worth 7.35% at two layers and 1.46% at eight ([L8_PMX_K16_NP_Wells_at_Depth.md](L8_PMX_K16_NP_Wells_at_Depth.md)), mostly as a head start that depth catches up by step 5,000 ([Wells_at_Eight_Layers_Over_Training.md](Wells_at_Eight_Layers_Over_Training.md)). At 2.13B, L8-PMX-K16-NP-2B trailed this run from step 8,000 and stopped at its screen ([L8_PMX_K16_NP_at_2B_and_4B.md](L8_PMX_K16_NP_at_2B_and_4B.md)).
 - **The tied run,** SR2-NP-L8-T-2B, and its calls CP7 to CP9, still proposed.
-- **The 4B arm,** decided by the author on 2026-12-09, not yet scheduled.
+- **The 4B arm** ran at the fixed step and settled at 37.10 ([Eight_Layers_at_Four_Billion_Tokens.md](Eight_Layers_at_Four_Billion_Tokens.md)).
 
 ## 8. Files
 
