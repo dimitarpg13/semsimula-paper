@@ -2,7 +2,7 @@
 
 **What this note is.** The plan for FO-b-2B: SR2-2B, the two-layer conservative model with the pair force, trained as a true first-order gradient flow on 2.13B tokens. FO-b-2B was registered with the 2B series on 2026-10-22 as SR2-2B's twin ([Two_Billion_Token_Runs.md](Two_Billion_Token_Runs.md), §2) and did not run then. This note sets out why it runs now, what the 0.53B pair says, the calls, the cost and the checks done before launch. The same pair at 0.53B tokens is SR2 and FO-b-OWT ([First_vs_Second_Order_Series.md](First_vs_Second_Order_Series.md), §3). The two-layer wells run at the same budget is [PMX_K16_at_2B_Two_Layers.md](PMX_K16_at_2B_Two_Layers.md).
 
-**Status 2026-12-25: queued, not launched.** The author put FO-b-2B on the rented A100 80 GB after PMX-K16-2B and before SR2-mix-L8-2B (2026-12-25). The settings file, its dry run and the CPU build are done (§6). The registered calls TL3, TL5 and TL6 carry over as written. Two new calls, FD1 and FD2, are proposed and wait for the author's confirmation before launch (§4).
+**Status 2026-12-25: queued, not launched.** The author put FO-b-2B on the rented A100 80 GB after PMX-K16-2B and before SR2-mix-L8-2B (2026-12-25). The settings file, its dry run and the CPU build are done (§6). The registered calls TL3, TL5 and TL6 carry over as written. **The new calls FD1 and FD2 (§4) were proposed by the agent and confirmed by the author on 2026-12-25, as written, before launch; they are binding.**
 
 ---
 
@@ -99,7 +99,7 @@ From the two runs' training logs (the `>>> EVAL` lines), with the same evaluatio
 - **TL3, TL5 and TL4** were registered for two pairs: SR2-2B with FO-b-2B, and PMX-2B (64 wells) with FO-b-PMX-2B. The second pair is not planned. This run gives the first pair's half of each, reported as such; each call stays open for the second pair. PMX-K16-2B has 16 wells and is not PMX-2B, so it does not stand in for it.
 - **TL1 and TL2** take FO-b-2B as one of four arms. TL1 waits for `descent_readout.py` to support SR2; TL2 needs three of the four arms.
 
-**Proposed on 2026-12-25, waiting for the author's confirmation.** They ask where the gap opens, the question FF14 raised at eight layers. The end of the stable phase is the mean perplexity of the five evaluations at steps 82,500 to 84,500, and the decay gain is the drop in log-perplexity from it to the settled value (the convention of [Two_Billion_Token_Runs.md](Two_Billion_Token_Runs.md), §5).
+**Proposed by the agent and confirmed by the author on 2026-12-25, before launch.** They ask where the gap opens, the question FF14 raised at eight layers. The end of the stable phase is the mean perplexity of the five evaluations at steps 82,500 to 84,500, and the decay gain is the drop in log-perplexity from it to the settled value (the convention of [Two_Billion_Token_Runs.md](Two_Billion_Token_Runs.md), §5).
 
 | call | prediction | called |
 | --- | --- | ---: |
@@ -128,7 +128,6 @@ FD1 rests on the 0.53B pair, where the first-order model was behind from step 11
 - At step 50 the learning rate is $9.23 \times 10^{-6}$, and the training loss is near SR2-2B's 7.6356.
 - The first evaluations near SR2-2B's: 850.58, 428.60, 297.13 and 225.66 at steps 500 to 2,000. At 0.53B tokens the first-order model was below SR2 at every evaluation to step 10,500, so values a little below these are expected.
 - The settings file must be pushed before the VM's dry run.
-- FD1 and FD2 confirmed or dropped by the author.
 
 ## 7. How the outcomes read
 
