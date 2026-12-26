@@ -32,7 +32,7 @@
 
 ## 1. The matcher in one paragraph
 
-A premise is a first sentence that joins two clauses, a second sentence, and "Therefore". Each of its tokens (connective, clause 1, clause 2, second sentence, "Therefore") is a **particle**. The matcher takes each particle's vector, whitens it, computes the cosines and norms between all the particles of the premise, and condenses them into 91 numbers. It projects them onto 10 directions, where each kind of premise is one round Gaussian cloud. A template fires when its clouds hold most of the density at that point, at least the threshold, and the point is within the reach of its nearest cloud. The fitted values in this note are SR2-2B's embedding, with 8 particles, 10 directions and the connective's position (the variant of the earlier report's §5.7), fitted on all development premises.
+A premise is a first sentence that joins two clauses, a second sentence, and "Therefore". Each of its tokens (connective, clause 1, clause 2, second sentence, "Therefore") is a **particle**. The matcher takes each particle's vector, whitens it, computes the cosines and norms between all the particles of the premise, and condenses them into 91 numbers. The 91 numbers describe the premise and use no labels. The matcher then projects them onto 10 directions, fitted on the labelled development premises to set the 32 kinds of premise apart. In those 10 directions each kind is modelled as one round Gaussian cloud, with the same unit spread in every direction (§5). A template fires when its clouds hold most of the density at that point, at least the threshold, and the point is within the reach of its nearest cloud. The fitted values in this note are SR2-2B's embedding, with 8 particles, 10 directions and the connective's position (the variant of the earlier report's §5.7), fitted on all development premises.
 
 ## 2. Step 1: the vector of a particle
 
@@ -146,11 +146,19 @@ $$
 y = B^{\top} \left( \frac{r - \mu_0}{s} \right) \in \mathbb{R}^{10}, \qquad B \in \mathbb{R}^{91 \times 10} .
 $$
 
-$B$ holds the leading linear discriminant directions of the 32 kinds of development premise, whitened by their common covariance, so that each kind is a unit Gaussian cloud around its centre $m_p$:
+**Why two stages.** The 91 coordinates are a description. They are fixed by design, the same list for every premise, and computed without knowing the premise's kind. They are also redundant. The worked premise's second sentence has 4 particles, so each list of 8 repeats its last value, and many coordinates move together. The 10 directions are where the decision is made, and they are fitted on the labelled development premises. Each direction is a weighted sum of all 91 standardised coordinates. The weights set the centres of the 32 kinds as far apart as possible, measured in units of the spread within a kind: these are the linear discriminant directions. With 32 kinds there are at most 31 such directions. The matcher keeps 10, the smallest number whose cross-validated development score is within one standard error of the best; the same rule chose $m = 8$. Adding directions does not raise that score by more than one standard error.
+
+**How $B$ is built.** The spread within a kind is estimated once, for all 32 kinds together. It is the covariance of the development premises around their own kind's centre, pooled over the kinds and shrunk toward a multiple of the identity (Ledoit-Wolf, in `template_geometry_analysis.py`), because the plain estimate from 91 redundant coordinates is close to singular. $B$ whitens the coordinates by this shared covariance, then keeps the leading directions along which the 32 kind centres spread. In $y$ the shared covariance is therefore the identity.
+
+**What "round" means.** Each kind is modelled as a round Gaussian cloud around its centre $m_p$. A round cloud has the same unit spread in every direction and no correlation between directions; its covariance is the identity, so its contours are spheres rather than tilted ellipsoids. Its density depends only on the straight-line distance to the centre:
 
 $$
 \rho_p(y) \propto \exp \left( -\tfrac{1}{2} \lVert y - m_p \rVert^2 \right) .
 $$
+
+Two things follow. The rate of §6 needs only squared distances. And since every cloud has the same spread and the same weight, the nearest centre always has the highest density.
+
+**Round is a modelling assumption.** Only the covariance pooled over the kinds is made the identity, not each cloud's own. If every cloud were a unit Gaussian in 10 directions, 99% of its premises would lie within squared distance 23.2 of its centre, the 99% quantile of $\chi^2$ with 10 degrees of freedom. The measured 99% reaches (§6) run from 14.9 for the affirmed disjunct P to 116.2 for ordinary text, with 23.2 for MP and 70.8 for the near miss in the conditional frame. So some clouds are tighter than the model and others much wider or heavier-tailed. The rate ignores this. Only the reach test of §6 takes each cloud's own size into account.
 
 What the ten directions read (the coordinates most correlated with each, on the development premises):
 
@@ -181,7 +189,7 @@ with the sum below over all 32 kinds, rivals and ordinary text included (grouped
 
 1. its rate is the largest of the four templates,
 2. the rate is at least $\rho = 0.54$, the smallest threshold that keeps the false fires on development rivals at 1% in cross-validation by clause,
-3. the premise lies within the 99% reach of its nearest cloud: 1.6 against 23.2.
+3. the premise lies within the 99% reach of its nearest cloud: 1.6 against 23.2. The reach of a cloud is the squared distance from its centre within which 99% of that kind's development premises lie, measured for each kind (§5).
 
 **The 32 kinds in groups.** Appendix B lists every kind with an example.
 
