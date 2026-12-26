@@ -2,7 +2,7 @@
 
 **What this note is.** A short, readable summary of the SR series of the depth ladder, written 2026-11-17. It gives, for each arm, the question it asks, what was registered before it ran, and what happened. Every number, verdict and date below is copied from the [protocol note](https://github.com/dimitarpg13/semsimula-paper/blob/0e3e3f22199a5595d86c15c39a27319746b55ae2/companion_notes/Depth_Ladder_and_Matched_Baseline_Protocol.md), which remains the record of truth. The registration is [protocol, `p-sr`](https://github.com/dimitarpg13/semsimula-paper/blob/0e3e3f22199a5595d86c15c39a27319746b55ae2/companion_notes/Depth_Ladder_and_Matched_Baseline_Protocol.md#p-sr) (§5.9, pre-registered 2026-10-03, before any run) and [protocol, `p-sr5`](https://github.com/dimitarpg13/semsimula-paper/blob/0e3e3f22199a5595d86c15c39a27319746b55ae2/companion_notes/Depth_Ladder_and_Matched_Baseline_Protocol.md#p-sr5). The refinement tests themselves are explained with figures in [Refinement_Experiments_and_Variable_Step_Training.md](../Refinement_Experiments_and_Variable_Step_Training.md).
 
-**Status in one line.** SR2, SR3 and SR4a have run and are scored. SR1, SR4b, SR5a and SR5b have not run. SR5c was conditional on SR4b and was never scheduled.
+**Status in one line.** SR2, SR3 and SR4a have run and are scored. SR1, SR4b, SR5a and SR5b have not run. SR5c was conditional on SR4b and was never scheduled. SR5-D, a thermostat in the decay of SR2-NP-L8-2B only, is proposed in §8.
 
 ---
 
@@ -52,6 +52,7 @@ Thresholds are on the F3.1 readings above, at $N = 3$ against the trained $N = 2
 | SR4b | train with N drawn from {2, 3} at fixed Δt = 4 | Gate 2 ≤ +10% at N = 3; PPL within +5% | not run | — |
 | SR5a | thermal training, LANGEVIN_T = 0.00025 (r ≈ 0.1) | all gates within ±25% of F3.1; PPL within +2% | not run | — |
 | SR5b | thermal training, LANGEVIN_T = 0.0022 (r = 0.3) | Gate 3 ≤ +100% (45%); Gate 2 ≤ +70% (40%); Gate 1 ≤ +25% (60%); PPL +2% to +8% | not run | — |
+| SR5-D | thermal decay branch of SR2-NP-L8-2B, r = 0.1 and 0.3 (§8) | calls TD1 to TD4, proposed, not confirmed | not run | — |
 
 **The registered decision rule** (§5.9, to be read once SR2 to SR4a were in):
 
@@ -167,8 +168,78 @@ Result, 2026-11-04 ([protocol, `p-sr4a-code-result`](https://github.com/dimitarp
 
 **Open:**
 
-- SR1, SR4b, SR5a and SR5b have not run. The decision rule's SR5 branches and SR5c are therefore unscored.
+- SR1, SR4b, SR5a and SR5b have not run. The decision rule's SR5 branches and SR5c are therefore unscored. SR5-D (§8) asks SR5's question in the decay of a 2B model.
 - The §5.9 decision rule was never formally applied as a whole. The arms were re-aimed as the programme moved, and SR3 and SR4a were scored on later calls.
 - RT3 missed: at 2.13B tokens SR2 refines worse (0.772 nats at $N = 3$), and its [per-layer flow](The_Per_Layer_Flow_Test.md#n-per-layer-flow) limit rose to 0.920 nats. Whether refinement improves or degrades with training is unresolved.
 - Why variable-step training extrapolates at $L = 8$ but not at $L = 2$.
 - SR3-crit on PMX (MS3) and SR-π.1 have no result yet.
+
+## 8. SR5-D: the thermostat in the decay only (proposed 2026-12-26)
+
+This section is a proposal written after the protocol, not copied from it. Its calls await the author's confirmation, and nothing runs before that.
+
+**The question.** Does a thermostat in the O step, a temperature above zero in training only, lower a conservative model's settled perplexity, in particular through the learning-rate decay? SR5a and SR5b were to ask it for a whole run at $L = 2$. SR5-D asks it on SR2-NP-L8-2B ([Eight_Layers_at_Two_Billion_Tokens.md](Eight_Layers_at_Two_Billion_Tokens.md)) from the end of its stable phase: a branch of that run, the trunk, that differs from it in the temperature alone.
+
+**What the thermostat does.** Write $T_{\mathrm{O}}$ for the temperature of the O step (Cell 0 `LANGEVIN_T`), to keep it apart from the total time $T$ of §1. The O step of each layer becomes
+
+$$
+v \leftarrow c v + \sqrt{\frac{T_{\mathrm{O}}}{m} \left( 1 - c^2 \right)} \xi, \qquad c = e^{-\gamma \Delta t},
+$$
+
+with $v$ the token's velocity entering the step, $m$ its semantic mass and $\xi$ a standard normal vector in $\mathbb{R}^{384}$, drawn afresh for every token at every layer (`ou_step` in `parf/cfc_baoab.py`). The noise is drawn in training only. Evaluation and every probe stay deterministic: the notebook leaves `langevin_noise_eval` at its default, off. In SR2 the layer step undoes the O step on the 16 retained stiff modes, noise included, because their friction is inside the exact damped flow, so the noise acts on the other 368 directions. It is noise in the forward pass, on the hidden state's velocity, not on the weights, so it does not anneal the optimisation. Nor does the stack sample the Boltzmann distribution of the potential: SR2-NP-L8 integrates with $\Delta t = 1$ over $T = 8$, so $\gamma T = 0.8$, and the relaxation time $1/\gamma = 10$ exceeds the trajectory.
+
+**Why a gain is not expected.**
+
+1. **There is no generalisation gap to close.** The trunk reads its 2B-token pool about once. At steps 129,000 to 130,000 its validation loss is 0.016 to 0.034 nats below its training loss. A noise regulariser pays where a model overfits, which this one does not.
+2. **The weights are trained on one flow and scored on another.** They adapt to the noisy trajectory and are evaluated on the deterministic one.
+3. **The decay works against noise.** At three checkpoints at the peak rate, the decay gain was 0.72 to 0.74 times the excess loss that AdamW's gradient noise predicts ([SR2_L1_and_Decay_Noise.md](SR2_L1_and_Decay_Noise.md), §5):
+
+$$
+G \approx 0.73 \cdot \frac{\eta_{\mathrm{peak}}}{4} \sum_i \sqrt{s_i},
+$$
+
+   with $s_i$ AdamW's second moment of coordinate $i$. The thermostat adds gradient noise, so it raises the sum. The excess scales with the learning rate, which the decay lowers to a floor of 5% of the peak, so most of the added excess drains with it. What does not drain is a cost: AdamW's steps shrink as the second moment grows, so the weights travel less along the floor of the valley during the decay, and the minimum of the noise-averaged loss is not the minimum of the deterministic loss that is evaluated. Both act in the decay, where the trunk gains 0.205 nats.
+
+One route could still give a gain. Noisy states reach more of the well bank, which might train wells that the deterministic flow leaves unused. Its size is unknown. At the temperatures below, one step's noise is 5 to 14% of the velocity.
+
+**Design.**
+
+- **Start.** The trunk's full checkpoint at step 82,500 (weights, AdamW state and batch sampler), the start SR2-NP-L8-4B used. It is the trunk's last full checkpoint before the decay: step 84,500 was saved as weights only, and the branch probes' step-84,500 checkpoints were trained on other recipes from step 75,000 ([Conservative_Parity_at_2B_Plan.md](Conservative_Parity_at_2B_Plan.md), §4.4 and §4.5).
+- **Staging,** as SR2-NP-L8-4B's (`run_settings/sr2_np_l8_4b.py`). The temperature is in the folder tag (`T…`), so each arm has its own folder. The trunk's `_step82500.pt` is copied into it under the arm's prefix, with no `_best` file, and Cell 2 resumes from it.
+- **Training.** Steps 82,500 to 130,000 on the trunk's schedule (`LADDER_STEPS = 130_000`): the peak rate $1.2 \times 10^{-3}$ to step 84,500, then the decay to the floor $6 \times 10^{-5}$ at step 130,000. The temperature is on and constant from step 82,500.
+- **Batches.** The restored sampler gives the trunk's training and evaluation batches at every step. The batches come from a numpy generator and the thermostat draws from torch's, so the noise does not change them. Every evaluation of an arm is therefore paired with the trunk's at the same step.
+- **Temperatures,** calibrated before launch as SR5's were. `debug/calibrate_langevin_T.py`, extended to take a checkpoint and the layer count (it is written for F3.1), runs on the trunk's step-84,500 weights, the start of the decay. It runs in evaluation mode on 8 sequences of 512 validation tokens. It records the kinetic temperature $m \lVert v \rVert^2 / d$ of the velocity entering each of the eight O steps. $T_{\mathrm{O}}$ is $r^2$ times its median, pooled over the layers, which makes the thermal speed $r$ times the typical speed. Two arms: **SR5-Da** at $r = 0.1$ and **SR5-Db** at $r = 0.3$, Da first.
+- **The size of one kick.** At $\Delta t = 1$, $c = e^{-0.1} = 0.905$, so for a token at the median speed one O step adds noise of norm $r \sqrt{1 - c^2} / c = 0.47 r$ times $\lVert c v \rVert$: 0.047 in SR5-Da and 0.14 in SR5-Db, eight times in a pass. SR5 at $L = 2$ had 0.11 and 0.33, twice.
+- **Replay check D0.** Before the arms, the same branch at $T_{\mathrm{O}} = 0$ runs for 2,000 steps, 82,500 to 84,500 (about 1.3 hours), and must reproduce the trunk's evaluations at steps 83,000 to 84,500. If the mean absolute difference in log-perplexity exceeds 0.0025 nats, half the calls' margin, the trunk is not a sound control on that machine. A full branch at $T_{\mathrm{O}} = 0$ (about 31 hours) then becomes the control.
+
+**Readings.** Write $\delta$ for the logarithm of an arm's settled perplexity over the trunk's 38.90, in nats. Settled is the mean of the last three evaluations, steps 129,000 to 130,000. A $\delta$ of 0.005 nats is 0.5% in perplexity.
+
+1. $\delta$ for each arm.
+2. The paired difference in log-perplexity at every evaluation from step 82,500 to 130,000, as a curve.
+3. The decay gain, as defined in [Two_Billion_Token_Runs.md](Two_Billion_Token_Runs.md), §5, on each arm's own evaluations.
+4. The gradient noise: the sum of the square roots of AdamW's second moment, and the median ratio of its first moment to that root (`debug/adam_noise_decay_gain.py`). Both are read on each arm's full checkpoint at step 127,500 and on the trunk's at the same step, which is kept.
+
+**Calls (proposed).**
+
+| call | statement | probability |
+| --- | --- | ---: |
+| TD1 | SR5-Da settles within 0.005 nats of the trunk, either side | 55% |
+| TD2 | SR5-Db settles at least 0.005 nats above the trunk | 60% |
+| TD3 | at least one arm settles at least 0.005 nats below the trunk: the gain the question asks about | 15% |
+| TD4 | in SR5-Db, the sum of the square roots of AdamW's second moment at step 127,500 is at least 5% above the trunk's | 55% |
+
+**Decision rule.**
+
+- **TD3 hits.** The thermostat buys perplexity in the decay. The arms that would follow: the same branch at 4B tokens, a temperature that falls with the learning rate, and the exact noise of the damped flow for PMX and route 3, which apply no O step today.
+- **TD1 and TD2 hit.** Null at the small temperature and a cost at the larger one. $T_{\mathrm{O}} = 0$ stays.
+- **Both arms within 0.005 nats.** Velocity noise of these sizes does not reach the perplexity. A negative result, and $T_{\mathrm{O}} = 0$ stays.
+- **SR5-Da also costs at least 0.005 nats.** The cost starts below $r = 0.1$. $T_{\mathrm{O}} = 0$ stays.
+
+**Not covered.**
+
+- A thermostat in the stable phase: SR5 as registered, which needs a whole run.
+- A temperature that falls with the learning rate. It needs a per-step temperature, which the code does not have.
+- PMX, route 3 and FO-b. The first two apply no O step, FO-b has no velocity, and the code refuses a temperature above zero for all three.
+- Refinement (Gate 3 and [FLOW-R](The_Per_Layer_Flow_Test_on_Fresh_Batches.md)), SR5's original target. It can be read on the CPU on the arms' final checkpoints afterwards, without a call.
+
+**Cost and order.** About 31 hours of training per arm: 47,500 steps at the 2.3 to 2.4 s a step of SR2-NP-L8-2B and SR2-NP-L8-4B on the A100 80 GB. D0 takes about 1.3 hours and the calibration a few minutes on the CPU. SR5-D comes after PMX-K16-2B, FO-b-2B and SR2-mix-L8-2B. Its run settings are written once the calls are confirmed.
