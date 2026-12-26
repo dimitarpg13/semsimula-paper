@@ -1,10 +1,10 @@
-# 7. The Frozen-Tables Arm: Setup and Proposed Calls
+# 7. The Frozen-Tables Arm, SR2-NP-AT: Setup and Calls
 
 Part of [the analytic-tables readings](README.md).
 
-**What this part is.** The proposal for the arm that the rule of [part 2](02_Expectations.md) recommends: [SR2-NP](../Stage3_SR2_Without_Pair_Force.md) trained from scratch with the two spectral tables frozen in place of its input embedding and its output head, and two trained maps of 384 by 384. It fixes the form, the tables, the start and the comparison, reports the design readings behind those choices (CPU, an untrained model), and proposes calls. Written 2026-12-26.
+**What this part is.** The setup of the arm that the rule of [part 2](02_Expectations.md) recommends, **SR2-NP-AT** (analytic tables): [SR2-NP](../Stage3_SR2_Without_Pair_Force.md) trained from scratch with the two spectral tables frozen in place of its input embedding and its output head, and two trained maps of 384 by 384. It fixes the form, the tables, the start and the comparison, reports the design readings behind those choices (CPU, an untrained model), describes the switch in the ladder notebook and its checks, and states the calls. Written 2026-12-26.
 
-**Status.** A proposal. No model is trained and the ladder notebook is not changed. The calls of §7.7, the decision rule of §7.8, the arm's name and the choices listed in §7.10 await the author. The working name in this part is **SR2-NP-SF** (spectral tables, frozen).
+**Status.** Set up, not run. The calls of §7.7 and the decision rule of §7.8 were confirmed by the author on 2026-12-26, before any training; the calls carry the labels SF1 to SF4 (spectral tables, frozen). The switch is in the ladder notebook, off by default, and checked on the CPU (§7.6). The arm would run on Colab with the clip report of §7.6 in its log. The choices of §7.10 are open.
 
 ---
 
@@ -15,11 +15,11 @@ Part of [the analytic-tables readings](README.md).
 3. [The tables and the length of their rows](#73-the-tables-and-the-length-of-their-rows)
 4. [The scale of the output table](#74-the-scale-of-the-output-table)
 5. [The arm at step 0](#75-the-arm-at-step-0)
-6. [What stays as in SR2-NP, and what the notebook would need](#76-what-stays-as-in-sr2-np-and-what-the-notebook-would-need)
-7. [Calls, proposed](#77-calls-proposed)
-8. [Decision rule, proposed](#78-decision-rule-proposed)
+6. [What stays as in SR2-NP, and the switch in the notebook](#76-what-stays-as-in-sr2-np-and-the-switch-in-the-notebook)
+7. [Calls](#77-calls)
+8. [Decision rule](#78-decision-rule)
 9. [Readings after training, and cost](#79-readings-after-training-and-cost)
-10. [Choices left to the author](#710-choices-left-to-the-author)
+10. [Open choices](#710-open-choices)
 11. [Caveats](#711-caveats)
 
 ---
@@ -50,11 +50,11 @@ The starting position of a token of type $x$ is row $x$ of $E$ plus the position
 
 | | SR2-NP | the arm |
 | --- | ---: | ---: |
-| trained parameters | 76,434,307 | 38,131,843 |
+| parameters, as the notebook counts them | 76,434,307 | 38,131,843 |
 | of which the two tables, or the two maps | 38,597,376 | 294,912 |
 | stored and not trained | none | 38,597,376 |
 
-The tables would remain in memory and in one file shared by every run. A checkpoint would hold the two maps and not the tables.
+The notebook's count includes one scalar that is not trained in either model, the damping constant. The tables would remain in memory and in one file shared by every run. A checkpoint would hold the two maps and not the tables.
 
 **Code.** [`spectral_tables.py`](../../../notebooks/conservative_arch/scaleup/spectral_tables.py): `SpectralEmbedding`, `SpectralHead`, `install_spectral_tables`. The trained parameters are named `E.map` and `lm_head.map`, so the training loop's gradient-clip groups, keyed by the first part of a name, stay `E` and `lm_head`.
 
@@ -153,27 +153,53 @@ Each map receives a gradient of the size the table it replaces receives. The thr
 
 Code: `stage_arm`, readings (c) and (d). Results under `arm` in the [results file](../../../notebooks/conservative_arch/scaleup/results/analytic_tables/analytic_tables.json).
 
-## 7.6 What stays as in SR2-NP, and what the notebook would need
+## 7.6 What stays as in SR2-NP, and the switch in the notebook
 
-**Unchanged.** Every setting of SR2-NP's Cell 0, including the five that differ from the notebook's defaults (`REVERSE_CHANNEL = False`, `XI_GRAD_PATH = 'live'`, `LOWRANK_DAMPED_FLOW = True`, `LAYER_CHECKPOINT = False`, `PAIR_POTENTIAL = 'none'`); 32,500 steps on the same schedule and learning rate; the token pool and the validation set; the mass model; the output bias and its start; the position table; the seed. The two maps are matrices, so the optimizer's rule gives them the weight decay it gives the tables now (0.01).
+**Unchanged.** Every setting of SR2-NP's Cell 0, including the five that differ from the notebook's defaults (`REVERSE_CHANNEL = False`, `XI_GRAD_PATH = 'live'`, `LOWRANK_DAMPED_FLOW = True`, `LAYER_CHECKPOINT = False`, `PAIR_POTENTIAL = 'none'`); 32,500 steps on the same schedule and learning rate; the token pool and the validation set; the mass model; the output bias and its start; the position table; the seed. The two maps are matrices, so the optimizer's rule gives them the weight decay it gives the tables now (0.01). Decay multiplies a map by the factor it would multiply the table by, so the product $E^{(0)} A$ shrinks exactly as a trained table would.
 
-**The changes it would need.** None is made.
+**The switch.** `ANALYTIC_TABLES` in Cell 0 of the [ladder notebook](../../../notebooks/conservative_arch/scaleup/colab_fock_cfc_baoab_lowrank_depth_ladder_openwebtext_d384.ipynb), `'none'` by default. SR2-NP-AT is SR2-NP's Cell 0 plus `ANALYTIC_TABLES = 'spectral'`; the settings are in [`run_settings/sr2_np_at.py`](../../../notebooks/conservative_arch/scaleup/run_settings/sr2_np_at.py).
 
-1. **A switch in Cell 0** with its own piece of the run tag in place of `untied`, defaults unchanged, so that the arm gets its own folder.
-2. **In Cell 5, after the model is built and before the optimizer:** load the tables file, compare the two SHA-256 sums with the ones recorded in the results file, and call `install_spectral_tables`.
-3. **`tag_repl` in `debug/copy_split.py`** would read the new tag piece, so that the CPU tools rebuild the arm.
-4. **The tables file** (155 MB, both tables in float32, the output table already times 0.18) is written by the `arm` stage and would be copied to the run's data folder. It holds statistics of the corpus and no text.
+1. **Cell 0** holds the switch, the name of the tables file and the SHA-256 of each table. The run tag carries `atspec` in place of `untied`, so the arm has its own folder. Tied embeddings, a corpus other than OpenWebText and any other value of the switch are refused.
+2. **Cell 5**, after the model is built and its output bias is set, and before the batch-size probe and the optimizer of Cell 6: it loads the file, compares the two SHA-256 sums with Cell 0's, stops on a difference or a missing file, and calls `install_spectral_tables`.
+3. **`tag_repl` in [`debug/copy_split.py`](../../../notebooks/conservative_arch/scaleup/debug/copy_split.py)** reads `atspec`, so the CPU tools rebuild the arm from its folder name.
+4. **The tables file** (155 MB, both tables in float32, the output table already times 0.18) is written by the `arm` stage and is not in the repository. It has to be copied into the notebook's data folder, beside the token pool. A rebuild on another machine need not give the same bytes and Cell 5 refuses other tables, so the run needs this file. It holds statistics of the corpus and no text.
+
+**Checks on the CPU.** [`debug/verify_analytic_tables_switch.py`](../../../notebooks/conservative_arch/scaleup/debug/verify_analytic_tables_switch.py) builds the models through the notebook's own Cells 0 to 5b, with the parameters as the cells initialise them. All 20 checks pass.
+
+- **Off, nothing changes.** Cell 0 gives the tags of SR2-NP's and SR2-NP-T's run folders, and SR2-NP builds with trained tables and 76,434,307 parameters. In a separate comparison over the 73 ladder run folders held locally, Cell 0 before and after the change sets every value alike and prints the same text. In Cell 6 one existing line changed: the per-microbatch clip now keeps the norm it returns.
+- **On, the model is the arm.** The tag is SR2-NP's with `atspec` for `untied`. The model has 38,131,843 parameters. Against SR2-NP the only parameter names that change are `E.weight` and `lm_head.weight`, replaced by `E.map` and `lm_head.map`. The tables are the file's arrays, are stored as buffers and are not in the state dict.
+- **The function is the one of §7.2.** With every other parameter copied over, the arm's logits equal those of SR2-NP with its two tables set to $E^{(0)} A$ and $W^{(0)} B$: exactly with the maps at the identity, and within $3 \times 10^{-5}$ at random maps.
+- **Training reaches the maps as it reaches the tables.** One backward pass gives both maps a gradient. Under Cell 6's rules they fall in the clip groups `E` and `lm_head`, and as matrices they get the tables' weight decay.
+- **A checkpoint restores the arm.** A saved state dict loads strictly into a second arm model and gives the same logits. It is 153 MB; the tables are not in it.
+- **Refusals.** Cell 5 stops on a table with another checksum and on a missing file. Cell 0 stops on tied embeddings and on an unknown value.
+
+On eight validation windows (4,096 targets) the untrained arm reads 5.90 nats and the untrained SR2-NP about 7.5 (7.49 to 7.51 over three builds: its start is not seeded), a difference of 1.6 nats beside the 1.53 of §7.5 on other windows.
+
+**The clip report.** The log of a run said little about the clips: the per-microbatch clip of the groups `E` and `P` discarded the norm it measured, and the step line names one group, the largest, once every 50 steps. With `CLIP_REPORT` on (Cell 0; on by default when `ANALYTIC_TABLES` is not `'none'`, off for every other arm), Cell 6 prints two more lines every 50 steps and writes the same numbers to the training log as `clip_report` and `maps`. It changes no arithmetic.
+
+- **`[clip]`, per microbatch,** for the groups `E` and `P`: over the interval's microbatches, the mean and the largest gradient norm before the clip at 0.3, the share of microbatches clipped, and `kept`, the mean of the factor $\min(1, 0.3 / \text{norm})$ that multiplied a microbatch's gradient.
+- **`[clip]`, per step,** for `E`, `lm_head` and `P`: the norm of the group's accumulated gradient before its clip at 1.0, with the same four numbers. For `E` and `P` this is the sum of the already clipped microbatch gradients.
+- **`[maps]`,** for each of the two maps $A$: `moved`, the Frobenius norm of $A - I$ over that of $I$; `step`, the same for the change since the last report; the smallest, median and largest singular value and their ratio `cond`; `offdiag`, the share of the map's norm off its diagonal.
+
+**How to read it.**
+
+- **`clipped` near 0% for `E` per microbatch:** the threshold does not act. Leave it.
+- **`clipped` for most microbatches with `kept` well below 1, over hundreds of steps, while the training loss lags SR2-NP's at the same step:** the clip is holding the input map back. The remedies are a higher threshold, or taking `E` out of the per-microbatch groups so that it is summed and then clipped at 1.0.
+- **`cond` growing without limit, or `step` jumping beside a spike of the loss:** the opposite case, a map that needs a tighter clip or a lower learning rate. `moved` and `offdiag` growing steadily are expected: in the probe of §7.5 the off-diagonal share reached 0.32 in 400 steps.
+- **A high clipped share alone is not a sign of trouble.** The CPU check ran three optimizer steps in Cell 6's order on untrained models, with microbatches of two windows of 128 tokens, 32 times fewer tokens than the run's. The clip at 0.3 acted on every microbatch for the arm's input map (mean norm 0.44, `kept` 0.69) and equally on SR2-NP's trained input table (0.50, `kept` 0.60). With so few tokens the gradient is noisier and its norm larger than it would be in the run, so these numbers say how the report reads, not what the run will show. No run of SR2-NP recorded these norms, so the arm's report has no reference from a trained-table run.
 
 **Checks at launch.**
 
-- Cell 5 reports 38,131,843 parameters.
+- Cell 0 prints its `[tables]` line. Cell 5 prints `[tables] FROZEN spectral tables` and `76,434,307 -> 38,131,843 parameters`.
+- Cell 5 prints `batch=16 x accum=2 (eff=32)`, as it did for SR2-NP. The arm holds 38.3M fewer parameters, so the batch-size probe has more room. If it chooses another split, the batch is set to 16 by 2 before Cell 6: the per-microbatch clip and the pairing of the evaluations with SR2-NP's depend on it.
+- Cell 6 prints `[clip-report] on`.
 - The first logged training loss is near 6.2, not 7.6.
-- At step 50 the log's largest clip group is read. A group pinned at its threshold (0.6 for `E`, twice the per-microbatch 0.3, as in the first launch of SR2-NP-T) would mean the clip acts on a map as it never acted on the table, and the run would be stopped there for a decision.
+- At step 50 and after, the `[clip]` and `[maps]` lines are read as above. If the report shows the clip holding the input map back, the run would be stopped for a decision. A rule changed in mid-run would leave the scored run with two rules, so a restart from step 0 with the new rule is the cleaner course; the early steps are where it would show.
 - The loss at steps 500 and 1,000 is below the loss at step 0. If it is not, the maps are being driven away from the tables faster than the layers can follow, and the run would be stopped.
 
-## 7.7 Calls, proposed
+## 7.7 Calls
 
-The probabilities are the note writer's and are there to be changed. Settled perplexity is defined as for every OpenWebText arm: the mean of the last three evaluations once the trend has flattened. SR2-NP's is 58.51 (58.45, 58.54, 58.55).
+Confirmed by the author on 2026-12-26, before any training, with these probabilities. Settled perplexity is defined as for every OpenWebText arm: the mean of the last three evaluations once the trend has flattened. SR2-NP's is 58.51 (58.45, 58.54, 58.55).
 
 | call | statement | probability |
 | --- | --- | ---: |
@@ -191,7 +217,9 @@ The probabilities are the note writer's and are there to be changed. Settled per
 - **SF3.** The arm would start at the loss SR2-NP's training reaches between steps 450 and 500 (6.24 and 6.12 in its log). Whether that lead lasts to step 2,000, when both models live on context and not on pairs, is open.
 - **SF4.** The maps are shared by all types and the frequent types supply most of their gradient, so the frequent types can adapt through the maps and the rare ones cannot. Against that, the rarer fifths hold 10.8% of the targets: to carry more than half of the difference their loss must rise 8.3 times as much per target as the most frequent fifth's.
 
-## 7.8 Decision rule, proposed
+## 7.8 Decision rule
+
+Confirmed with the calls.
 
 - **SF1 hits.** Frozen spectral tables would become an option for later arms: SR2-NP at 38.1M trained parameters. Before the result is used, a control with frozen random tables and the same two maps would be run (§7.10), to credit the closed form and not the maps alone. The same arm at 2B tokens would be the next question.
 - **SF1 misses and SF2 hits.** The trained tables stay in the core, and the arm prices them: 38.3M trained parameters for the measured cost, beside the tied arm's 19.3M for 1.44%. SF4 says where the cost sits.
@@ -209,13 +237,37 @@ The probabilities are the note writer's and are there to be changed. Settled per
 
 **Cost.** One run of 32,500 steps: about 6.6 hours on an A100 at SR2-NP's 0.74 s per step. The optimizer would hold 38.3M fewer parameters and their moments, so a step should be no slower.
 
-## 7.10 Choices left to the author
+## 7.10 Open choices
 
-1. **The name.** SR2-NP-SF is a working name.
-2. **Rank 768 with rectangular maps.** The frozen tables could be 768 wide and the maps 768 by 384: 589,824 trained numbers, and a zero-layer loss of 5.957 against 6.060 (part 3). The proposal is 384, the width at which every reading of parts 3 to 5 was taken and at which the stored tables are no larger than the trained ones.
-3. **The control with frozen random tables.** Proposed only if SF1 hits, since a miss needs no attribution. It would cost a second run.
-4. **The twin that starts trained tables at the spectral tables.** Nothing frozen, 76.4M trained parameters, the loss at fixed early steps against SR2-NP's. Proposed only if SF3 hits.
-5. **The clip of the input map.** The proposal keeps the notebook's rule: `E.map` falls in the group `E`, clipped per microbatch at 0.3. That clip was introduced for outlier microbatches in a table whose rows are each touched by few tokens; a map touched by every token may not need it. The alternative is to clip it as an ordinary group, summed and then clipped at 1.0.
+The arm of this part is fixed: rank 384, square maps, the notebook's clip rule. The choices below concern what could follow it.
+
+### Rank 768 with rectangular maps
+
+The frozen tables would be 768 wide and the two maps 768 by 384: 589,824 trained numbers, the model still 384 wide.
+
+- **What it would add.** With square maps the model can only re-mix the 384 stored columns. Which features of a token type it can use, and in which directions of logit space it can write, are then fixed by the tables. With 768 columns each map would choose 384 combinations out of 768, so training would have a say in which features enter.
+- **What it would not add.** A better start. The first 384 columns are the best 384 by the factorisation's own measure, so the maps would start by selecting them and the arm would start at the same loss. The zero-layer loss of 5.957 at rank 768 (part 3) needs a model 768 wide.
+- **The evidence.** Columns 385 to 768 do not hold what training puts into the tables. Read on the 1,000 most frequent types, rank 768 predicts SR2-NP's trained input rows no better than rank 384 (0.374 of their variance against 0.376) and the head rows a little better (0.386 against 0.351), where a sibling model predicts 0.53 and 0.51 (part 4). The later columns are finer pair statistics; what the trained tables hold beyond the first 384 columns is something else.
+- **The cost.** The stored tables would be twice the size of the trained tables they replace (77.2M numbers), so the arm would no longer be SR2-NP with its tables frozen at the same shape. The readings of parts 3 to 5 were all taken at 384, and the factorisation is less accurate in its last columns (part 3).
+- **The effect on SF1.** A few points at most in the note writer's estimate, from 10% to about 12%. It would be the informative follow-up if the arm lands between SF1 and SF2: it would say whether the cost comes from the narrow span of the tables.
+
+### The control with frozen random tables
+
+The same arm with the two spectral tables replaced by tables of random directions with the same row lengths, frozen, under the same two trained maps. It would cost a second run of 6.6 hours.
+
+- **What it is for.** It is the floor of the scale. Trained tables are one end (SR2-NP, 58.51), tables that carry nothing about the tokens are the other, and SR2-NP-AT lies between them. Without the floor, a result of SR2-NP-AT cannot be credited: a model with any fixed tables still has its layers, its maps and its output bias to adapt, and some of the perplexity would be reached with tables that say nothing.
+- **What it would separate.** The difference between the control and SR2-NP-AT is what the closed-form content is worth to a trained model. The difference between SR2-NP-AT and SR2-NP is what training the tables adds beyond it.
+- **What to expect of it.** A clear loss, mostly from the head. Random output rows share nothing between similar types, so the model could raise single types but not a class of types in one direction of its state. Random input rows only have to tell the types apart, which they do, so the input side should cost less. This is an expectation, not a reading.
+- **When to run it.** If SF1 hits it is required before the result is used (§7.8). If SF1 misses and SF2 hits it turns the measured cost into a share of the distance from the floor to trained tables, and a screen of a few thousand steps may be enough if the control is far behind by then. If SF2 misses it is not needed.
+- **What it would need.** A second tables file and a second value of the switch with its own tag piece. Neither is built.
+
+### The twin that starts trained tables at the spectral tables
+
+Nothing frozen, 76.4M trained parameters, the loss at fixed early steps against SR2-NP's. Proposed only if SF3 hits.
+
+### The clip of the input map
+
+The arm keeps the notebook's rule: `E.map` falls in the group `E`, clipped per microbatch at 0.3. That clip was introduced for outlier microbatches in a table whose rows are each touched by few tokens; a map touched by every token may not need it. The alternative is to clip it as an ordinary group, summed and then clipped at 1.0. The author's decision (2026-12-26) is to run with the rule as it is, watch the clip report of §7.6 during the run, and change the threshold only if the report shows the clip holding the map back.
 
 ## 7.11 Caveats
 

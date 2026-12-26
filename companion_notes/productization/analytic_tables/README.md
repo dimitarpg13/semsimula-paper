@@ -2,7 +2,7 @@
 
 **What this is.** The input embedding and the output head of a Gen 3 model hold 38.6M of its 76.6M parameters. This folder asks whether they can be built in closed form from corpus counts instead of trained, and takes four readings on existing checkpoints, on the CPU, with no training anywhere. Written 2026-12-26.
 
-**Status.** The four readings are taken and scored against expectations written beforehand ([part 2](02_Expectations.md)). The expectations are the note writer's, not calls confirmed by the author. No model with closed-form tables has been trained. [Part 7](07_The_Frozen_Tables_Arm.md) proposes the arm the readings recommend, with its design readings and calls; the calls and the decision to run it await the author.
+**Status.** The four readings are taken and scored against expectations written beforehand ([part 2](02_Expectations.md)). The expectations are the note writer's, not calls confirmed by the author. No model with closed-form tables has been trained. [Part 7](07_The_Frozen_Tables_Arm.md) sets up the arm the readings recommend, SR2-NP-AT, with its design readings; its calls SF1 to SF4 were confirmed by the author on 2026-12-26, and the switch is in the ladder notebook and checked on the CPU.
 
 ## The answer in brief
 
@@ -12,7 +12,7 @@
 - **The trained tables are not low-rank, and the trained model cannot take other tables unretrained.** Both tables at half rank cost 1.10 nats; the rare types' rows at a quarter of the width cost 0.42; the spectral tables swapped in leave the model at 5.794, above the bigram model ([part 5](05_Replacing_the_Tables_in_a_Trained_Model.md)).
 - **No replacement shortens the training step.** The tables take about 3% of it. A closed form could save trained parameters, and possibly training tokens.
 - **By the rule fixed beforehand, the readings recommend one arm:** a 0.5B twin of SR2-NP with frozen spectral tables and two trained maps of 384 by 384, 294,912 trained numbers in place of 38.6M. They do not recommend narrower rows for rare types ([part 6](06_What_It_Means.md)).
-- **The arm is specified and not run.** The spectral input rows already have the lengths of SR2-NP's trained rows; the output rows need one fixed scale; with the tables installed and the two maps at the identity the untrained model has 38,131,843 trained parameters and reads 6.18 nats, against 7.71 for the untrained SR2-NP. Four calls are proposed ([part 7](07_The_Frozen_Tables_Arm.md)).
+- **The arm, SR2-NP-AT, is set up and not run.** The spectral input rows already have the lengths of SR2-NP's trained rows; the output rows need one fixed scale; with the tables installed and the two maps at the identity the untrained model has 38,131,843 parameters and reads 6.18 nats, against 7.71 for the untrained SR2-NP. Four calls are confirmed, and the notebook switch (`ANALYTIC_TABLES = 'spectral'`) is checked on the CPU ([part 7](07_The_Frozen_Tables_Arm.md)).
 
 ## Parts
 
@@ -24,7 +24,7 @@
 | [04_The_Trained_Tables.md](04_The_Trained_Tables.md) | the spectrum of the trained tables of six models; how well the spectral rows predict the trained rows on held-out types, against a sibling model, a transformer and the model's own other table |
 | [05_Replacing_the_Tables_in_a_Trained_Model.md](05_Replacing_the_Tables_in_a_Trained_Model.md) | SR2-NP's loss with its tables replaced and nothing retrained: by spectral predictions, by lower-rank versions of themselves, by narrower rows for rare types |
 | [06_What_It_Means.md](06_What_It_Means.md) | the expectations scored; the answer to the question; the recommendation; what an arm note would have to fix; limits |
-| [07_The_Frozen_Tables_Arm.md](07_The_Frozen_Tables_Arm.md) | the proposed arm with frozen spectral tables: its form, the lengths of the rows, the scale of the output table, the untrained arm at step 0, what the notebook would need, proposed calls and decision rule |
+| [07_The_Frozen_Tables_Arm.md](07_The_Frozen_Tables_Arm.md) | the arm SR2-NP-AT, frozen spectral tables with two trained maps: its form, the lengths of the rows, the scale of the output table, the untrained arm at step 0, the switch in the notebook with its checks and the clip report, the calls SF1 to SF4 and the decision rule, open choices (rank 768, a control with random tables) |
 
 ## Figures
 
@@ -39,7 +39,8 @@
 ## Files and reproduction
 
 - **Script:** [`debug/analytic_tables.py`](../../../notebooks/conservative_arch/scaleup/debug/analytic_tables.py), stages `count`, `bigram`, `svd`, `zero`, `tables`, `plug`, `arm`, `report`, run in that order as `python3 debug/analytic_tables.py WORK OUT <stage>`. Each stage writes its files in `WORK` and the last writes the results file. On an 8-core CPU: count 75 s, bigram 2 min, the three decompositions 11 min, zero-layer losses 3 min, table readings 38 min, model readings 65 min, the arm's design readings 12 min. Peak memory about 17 GB.
-- **Module for the arm:** [`spectral_tables.py`](../../../notebooks/conservative_arch/scaleup/spectral_tables.py), the frozen tables with their trained maps; used by the `arm` stage, not yet by the notebook.
+- **Module for the arm:** [`spectral_tables.py`](../../../notebooks/conservative_arch/scaleup/spectral_tables.py), the frozen tables with their trained maps; used by the `arm` stage and by Cell 5 of the ladder notebook when `ANALYTIC_TABLES = 'spectral'`.
+- **The arm's settings and the check of the switch:** [`run_settings/sr2_np_at.py`](../../../notebooks/conservative_arch/scaleup/run_settings/sr2_np_at.py); [`debug/verify_analytic_tables_switch.py`](../../../notebooks/conservative_arch/scaleup/debug/verify_analytic_tables_switch.py), about five minutes on a CPU, as `python3 debug/verify_analytic_tables_switch.py OUT`.
 - **Inputs:** a 1,000M-token file of OpenWebText training tokens (part 1, §1.5), the runs' 2M-token validation file, and the best checkpoints of the six models of part 4. Only counts leave the script; no text does.
 - **Results:** [`results/analytic_tables/analytic_tables.json`](../../../notebooks/conservative_arch/scaleup/results/analytic_tables/analytic_tables.json).
 - **Figures:** [`figures/_make_analytic_tables_figs.py`](../../figures/_make_analytic_tables_figs.py), from the results file.

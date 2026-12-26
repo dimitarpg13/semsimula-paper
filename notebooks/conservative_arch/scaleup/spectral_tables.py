@@ -24,6 +24,10 @@ replaces model.E and model.lm_head in place and returns the number of trained pa
 before the optimizer is built. The parameters are named E.map and lm_head.map, so the training loop's gradient
 clip groups, which are keyed by the first part of a parameter's name, keep their names 'E' and 'lm_head'.
 
+In the ladder notebook the switch is ANALYTIC_TABLES = 'spectral' (Cell 0; the arm SR2-NP-AT): Cell 5 loads the
+tables file, compares the SHA-256 of both tables with Cell 0's, and calls install_spectral_tables. The check of
+the switch on the CPU is debug/verify_analytic_tables_switch.py.
+
 Companion note: companion_notes/productization/analytic_tables/07_The_Frozen_Tables_Arm.md.
 """
 import torch

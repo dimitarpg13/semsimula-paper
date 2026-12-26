@@ -49,7 +49,7 @@ The recommendation is the rule's, and the author decides. Two things qualify it.
 
 ## 6.4 What an arm would have to fix
 
-None of this is decided or built. [Part 7](07_The_Frozen_Tables_Arm.md) proposes the arm, with the design readings behind each choice and calls for the author to set. In brief:
+The arm is set up as SR2-NP-AT and not run. [Part 7](07_The_Frozen_Tables_Arm.md) gives the design readings behind each choice, the switch in the notebook and the calls, which the author confirmed on 2026-12-26. In brief:
 
 1. **The form.** $E = E^{(0)} A$ and $W = s W^{(0)} B$, with the spectral tables as fixed buffers and 294,912 trained numbers; the output bias as now.
 2. **The length of the rows.** The spectral input rows already have the lengths of SR2-NP's trained input rows (medians 2.50 against 2.52), so they need no rescaling. The output rows need one fixed scale, $s = 0.18$, chosen on held-out pairs with the state normalised as the model normalises it.
