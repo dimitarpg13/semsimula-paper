@@ -740,6 +740,7 @@ def score(outdir):
     if ks:
         res['gpt2_own_pair'] = dict(kept=ks, selectivity_kick_minus_steer=[float(np.mean([sel(per['w2', v, 'kick_ks'])[0] - sel(per['w2', v, 'steer_ks'])[0] for v in ks]))],
                                     kick_cost=float(np.mean([per['w2', v, 'kick_ks']['cost'] for v in ks])), steer_cost=float(np.mean([per['w2', v, 'steer_ks']['cost'] for v in ks])))
+    for s in C: C[s]['src'] = Path(C[s]['src']).name   # the working folder's name only, not the local path
     res['calls'] = calls; res['plan'] = P; res['cap'] = C; res['dev'] = Dv; res['test'] = T
     Path(outdir).mkdir(parents=True, exist_ok=True); jdump(res, Path(outdir) / f'template_well_decision{SUF}.json')
     for v, _, _ in FORMS:
