@@ -71,6 +71,18 @@ The lead is positive at all 65 evaluations. It peaks at 0.156 nats at step 8,000
 
 The two step clocks extrapolate a fit over 12,000 steps to 84,500; the fraction clock assumes that more tokens take nothing. The calls below bracket the three.
 
+**The 2B run to step 19,000 (log of 2026-12-25).** Against SR2-2B at the same steps, from the console logs (`>>> EVAL` lines), the wells are ahead at all 38 evaluations. The lead rises through the 2B run's longer warmup, peaks at 0.140 nats at step 9,500, and falls from there: 0.131, 0.124, 0.115 and 0.106 nats in the windows of steps 7,000 to 10,000, 10,500 to 13,500, 14,000 to 16,500 and 17,000 to 19,500. At step 19,000 PMX-K16-2B reads 64.64 against 71.51, a perplexity 9.6% lower. From step 10,500 on, both runs at the peak learning rate, the lead equals the 0.53B run's at the same step to within 0.005 nats:
+
+| steps | lead at 0.53B tokens (nats) | lead at 2.13B tokens (nats) |
+| --- | ---: | ---: |
+| 10,500 to 12,000 | +0.129 | +0.128 |
+| 12,500 to 14,000 | +0.120 | +0.118 |
+| 14,500 to 16,000 | +0.119 | +0.114 |
+| 16,500 to 17,500 | +0.110 | +0.112 |
+| 18,000 to 19,000 | +0.100 | +0.101 |
+
+So far the lead follows the steps, not the fraction of the schedule: step 19,000 is 15% of the 2B run and was 58% of the 0.53B run, and under the fraction clock the lead would still be rising, to a peak near step 32,000. Refitted on the 2B evaluations from step 9,000 to 19,000, the log-linear clock falls 0.043 nats per e-fold of steps and gives 0.039 nats at step 84,500, about 0.028 settled with the 0.53B run's share of 0.73 through the decay; the power law has the exponent $-0.366$ and gives 0.060 at step 84,500, about 0.044 settled. Both extrapolate 10,000 steps of one seed and borrow the decay's share from 0.53B.
+
 ## 4. The calls
 
 Proposed on 2026-12-24 and confirmed by the author the same day, as written, before launch. The settled gap is $G = \ln(48.59 / S)$, where $S$ is PMX-K16-2B's settled perplexity (the mean of the last three evaluations' perplexities) and 48.59 is SR2-2B's. At 0.53B tokens the same gap is 0.0726 nats.
