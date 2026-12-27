@@ -27,6 +27,8 @@ $$
 
 The well's force at depth $D$ is $D P(h)$, the gradient of $-U$ in the state space. The basin kick moves the state by $\kappa P(h)$. The uniform arms use the field at the valid mean: the tilt is the constant force $D P(\bar{h})$, and steering moves every state along $P(\bar{h})$. This is what makes the units equal at the valid mean.
 
+**Match and action in one term.** The factor $e^{-q/2}$ decides how strongly the field acts on a state, the match, and $(c - Y) C^{-1} A^{\top}$ where it moves it, the action ([terminology](../README.md#terminology-for-pushes)). Both well arms act at every token, and the factor makes them felt only where a token's state lies near the centre. A well arm therefore acts only on the states it matches, and only toward the centre it was fitted to. The rest of this part is about where that action goes.
+
 **What the field does to the coordinates.** A move $\delta$ of the state moves the coordinates by $\delta A$, so
 
 $$

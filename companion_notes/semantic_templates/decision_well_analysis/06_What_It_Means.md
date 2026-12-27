@@ -91,6 +91,7 @@ These are design requirements read off the analysis; no such well has been built
 4. **A check before the run of where the push goes.** The shares of §3.3, the narrowing of §3.5 and the ratio of §3.4 take seconds to compute from the development states (`debug/template_well_decision_analysis.py`, readings 1 to 3). They would have shown WV-b's 0.1% to 4.7% before any push was read.
 5. **A place where the valid form and its twin lie apart in the well's coordinates.** SR2-NP-L8's decision position does not give it on the conditional forms (twin AUROC at most 0.83 at any layer).
 6. **In SR2-NP-L8, depths below the binding unit,** since the well is saturated there.
+7. **A match apart from the action.** In a well the Gaussian factor is the match and the pull toward the centre the action, in one term ([terminology](../README.md#terminology-for-pushes)): the well can act only where it matches, and only toward the place it was fitted to. On the conditional forms the valid premise and its twin differ in which clause the second sentence repeats (host note §7.5), and the state at the decision position does not keep them apart (item 5). A template that read that difference where the premises state it and acted at the decision position would need the match and the action apart, with something that carries the match's result to the decision position. No such template has been built.
 
 ## 6.6 What is settled and what is not
 

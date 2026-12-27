@@ -30,7 +30,7 @@ $$
 m(x) = \log p\left(c \mid x\right) - \log p\left(\bar{c} \mid x\right), \qquad x \text{ the valid premise or its twin}.
 $$
 
-- **A push's effect.** $\Delta m$ is the margin with the push minus the margin without it, per premise.
+- **A push and its effect.** A push is a force added to a layer's potential (SR2-NP-L8) or a displacement added once to the residual stream (GPT-2 W2), at every token ([terminology](README.md#terminology-for-pushes)). Its effect $\Delta m$ is the margin with the push minus the margin without it, per premise.
 - **The decision position.** The last token the two conclusion strings share: ", the road is" in ", the road is closed." against ", the road is not closed.". The shared tokens cancel in $m$, so the margin is decided from there on.
 - **The well's coordinates.** At the chosen layer, the reader's discriminant coordinates (dimension 6) and one more: the margin coordinate, the direction of a ridge regression of the valid development margins on the state's 64 principal components, made orthogonal to the reader's directions. The seven coordinates are linear in the state, $Y(h) = h A + \mathrm{const}$.
 - **The four arms.** Each acts at every position, at the chosen layer (block):
@@ -42,9 +42,9 @@ $$
 | basin kick | GPT-2 W2 | the same well, built from GPT-2's states, applied once as a displacement at the block's entry | the strength at which the displacement at the valid mean equals steering's unit |
 | steering | GPT-2 W2 | a constant vector along the kick's direction at the valid mean | the length of the centre's offset from the valid mean |
 
-  The template well and the basin kick are the **well arms**, the tilt and steering the **uniform arms**. At unit strength each well arm and its uniform arm push the valid mean state by the same amount in the same direction, by construction. The formulas are in the host note, §7.5.
+  The template well and the basin kick are the **well arms**, the tilt and steering the **uniform arms**. At unit strength each well arm and its uniform arm push the valid mean state by the same amount in the same direction, by construction. The formulas are in the host note, §7.5. The well arms are fitted to the states at the decision position and act at every token, strongly only where a token's state lies near their centre; the uniform arms move every token alike.
 - **Write, selectivity, cost.** The write is the mean $\Delta m$ over the valid test premises. The selectivity is $S = \overline{\Delta m}\_{\mathrm{valid}} - \lvert \overline{\Delta m}\_{\mathrm{twin}} \rvert$. The cost is the relative rise in perplexity on 64 windows of 512 tokens of the ladder's validation file.
-- **Reach and common target.** An arm's reach on a form is 0.5 nats if its development push reaches that, else its largest development push. Each comparison is made at the smaller of 0.5 and the two arms' reaches. An arm below 0.1 nats leaves the form out of the comparison, and a comparison with fewer than two forms is a miss.
+- **Reach and common target.** An arm's reach on a form is 0.5 nats if its mean development effect reaches that, else its largest mean development effect. Each comparison is made at the smaller of 0.5 and the two arms' reaches. An arm below 0.1 nats leaves the form out of the comparison, and a comparison with fewer than two forms is a miss.
 
 ## 2. Method
 
@@ -52,7 +52,7 @@ The design is the host note's §7.5; the script is `debug/template_well_decision
 
 - **Development premises.** 360 valid premises and 180 twins per conditional form, 300 and 150 per disjunctive form. Their states entering every layer (block) at the decision position were captured, with SR2-NP-L8's velocity and mass there.
 - **Layer and block.** The layer whose states predict the valid margin best, by the five-fold cross-validated $R^2$ of the ridge regression with folds by clause, averaged over the forms. The choices are layer 3 of SR2-NP-L8 (mean $R^2$ 0.293) and block 6 of GPT-2 W2 (0.198).
-- **Strength search.** WV's grid and search: the unit times $2^{k/2}$, with $k$ from $-16$ to 28. A pilot on every fifth valid development premise walks even $k$ from 0, down while it reaches 0.5 nats, else up until it reaches 0.5 or makes three steps without a new maximum. All valid development premises then fix the smallest $k$ that reaches the target, with $k - 1$ failing. If the target is not reached, the largest push is the maximum over all valid development premises at the pilot's best $k$ and its two neighbours.
+- **Strength search.** WV's grid and search: the unit times $2^{k/2}$, with $k$ from $-16$ to 28. A pilot on every fifth valid development premise walks even $k$ from 0, down while it reaches 0.5 nats, else up until it reaches 0.5 or makes three steps without a new maximum. All valid development premises then fix the smallest $k$ that reaches the target, with $k - 1$ failing. If the target is not reached, the largest effect is the maximum over all valid development premises at the pilot's best $k$ and its two neighbours.
 - **Test premises.** 60 fresh clause triples in every non-"unless" wording: 360 valid premises and 360 twins per conditional form, 300 and 300 per disjunctive form. Only the settings that the development stage kept were read.
 - **Intervals.** 95% intervals from 4,000 resamples of the 60 test clauses, the same resamples for every reading.
 
@@ -72,7 +72,7 @@ The design is the host note's §7.5; the script is `debug/template_well_decision
 | WB3 | at the same target, the well's selectivity exceeds the tilt's by at least 0.1 nats | 0.35 | missed: only MT kept |
 | WB4 | at the well-kick target, the well's cost is at most half of the kick's | 0.25 | missed: only MT kept |
 
-**The development stage decided the calls.** Each arm's reach on the development premises, in nats. "Reached" gives the strength over the arm's unit at which the push first reaches 0.5 nats; otherwise the entry is the largest push found.
+**The development stage decided the calls.** Each arm's reach on the development premises, in nats. "Reached" gives the strength over the arm's unit at which the mean effect first reaches 0.5 nats; otherwise the entry is the largest mean effect found.
 
 | form | baseline margin, SR2-NP-L8 | template well | tilt | basin kick | steering |
 | --- | --- | --- | --- | --- | --- |
@@ -137,7 +137,7 @@ MT is the only form where all four arms reach the target, and the only form wher
 - **DS1 and DS2.** The uniform pushes write on some of them (the tilt on both at 11.3 units, steering on DS1 at 1.4), and the well arms do not.
 - **MT.** All four arms write.
 
-**At equal push, the well does worse than a uniform push.** At unit strength each well arm pushes the valid mean state exactly as its uniform arm does. The pilot's changes there (every fifth premise, nats):
+**At an equal push at the valid mean, the well does worse than a uniform push.** At unit strength each well arm pushes the valid mean state exactly as its uniform arm does. The pilot's changes there (every fifth premise, nats):
 
 | form | template well | tilt | basin kick | steering |
 | --- | --- | --- | --- | --- |
@@ -146,7 +146,7 @@ MT is the only form where all four arms reach the target, and the only form wher
 | DS1 | −0.57 | +0.10 | −0.01 | +0.41 |
 | DS2 | −0.54 | +0.11 | −0.56 | −0.26 |
 
-On MP, DS1 and DS2 the well arm is below its uniform arm in both hosts; GPT-2's kick has no integrator. A cause common to the hosts would lie in what a well does beyond its push at the valid mean. It pulls each premise toward the centre from wherever it sits, so premises above the centre are pulled back and the push differs from premise to premise. It also acts only near its centre, while the uniform pushes act at every position, the conclusion's own tokens included. The analysis in [decision_well_analysis/](decision_well_analysis/README.md) (part 3) measures how large the first is: the pull is almost all each premise's own deviation, lands mostly on the reader's narrow directions, and at equal strength moves the typical premise 2 to 12 times as far as the valid mean state. It does not separate the first from the second. In SR2-NP-L8 the deficit is larger (0.65 to 0.75 nats, against 0.07 to 0.42 in GPT-2 W2), and two more candidates are specific to the well: its quadratic part, which joins the low-rank propagator and competes with the trained wells' modes for the 16 the flow keeps, and the damping and velocity of the step.
+On MP, DS1 and DS2 the well arm is below its uniform arm in both hosts; GPT-2's kick has no integrator. A cause common to the hosts would lie in what a well does beyond its push at the valid mean. It pulls each premise toward the centre from wherever it sits, so premises above the centre are pulled back and the push differs from premise to premise. It also acts at every position but is felt only near its centre, while the uniform pushes move every position alike, the conclusion's own tokens included. The analysis in [decision_well_analysis/](decision_well_analysis/README.md) (part 3) measures how large the first is: the pull is almost all each premise's own deviation, lands mostly on the reader's narrow directions, and at equal strength moves the typical premise 2 to 12 times as far as the valid mean state. It does not separate the first from the second. In SR2-NP-L8 the deficit is larger (0.65 to 0.75 nats, against 0.07 to 0.42 in GPT-2 W2), and two more candidates are specific to the well: its quadratic part, which joins the low-rank propagator and competes with the trained wells' modes for the 16 the flow keeps, and the damping and velocity of the step.
 
 **Selectivity follows how deep the twins lie in the well.** On MT the well raises the DA twins more than the valid premises. The twins sit almost as deep in it (median factor 0.33 against 0.43), and a well pulls every state near it toward its centre: a twin is pulled toward the valid premises' confident third as well. GPT-2's kick on the same form is selective because block 6 puts the DA twins far from the well's centre (0.001). This is the mechanism of [Where_a_Template_Well_Can_Write.md](Where_a_Template_Well_Can_Write.md) §6: a well is selective only where the twins' factor is much smaller than the valid premises'. The tilt's selectivity was expected to be near zero; it is the largest of the four. A constant force changes the margin by the model's response to it, and on MT that response differs between the valid premises and the DA twins: +0.71 against +0.03.
 
@@ -156,10 +156,10 @@ On MP, DS1 and DS2 the well arm is below its uniform arm in both hosts; GPT-2's 
 
 ## 7. Caveats
 
-- **The search assumes the push rises between grid points.** On MP, DS1 and DS2 the well's search started at its unit and went up, since the pilot did not reach the target there. Depths below the unit were not tried. A weaker well could raise the margin slightly, but it would have to cross from zero to above 0.1 nats and back below −0.5 between depth 0 and the unit.
-- **The push is not monotone in strength.** The tilt's pilot on DS2 falls from +0.12 to +0.03 before rising to +2.0, and the well's on DS1 recovers from −1.00 to −0.85 at large depths: with a velocity and damping, the pull is not monotone in the depth.
+- **The search assumes the effect rises between grid points.** On MP, DS1 and DS2 the well's search started at its unit and went up, since the pilot did not reach the target there. Depths below the unit were not tried. A weaker well could raise the margin slightly, but it would have to cross from zero to above 0.1 nats and back below −0.5 between depth 0 and the unit.
+- **The effect is not monotone in strength.** The tilt's pilot on DS2 falls from +0.12 to +0.03 before rising to +2.0, and the well's on DS1 recovers from −1.00 to −0.85 at large depths: with a velocity and damping, the pull is not monotone in the depth.
 - **The margin coordinate is fitted in-sample** on the same development premises that set the centre (in-sample $R^2$ 0.76 to 0.88 against 0.19 to 0.34 cross-validated). On MT the write drops from 0.51 on development premises to 0.37 on test premises.
-- **The tilt and steering act at every position,** including the conclusion's own tokens after the decision position; the well arms act only where states come near their wells' centres. The comparison of well arms and uniform arms therefore also compares positions.
+- **The tilt and steering act at every position,** including the conclusion's own tokens after the decision position; the well arms act there too, but are felt only where states come near their wells' centres. The comparison of well arms and uniform arms therefore also compares positions.
 - **The conclusion margin is a preference between two strings,** not a test of reasoning (host note §8).
 - **One checkpoint per model, one seed.**
 

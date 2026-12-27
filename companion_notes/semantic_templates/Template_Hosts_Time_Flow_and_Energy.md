@@ -9,7 +9,7 @@
 - **The energy does five jobs in the book's template theory** (§11.10): it is the match score, it makes firing an event that stays fired, it sizes an installed well, it gives the write operation a basin with bounded interference, and it sets firing rates through escape rates.
 - **What its absence does not prevent.** A transformer reads templates at the conservative models' level, pushes with standard methods, and is ahead at creating new state.
 - **A conservative stack can be trained to stay one model across step counts.** Arm KB, trained on walks of 4, 5 and 14 steps, keeps every walk from 10 to 28 steps within 0.003 nats of its 14-step walk, and its end states within 4 to 6% of that walk's. A standard transformer has no counterpart: it can drop blocks, but there is no smaller step of a block.
-- **None of the native route is demonstrated yet.** The trained wells do not capture, and a push is not influence. The hypothesis that the conservative family is the better host is the question of §7: well against steering (WV1 to WV4) and readers carried across depth (XD1 to XD3), calls confirmed 2026-12-23. XD has run: a reader at "Therefore" carried one layer on keeps 0.93 of its margin in SR2-NP-L8 and 0.90 in GPT-2, so reading does not separate the families (XD1 hit, XD2 and XD3 missed). WV, the writing test, has run: neither push writes the conclusion at "Therefore" (WV1 and WV2 missed, WV3 and WV4 not read). The well moves the margin by at most 0.002 nats; the steering vector, a feature of the premise, lowers it. The conclusion is decided several tokens later; WV-b (§7.5, calls confirmed 2026-12-24) moves the well to that token, centres it on the confident third of the valid premises, and compares it with a uniform push in the same host and with the same well kicked into GPT-2. WV-b has run: all four calls missed. The well writes on one form of four, MT (0.37 nats on test premises, at a cost that cannot be told from zero), and there it raises the twins more than the valid premises. GPT-2's basin kick is as cheap and more selective.
+- **None of the native route is demonstrated yet.** The trained wells do not capture, and a push is not influence. The hypothesis that the conservative family is the better host is the question of §7: well against steering (WV1 to WV4) and readers carried across depth (XD1 to XD3), calls confirmed 2026-12-23. XD has run: a reader at "Therefore" carried one layer on keeps 0.93 of its margin in SR2-NP-L8 and 0.90 in GPT-2, so reading does not separate the families (XD1 hit, XD2 and XD3 missed). WV, the writing test, has run: neither push writes the conclusion at "Therefore" (WV1 and WV2 missed, WV3 and WV4 not read). The well moves the margin by at most 0.002 nats; the steering vector, a feature of the premise, lowers it. The conclusion is decided several tokens later; WV-b (§7.5, calls confirmed 2026-12-24) fits the well to the states at that token, centres it on the confident third of the valid premises, and compares it with a uniform push in the same host and with the same well kicked into GPT-2. WV-b has run: all four calls missed. The well writes on one form of four, MT (0.37 nats on test premises, at a cost that cannot be told from zero), and there it raises the twins more than the valid premises. GPT-2's basin kick is as cheap and more selective.
 
 ---
 
@@ -261,7 +261,7 @@ $$
 m_T(x) = \log p\left(c_T(x) \mid x\right) - \log p\left(\bar{c}_T(x) \mid x\right),
 $$
 
-and the push's effect on it, the margin with the push minus the margin without, written $\Delta m_T(x)$. The **selectivity** of a push is the mean of $\Delta m_T$ over $T$'s valid premises minus its mean over $T$'s twin premises: a selective push moves the valid conclusion and leaves the fallacy's alone. The **cost** is the relative rise in perplexity on 64 windows of 512 tokens of the ladder's validation file, the same windows for both models.
+and the push's effect on it, the margin with the push minus the margin without, written $\Delta m_T(x)$. A **push** is a force added to a layer's potential or a displacement added to a transformer's residual stream; it acts at every token, and its effect is counted in nats (the folder's terminology, [README.md](README.md#terminology-for-pushes)). The **selectivity** of a push is the mean of $\Delta m_T$ over $T$'s valid premises minus its mean over $T$'s twin premises: a selective push moves the valid conclusion and leaves the fallacy's alone. The **cost** is the relative rise in perplexity on 64 windows of 512 tokens of the ladder's validation file, the same windows for both models.
 
 **The template well (SR2-NP-L8).** One term added to the potential of layer $\ell^{\ast}$,
 
@@ -287,7 +287,7 @@ where $v_T$ is the mean residual state at "Therefore" of $T$'s valid development
 
 **Choices made before any test premise is read.**
 - **Layer and block.** $\ell^{\ast}$ and $b^{\ast}$ are the layer and the block whose reader at "Therefore" has the highest twin AUROC on development premises.
-- **Strength.** For each form, the common target is half a nat of push on the valid development premises, or the largest push both methods reach if that is smaller. Each strength is the smallest one on a geometric grid that reaches the target. A form whose common target is below 0.1 nats is dropped from WV3 and WV4 and counts as a miss for the method that could not reach 0.1.
+- **Strength.** For each form, the common target is a mean effect of half a nat on the valid development premises, or the largest mean effect both methods reach if that is smaller. Each strength is the smallest one on a geometric grid that reaches the target. A form whose common target is below 0.1 nats is dropped from WV3 and WV4 and counts as a miss for the method that could not reach 0.1.
 - **Controls.** A well of the same shape centred at a random ordinary-text state of that layer, at the same depth, and a steering vector of random direction with the same norm.
 
 **Gates.**
@@ -302,7 +302,7 @@ where $v_T$ is the mean residual state at "Therefore" of $T$'s valid development
 - **The map.** $\Pi_T$ is the reader's linear map from the raw state: the extraction's whitening, the 64 principal components, the clouds' scaling and their discriminant basis, of dimension 6 at both chosen layers.
 - **The well in the integrator.** The bank's closed-form force and its low-rank factor are wrapped while layer $\ell^{\ast}$ steps. The well's columns join the factor and compete for the 16 modes the exact flow keeps, as a bank well's do.
 - **Grid.** A unit times $\sqrt{2}^{k}$, with $k$ from $-16$ to 28. Steering's unit is $\alpha = 1$. The well's unit is the book's binding depth at the natural threshold: $e^{1/2}$ times the median kinetic energy at "Therefore" in the span of $\Pi_T$.
-- **Search.** A pilot on every fifth valid development premise walks the grid in steps of two: up until it reaches 0.5 nats or makes three steps without a new maximum, down while it reaches. All valid development premises then fix the smallest strength that reaches the target, with the strength one step below failing. This assumes the push rises between neighbouring grid points.
+- **Search.** A pilot on every fifth valid development premise walks the grid in steps of two: up until it reaches 0.5 nats or makes three steps without a new maximum, down while it reaches. All valid development premises then fix the smallest strength that reaches the target, with the strength one step below failing. This assumes the effect rises between neighbouring grid points.
 - **Degenerate forms.** If the common target falls below 0.1 because one method cannot reach it, the other method is read for WV1 or WV2 at its own target.
 - **Controls.** One random draw per form, seeded. The random well's centre is the state entering $\ell^{\ast}$ at the last token of a random ordinary-text snippet of the development set.
 
@@ -315,7 +315,7 @@ where $v_T$ is the mean residual state at "Therefore" of $T$'s valid development
 
 **Reasoning.** WV1 is the risk: the normalisation after each step removes near-uniform pushes, and no trained well of these models has shown influence. WV2 rests on the steering literature (Turner and others 2023). WV3: a constant vector moves a valid premise and its twin alike, while a well pushes harder near its centre; the twin AUROC of about 0.75 at "Therefore" bounds how much the well can gain. WV4: ordinary-text states lie far from a template's centre, so a well barely touches them, while steering pushes every token.
 
-**Outcome (scored 2026-12-24).** WV1 missed and WV2 missed; WV3 and WV4 have no reading. On the development premises neither push reached the floor of 0.1 nats on any form, so no form got an operating strength and the test premises were not read with a push. The well's largest change of the margin is 0.0019 nats, at depths up to 64 times its unit. The steering vector lowers the valid margin on every form and at every strength tried, by up to 0.17 nats on the conditional forms and 0.53 on the disjunctive ones. The reasoning above failed on WV2: the mean difference of the premises at "Therefore" carries the premise's surface, on the disjunctive forms the "not" of the second sentence, opposite to the valid conclusion's polarity. Details, readings not called and caveats: [Template_Well_Against_Steering.md](Template_Well_Against_Steering.md).
+**Outcome (scored 2026-12-24).** WV1 missed and WV2 missed; WV3 and WV4 have no reading. On the development premises neither push's mean effect reached the floor of 0.1 nats on any form, so no form got an operating strength and the test premises were not read with a push. The well's largest change of the margin is 0.0019 nats, at depths up to 64 times its unit. The steering vector lowers the valid margin on every form and at every strength tried, by up to 0.17 nats on the conditional forms and 0.53 on the disjunctive ones. The reasoning above failed on WV2: the mean difference of the premises at "Therefore" carries the premise's surface, on the disjunctive forms the "not" of the second sentence, opposite to the valid conclusion's polarity. Details, readings not called and caveats: [Template_Well_Against_Steering.md](Template_Well_Against_Steering.md).
 
 **Not called.** Steering gated to "Therefore" and the conclusion's positions (an oracle that knows where the premise ends); the well as a member of the softmax bank, where the interference bound of §5.1 applies; other layers; the plain arm SR2-NP-L8-LN0 as a second conservative host, which shows whether the per-step normalisation removes the push.
 
@@ -325,9 +325,9 @@ flowchart TB
     S["States at Therefore<br>at the chosen layer or block"]
     WL["Template well<br>centre and width from the cloud, depth fitted"]
     ST["Steering vector<br>mean difference, strength fitted"]
-    F["Strengths set for the same push<br>on development premises"]
+    F["Strengths set for the same effect<br>on development premises"]
     TT["Test premises and ordinary text"]
-    M["Valid push, twin push<br>selectivity, perplexity cost"]
+    M["Effect on valid premises and twins<br>selectivity, perplexity cost"]
     P --> S
     S --> WL
     S --> ST
@@ -337,7 +337,7 @@ flowchart TB
     TT --> M
 ```
 
-**Figure 8 (diagram).** Test WV: both pushes are fitted on the same development premises to the same push, then read on the test premises and on ordinary text.
+**Figure 8 (diagram).** Test WV: both pushes are fitted on the same development premises to the same mean effect, then read on the test premises and on ordinary text.
 
 ### 7.3 Test XD: a reader carried across depth
 
@@ -432,7 +432,7 @@ $$
 U_T(h) = -D_T \exp\left(-\tfrac{1}{2} q_T(h)\right), \qquad q_T(h) = \tfrac{1}{4} \left(Y_T(h) - y_T\right)^{\top} C_T^{-1} \left(Y_T(h) - y_T\right).
 $$
 
-$C_T$ is the covariance of $Y_T$ over all of $T$'s valid development premises, so the inflection radius lies at two standard deviations of the form's cloud, the book's sizing as in §7.2. The centre $y_T$ is the mean of $Y_T$ over the **top third** of those premises by margin: the place where the model states the valid conclusion most confidently. Near its centre the well pulls a state toward that place, along the reader's directions and the margin direction, and it is flat in every other direction.
+$C_T$ is the covariance of $Y_T$ over all of $T$'s valid development premises, so the inflection radius lies at two standard deviations of the form's cloud, the book's sizing as in §7.2. The centre $y_T$ is the mean of $Y_T$ over the **top third** of those premises by margin: the place where the model states the valid conclusion most confidently. Near its centre the well pulls a state toward that place, along the reader's directions and the margin direction, and it is flat in every other direction. Its Gaussian factor sets how strongly it acts on a state and its gradient where it pulls, so the match and the action are one term ([README.md](README.md#terminology-for-pushes)).
 - **Tilt.** A linear term in the same layer's potential, $U(h) = -\alpha u^{\top} h$: a force of constant size along $u$, the unit vector of the well's force at the mean state of $T$'s valid premises. It has no well and no basin: the same channel and the same pull at the cloud's centre, applied to every state.
 - **Basin kick.** A template well built by the same rules from GPT-2's own states at block $b^{\circ}$, with its force field applied once as a displacement at the block's entry:
 
@@ -442,7 +442,7 @@ $$
 
 - **Steering.** $h \leftarrow h + \alpha u$ at the entry of block $b^{\circ}$, with $u$ from GPT-2's states by the tilt's rule.
 
-All four act at every position.
+All four act at every position. The well arms are fitted to the states at $t^{\ast}$ and are felt where a token's state lies near their centre; the uniform arms move every token alike, the conclusion's own tokens included.
 
 **Strength.** WV's grid and search, per arm and form, on the valid development premises. Units:
 - the well: the binding depth of §7.2, with the kinetic energy at $t^{\ast}$;
@@ -450,7 +450,7 @@ All four act at every position.
 - steering: the length of the centre's offset from the valid mean;
 - the basin kick: the strength at which its displacement at the valid mean has that same length.
 
-**Common target.** Each comparison is made at its own common target: the smaller of 0.5 nats and the largest development push of the two arms compared. An arm that cannot reach 0.1 nats on a form is left out of the comparisons on that form. A comparison left with fewer than two forms is a miss.
+**Common target.** Each comparison is made at its own common target: the smaller of 0.5 nats and the largest mean development effect of the two arms compared. An arm that cannot reach 0.1 nats on a form is left out of the comparisons on that form. A comparison left with fewer than two forms is a miss.
 
 **Readings.** On the test premises, all non-"unless" wordings:
 - **Write:** the mean $\Delta m$ over $T$'s valid premises.
@@ -480,7 +480,7 @@ The control for WB1 is a well of the same shape and depth, centred at the state 
 - **WB1.** The well acts on the token whose next-token prediction carries most of the margin, at the layer whose state predicts the margin best, and WV showed that a well moves the state far. Against it:
   - the margin direction is learned from how the margin varies across development clauses, and part of that variation is the clause itself, which the fresh test clauses do not share;
   - the per-step normalisation may remove part of the push;
-  - a well cannot raise a premise beyond its centre, so its largest push is bounded by the gap between the form's premises and its confident third.
+  - a well cannot raise a premise beyond its centre, so its largest effect is bounded by the gap between the form's premises and its confident third.
 - **WB2.** The well acts only near the form's cloud at the decision position, and ordinary-text states that lie away from that cloud in the well's directions are barely touched. The tilt acts on every token. Against it: the well has width in a few directions only, and the decision position is an ordinary-looking token (a noun or "is" after "the"), so some ordinary-text states may come near its centre.
 - **WB3.** Selectivity needs the twins far from the well's centre at $t^{\ast}$, where its force is weak.
   - In the disjunctive frame the twins differ by a "not" that the reader separates at "Therefore" (AUROC 0.90 to 1.00).
@@ -512,7 +512,7 @@ flowchart TB
     TL["SR2 NP L8<br>tilt, no basin"]
     K["GPT 2<br>basin kick"]
     S["GPT 2<br>steering, no basin"]
-    C["Strengths set to a common push<br>for each pair compared"]
+    C["Strengths set to a common effect<br>for each pair compared"]
     T["Test premises read on one conclusion<br>and ordinary text"]
     D --> R
     R --> W
@@ -535,7 +535,7 @@ flowchart TB
 - **One seed per model,** 0.53B tokens, eight layers. Differences under a few per cent are not established.
 - **The conclusion margin is a preference between two strings,** not a test of reasoning. It moves with the push and with the model's copying of the second sentence alike, which is why the twins are read.
 - **Selectivity is tied to polarity by the forms (found 2026-12-24, before any score).** On a disjunctive twin the fallacy's conclusion is the valid conclusion's clause with the other polarity: for DS1 the valid premise is scored on "Q" against "not Q" and its twin on "not Q" against "Q". A push that only favours the affirmative raises the valid margin by some amount and lowers the twin's by the same amount, so it scores twice that as selectivity without reading the premise. On a conditional twin the fallacy's conclusion is the other clause with the same polarity, so the same push scores zero. WV3 therefore cannot tell a selective write from a polarity bias on the disjunctive forms, and no polarity push can be selective on the conditional ones.
-- **Where the margin is decided (development premises, 2026-12-24, before any score).** The well at "Therefore" moves SR2-NP-L8's state leaving layer 6 there by 2 to 10 units (the state's norm is 19.6), yet the margin moves by less than 0.01 nats at every depth tried. The token that separates the two conclusions comes several tokens after "Therefore", where the state is far from the well's centre, and a change at "Therefore" reaches it only through the context channels. A well centred on the valid premises' own mean can, besides, only pull a premise toward where valid premises already are.
+- **Where the margin is decided (development premises, 2026-12-24, before any score).** The well at "Therefore" moves SR2-NP-L8's state leaving layer 6 there by 2 to 10 units (the state's norm is 19.6), yet the margin moves by less than 0.01 nats at every depth tried. The token that separates the two conclusions comes several tokens after "Therefore". The well acts there too, but only as far as that token's state comes near its centre, which was not measured; a change at "Therefore" reaches it only through the context channels. A well centred on the valid premises' own mean can, besides, only pull a premise toward where valid premises already are.
 - **The well and the steering vector use the same development data,** but not the same object: a centre with a width against a difference of means. A steering vector built from the cloud alone, or a well given the twin's centre as a repeller, would be other designs.
 - **The choice of layer and block** is made on development premises per model. The two models reach the form at different depths (one layer against three blocks), so the pushes act at different relative depths.
 - **The textbook figure** uses made-up constants and a one-dimensional well; it shows the mechanism, not the trained models.

@@ -7,7 +7,7 @@
 ## In brief
 
 - **The sentence names two limits of WV's placement.** *Where*: at "Therefore", 3 to 5 tokens before the token at which the two conclusions part. *Around what*: around the mean state of the valid premises, so that the pull has no average direction. The development readings it points to are the host note's caveats (§8) "Where the margin is decided" and "Selectivity is tied to polarity".
-- **Where.** Up to the tokens after it, the margin is a difference of two logits at the decision position $t^{\ast}$, the last token the two conclusions share. That difference is a linear read-out of the final state at $t^{\ast}$ (§3). A push at "Therefore" reaches that state only through the context channels. WV measured how much gets through: the state at "Therefore" moved by 2 to 10 units and the margin by less than 0.01 nats, under 0.005 nats per unit of state.
+- **Where.** Up to the tokens after it, the margin is a difference of two logits at the decision position $t^{\ast}$, the last token the two conclusions share. That difference is a linear read-out of the final state at $t^{\ast}$ (§3). A push felt only at "Therefore" reaches that state only through the context channels. WV measured how much gets through: the state at "Therefore" moved by 2 to 10 units and the margin by less than 0.01 nats, under 0.005 nats per unit of state.
 - **Around what.** For a cloud of states symmetric about the well's centre, the first-order change of the mean margin is exactly zero (Proposition 1, §4). The well narrows the spread of the margins toward their mean: premises above the mean lose what premises below it gain.
 - **What WV-b changes.** WV-b puts the well at $t^{\ast}$, at the layer whose states predict the margin best, and centres it on the top third of the premises by margin. If the margin is linear in the well's coordinates and both are jointly Gaussian, the well's force at the cloud's mean then points along the margin's regression direction (Proposition 2, §5). The largest mean write, reached when every premise is pulled to the centre, is $\rho R^{2} \Delta$: the alignment of the model's own gradient with the regression direction, times the share of the margin's variance the well's coordinates predict, times the gap between the top third's mean margin and the mean.
 - **What the development margins say.** The gap $\Delta$ is 2.7 to 3.0 nats in SR2-NP-L8. WB1's 0.25 nats therefore needs $\rho R^{2}$ of at least about 0.09 with a full pull, and about 0.18 with half a pull. But 95% to 98% of the margin's variance lies between clauses, and only 0.3% to 3.4% between the wordings of the form. The regression direction is therefore mostly a direction of the clause, and the test clauses are new. The decisive number is the cross-validated $R^{2}$, with folds by clause, which WV-b computes to choose its layer before any test premise is read.
@@ -40,7 +40,7 @@ $$
 m(x) = \log p\left(c \mid x\right) - \log p\left(\bar{c} \mid x\right),
 $$
 
-each string's log probability summed over its tokens. A **push** changes a state by $\Delta h$; its effect $\Delta m$ is the margin with the push minus the margin without it, and $\Delta \bar{m}$ its mean over the valid premises of a form.
+each string's log probability summed over its tokens. A **push** is a force added to a layer's potential or a displacement added to a transformer's residual stream; it acts at every token, and at token $t$ it changes the state by $\Delta h_{t}$ ([terminology](README.md#terminology-for-pushes)). Its effect $\Delta m$ is the margin with the push minus the margin without it, and $\Delta \bar{m}$ its mean over the valid premises of a form.
 - **The well's coordinates.** $Y(h) = A^{\top} h + a_{0}$, linear in the state. In WV, $A$ maps the state to the reader's discriminant coordinates (dimension 6). In WV-b it maps to those coordinates plus the margin direction (§5).
 - **The well.** With centre $c_{Y}$ (a point in the coordinates) and the cloud's covariance $C$,
 
@@ -54,7 +54,7 @@ $$
 F(h) = -\nabla U(h) = \frac{D}{4} w(h) A C^{-1} \left(c_{Y} - Y(h)\right), \qquad w(h) = e^{-q(h)/2},
 $$
 
-where $w$ is the **Gaussian factor**: 1 at the centre, $e^{-1/2}$ at the inflection radius ($q = 1$), near zero far away. This is the well of the host note §7.2 written in coordinates: there $P_T = \tfrac{1}{4} \Pi_T C_T^{-1} \Pi_T^{\top}$, which is $A = \Pi_T$.
+where $w$ is the **Gaussian factor**: 1 at the centre, $e^{-1/2}$ at the inflection radius ($q = 1$), near zero far away. The factor is the well's match, how strongly it acts on a state, and $A C^{-1} (c_{Y} - Y(h))$ its action, where it pulls: one term does both, so the well acts only on the states it matches and only toward its centre. This is the well of the host note §7.2 written in coordinates: there $P_T = \tfrac{1}{4} \Pi_T C_T^{-1} \Pi_T^{\top}$, which is $A = \Pi_T$.
 - **The displacement.** To first order, the layer moves a state by $\Delta h = \eta F(h)$. The effective step $\eta$ includes the layer's time step, its friction and the per-step normalisation; it is not a free parameter of the tests.
 - **The cloud.** The coordinates $Y_{i} = Y(h_{i})$ of the valid development premises $i$ of a form, at the well's position and layer, with mean $\bar{y}$ and covariance $C$ (the same $C$ as in the well, by the book's sizing).
 - **The lever.** $g = \partial m / \partial h$, the gradient of the margin with respect to the state the push acts on, and $b = A^{\top} g$, the part of it the well can act on. For the well's displacement,
@@ -69,7 +69,7 @@ $$
 
 ## 2. The sentence, unpacked
 
-"WV places the well at "Therefore"" fixes *where* the well acts: on the state of the token "Therefore", at layer 6, the layer whose reader separates valid premises from twins best. "And centres it on the mean of the valid premises" fixes *around what*: the centre is $\bar{y}$, the mean of the valid states there. "Its development readings show the limits of that placement (§8)" points to two readings made on development premises before any score, recorded among the host note's caveats:
+"WV places the well at "Therefore"" fixes *where* the well is fitted: to the states of the token "Therefore", at layer 6, the layer whose reader separates valid premises from twins best. The well acts at every token, but its force carries the Gaussian factor, so it is felt where a token's state lies near those states. "And centres it on the mean of the valid premises" fixes *around what*: the centre is $\bar{y}$, the mean of the valid states there. "Its development readings show the limits of that placement (§8)" points to two readings made on development premises before any score, recorded among the host note's caveats:
 - **Where the margin is decided.** The well moved the state leaving layer 6 at "Therefore" by 2 to 10 units (the state's norm is 19.6), and the margin moved by less than 0.01 nats at every depth tried. The token that separates the two conclusions comes several tokens later.
 - **Selectivity is tied to polarity.** On a disjunctive form, the twin's own conclusion is the valid clause with the other polarity, so a push that only favours affirmatives would score as selective.
 
@@ -98,7 +98,7 @@ flowchart LR
     L --> M
 ```
 
-**Figure 1 (diagram).** The two paths from a push to the margin. WV pushed at "Therefore", so only the lower path was open. WV-b pushes at the decision position, where the upper path is open.
+**Figure 1 (diagram).** The two paths from a push to the margin, at one token. WV's well was fitted to the states at "Therefore". It acts at every token, but its force carries the Gaussian factor, so its design counted on the lower path; whether the conclusion's tokens came near its centre was not measured. WV's steering vector moved every token, the decision position included. WV-b's arms are fitted to the states at the decision position, where the upper path is open.
 
 ## 3. Where: the margin is decided at the decision position
 
@@ -250,13 +250,13 @@ $\rho$ compares two different things. The regression is made *across* premises: 
 
 **The reading.** WV-b scores selectivity as $S = \Delta \bar{m}\_{\mathrm{valid}} - \lvert \Delta \bar{m}\_{\mathrm{twin}} \rvert$, with valid premises and twins both read on the valid conclusion $c$ against $\bar{c}$. WV read each twin on its own conclusion and scored the difference of the means.
 
-**A push that only favours one polarity.** Suppose a push raises the log probability of every affirmative string over its negation by $\delta \gt 0$ nats, whatever the premise. The two readings then give:
+**A push that only favours one polarity.** Suppose a push raises the log probability of every affirmative string over its negation by a shift $\delta \gt 0$ nats, whatever the premise. The two readings then give:
 
 | form | valid conclusion | WV: twin read on | WV's selectivity | WV-b: twin read on | WV-b's selectivity |
 | --- | --- | --- | --- | --- | --- |
 | MP | the consequent, affirmed | the antecedent, affirmed | 0 | the consequent, affirmed | 0 |
-| MT | the antecedent, denied | the consequent, denied | 0 | the antecedent, denied | minus twice the push |
-| DS1, DS2 | the other disjunct, affirmed | the other disjunct, denied | twice the push | the other disjunct, affirmed | 0 |
+| MT | the antecedent, denied | the consequent, denied | 0 | the antecedent, denied | minus twice the shift |
+| DS1, DS2 | the other disjunct, affirmed | the other disjunct, denied | twice the shift | the other disjunct, affirmed | 0 |
 
 In WV's reading a polarity bias looks selective on the disjunctive forms. In WV-b's it scores zero, or less.
 
@@ -282,7 +282,7 @@ For a push $\delta(h)$ at one layer, the mean loss on ordinary text changes by a
 
 | factor | WV | WV-b |
 | --- | --- | --- |
-| position of the push | "Therefore", 3 to 5 tokens before the token that decides the margin; lever below 0.005 nats per unit of state | the decision position, whose next-token logits carry the margin's first difference |
+| states the push is fitted to | "Therefore", 3 to 5 tokens before the token that decides the margin; lever below 0.005 nats per unit of state | the decision position, whose next-token logits carry the margin's first difference |
 | layer | the best twin reading (layer 6) | the best cross-validated margin regression |
 | centre | the valid mean: no first-order mean write (Proposition 1) | the top third: force at the mean along the regression direction (Proposition 2) |
 | coordinates | the reader's 6 discriminant directions | those and the margin direction |

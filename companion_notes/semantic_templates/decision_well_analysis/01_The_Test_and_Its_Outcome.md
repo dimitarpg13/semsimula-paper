@@ -12,9 +12,9 @@
 
 ## 1.1 The question
 
-The hypothesis of the host note's §7.1 says that the conservative family is the better host for templates: a template installed as a well writes more selectively and at a lower cost than a matched push in a transformer. Test WV had installed the well at "Therefore", where the state barely influences the conclusion, and centred it on the valid premises' mean, where its pull averages to nothing. WV-b removes both obstacles. It asks, in two models with eight layers trained on the same 0.5B tokens of OpenWebText (SR2-NP-L8, the conservative model, and GPT-2 W2, the matched transformer):
+The hypothesis of the host note's §7.1 says that the conservative family is the better host for templates: a template installed as a well writes more selectively and at a lower cost than a matched push in a transformer. Test WV had fitted the well to the states at "Therefore", where the state barely influences the conclusion, and centred it on the valid premises' mean, where its pull averages to nothing. WV-b removes both obstacles. It asks, in two models with eight layers trained on the same 0.5B tokens of OpenWebText (SR2-NP-L8, the conservative model, and GPT-2 W2, the matched transformer):
 
-- Does a template well written into the potential at the decision position raise the margin of the valid conclusion?
+- Does a template well written into the potential, fitted to the states at the decision position, raise the margin of the valid conclusion?
 - Is it cheaper and more selective than a push without a basin in the same model, the tilt?
 - Is it cheaper than the same well applied once in the transformer, the basin kick?
 
@@ -27,7 +27,7 @@ $$
 m(x) = \log p\left(c \mid x\right) - \log p\left(\bar{c} \mid x\right) .
 $$
 
-  A push's effect $\Delta m$ is the margin with the push minus the margin without it.
+  A push is a force added to a layer's potential or a displacement added to the residual stream, at every token ([terminology](../README.md#terminology-for-pushes)); its effect $\Delta m$ is the margin with the push minus the margin without it.
 - **The decision position.** The last token the two conclusion strings share: ", the road is" in ", the road is closed." against ", the road is not closed.". The margin is decided from there on.
 - **The layer.** The layer whose states at the decision position predict the valid margin best, by the cross-validated $R^{2}$ of a ridge regression with folds by clause: layer 3 of SR2-NP-L8 (mean 0.293 over the forms) and block 6 of GPT-2 W2 (0.198).
 - **The well's seven coordinates.** The summary-state reader's six discriminant directions ([Summary_State_Test.md](../Summary_State_Test.md)), fitted to tell nine kinds apart (four valid forms, four twins, ordinary text), and a seventh, the margin coordinate: the direction of the ridge regression of the valid margins, made orthogonal to the reader's six. All seven are linear in the state, $Y(h) = h A$ plus a constant.
@@ -59,7 +59,7 @@ A comparison keeps a form only if both arms reach 0.1 nats on it, and needs two 
 
 ## 1.4 The development stage
 
-Each arm's reach on the valid development premises, in nats. "Reached at" gives the strength over the arm's unit at which the push first reaches 0.5 nats; otherwise the entry is the largest change found.
+Each arm's reach on the valid development premises, in nats. "Reached at" gives the strength over the arm's unit at which the mean effect first reaches 0.5 nats; otherwise the entry is the largest change found.
 
 | form | baseline margin, SR2-NP-L8 | baseline margin, GPT-2 W2 | template well | tilt | basin kick | steering |
 | --- | --- | --- | --- | --- | --- | --- |

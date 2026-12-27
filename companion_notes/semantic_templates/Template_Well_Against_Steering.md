@@ -5,10 +5,10 @@
 ## In brief
 
 - **The question.** Can a push at "Therefore" write the valid conclusion of a logical form? The test compares a template well in SR2-NP-L8 with a steering vector in GPT-2 W2. It asks whether each raises the valid conclusion's margin, whether the well is more selective than the steering vector, and whether it costs less perplexity on ordinary text.
-- **The outcome.** WV1 missed and WV2 missed. WV3 and WV4 have no reading. Neither push reached the floor of 0.1 nats on any of the four forms in the development premises, so no form got an operating strength and the test premises were never read with a push.
+- **The outcome.** WV1 missed and WV2 missed. WV3 and WV4 have no reading. Neither push's mean effect reached the floor of 0.1 nats on any of the four forms in the development premises, so no form got an operating strength and the test premises were never read with a push.
 - **The well does nothing measurable.** The largest change of the margin is 0.0019 nats, at depths of up to 64 times the well's unit. Its centre is the mean state of the valid premises, so it pulls them toward their own average, which to first order leaves their average margin where it was. It acts several tokens before the conclusion is decided.
 - **The steering vector lowers the margin.** On every form and at every strength tried, adding the steering vector lowers the valid conclusion's margin: by 0.02 nats at unit strength on the conditional forms, by 0.17 nats on the disjunctive forms, and by up to 0.53 nats with a vector about 40% of the state's length. The vector is the mean state of the valid premises minus that of their twins. On a disjunctive form that difference is, by construction, the "not" of the second sentence, the opposite of the valid conclusion's polarity.
-- **What it says about the hosts.** Nothing for or against the hypothesis of §7.1 of the host note. Neither method wrote, so selectivity and cost could not be compared. Test WV-b (host note §7.5, calls WB1 to WB4 confirmed 2026-12-24) moves the well to the token where the conclusion is decided and centres it on the confident third of the valid premises. Its steering arm pushes along the well's own force direction, not along the mean difference of the premises.
+- **What it says about the hosts.** Nothing for or against the hypothesis of §7.1 of the host note. Neither method wrote, so selectivity and cost could not be compared. Test WV-b (host note §7.5, calls WB1 to WB4 confirmed 2026-12-24) fits the well to the states at the token where the conclusion is decided and centres it on the confident third of the valid premises. Its steering arm pushes along the well's own force direction, not along the mean difference of the premises.
 
 ## Contents
 
@@ -31,18 +31,18 @@ $$
 m_T(x) = \log p\left(c_T(x) \mid x\right) - \log p\left(\bar{c}_T(x) \mid x\right).
 $$
 
-- **A push's effect.** $\Delta m_T(x)$ is the margin with the push minus the margin without it, per premise, averaged over the valid premises of $T$.
+- **A push and its effect.** A push is a force added to a layer's potential (the well) or a displacement added to the residual stream (steering), at every token ([terminology](README.md#terminology-for-pushes)). Its effect $\Delta m_T(x)$ is the margin with the push minus the margin without it, per premise, averaged over the valid premises of $T$.
 - **The template well (SR2-NP-L8).** A term added to the potential of layer $\ell^{\ast}$, outside the softmax of the trained wells:
 
 $$
 U_T(h) = -D_T \exp\left(-\tfrac{1}{2} (h - \mu_T)^{\top} P_T (h - \mu_T)\right), \qquad P_T = \tfrac{1}{4} \Pi_T C_T^{-1} \Pi_T^{\top}.
 $$
 
-Here $\mu_T$ is the mean state at "Therefore", entering layer $\ell^{\ast}$, of $T$'s valid development premises. $\Pi_T$ maps the reader's discriminant subspace (dimension 6) back to the state space, and $C_T$ is the covariance of $T$'s valid states in that subspace. The depth $D_T$ is the fitted scalar.
+Here $\mu_T$ is the mean state at "Therefore", entering layer $\ell^{\ast}$, of $T$'s valid development premises. The well acts at every token, strongly only where a token's state lies near its centre. $\Pi_T$ maps the reader's discriminant subspace (dimension 6) back to the state space, and $C_T$ is the covariance of $T$'s valid states in that subspace. The depth $D_T$ is the fitted scalar.
 
 - **The well's unit.** The book's binding depth at the natural threshold: $e^{1/2}$ times the median kinetic energy at "Therefore", entering layer $\ell^{\ast}$, in the span of $\Pi_T$. It is 0.049 to 0.068 for the four forms.
 - **The steering vector (GPT-2 W2).** At the entry of block $b^{\ast}$, at every position, $h \leftarrow h + \alpha_T v_T$. Here $v_T$ is the mean residual state at "Therefore" of $T$'s valid development premises minus that of its twins. The unit of $\alpha_T$ is 1.
-- **Floor and target.** The target is a push of 0.5 nats on the valid development premises, or the largest push both methods reach if that is smaller. A form whose common target is below 0.1 nats is dropped from WV3 and WV4 and counts as a miss for the method that could not reach 0.1.
+- **Floor and target.** The target is a mean effect of 0.5 nats on the valid development premises, or the largest mean effect both methods reach if that is smaller. A form whose common target is below 0.1 nats is dropped from WV3 and WV4 and counts as a miss for the method that could not reach 0.1.
 
 ## 2. Method
 
@@ -50,7 +50,7 @@ The design is that of the host note, §7.2. The script is `debug/template_well_s
 
 - **Layer and block.** The reader at "Therefore" is scored at every layer by five-fold content-wise cross-validation on the development premises (the twin AUROC per held-out clause). The choices are layer 6 of SR2-NP-L8 (0.739) and block 7 of GPT-2 W2 (0.741).
 - **Development premises.** 360 valid premises and 180 twins per conditional form; 300 valid premises and 150 twins per disjunctive form.
-- **Strength search.** The strength is the unit times $2^{k/2}$, with $k$ from $-16$ to 28. A pilot on every fifth valid development premise walks $k$ in steps of two. It goes up from $k = 0$ until it reaches the target or makes three steps without a new maximum, or down while it reaches the target. All valid development premises then fix the operating strength. If the target is not reached, the largest push is the maximum, over all valid development premises, at the pilot's best $k$ and its two neighbours.
+- **Strength search.** The strength is the unit times $2^{k/2}$, with $k$ from $-16$ to 28. A pilot on every fifth valid development premise walks $k$ in steps of two. It goes up from $k = 0$ until it reaches the target or makes three steps without a new maximum, or down while it reaches the target. All valid development premises then fix the operating strength. If the target is not reached, the largest effect is the maximum, over all valid development premises, at the pilot's best $k$ and its two neighbours.
 - **Readings on the test premises.** At the operating strength, the per-clause means of $\Delta m$ over the valid premises and over the twins, the perplexity cost on 64 windows of 512 tokens of the validation file, and seeded random controls. None of these ran with a push, because no form had an operating strength.
 
 ## 3. Checks
@@ -102,7 +102,7 @@ The MP and MT vectors point almost opposite ways, yet each lowers its own form's
 ## 6. What the outcome means
 
 **Why the well does not write.** Its centre is the mean state of the valid premises. It pulls each valid state toward that mean, weighted by its Gaussian factor, inside a six-dimensional subspace. With equal weights, a pull toward the mean of a cloud leaves the cloud's mean where it is. If the margin depends on the state roughly linearly there, the mean margin then does not change, to first order. The well also acts only near its centre, and the conclusion is decided several tokens later; whether the states of those tokens come near the well's centre was not measured. These development readings are why test WV-b was designed (host note §7.5), before WV was scored:
-- the well sits at the last token shared by the two conclusions, where the first differing token is predicted;
+- the well is fitted to the states at the last token shared by the two conclusions, where the first differing token is predicted;
 - its centre is the mean of the valid premises with the highest third of margins, not of all of them;
 - a tilt control in the same host tells a well from a uniform push.
 
@@ -110,7 +110,7 @@ Why each change matters, with the mathematics and the spread of the development 
 
 **Why the steering vector lowers the margin.** The vector is a feature of the premise at "Therefore", not of the conclusion. On a disjunctive form, the valid premise and its twin differ by the "not" of the second sentence ("not P" against "P"), so the vector is the mean effect at "Therefore" of that "not". The valid conclusion is then affirmed ("Q"). The measured falls are consistent with a vector that, added at every position including the conclusion's own tokens, makes " not" likelier there. The MP and MT vectors project onto that direction with the sign opposite to their own conclusions, as the cosines show. This reading is not tested: the random-direction control never ran, and no reading of the probability of " not" was made. Steering along the mean difference of the premises is the common recipe (Turner and others 2023). Here it picks up the premise's surface rather than the conclusion it licenses. WV-b's steering arm pushes along the well's force direction at the valid mean, which points toward the premises with the highest margins.
 
-**What it says about the hosts.** Neither family's push writes the conclusion at "Therefore", so the comparison the hypothesis needed, selectivity and cost at a common push, has no reading. The well's null comes from where and around what it was placed, not from the conservative host. In XD the two families read alike; in WV neither writes. The host question stays open for WV-b.
+**What it says about the hosts.** Neither family's push writes the conclusion at "Therefore", so the comparison the hypothesis needed, selectivity and cost at a common effect, has no reading. The well's null comes from where and around what it was placed, not from the conservative host. In XD the two families read alike; in WV neither writes. The host question stays open for WV-b.
 
 ## 7. Caveats
 

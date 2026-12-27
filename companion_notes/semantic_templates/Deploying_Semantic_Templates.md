@@ -56,7 +56,7 @@
 A semantic template pairs a recogniser (book Definition 8: the Pattern Matching Structure) with what follows from a match (the Inference Structure). The tests so far exercise only the recogniser: given a premise, which logical form is it. Deploying a template means running both halves inside a working system. Four jobs are possible, in increasing order of what they ask of the model:
 
 1. **Read.** The template watches the model's states and reports a firing; nothing inside the model changes. Examples: a monitor that flags valid and fallacious arguments, a router that sends a passage to a checker.
-2. **Push.** A firing changes the computation that follows, by a force on later tokens or a vector added to a state. The model's state space is unchanged: the firing biases where the existing state goes.
+2. **Push.** A firing changes the computation that follows, by a force on later tokens or a vector added to a state. The model's state space is unchanged: the firing biases where the existing state goes. In the template tests so far no push waited for a firing: each was always on, and a well's own Gaussian factor was its only firing ([terminology](README.md#terminology-for-pushes)).
 3. **Create.** A firing adds new state: a particle in a store, a token in a cache. This is the job that matters for expressivity. The bounds note shows that a model whose state space does not grow during inference stays in its class, whatever forces it applies ([Expressivity_Bounds_For_v0_Simulator.md](../Expressivity_Bounds_For_v0_Simulator.md); [Implementing_Semantic_Templates_A_Path.md](../Implementing_Semantic_Templates_A_Path.md), §1.1).
 4. **Induce.** The model makes a template it did not have from regularities in its context, without weight updates (Tier 2 of the implementation path, §5 there).
 
@@ -166,7 +166,7 @@ with a learned centre, depth and precision; the code's bank is anisotropic, a di
 **Pros.**
 - **Native.** The template is part of the dynamics: its action is a conservative force, so energy accounting, the exact integrator and the decoder all apply unchanged.
 - **Inspectable.** The template is a well with a centre, a depth and a width that can be read, plotted and removed. This is the distinct claim of the architecture (status note, §5.4).
-- **Its action is local.** A Gaussian well acts only near its centre, so premises far from its centre feel almost nothing.
+- **Its action is local.** A Gaussian well acts at every token but is felt only near its centre, so premises far from its centre feel almost nothing.
 
 **Cons.**
 - **A well cannot create state.** Deepening a potential adds no degree of freedom, so a template well is a push, job 2, and leaves the class unchanged (implementation path, §1.1). It can bias the model toward the right continuation; it cannot hold an intermediate result.
@@ -202,6 +202,7 @@ $$
 **Cons.**
 - **The model was never trained to respond to the new well.** A force is not influence: in the store's short run, both arms pushed about 30 times harder than the conservative force at layer 1, yet their [removal costs](../depth_ladder/Coupling_Removal_Costs_CD.md#n-removal-cost) differed 34-fold (0.16% against 5.41%), because the LayerNorm after each step removes a near-uniform push ([The_Particle_Store_Making_Allocation_Real.md](../The_Particle_Store_Making_Allocation_Real.md)). The well's force may simply be ignored downstream.
 - **The same push-only and order-blind limits as I.3.**
+- **Recognition and action in one term.** The well's Gaussian factor is its recogniser and its pull toward the centre its action. It acts only on the states it matches, at the token where they are, and only toward the place it was fitted to; it cannot recognise at one token and act at another. That would need a firing separate from the action and something that carries it to where the action is (I.2, I.5).
 
 **Challenges.**
 - **Which space.** The summary-reader templates are clouds of states at "Therefore" after a given layer, in 64 PCA dimensions; a well lives in the input space of a layer's potential. The map between the two (inverse PCA, then the layer's frame) is easy to write, but the result has to be checked to reproduce the cloud's ranking.
@@ -340,7 +341,7 @@ with $v$ the template's direction (for example the difference of mean states bet
 - **Large models.** Steering has been shown on models far larger than ours.
 
 **Cons.**
-- **No basin.** A constant push has no restoring force: it moves every state the same way, whether the state is near the template or far. A Gaussian well (I.4) pushes only near its centre, and less as the state arrives. This is the cleanest difference between the two families' write operations.
+- **No basin.** A constant push has no restoring force: it moves every state the same way, whether the state is near the template or far. A Gaussian well (I.4) acts at every token but is felt only near its centre, and less as the state arrives. This is the cleanest difference between the two families' write operations.
 - **Reading direction is not acting direction.** Our templates are recognisers. The direction that best separates two forms need not be the one that changes the model's conclusion. Causal localisation and the best place to intervene often disagree (Hase et al. 2023).
 - **Additive, so order-blind (D7), and a push, not new state.**
 
