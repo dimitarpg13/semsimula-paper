@@ -96,7 +96,7 @@ Sources: [Template_Hosts_Time_Flow_and_Energy.md](../Template_Hosts_Time_Flow_an
 
 - **At "Therefore" neither host's state separates a conditional form from its twin,** as the reader reads it, at any layer. The disjunctive pairs, which differ in polarity (order 1, Proposition 1), are separated almost perfectly. The twin AUROC of about 0.75 that XD reported is the average of these two.
 - **At the decision position the conditional pairs separate partly.** By then the second sentence has been followed by the conclusion's subject, and in the twin that subject is the clause the second sentence just stated. What the state carries there is not known; at 0.83, Figure 2.3 allows $J$ of about 0.5.
-- **How a token sees the others.** SR2-NP-L8 has no pair force; its tokens see earlier tokens through the distance-only channels of §1.4. Their higher-order terms carry the word order, not the slot (Figure 2.2a). GPT-2 has attention, whose weights depend on the content of both tokens. Neither host, frozen, writes the slot into the state at "Therefore" where the reader can see it.
+- **How a token sees the others.** SR2-NP-L8 has no pair force, but its context channels are content-addressed (part 1, §1.4): the weight a token gives an earlier one depends on both states, so two layers can write a term of order 2 into a state, as two attention layers can. GPT-2 has attention, whose weights also depend on the content of both tokens. Both hosts could compute a match; neither, as trained, writes the slot into the state at "Therefore" where the reader can see it.
 
 ## 2.6 The problem
 

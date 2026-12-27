@@ -133,13 +133,13 @@ with $\mathrm{IQR}$ the interquartile range over the tokens. $\eta_k$ near 0 mea
 
 ### 1.6 The warmth of a position
 
-Channel $c$ forgets the past at rate $\alpha_c$, so at position $t$ the weight of the part of the context missing before the window's start is $\alpha_c^{t}$. The channel is warm at tolerance $\varepsilon$ from position
+Each context channel pools the states up to and including the token with a softmax over a distance logit, $(t - s)\ln\alpha_c$ with a trained decay $\alpha_c$, and a content logit between the token's state and each earlier one (the theory note, §2). With the distance logit alone, at position $t$ the weight of the part of the context missing before the window's start is $\alpha_c^{t}$, and the channel is warm at tolerance $\varepsilon$ from position
 
 $$
 t_c(\varepsilon) = \frac{\ln \varepsilon}{\ln \alpha_c}.
 $$
 
-At $\varepsilon = 0.1$ the five channels are warm from positions 4, 8, 45, 229 and 459.
+At $\varepsilon = 0.1$ the starting decays (0.50, 0.75, 0.95, 0.99 and 0.995) give 3.3, 8.0, 44.9, 229.1 and 459.4. SR2-NP's trained decays give 3.1, 7.7, 41.6, 220.2 and 441.7 at step 500, 2.3, 3.9, 22.5, 181.6 and 376.3 at step 22,500, and 2.4, 3.5, 20.2, 181.6 and 301.8 at step 31,000. The content logit can move weight onto or off the missing text, so with it the position bounds the warmth but does not set it (the theory note, Definition 5 and the bound after it).
 
 ---
 
@@ -158,7 +158,7 @@ This report measures the five clauses on one trained model. It asks four concret
 
 ## 3. Setup
 
-**Model.** SR2-NP: the Gen 3 conservative core with the second-order damped integrator (SR2), trained without the pair force ([Stage 3](../productization/Stage3_SR2_Without_Pair_Force.md)); hidden size $d = 384$, two layers, a joint anisotropic depth-conditioned bank of $K = 8$ wells of rank $r = 4$, read by five context channels with decays 0.50, 0.75, 0.95, 0.99 and 0.995; untied output head; 76,434,307 parameters. Without the pair force the bank is the model's only context mechanism, so clause 3 captures the whole of the context's effect on the landscape.
+**Model.** SR2-NP: the Gen 3 conservative core with the second-order damped integrator (SR2), trained without the pair force ([Stage 3](../productization/Stage3_SR2_Without_Pair_Force.md)); hidden size $d = 384$, two layers, a joint anisotropic depth-conditioned bank of $K = 8$ wells of rank $r = 4$, read by five content-addressed context channels (§1.6) whose decays start at 0.50, 0.75, 0.95, 0.99 and 0.995 and end, at the best checkpoint, at 0.384, 0.522, 0.892, 0.987 and 0.992; untied output head; 76,434,307 parameters. Without the pair force the context channels, read by the bank, are the model's only route between positions, so clause 3 captures the whole of the context's effect on the landscape.
 
 **Training schedule.** 32,500 steps on OpenWebText in 512-token windows, with a warmup-stable-decay schedule and a peak learning rate of 0.0012: warm-up over the first 1,625 steps (5%), constant to step 21,125 (65%), then decay to 0.00006.
 
@@ -277,14 +277,14 @@ The early pair shares nothing at the level of individual tokens: the rank agreem
 
 The tokens move by a twentieth of a width (layer 0) or a seventh of a width (layer 1): little on the scale of the well, but as much as the spread of the tokens inside it.
 
-**Position does not explain the low agreement.** The late-pair $\rho_r$ of well 5, computed separately over four bands of positions in the window (the bands start where successive channels become warm, §1.6):
+**Position does not explain the low agreement.** The late-pair $\rho_r$ of well 5, computed separately over four bands of positions in the window (the bands start where successive channels would become warm at the starting decays with the distance logit alone, §1.6; at the trained decays of the late pair those points move to about 4, 20 to 23, and 182):
 
 | layer | positions 0 to 7 | positions 8 to 44 | positions 45 to 228 | positions 229 to 511 |
 | --- | --- | --- | --- | --- |
 | 0 | 0.76 | 0.49 | 0.53 | 0.54 |
 | 1 | 0.61 | 0.49 | 0.52 | 0.54 |
 
-Only the first eight tokens, whose context is nearly empty, agree better; past them the agreement is 0.5 whether or not the slow channels are warm.
+Only the first eight tokens, whose context is nearly empty, agree better; past them the agreement stays near 0.5 in every band, while the slower channels warm up.
 
 ### 5.3 The radial law
 

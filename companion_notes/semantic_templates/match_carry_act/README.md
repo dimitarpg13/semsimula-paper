@@ -16,7 +16,7 @@ This note makes the three conditions exact (part 4, §4.4).
 - **One term of order 2 is enough** (Proposition 2). The overlap of the second sentence's clause code with slot 1's, minus its overlap with slot 2's, gives the slot bit; with the polarity it gives validity and the conclusion's polarity exactly. [Part 2.](02_Problem_Statement.md)
 - **A push that reads one state is capped by that state** (Proposition 3). A well gates and acts in one term, so its selectivity is capped by how well the state where it acts separates the valid form from its twin: at chance at "Therefore", 0.83 at most at the decision position of SR2-NP-L8. [Part 2.](02_Problem_Statement.md)
 - **The design.** Codes read from single states of the frozen host (a clause code that ignores polarity, a polarity score); a match of order 2 that gives a gate and a target polarity at "Therefore"; a carrier to the decision position; there, one push along the gradient of the polarity logit, sized by the gate and signed by the target. To first order its selectivity is the gate's TPR minus FPR times the effect of one firing, and its cost the false-fire rate times that of the ungated push. [Part 3.](03_The_Design.md)
-- **What it changes, and what it leaves.** Each cause of WV-b's miss belongs to a push that gates and acts in one term at one position; the design takes them apart. The difficulty moves to the match, and in it to a clause code that matches fresh clauses whatever their polarity. A distance-only context channel carries under a tenth of one token over the 3 to 5 tokens needed, and SR2-NP-L8 has no content-dependent order-2 term, so its native form of the match would need one. Five readings would test the design, the oracle-gated action first; none is called. [Part 4.](04_Discussion.md)
+- **What it changes, and what it leaves.** Each cause of WV-b's miss belongs to a push that gates and acts in one term at one position; the design takes them apart. The difficulty moves to the match, and in it to a clause code that matches fresh clauses whatever their polarity. By distance alone a context channel carries under a tenth of one token over the 3 to 5 tokens needed; SR2-NP-L8's channels also weigh by content, so the match and the carrier could live in them, if trained to. Five readings would test the design, the oracle-gated action first; none is called. [Part 4.](04_Discussion.md)
 
 ## The parts
 
@@ -35,7 +35,7 @@ In `figures/match_carry_act/`, written by `figures/_make_match_carry_act_figs.py
 - `mca_premise.png` (part 2): an MP premise and its AC twin, the order-2 match, the carrier and the action (schematic).
 - `mca_order_toy.png` (part 2): synthetic; what an order-1 statistic, a mean-field read-out and the order-2 match separate, and the match against the code's noise.
 - `mca_gate.png` (part 2): analytic; the largest TPR minus FPR a gate reaches at a given AUROC, with the measured one-body separations.
-- `mca_carrier.png` (part 3): analytic; the weight a distance-only context channel keeps of one token, against a content-addressed weight.
+- `mca_carrier.png` (part 3): analytic; the weight a context channel keeps of one token by distance alone, and with a content-logit advantage.
 
 ## Related notes
 

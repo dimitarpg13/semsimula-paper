@@ -64,13 +64,13 @@ In the conditional frame validity is the product of two bits, the slot $\omega$ 
 
 - **Host.** A trained model with frozen weights into which a template is installed. The two hosts of WV and WV-b are SR2-NP-L8 (conservative, 8 layers, no pair force) and GPT-2 W2 (the matched transformer, 8 blocks), both trained on the same 0.5B tokens of OpenWebText.
 - **State.** $h_t^{\ell} \in \mathbb{R}^{d}$, $d = 384$, the state of token $t$ entering layer $\ell$ (in GPT-2, the residual stream at the entry of block $\ell$).
-- **Context channel (SR2-NP-L8).** Each of the conservative model's channels $j$ pools earlier states with weights set by distance alone ([Context_Mixing_Mechanisms_in_the_Conservative_Framework.md](../../Context_Mixing_Mechanisms_in_the_Conservative_Framework.md), §3.2 and §8.2):
+- **Context channel (SR2-NP-L8).** Each of the conservative model's five channels $j$ pools the states up to and including token $t$ with a softmax over a distance logit and a content logit (Alternative E of [Context_Mixing_Mechanisms_in_the_Conservative_Framework.md](../../Context_Mixing_Mechanisms_in_the_Conservative_Framework.md#8-alternative-e-content-addressed-xi-pooling), §8.3):
 
 $$
-\xi_t^{(j)} = \sum_{s \le t} W_j[t, s] h_s, \qquad W_j[t, s] = \frac{\alpha_j^{t-s}}{\sum_{r \le t} \alpha_j^{t-r}},
+\xi_t^{(j)} = \sum_{s \le t} w_j(t, s) h_s, \qquad w_j(t, s) = \mathrm{softmax}_{s \le t}\left[(t - s)\ln\alpha_j + \frac{q_j(h_t)^{\top} k_j(h_s)}{\sqrt{d_k}}\right],
 $$
 
-  with a learned decay $\alpha_j \in (0, 1)$. The weight on token $s$ does not depend on what $h_s$ or $h_t$ contain. The trained wells' centres, widths and weights are functions of these channels.
+  with a trained decay $\alpha_j \in (0, 1)$ and trained linear maps $q_j$ and $k_j$ into $d_k = 48$ dimensions, the same at every layer and applied to the states the layer receives. The weight on token $s$ depends on its distance and on what $h_s$ and $h_t$ contain: each channel is an attention head with a learned distance bias and the states themselves as values. In the SR2-NP-L8 checkpoint the decays are 0.40, 0.52, 0.86, 0.984 and 0.996. Without the content logit the channels are normalised exponential averages, with weights proportional to $\alpha_j^{t-s}$; training starts there, since the query maps start at zero. The trained wells' centres, widths and weights are functions of these channels.
 - **Pair force.** A force on token $t$ that sums a term over pairs $(s, t)$. SR2-NP-L8 has none ("NP"); the SR2 and SR2-mix arms have one ([EXPERIMENTS.md](../../../EXPERIMENTS.md#mixture-pair-force-arm)).
 - **Attention (GPT-2).** Each head pools earlier states with weights $\mathrm{softmax}_{s \le t}(q_t^{\top} k_s / \sqrt{d_k})$, which depend on what both tokens contain.
 
@@ -86,7 +86,7 @@ $$
 
 - **Order 2 (two-body).** $F$ is of order 2 if it contains a term that depends jointly on two occurrences and cannot be split into such a sum, for example the overlap $\langle z(R), z(P) \rangle$ of two clause codes.
 - **One-body in states is not order 1 in clauses.** A function of one state, $f(h_t^{\ell})$, reads whatever the host has computed into that state, and $h_t^{\ell}$ depends on every earlier token. Its order in the clauses is the order of what the host computed. This is why part 2 states its limits on statistics of clauses, and separately on functions of one state.
-- **Mean field.** A term on token $t$ that sees the others only through distance-weighted averages such as $\xi_t^{(j)}$. A linear read-out of $\xi_t$ is of order 1; a nonlinear read-out has higher-order terms, but their weights are set by distance, not by what the tokens contain (part 2, §2.5).
+- **Mean field.** A term on token $t$ that sees the others only through averages whose weights do not depend on what the tokens contain, such as the channels of §1.4 without their content logit. A linear read-out of such an average is of order 1; a nonlinear read-out has higher-order terms, but their weights are set by distance (part 2, Figure 2.2). The trained channels are not mean fields: the weight token $t$ gives token $s$ depends on both states, so a state that pooled an earlier one by content can hold a term of order 2 in the clauses, which a later layer can read.
 
 ## 1.6 Pushes, effects and their readings
 

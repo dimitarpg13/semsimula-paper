@@ -81,7 +81,7 @@ $$
 M(x) \approx \sum_{s \lt t_0} a(t_0, s) r_s, \qquad a(t_0, s) = \mathrm{softmax}_{s} \left( \beta \langle z(h_{t_0}), z(h_s) \rangle \right),
 $$
 
-with the value $r_s = +1$ at a slot-1 clause and $-1$ at a slot-2 clause. The weight $a$ falls on the earlier clause whose code matches the second sentence's, and the score reads that clause's slot. This is a content-addressed pooling: the weight depends on what both tokens contain. It has the shape of the content term that [Context_Mixing_Mechanisms_in_the_Conservative_Framework.md](../../Context_Mixing_Mechanisms_in_the_Conservative_Framework.md#n-cm-content-xi) (§8.3) proposes to add to the context channels, with the slot read-out as its value. In GPT-2 an attention head could compute it; SR2-NP-L8's channels cannot, since their weights depend on distance alone.
+with the value $r_s = +1$ at a slot-1 clause and $-1$ at a slot-2 clause. The weight $a$ falls on the earlier clause whose code matches the second sentence's, and the score reads that clause's slot. This is a content-addressed pooling: the weight depends on what both tokens contain. It has the shape of the content logit of the context channels (part 1, §1.4; [Context_Mixing_Mechanisms_in_the_Conservative_Framework.md](../../Context_Mixing_Mechanisms_in_the_Conservative_Framework.md#n-cm-content-xi), §8.3), with the slot read-out as its value. In GPT-2 an attention head could compute it. In SR2-NP-L8 a context channel has the same form, with the pooled states as its values, so the slot would have to be in the state of the clause the channel picks. Neither host has a head or channel trained to this score.
 
 **Where the match fires.** At "Therefore", $\tau$, the first token after the premise. Its inputs are at $t_1$, $t_2$ and $t_0$, all before $\tau$, so the match is causal.
 
@@ -90,19 +90,19 @@ with the value $r_s = +1$ at a slot-1 clause and $-1$ at a slot-2 clause. The we
 The action needs $g$ and $\hat{\pi}$ at $t^{\ast}$, $\Delta$ = 3 to 5 tokens after $\tau$. Four carriers, in order of how much they ask of the host:
 
 1. **An external register.** The template keeps $(g, \hat{\pi})$ outside the model and hands them to the action at $t^{\ast}$. It is exact and needs nothing of the host. It isolates the match and the action, which is why a first test would use it.
-2. **A distance-only context channel.** The template adds a vector $g \hat{\pi} v$ to the state pooled at $\tau$. At $t^{\ast}$ channel $j$ holds it with the weight $W_j[t^{\ast}, \tau]$. Over a long context this is $(1 - \alpha_j) \alpha_j^{\Delta}$, and over all decays at most
+2. **A context channel, by distance.** The template adds a vector $g \hat{\pi} v$ to the state pooled at $\tau$. At $t^{\ast}$ channel $j$ holds it with the weight $w_j(t^{\ast}, \tau)$. With the distance logit alone and over a long context this is $(1 - \alpha_j) \alpha_j^{\Delta}$, and over all decays at most
 
 $$
 \max_{\alpha} (1 - \alpha) \alpha^{\Delta} = \frac{1}{\Delta + 1} \left( \frac{\Delta}{\Delta + 1} \right)^{\Delta} ,
 $$
 
    reached at $\alpha = \Delta / (\Delta + 1)$. For $\Delta$ = 3, 4 and 5 that is 0.11, 0.08 and 0.07: the carried vector arrives as under a tenth of the channel, among everything else the channel holds.
-3. **A content-addressed channel.** The channel's weights get a content term (§3.3). The action's query at $t^{\ast}$ can then put a weight near 1 on the token that holds the carried vector. This needs trained query and key maps, so it belongs to a template trained into the host.
+3. **A context channel, by content.** The content logit lifts that weight. If the carrying token's content logit exceeds every other token's by $b$, a weight $p$ set by distance becomes $e^{b} p / (e^{b} p + 1 - p)$: from $p = 0.11$, an advantage of 2.1 gives one half and 4.3 gives 0.9. SR2-NP-L8's channels have the content logit. Whether a trained query at $t^{\ast}$ singles out the token that holds the carried vector is a property of the trained maps, read from the channels' weights (part 4, reading A4); a template trained into the host could train the maps to do it.
 4. **The particle store.** The match creates a particle at $\tau$ that holds $(g, \hat{\pi})$, and the action reads it at $t^{\ast}$. This is job 3 of [Deploying_Semantic_Templates.md](../Deploying_Semantic_Templates.md) (§0.1), creating state, and the host note's reading of a conditional miss ("a template that fires at "Therefore" and leaves something that $t^{\ast}$ can read, which is the particle store's job", [Template_Hosts_Time_Flow_and_Energy.md](../Template_Hosts_Time_Flow_and_Energy.md), §7.5).
 
-![The weight a distance-only channel puts on a token delta positions back, against a content-addressed weight](../../figures/match_carry_act/mca_carrier.png)
+![The weight a context channel puts on a token delta positions back, by distance alone and with a content-logit advantage](../../figures/match_carry_act/mca_carrier.png)
 
-**Figure 3.2 (analytic).** The weight $(1 - \alpha)\alpha^{\Delta}$ of a token $\Delta$ positions back in a normalised exponential average over a long context, for four decays, and its largest value over all decays (black). The band marks the premises' distance from "Therefore" to the decision position. A content-addressed weight can approach 1 (dashed).
+**Figure 3.2 (analytic).** The weight $(1 - \alpha)\alpha^{\Delta}$ of a token $\Delta$ positions back in a normalised exponential average over a long context, which is a channel with the distance logit alone, for SR2-NP-L8's five trained decays, and its largest value over all decays (black). The band marks the premises' distance from "Therefore" to the decision position. Dashed: that largest value when the content logit gives the token an advantage of 2 or 4 over every other token.
 
 ## 3.5 The action, of order 1
 
@@ -145,10 +145,10 @@ Selectivity is the gate's $J$ times the effect of one firing, which is why Figur
 The design above works on a frozen host from outside: the match is the template's own computation, the carrier a register, the action a displacement. In a conservative host each part would have a native form. None is built.
 
 - **Action as a term of the potential.** A gated tilt in layer $\ell_{a}$'s potential, $U_t(h) = -\alpha c_t \langle u, h \rangle$, where $c_t$ is the carried value $g \hat{\pi}$ at $t^{\ast}$ and zero elsewhere. Its force $\alpha c_t u$ enters the layer's equations of motion like any force of that layer. A one-dimensional well along $u$ would also do, with depth $D g_t$ and centre $y_{0} \hat{\pi}_{t}$ along $u$. Its depth and centre would then be functions of the carried context, as the trained bank's wells' centres and weights are functions of the context channels.
-- **Carrier as a channel or a particle.** A content-addressed context channel (§3.4, item 3), or a particle in the store (item 4).
-- **Match as a two-body term.** The content-addressed pooling of §3.3, with the slot read-out as its value, or a pair force whose kernel couples clause codes. In both the weight that a pair of tokens gets depends on what both contain, which SR2-NP-L8's channels lack.
+- **Carrier as a channel or a particle.** A context channel whose query at $t^{\ast}$ picks the token that holds the carried value (§3.4, item 3), or a particle in the store (item 4).
+- **Match as a two-body term.** The content-addressed pooling of §3.3, with the slot read-out as its value, or a pair force whose kernel couples clause codes. In both the weight that a pair of tokens gets depends on what both contain. SR2-NP-L8's channels have that form, with the states as values; the SR2 and SR2-mix arms add a pair force.
 
-These are the parts a template trained into a conservative host would need. They also say which arms could host it natively: one with an order-2 term over tokens, which SR2-NP-L8 does not have.
+These are the parts a template trained into a conservative host would need. They also say which arms could host it natively: any with an order-2 term over tokens, which every arm with content-addressed channels has, SR2-NP-L8 among them.
 
 ## 3.7 What the design requires
 
@@ -158,5 +158,5 @@ Each requirement names the reading that would check it; part 4, §4.5 lists the 
 - **R2. The slots.** Known from the generator in a first version (declared oracle); a read-out from the connective's state in a deployed one, including the wording "Q if P", where slot 2 comes first.
 - **R3. A polarity score at the second sentence.** Its AUROC, affirmed against denied, on test premises.
 - **R4. A lever at the decision position.** The mean lever $\bar{\lambda} \gt 0$ with a shared direction ($\kappa_u$ well above zero) in some layer $\ell_{a}$, so that one $u$ moves $y$ for fresh clauses.
-- **R5. A carrier.** Exact for the external register; for a context channel, under a tenth of the channel (§3.4).
+- **R5. A carrier.** Exact for the external register; for a context channel, under a tenth of the channel by distance alone, more as far as the trained content logit singles out the carrying token (§3.4).
 - **R6. A low false-fire rate on ordinary text.** The match's inputs exist only where a first sentence with two clauses and a second sentence are present; the false-fire rate is read on the ordinary-text windows with the segmentation applied to them.

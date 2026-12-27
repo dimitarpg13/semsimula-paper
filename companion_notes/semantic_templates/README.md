@@ -35,6 +35,17 @@ Settled on 2026-12-27, after "basin" had been used in several senses: a region o
   - Two things keep their recorded wording: the name of WV-b's arm **basin kick** (the force of a template well built in GPT-2, applied once), and the text of calls confirmed before a test.
 - **Thresholds and radii.** In these notes $\Theta$ is the overlap threshold and $\rho$ the radius of a basin. The book writes the threshold as $\rho$ (§11.10.2). Two notes use $\rho$ for other quantities and define it where they do: the alignment of [Where_a_Template_Well_Can_Write.md](Where_a_Template_Well_Can_Write.md) and the rate threshold of [Template_Firing_Mechanisms.md](Template_Firing_Mechanisms.md).
 
+## Terminology for the context
+
+Settled on 2026-12-27, after the context of the Gen 3 conservative models had been described as running or exponential averages, which it is only at the start of training. Every note in this folder is worded to match.
+
+- **Context channel.** One of the five channels that make up the context $\xi_t$ of a token in every Gen 3 ladder model (SR2, SR2-NP, SR2-NP-L8 and their Poisson-mode and 2B arms). Each pools the states up to and including the token with a softmax over a **distance logit**, set by a trained decay, and a **content logit**, the product of trained query and key maps of the token's state and the earlier state. It is an attention head with a learned distance bias and the states as values ([Admissible_Regions_for_Template_Search.md](Admissible_Regions_for_Template_Search.md), §2; [Context_Mixing_Mechanisms_in_the_Conservative_Framework.md](../Context_Mixing_Mechanisms_in_the_Conservative_Framework.md#8-alternative-e-content-addressed-xi-pooling), §8).
+- **How the term is used.**
+  - "Running average", "moving average" and "EMA" name only the channels without the content logit: the start of training, where the query maps are zero, and the pooling of models trained without the content route.
+  - "By distance alone" names a result that holds for the distance logit only, such as the at-most-a-tenth weight on a token three to five positions back; the content logit can change it.
+  - A channel's decays are trained; the values 0.50, 0.75, 0.95, 0.99 and 0.995 are their starting values.
+  - The warmth of a position is set by the position only with the distance logit alone; with the content logit the position bounds it (Admissible_Regions, Definition 5 and the bound after it).
+
 ## Terminology for pushes
 
 Settled on 2026-12-27, after "push" had been used in three senses (the intervention, the change it makes to a state, and its effect on the margin in nats), and after "a well at the decision position" had been read as a well that acts only there. Every note in this folder is worded to match.

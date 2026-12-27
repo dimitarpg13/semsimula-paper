@@ -39,7 +39,7 @@ layer   step     owning well   its dominance share   distance from well 5's cent
 
 **The words in that table.**
 - **The state** is the vector of 384 numbers that the layer receives for the token, before its step: at layer 0 the embedded token, at layer 1 what layer 0 produced. The states are the positions of the token's trajectory; the wells are the landscape it moves in.
-- **A well** is one Gaussian bump of the potential. At every token each well has a centre, a width in every direction and a weight, all set by the token's context (five running averages of the earlier states). So the same well sits somewhere else at every token.
+- **A well** is one Gaussian bump of the potential. At every token each well has a centre, a width in every direction and a weight, all set by the token's context: five channels, each an average of the states up to and including the token, weighted by a learned decay with distance and by a learned score between each state and the token's own (§2). So the same well sits somewhere else at every token.
 - **The dominance share** of a well is the fraction of the pull on the state that this well carries. **The owning well** is the well with the largest share.
 - **The distance in widths** is the distance from the well's centre measured in the well's own width along each direction, so 1 is one width out. It is the well radius of §3.
 
@@ -52,7 +52,7 @@ The token follows the population. At step 500, layer 0, well 3 owns 69% of the t
 2. **Dominant:** on those tokens, the median dominance share.
 3. **Context-tame:** how far the context moves the well's centre away from its average centre, in widths of the well (the context spread of §4), next to the same motion in plain units, relative to the centre's length.
 4. **Settled:** between two consecutive checkpoints, whether the well owns the same tokens (the overlap of the two sets), whether the distances in widths have the same distribution, and whether the tokens keep their order by distance and by the length of their stiff coordinates (two rank correlations, §5).
-5. **Warm:** set by the position alone. Token 6,544 sits at position 400, where four of the five context channels give less than a tenth of their weight to the text missing before the window's start; the slowest channel passes that mark only at position 459.
+5. **Warm:** how little weight the context gives to the text missing before the window's start. With the distance term alone the position would set it: at position 400, where token 6,544 sits, the slowest channel would give 0.12 of its weight to the missing text at step 500, 0.09 at step 22,500 and 0.05 at step 31,000, and the other four channels less than 0.02 (the trained decays, §2). The content term can shift weight onto or off the missing text, so the position alone no longer decides it (Definition 5 and the bound after it).
 
 **How it is read, step by step.** Run the 16 windows through each checkpoint. At each layer, record the bank's centres, widths and weights at every token, and the state the layer receives. Compute the per-token quantities above. Collect them per well and checkpoint (clauses 1 to 3). Then compare each well's tokens between step 500 and step 22,500, and between step 22,500 and step 31,000 (clause 4).
 
@@ -81,7 +81,13 @@ Each of the three has a precise form, and each gives one clause of the admissibi
 
 ## 2. Setting and the three times
 
-**The model.** The Gen 3 conservative core (SR2 family): $L$ layers, hidden state $h \in \mathbb{R}^d$ per token, $d = 384$. At layer $\ell$ and position $t$ the context channels $\xi_t \in \mathbb{R}^{nd}$ are the $n = 5$ exponential moving averages of the earlier states with decays $\alpha_c \in \lbrace 0.50, 0.75, 0.95, 0.99, 0.995 \rbrace$, concatenated. Only $\xi$ crosses positions.
+**The model.** The Gen 3 conservative core (SR2 family): $L$ layers, hidden state $h \in \mathbb{R}^d$ per token, $d = 384$. At layer $\ell$ and position $t$ the context $\xi_t \in \mathbb{R}^{nd}$ concatenates $n = 5$ content-addressed channels (Alternative E of [Context_Mixing_Mechanisms_in_the_Conservative_Framework.md](../Context_Mixing_Mechanisms_in_the_Conservative_Framework.md#8-alternative-e-content-addressed-xi-pooling), §8). Channel $c$ pools the states the layer receives, up to and including position $t$, with a softmax over a distance logit and a content logit:
+
+$$
+w_c(t, s) = \mathrm{softmax}_{s \le t}\left[(t - s)\ln\alpha_c + \frac{q_c(h_t)^{\top} k_c(h_s)}{\sqrt{d_k}}\right], \qquad \xi_t^{(c)} = \sum_{s \le t} w_c(t, s) h_s,
+$$
+
+with $q_c$ and $k_c$ linear maps from $\mathbb{R}^d$ to $\mathbb{R}^{d_k}$, $d_k = 48$, the same at every layer (code: `MultiChannelXi` in `multixi/model_multixi.py`, switched on by `XI_CONTENT_ROUTE` in the ladder notebook). The decays $\alpha_c$ are trained, from 0.50, 0.75, 0.95, 0.99 and 0.995; at the best checkpoint of SR2-NP (§7) they are 0.384, 0.522, 0.892, 0.987 and 0.992. The query maps start at zero, so training starts from exponential moving averages, the channels without the content logit, and moves away from them. Without the pair force, as in SR2-NP, only $\xi$ crosses positions.
 
 **The bank.** The anisotropic Gaussian bank $V_\theta$ (code: `AnisotropicMixtureGaussianVTheta`, depth-conditioned and joint over the channels) has $K$ wells. Well $k$ at context $\xi$ is the triple
 
@@ -215,7 +221,29 @@ The first says whether the well still owns the same tokens; the second whether i
 
 ## 6. Admissible regions, and what admissibility buys
 
-**Definition 5 (position warmth).** Channel $c$ at position $t$ carries the weight $\alpha_c^{t}$ of the missing prefix before the window's start. It is *warm at tolerance* $\varepsilon$ when $\alpha_c^{ t} \le \varepsilon$, i.e. $t \ge t_c(\varepsilon) = \ln \varepsilon / \ln \alpha_c$. At $\varepsilon = 0.1$: $t_c = 4, 8, 45, 229, 459$ for the five decays. The slowest channel is never warm inside a 512-token training window, which is a fact about the model, not about the measurement: a pattern that reads the slowest channel is position-dependent by construction, and a template built on it inherits that dependence.
+**Definition 5 (position warmth).** With the distance logit alone, channel $c$ at position $t$ gives the weight $\alpha_c^{t}$ to the missing prefix before the window's start. It is *warm at tolerance* $\varepsilon$ when $\alpha_c^{ t} \le \varepsilon$, i.e. $t \ge t_c(\varepsilon) = \ln \varepsilon / \ln \alpha_c$. At $\varepsilon = 0.1$, with SR2-NP's trained decays, $t_c$ is 3.1, 7.7, 41.6, 220.2 and 441.7 at step 500, 2.3, 3.9, 22.5, 181.6 and 376.3 at step 22,500, and 2.4, 3.5, 20.2, 181.6 and 301.8 at step 31,000; the starting decays give 3.3, 8.0, 44.9, 229.1 and 459.4. So even the slowest channel warms up inside a 512-token training window, but only over its last part: from position 302 at the best checkpoint. That is a fact about the model, not about the measurement: a pattern that reads the slowest channel is position-dependent over most of the window, and a template built on it inherits that dependence.
+
+**Definition 5 under content routing.** The weight that channel $c$ at position $t$ gives to the text before the window's start now depends on that text, not on $t$ alone. If the content logit is bounded for every pair of tokens,
+
+$$
+\frac{\lvert q_c(h_t)^{\top} k_c(h_s) \rvert}{\sqrt{d_k}} \le M_c,
+$$
+
+the missing weight is at most
+
+$$
+\frac{\alpha_c^{t}}{\alpha_c^{t} + e^{-2M_c}(1 - \alpha_c^{t})} \le e^{2M_c} \alpha_c^{t},
+$$
+
+so the channel is warm at tolerance $\varepsilon$ from
+
+$$
+t \ge t_c(\varepsilon) + \frac{2M_c}{\lvert \ln \alpha_c \rvert}.
+$$
+
+*Proof.* The content term multiplies each unnormalised weight by a factor between $e^{-M_c}$ and $e^{M_c}$. The missing share is largest when the missing weights get the largest factor and the present ones the smallest, which gives the left-hand side. Its denominator is at least $e^{-2M_c}$, which gives the right-hand side, and solving $e^{2M_c} \alpha_c^{t} \le \varepsilon$ for $t$ gives the position. $\square$
+
+The bound is loose, and $M_c$ has not been measured. The direct measure is to run each window with the text before it in place and sum each channel's weights over the positions before the window's start. The content term can also move weight off the missing text, so a channel can be warmer than its distance logit alone makes it.
 
 **Definition 6 (admissible region).** The region of well $k$ at layer $\ell$, over positions $t \ge t_0$, at step $\tau$, is *admissible* at five tolerances, one per clause and written $\varepsilon$ with the clause's name as a subscript, over a window of $W$ checkpoints ending at $\tau$ when
 
@@ -223,7 +251,7 @@ The first says whether the well still owns the same tokens; the second whether i
 2. **dominant**: on those tokens the median dominance $\pi_k \ge 1 - \varepsilon_{\mathrm{dom}}$;
 3. **context-tame**: the context spread $s_k \le \varepsilon_{\mathrm{ctx}}$;
 4. **settled**: for every consecutive pair of checkpoints in the window, $J_k \ge 1 - \varepsilon_{\mathrm{drift}}$, $\Delta_k \le \varepsilon_{\mathrm{drift}}$ and $\rho_r$ and $\rho_u$ both at least $1 - \varepsilon_{\mathrm{drift}}$;
-5. **warm**: $t_0$ is at least the largest $t_c(\varepsilon_{\mathrm{warm}})$ over the channels the template reads.
+5. **warm**: $t_0$ is at least the position from which every channel the template reads is warm at tolerance $\varepsilon_{\mathrm{warm}}$: $t_c(\varepsilon_{\mathrm{warm}})$ with the distance logit alone, at most $2M_c / \lvert \ln \alpha_c \rvert$ later with the content logit (Definition 5 and the bound after it), or as measured.
 
 Clauses 1 and 2 are the dead-wells lesson (a well nobody visits, or that never wins, has no trajectories to watch); clause 3 is §4; clause 4 is §5; clause 5 is the position sense of time.
 
@@ -243,7 +271,7 @@ One consequence for the hierarchy of §5 of the plan note: clause 4 is a conditi
 
 ## 7. The measurement: a settling map of SR2-NP
 
-**Model.** SR2-NP (SR2 without the pair force; [Stage 3](../productization/Stage3_SR2_Without_Pair_Force.md)), whose only context mixing is the bank itself, so that clause 3 is the whole of the context's effect. Its run folder keeps three checkpoints: step 500 (inside the 5% warmup of the WSD schedule), step 22,500 (1,375 steps into the decay phase, which starts at step 21,125), and the best checkpoint (step 31,000, late in the decay, of 32,500 steps). $K = 8$, $r = 4$, two layers; the trained model uses one well per layer (well 5 carries 77% of the force weight at layer 0 and 100% at layer 1; `well_probe_sr2np_owt.txt`).
+**Model.** SR2-NP (SR2 without the pair force; [Stage 3](../productization/Stage3_SR2_Without_Pair_Force.md)), whose only route between positions is the context $\xi$, which acts through the bank, so that clause 3 is the whole of the context's effect. Its run folder keeps three checkpoints: step 500 (inside the 5% warmup of the WSD schedule), step 22,500 (1,375 steps into the decay phase, which starts at step 21,125), and the best checkpoint (step 31,000, late in the decay, of 32,500 steps). $K = 8$, $r = 4$, two layers; the trained model uses one well per layer (well 5 carries 77% of the force weight at layer 0 and 100% at layer 1; `well_probe_sr2np_owt.txt`).
 
 **Data.** The same 16 evenly spaced validation windows of 512 tokens from OpenWebText as the well probe (8,192 tokens), run through each checkpoint; the bank's components $\mu_k$, $a_k$, $w_k$ and $B_k$ and the state $h$ are captured at the first evaluation of each layer, and $q_k$, $\pi_k$, $u_k$ and the context spread are computed per token and well. Script: `debug/well_settling_map.py`; outputs in `results/well_settling/settling_sr2np.{txt,json,npz}`.
 

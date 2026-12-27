@@ -33,7 +33,7 @@ The action is now the simple part: one direction, one bit, at a token the templa
 
 The difficulty moves to the match, and inside it to the content code (R1).
 - **Polarity in the code.** The code has to give "the road is closed" and "the road is not closed" the same direction. At the clause's last token the negation may dominate what the state holds about the clause. Fitting with both polarities in one class (part 3, §3.2) is meant to remove it, but on fresh clauses that is a measurement, not a guarantee.
-- **The clause in one state.** In SR2-NP-L8 a clause's last state sees the clause's earlier tokens only through distance-weighted channels. Whether one state holds enough of the clause to tell it from another is R1's measurement. The mean over the clause's tokens is the fallback.
+- **The clause in one state.** In SR2-NP-L8 a clause's last state sees the clause's earlier tokens only through the context channels and the wells that read them. Whether one state holds enough of the clause to tell it from another is R1's measurement. The mean over the clause's tokens is the fallback.
 - **The cue at the decision position.** At $t^{\ast}$ the conditional pairs separate in part (0.83 in SR2-NP-L8, part 2, §2.5): in the twin, the conclusion's subject repeats the clause the second sentence just stated. A template could use that cue as a second, one-body gate. It would be a cue of this test's layout, not of the form, and the design does not rely on it.
 - **The slots.** With the generator's segmentation the slots are given. A deployed template has to read them, and "Q if P" puts slot 2 first, so word order cannot stand in for the slot. Figure 2.2(a) shows what goes wrong when it does: the mean field's signal flips with the word order.
 
@@ -43,9 +43,9 @@ With the match in the template and an external carrier, the host supplies only c
 
 The native forms differ:
 - **GPT-2 W2** has an order-2 term over tokens, attention, whose weights depend on what both tokens contain. A trained-in version of the match could live in a head.
-- **SR2-NP-L8** has none. Its tokens see each other through channels weighted by distance, and it has no pair force. A carried value keeps under a tenth of a channel over the 3 to 5 tokens the premises need (Figure 3.2). Its native form of the match would need a content-addressed channel ([Context_Mixing_Mechanisms_in_the_Conservative_Framework.md](../../Context_Mixing_Mechanisms_in_the_Conservative_Framework.md#n-cm-content-xi), a proposal) or a pair force (the SR2 and SR2-mix arms have one).
+- **SR2-NP-L8** has no pair force, but its context channels are content-addressed (part 1, §1.4): each is an attention head with a learned distance bias and the states as values, shared by the layers. A trained-in version of the match could live in a channel, with the slot carried in the pooled state. By distance alone a carried value keeps under a tenth of a channel over the 3 to 5 tokens the premises need; the content logit can lift that (Figure 3.2). The SR2 and SR2-mix arms add a pair force ([EXPERIMENTS.md](../../../EXPERIMENTS.md#mixture-pair-force-arm)).
 
-This bears on the host question of [Template_Hosts_Time_Flow_and_Energy.md](../Template_Hosts_Time_Flow_and_Energy.md) (§7.1). A trained-in template in SR2-NP-L8 would be asked to do order-2 work in a host whose only order-2 terms are fixed by distance. A fair test of the native route in the conservative family would use an arm with a content-dependent order-2 term. What the conservative host may add sits elsewhere: in an action that is a term of the potential with a bounded interference (the deployment note's I.4), and in the particle store as a carrier.
+This bears on the host question of [Template_Hosts_Time_Flow_and_Energy.md](../Template_Hosts_Time_Flow_and_Energy.md) (§7.1). Both hosts have content-dependent order-2 terms, and in both, as trained, the conditional pairs stay at chance at "Therefore" (part 2, §2.5). The host question is then what training makes these terms compute, not whether the host has them. What the conservative host may add sits elsewhere: in an action that is a term of the potential with a bounded interference (the deployment note's I.4), and in the particle store as a carrier.
 
 ## 4.4 The restated hypothesis
 
@@ -67,7 +67,7 @@ All on CPU, on the frozen hosts and the files of WV and WV-b, with the developme
 | A1, the content code | the twin AUROC of the match score, MP against AC and MT against DA, on test clauses, per layer | whether the frozen states carry the order-2 relation's inputs (R1) |
 | A2, the polarity score | its AUROC on the second sentence, test premises | R3 |
 | A3, the full template | the gate of A1 and A2, an external register, the action of A0: write, selectivity and cost per form | the problem of part 2, §2.6, against WV-b's four arms |
-| A4, a channel as carrier | A3 with the carried vector added to the pooled state at "Therefore" (SR2-NP-L8) | how much of the gate survives the distance-only channel |
+| A4, a channel as carrier | A3 with the carried vector added to the state at "Therefore" (SR2-NP-L8), and the trained channels' weights from the decision position onto "Therefore" | how much of the gate the host's own channels carry, by distance and by content |
 
 Order: A0 first, since without a lever nothing else matters; then A1 and A2, which are reads of saved states; A3 only if both pass. A trained-in template (match as a content-addressed channel, the particle store as carrier) would come after, on a GPU.
 
