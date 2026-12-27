@@ -12,8 +12,8 @@ research and artifacts contained in this repository and the accompanying paper:
 ## Overview
 
 This work was developed through an extensive human--AI collaborative workflow
-using **Anthropic's Claude** (Opus and Sonnet model families) as a research
-partner throughout the project lifecycle. The collaboration was sustained over
+using **large language models (LLMs)** as research partners throughout the
+project lifecycle. The collaboration was sustained over
 several months and spanned the full research pipeline from mathematical
 exploration to publication preparation.
 
@@ -108,8 +108,8 @@ Science) converge on the following:
 - **AI-assisted workflows are permitted** provided that human authors retain
   scientific responsibility and disclose the assistance honestly.
 
-This work is authored solely by Dimitar P. Gueorguiev. Claude is acknowledged
-as a collaborative research tool, not as a co-author.
+This work is authored solely by Dimitar P. Gueorguiev. The language models
+used are acknowledged as collaborative research tools, not as co-authors.
 
 ---
 
@@ -123,4 +123,4 @@ AI-assisted research.
 
 ---
 
-*This disclosure was last updated on May 12, 2026.*
+*This disclosure was last updated on December 27, 2026.*
