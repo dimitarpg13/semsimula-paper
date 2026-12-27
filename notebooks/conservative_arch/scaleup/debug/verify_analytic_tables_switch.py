@@ -1,4 +1,5 @@
-"""Switch check: frozen analytic tables with trained maps (ANALYTIC_TABLES; SR2-NP-AT, 2026-12-26).
+"""Switch check: frozen analytic tables with trained maps, without and with the head's trained gain
+(ANALYTIC_TABLES = 'spectral', the arm SR2-NP-AT, and 'spectral_gain'; 2026-12-26).
 
   python3 verify_analytic_tables_switch.py OUT_DIR
 
@@ -28,7 +29,23 @@ ON (SR2-NP's Cell 0 plus ANALYTIC_TABLES = 'spectral', as copy_split.tag_repl re
      largest norms, clipped shares and kept factors equal the ones computed here from the same clips; the
      maps' line reports that they moved; the readings are cleared after a report; forced on for SR2-NP it
      reports the clips and no maps
-Reported, not checked: the loss before any step on validation windows, for SR2-NP and for the arm.
+GAIN (the arm SR2-NP-AT-G: SR2-NP's Cell 0 plus ANALYTIC_TABLES = 'spectral_gain', the arm plus one trained number per token type,
+lm_head.gain, started at 1, that multiplies the type's logit before the output bias is added):
+ 11. the tag is SR2-NP's with 'atgain' for 'untied'; Cell 0 and Cell 5 print their [tables] lines, with the
+     gain's
+ 12. 38,182,100 parameters: the arm's and lm_head.gain, a vector of 50,257 ones that is in the state dict;
+     every other parameter keeps its name and shape
+ 13. the function: with the arm's parameters copied over and the gain at 1, the logits are the arm's, bit for
+     bit; at random gains and maps they are g_y (z_y - b_y) + b_y from the arm's logits z and the output bias
+     b, and they are the logits of SR2-NP whose tables are set to E0 A and diag(g) W0 B (lm_head.weight)
+ 14. one backward pass: the gain receives a gradient; it falls in the clip group 'lm_head'; Cell 6's own
+     split_decay_params (cut from the notebook) keeps it out of weight decay and leaves both maps in
+ 15. a saved state dict restores the model; the arm's state does not load strictly into it, nor its state
+     into the arm (the one key lm_head.gain), so a checkpoint cannot be read by the wrong model unnoticed
+ 16. the clip report adds a [gain] line: after three optimizer steps the gain has moved, its five quantiles
+     are in order, and the arm's report (check 10) carries no gain
+Reported, not checked: the loss before any step on validation windows, for SR2-NP, the arm and the arm with the
+gain; the gradient norms of the head's map and gain on two windows.
 """
 import contextlib, copy, io, json, os, re, shutil, sys
 from pathlib import Path
@@ -47,8 +64,8 @@ from spectral_tables import SpectralEmbedding, SpectralHead
 
 _P = 'semsimula_fock_cfc_baoab_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_nophi_xilive_sr2_L2probe_ob_'
 _S = '_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn'
-SR2NP, SR2NP_T, SR2NP_AT = _P + 'untied' + _S, _P + 'tied' + _S, _P + 'atspec' + _S
-N_SR2NP, N_ARM = 76_434_307, 38_131_843
+SR2NP, SR2NP_T, SR2NP_AT, SR2NP_GAIN = _P + 'untied' + _S, _P + 'tied' + _S, _P + 'atspec' + _S, _P + 'atgain' + _S
+N_SR2NP, N_ARM, N_GAIN, VOCAB = 76_434_307, 38_131_843, 38_182_100, 50_257
 OK = []
 
 
@@ -203,6 +220,7 @@ if __name__ == '__main__':
     g1, out1 = run_cells(repl)
     m1 = g1['model']
     m2 = copy.deepcopy(m1)                 # for check 8; copied before any forward pass leaves tensors on the model
+    start1 = copy.deepcopy(m1.state_dict())                       # the arm as built, for the gain's checks
     check("3. the tag carries 'atspec' for 'untied'", g1['_variant_tag'] == want == tag(SR2NP).replace('_untied_', '_atspec_'))
     check('3. Cell 0 and Cell 5 print their [tables] lines',
           "[tables] ANALYTIC_TABLES='spectral'" in out1 and '[tables] FROZEN spectral tables' in out1
@@ -287,8 +305,8 @@ if __name__ == '__main__':
     check('9. Cell 0 refuses tied embeddings', refuses(
         base + on + (('TIE_EMBEDDINGS  = False', 'TIE_EMBEDDINGS  = True'),), ValueError, 'untied head', cell0_only=True))
     check('9. Cell 0 refuses an unknown value', refuses(
-        base + (("ANALYTIC_TABLES        = 'none'", "ANALYTIC_TABLES        = 'random'"),), ValueError, "'none' or 'spectral'",
-        cell0_only=True))
+        base + (("ANALYTIC_TABLES        = 'none'", "ANALYTIC_TABLES        = 'random'"),), ValueError,
+        "'none', 'spectral' or 'spectral_gain'", cell0_only=True))
 
     l0, l1 = loss(m0, x, y), loss(m1, x, y)
     print(f'loss before any step, {x.numel():,} validation targets: SR2-NP {l0:.3f}, the arm {l1:.3f} nats')
@@ -309,7 +327,7 @@ if __name__ == '__main__':
     check("10. its readings equal the clips' own norms", set(cr) == set(seen) and all(same) and cr['E/microbatch']['n'] == 6
           and cr['lm_head/step']['n'] == 3)
     mp = rec['maps']
-    check('10. the maps are reported, and have moved', set(mp) == {'E.map', 'lm_head.map'} and len(lines) == 2
+    check('10. the maps are reported, and have moved', set(mp) == {'E.map', 'lm_head.map'} and len(lines) == 2 and 'gain' not in rec
           and all(v['moved'] > 0 and v['step'] is None and 0 < v['sv_min'] <= v['sv_median'] <= v['sv_max'] and v['cond'] >= 1
                   for v in mp.values()))
     for l in lines:
@@ -322,9 +340,107 @@ if __name__ == '__main__':
     check('10. forced on for SR2-NP: the clips, no maps', forced['_CLIP_REPORT'] and 'maps' not in rec0 and len(lines0) == 1
           and {'E/microbatch', 'P/microbatch', 'E/step', 'lm_head/step', 'P/step'} == set(rec0['clip_report']))
     print('    ' + lines0[0])
+
+    print("GAIN (ANALYTIC_TABLES = 'spectral_gain')")
+    with torch.no_grad():                  # the arm back to its start: check 10 trained it for three steps
+        m1.load_state_dict(start1, strict=True)
+    repl3, want3 = tag_repl(SR2NP_GAIN)
+    g3, out3 = run_cells(repl3)
+    m3 = g3['model']
+    m4 = copy.deepcopy(m3)                 # for check 15
+    check("11. the tag carries 'atgain' for 'untied'", g3['_variant_tag'] == want3 == tag(SR2NP).replace('_untied_', '_atgain_'))
+    check('11. Cell 0 and Cell 5 print their [tables] lines, with the gain',
+          "[tables] ANALYTIC_TABLES='spectral_gain'" in out3 and '[tables]   plus lm_head.gain' in out3
+          and '[tables] FROZEN spectral tables' in out3 and f'{N_SR2NP:,} -> {N_GAIN:,} parameters' in out3
+          and f'[tables]   trained: lm_head.gain ({VOCAB},), at 1' in out3 and 'lm_head.gain' not in out1)
+    print('      ' + '\n      '.join(l.strip() for l in out3.splitlines() if '[tables]' in l))
+    p3 = {n: tuple(p.shape) for n, p in m3.named_parameters()}
+    sd3 = m3.state_dict()
+    check('12. the parameters are the arm\'s and lm_head.gain', m3.num_params() == N_GAIN == N_ARM + VOCAB
+          and set(p3) - set(p1) == {'lm_head.gain'} and not set(p1) - set(p3) and all(p3[n] == p1[n] for n in p1)
+          and p3['lm_head.gain'] == (VOCAB,) and torch.equal(m3.lm_head.gain, torch.ones(VOCAB))
+          and 'lm_head.gain' in sd3 and not any('table' in k for k in sd3)
+          and m1.lm_head.gain is None and 'lm_head.gain' not in m1.state_dict(), f'{m3.num_params():,} parameters')
+
+    # 13. the function
+    r3 = m3.load_state_dict(m1.state_dict(), strict=False)
+    assert r3.missing_keys == ['lm_head.gain'] and not r3.unexpected_keys, r3
+    same1 = torch.equal(logits(m3, xs), logits(m1, xs))
+    with torch.no_grad():
+        for m in (m1, m3):
+            m.E.map.copy_(torch.eye(384) + 0.05 * torch.randn(384, 384, generator=torch.Generator().manual_seed(11)))
+            m.lm_head.map.copy_(torch.eye(384) + 0.05 * torch.randn(384, 384, generator=torch.Generator().manual_seed(12)))
+        m3.lm_head.gain.copy_(1 + 0.3 * torch.randn(VOCAB, generator=torch.Generator().manual_seed(13)))
+        twin.E.weight.copy_(m3.E.weight); twin.lm_head.weight.copy_(m3.lm_head.weight)
+    b = m3.out_bias.detach()
+    z1, z3 = logits(m1, xs), logits(m3, xs)
+    d_formula = (z3 - (m3.lm_head.gain.detach() * (z1 - b) + b)).abs().max().item()
+    d_twin = (z3 - logits(twin, xs)).abs().max().item()
+    check('13. at gain 1 the logits are the arm\'s; at random gains they are g (z - b) + b and SR2-NP\'s with the head diag(g) W0 B',
+          same1 and d_formula < 2e-3 and d_twin < 2e-3 and (z3 - z1).abs().max().item() > 0.1,
+          f'bit for bit at 1: {same1}; largest difference from the formula {d_formula:.1e}, from SR2-NP with those tables {d_twin:.1e}')
+    with torch.no_grad():
+        for m in (m1, m3):
+            m.E.map.copy_(torch.eye(384)); m.lm_head.map.copy_(torch.eye(384))
+        m3.lm_head.gain.fill_(1.0)
+
+    # 14. gradient, clip group, weight decay
+    m3.train(); torch.manual_seed(7)
+    m3(x[:2], y[:2])[1].backward()
+    gg, gb = m3.lm_head.gain.grad, m3.lm_head.map.grad
+    sdp = {}
+    exec(compile(c6[c6.index('def split_decay_params(mdl):'):c6.index('\n\n\ndef _remap_optim_state(')], 'Cell6:split_decay_params', 'exec'), sdp)
+    dec, nodec = ({id(p) for p in grp} for grp in sdp['split_decay_params'](m3))
+    check('14. the gain receives a gradient, in the clip group lm_head, out of weight decay; the maps stay in',
+          gg is not None and gg.norm() > 0 and torch.isfinite(gg).all() and assign_clip_group('lm_head.gain', cfg)[0] == 'lm_head'
+          and assign_clip_group('lm_head.gain', cfg)[1] == assign_clip_group('lm_head.map', cfg)[1]
+          and id(m3.lm_head.gain) in nodec and {id(m3.lm_head.map), id(m3.E.map)} <= dec and id(m3.out_bias) in nodec,
+          f'gradient norms on two windows: gain {gg.norm():.3f}, head map {gb.norm():.3f}; '
+          f'{int((gg != 0).sum()):,} of {VOCAB:,} gain entries receive one')
+    grad_gain = {'gain': float(gg.norm()), 'lm_head.map': float(gb.norm()), 'E.map': float(m3.E.map.grad.norm())}
+    m3.zero_grad(set_to_none=True)
+
+    # 15. save and load
+    with torch.no_grad():
+        m3.lm_head.gain.add_(0.2 * torch.randn(VOCAB, generator=gen)); m3.lm_head.map.add_(0.05 * torch.randn(384, 384, generator=gen))
+    f = G.OUT / 'gain_state.pt'
+    torch.save({'model_state_dict': m3.state_dict()}, f)
+    with torch.no_grad():
+        m4.lm_head.gain.zero_(); m4.lm_head.map.zero_()
+    m4.load_state_dict(torch.load(f, map_location='cpu')['model_state_dict'], strict=True)
+    f.unlink()
+
+    def strict_fails(model, state, key):
+        try:
+            model.load_state_dict(state, strict=True)
+        except RuntimeError as e:
+            return key in str(e)
+        return False
+    check('15. a saved state dict restores the model; the arm\'s state and its own are not interchangeable',
+          torch.equal(logits(m3, xs), logits(m4, xs)) and strict_fails(m4, m1.state_dict(), 'lm_head.gain')
+          and strict_fails(m2, m3.state_dict(), 'lm_head.gain'))        # m2: the arm's second model, of check 8
+    with torch.no_grad():
+        m3.lm_head.gain.fill_(1.0); m3.lm_head.map.copy_(torch.eye(384))
+    l3 = loss(m3, x, y)
+    print(f'loss before any step, {x.numel():,} validation targets: the arm with the gain {l3:.3f} nats')
+
+    # 16. the clip report's gain line
+    ns3 = clip_report_code(m3, cfg, 'spectral_gain')
+    rec3a, lines3a = ns3['_clip_report'](m3)
+    train_steps(m3, ns3, cfg, x, y)
+    rec3, lines3 = ns3['_clip_report'](m3)
+    gr0, gr = rec3a['gain']['lm_head.gain'], rec3['gain']['lm_head.gain']
+    check('16. the clip report adds the gain\'s line: at 1 before a step, moved after three',
+          ns3['_CLIP_REPORT'] and len(lines3) == 3 and lines3[2].startswith('  [gain] lm_head.gain:') and set(rec3['maps']) == {'E.map', 'lm_head.map'}
+          and gr0['moved'] == 0 and gr0['step'] is None and gr0['corr_bias'] is None and gr0['min'] == gr0['max'] == 1
+          and gr['moved'] > 0 and gr['step'] > 0 and gr['min'] <= gr['q05'] <= gr['median'] <= gr['q95'] <= gr['max']
+          and gr['corr_bias'] is not None and -1 <= gr['corr_bias'] <= 1)
+    for l in lines3:
+        print('    ' + l)
     (G.OUT / 'verify_analytic_tables_switch.json').write_text(json.dumps(
-        {'checks': len(OK), 'passed': int(sum(OK)), 'loss_step0': {'SR2-NP': l0, 'arm': l1}, 'logit_difference': worst,
-         'clip_report_cpu': {'arm': rec, 'SR2-NP': rec0}}, indent=1))
+        {'checks': len(OK), 'passed': int(sum(OK)), 'loss_step0': {'SR2-NP': l0, 'arm': l1, 'arm with gain': l3},
+         'logit_difference': {**worst, 'gain_formula': d_formula, 'gain_twin': d_twin}, 'grad_norms_gain_arm': grad_gain,
+         'clip_report_cpu': {'arm': rec, 'SR2-NP': rec0, 'arm with gain': rec3}}, indent=1))
     for p in res.iterdir():                # Cell 1 makes an empty folder per new tag when it runs outside Colab
         if p.name not in had and p.is_dir() and not [q for q in p.rglob('*') if q.is_file()]:
             shutil.rmtree(p)

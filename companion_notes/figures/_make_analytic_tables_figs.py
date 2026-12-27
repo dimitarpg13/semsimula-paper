@@ -181,6 +181,87 @@ def arm_start():
     fig.savefig(OUT / 'at_arm_start.png'); plt.close(fig)
 
 
+def ff14_twin():
+    """Part 8: the untrained GPT-2 twin against the scale of its output table, by input scale; and the zero-layer probe
+    of the two maps under the GPT-2 notebook's optimiser settings, for three forms of the head."""
+    if 'ff14' not in R:
+        return
+    f = R['ff14']
+    fig, (ax, bx) = plt.subplots(1, 2, figsize=(11.6, 4.6), gridspec_kw={'wspace': 0.30})
+    g = f['twin']['grid']
+    ramp = ('#93C5FD', '#60A5FA', '#3B82F6', '#1D4ED8', '#1E3A8A')     # input scale, short to long: one hue, light to dark
+    ends = []
+    for (nm, s_in), col in zip(f['twin']['input_scales'].items(), ramp):
+        pts = sorted((v['output_scale'], v['loss']) for v in g.values() if v['form'] == 'output bias at log p' and v['input'] == nm)
+        ax.plot([x for x, _ in pts], [y for _, y in pts], color=col, lw=2, marker='o', ms=6, mec='white', mew=1.2)
+        ends.append([pts[-1][1], pts[-1][1], f'{s_in:.3g}'])
+    ends.sort()
+    for lo, hi in zip(ends, ends[1:]):                      # labels at the line ends, at least 0.11 nats apart
+        hi[1] = max(hi[1], lo[1] + 0.11)
+    for y, ylab, txt in ends:
+        ax.annotate(txt, (0.30, y), xytext=(0.313, ylab), textcoords='data', va='center', fontsize=9, color=INK,
+                    arrowprops=dict(arrowstyle='-', color=MUTED, lw=0.6, shrinkA=0, shrinkB=3))
+    ax.annotate('input scale', (0.313, ends[-1][1]), xytext=(-2, 11), textcoords='offset points', fontsize=9, color=MUTED)
+    nl = min(v['loss_no_layers'] for v in g.values() if v['form'] == 'output bias at log p')
+    for name, v, dy in (('unigram prior', f['unigram_on_windows'], 4), ('twin with its blocks skipped, best', nl, -12),
+                        ('smoothed bigram model', f['bigram_on_windows_arm_stage'], 4)):
+        ax.axhline(v, color=MUTED, lw=1.2, ls=(0, (4, 3)))
+        ax.annotate(f'{name}: {v:.3f}', (0.092, v), xytext=(0, dy), textcoords='offset points', color=MUTED, fontsize=9)
+    ax.set_xticks(sorted({v['output_scale'] for v in g.values()})); ax.set_xlim(0.088, 0.335); ax.set_ylim(5.35, 8.15)
+    ax.set_xlabel('scale of the output table'); ax.set_ylabel('loss before any training step, nats')
+    ax.set_title('The untrained twin, output bias at log p', loc='left', fontsize=11, color=INK)
+    runs = f['map_probe']['runs']
+    for form, name, col in (('output bias at log p', 'output bias at log p', BLUE), ('no output bias', 'no output bias', AMBER),
+                            ('no output bias, ln_f bias at the in-span prior', "no bias, ln_f's bias at the prior", GREEN)):
+        c = runs[form]['held_out']
+        bx.plot([s for s, _ in c], [v for _, v in c], color=col, lw=2, label=f'{name}: {c[-1][1]:.3f}')
+    c = f['map_probe']['arm_stage_probe_for_comparison']
+    bx.plot([s for s, _ in c], [v for _, v in c], color=MUTED, lw=1.4, ls=(0, (4, 3)), label=f"output bias, SR2-NP-AT's settings: {c[-1][1]:.3f}")
+    bx.set_ylim(5.6, 9.0); bx.set_xlim(0, 400)
+    bx.set_xlabel('step'); bx.set_ylabel('loss on 8,192 held-out pairs, nats')
+    bx.set_title("Zero-layer probe of the two maps, FF14's optimiser settings", loc='left', fontsize=11, color=INK)
+    bx.legend(frameon=False, loc='upper right', fontsize=9, title='head form: loss at step 400', title_fontsize=9, alignment='left')
+    fig.savefig(OUT / 'at_ff14_twin.png'); plt.close(fig)
+
+
+def head_forms():
+    """Part 11: the loss with each fitted head minus the trained head's, against the number of trained columns, one
+    panel per model; three forms per panel."""
+    if 'head' not in R:
+        return
+    names = [(n, t) for n, t in (('SR2-NP', 'SR2-NP (2 layers)'), ('SR2-NP-L8', 'SR2-NP-L8 (8 layers)'), ('FF14', 'FF14 (transformer, 8 blocks)'))
+             if n in R['head']]
+    ranks = (0, 1, 4, 16, 64, 128, 256)
+    pos = {r: i for i, r in enumerate(ranks)}
+    fig, axes = plt.subplots(1, len(names), figsize=(4.1 * len(names), 4.5), sharey=True, gridspec_kw={'wspace': 0.08})
+    axes = [axes] if len(names) == 1 else list(axes)
+    top = 1.62
+    for ax, (n, title) in zip(axes, names):
+        f = R['head'][n]['forms']
+        series = (('frozen table, map, r columns', BLUE, [(0, 'map')] + [(r, f'map + {r} columns') for r in ranks[1:-1]]),
+                  ('the same with a gain per type', GREEN, [(0, 'map + gain')] + [(r, f'map + gain + {r} columns') for r in ranks[1:-1]]),
+                  ('r columns alone, no table', AMBER, [(r, f'{r} columns alone') for r in ranks[1:]]))
+        for label, col, pts in series:
+            xy = [(pos[r], f[k]['minus_trained']) for r, k in pts if k in f]
+            ax.plot([x for x, _ in xy], [y for _, y in xy], color=col, lw=2, marker='o', ms=6, mec='white', mew=1.2, label=label,
+                    clip_on=True)
+        ax.set_xticks(range(len(ranks))); ax.set_xticklabels([str(r) for r in ranks])
+        ax.set_xlim(-0.35, len(ranks) - 0.65); ax.set_ylim(0, top)
+        ax.set_title(title, loc='left', fontsize=11, color=INK)
+        ax.set_xlabel('trained columns, r')
+        hi = [(r, f[f'{r} columns alone']['minus_trained']) for r in ranks[1:] if f.get(f'{r} columns alone', {}).get('minus_trained', 0) > top]
+        if hi:                                                 # the columns-alone points above the panel, in words
+            ax.text(0.03, 0.04, 'above the panel, columns alone:\n' + ', '.join(f'{r}: +{v:.1f}' for r, v in hi),
+                    transform=ax.transAxes, fontsize=8.5, color=MUTED, va='bottom')
+        m = f['map']['minus_trained']
+        ax.annotate(f'map alone: +{m:.2f}', (0, m), xytext=(8, 9), textcoords='offset points', fontsize=9, color=MUTED)
+    axes[0].set_ylabel('loss above the trained head, nats')
+    h, l = axes[0].get_legend_handles_labels()
+    fig.legend(h, l, frameon=False, loc='lower center', ncol=3, fontsize=9.5, bbox_to_anchor=(0.5, -0.02))
+    fig.subplots_adjust(bottom=0.2)
+    fig.savefig(OUT / 'at_head_forms.png'); plt.close(fig)
+
+
 if __name__ == '__main__':
-    zero_layer(); spectrum(); row_prediction(); plug(); arm_start()
+    zero_layer(); spectrum(); row_prediction(); plug(); arm_start(); ff14_twin(); head_forms()
     print('written to', OUT.name)

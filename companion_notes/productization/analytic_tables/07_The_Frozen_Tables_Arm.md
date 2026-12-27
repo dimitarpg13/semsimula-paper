@@ -4,7 +4,7 @@ Part of [the analytic-tables readings](README.md).
 
 **What this part is.** The setup of the arm that the rule of [part 2](02_Expectations.md) recommends, **SR2-NP-AT** (analytic tables): [SR2-NP](../Stage3_SR2_Without_Pair_Force.md) trained from scratch with the two spectral tables frozen in place of its input embedding and its output head, and two trained maps of 384 by 384. It fixes the form, the tables, the start and the comparison, reports the design readings behind those choices (CPU, an untrained model), describes the switch in the ladder notebook and its checks, and states the calls. Written 2026-12-26.
 
-**Status.** Set up, not run. The calls of §7.7 and the decision rule of §7.8 were confirmed by the author on 2026-12-26, before any training; the calls carry the labels SF1 to SF4 (spectral tables, frozen). The switch is in the ladder notebook, off by default, and checked on the CPU (§7.6). The arm would run on Colab with the clip report of §7.6 in its log. The choices of §7.10 are open.
+**Status.** Training on Colab since 2026-12-26, with the clip report of §7.6 in its log. The calls of §7.7 and the decision rule of §7.8 were confirmed by the author on 2026-12-26, before any training; the calls carry the labels SF1 to SF4 (spectral tables, frozen). SF3 is scored, a hit (§7.7); SF1, SF2 and SF4 wait for the end of the run. At step 27,000 of 32,500 the arm trails SR2-NP by 0.230 nats, 25.8% in perplexity, and the decay has not narrowed the gap. **The author stopped the programme on 2026-12-26** (§7.8): after this arm, no further arm with frozen or closed-form tables is run. SR2-NP-AT-G ([part 10](10_A_Trained_Gain_On_The_Output_Side.md)), the spectral-start twin ([part 9](09_The_Spectral_Start_Twin.md)) and a GPT-2 twin ([part 8](08_A_GPT2_Twin_Design_Readings.md)) are not run, and the choices of §7.10 are closed. The switch is in the ladder notebook, off by default, and checked on the CPU (§7.6).
 
 ---
 
@@ -31,6 +31,13 @@ SR2-NP trains 38,597,376 numbers in two tables, half of its 76,434,307 parameter
 **What it would decide.** Whether the trained content of the tables is needed at this scale, or whether a model whose layers and two small maps are trained around closed-form tables reaches the same perplexity. Parts 3 to 5 cannot say: they show that the closed form carries three quarters of a bigram model and resembles the trained tables in part, and that a model trained with other tables cannot take it afterwards.
 
 **What it would not decide.** The time of a training step, which the tables barely enter (part 1, §1.2).
+
+**Where it sits among the competing mechanisms.** In the terms of [the competing-mechanisms note](../../Competing_Mechanisms_Families_Dominance_and_Substitution.md#3-two-measures-of-influence) the arm measures a **value**, the cost of training without trained tables, and so fills one cell of its substitution matrix: whether the core's other mechanisms can stand in for what training puts into the tables. The two sides differ.
+
+- **The input side can be substituted.** Each frozen input row is distinct, and everything after it is trained: the input map, the potential and its wells, the context channels, the depth code, the position table. SR2-NP itself keeps almost no pair knowledge in its tables (part 5, §5.2); its layers do that work.
+- **The frequency prior is already carried elsewhere,** by the output bias, started at the log unigram frequency, and by the mass from the counts. A transformer without an output bias spends the main direction of its head on it (part 4, §4.2).
+- **The output side cannot be substituted.** Nothing follows the head: the logits are the head's output plus the output bias. Whatever the layers do, the logits stay in the 384 directions that the frozen output table spans, plus one number per type that does not depend on the context. A cost of the arm, if there is one, should sit there; SF4 asks where by frequency.
+- **The substitution can also run the other way.** The closed-form tables hold pair statistics that SR2-NP's layers learn by themselves, and the note's signature of such a substitute is a paired gain that is largest early and falls toward zero once the host has learned the same job ([§6.1 there](../../Competing_Mechanisms_Families_Dominance_and_Substitution.md#61-when-an-addition-turns-into-a-substitute)). The lead of §7.7 has that shape: largest at the first evaluations, gone at step 3,000, about 50M tokens, when SR2-NP has learned the pair statistics itself. After that the frozen tables cost, and the cost grows with training.
 
 ## 7.2 The form
 
@@ -208,6 +215,40 @@ Confirmed by the author on 2026-12-26, before any training, with these probabili
 | SF3 | at step 2,000, the first evaluation after the warm-up ends, the arm's validation loss is below SR2-NP's 5.030 | 50% |
 | SF4 | weighted by their shares of the targets, the four rarer frequency fifths lose more nats against SR2-NP than the most frequent fifth | 55% |
 
+**Scored during the run.** Validation loss on the notebook's evaluation batches, the same for both runs:
+
+| step | SR2-NP | SR2-NP-AT | difference |
+| ---: | ---: | ---: | ---: |
+| 500 | 6.138 | 5.364 | −0.774 |
+| 1,000 | 5.484 | 5.126 | −0.358 |
+| 1,500 | 5.193 | 5.034 | −0.159 |
+| 2,000 | 5.030 | 4.944 | −0.086 |
+| 2,500 | 4.909 | 4.872 | −0.037 |
+| 3,000 | 4.861 | 4.864 | +0.003 |
+| 3,500 | 4.796 | 4.817 | +0.021 |
+| 4,000 | 4.774 | 4.811 | +0.037 |
+| 5,000 | 4.683 | 4.741 | +0.058 |
+| 6,000 | 4.615 | 4.693 | +0.078 |
+| 7,000 | 4.559 | 4.650 | +0.091 |
+| 8,000 | 4.526 | 4.624 | +0.097 |
+| 8,500 | 4.484 | 4.592 | +0.108 |
+| 10,000 | 4.454 | 4.586 | +0.132 |
+| 12,000 | 4.401 | 4.563 | +0.161 |
+| 14,000 | 4.360 | 4.536 | +0.176 |
+| 16,000 | 4.291 | 4.480 | +0.189 |
+| 18,000 | 4.284 | 4.487 | +0.204 |
+| 20,000 | 4.254 | 4.460 | +0.206 |
+| 22,000 | 4.263 | 4.473 | +0.210 |
+| 24,000 | 4.221 | 4.440 | +0.219 |
+| 26,000 | 4.146 | 4.367 | +0.221 |
+| 27,000 | 4.130 | 4.360 | +0.230 |
+
+- **SF3 hits:** 4.944 at step 2,000, below SR2-NP's 5.030.
+- **The lead is gone at step 3,000, and the deficit has grown since.** Read as the step at which SR2-NP reached the same loss (linear between its evaluations), the arm is about 700 steps ahead at steps 500 and 1,000, 490 at step 1,500, 350 at step 2,000 and level at step 3,000. It is then about 620 steps behind at step 4,000, 1,380 at step 6,000 and 1,850 at step 8,500, where its loss matches SR2-NP's near step 6,650. In perplexity the gap is 3.8% at step 4,000 and 11.4% at step 8,500. The training loss trails by about as much (4.77 against 4.75 at step 4,000), so the gap is one of fit, not of generalisation.
+- **The deficit kept growing to step 27,000, through the decay.** The decay of the learning rate starts at step 21,125. The gap is 0.206 nats at step 20,000 and 0.230 at step 27,000, 25.8% in perplexity; at step 27,000 the arm's loss matches SR2-NP's near step 13,200, about 13,800 steps behind.
+- **The two maps keep spreading, the head's more.** At step 27,050 the head map's singular values run from 0.01 to 9.5, a ratio between about 750 and 1,300 in the last reports, and the input map's from 0.04 to 3.3, a ratio between 73 and 87. At step 8,700 the head map's singular values run from 0.08 to 6.6, a ratio near 80; the input map's from 0.10 to 2.9, a ratio near 30. At step 4,000 the ratios were 29 and 16. The head map is amplifying a few directions of the frozen table and all but switching off others. The clips stay inert: under 2% of the microbatches are clipped for the input map.
+- **SF1 and SF2 are scored when the run settles, and neither can hit.** SF2 allows 5% in perplexity, 0.049 nats; at step 27,000, a sixth of the run before its end and well into the decay, the gap is 0.230 nats and still growing.
+
 **How SF4 would be read.** `debug/frequency_quintile_loss.py` on the best checkpoint, 128 validation windows, the targets and the fifths of the SR2-NP-T reading. SR2-NP's mean losses there are 11.473, 10.056, 8.375, 7.137 and 3.611 nats from the rarest fifth to the most frequent, on 0.9%, 1.6%, 2.6%, 5.7% and 89.2% of the targets. For each fifth the arm's mean loss minus SR2-NP's is multiplied by the fifth's share; SF4 compares the sum over the four rarer fifths with the term of the most frequent. SF4 is void if the arm's loss on these windows is not above SR2-NP's 4.109.
 
 **Why these probabilities.**
@@ -223,8 +264,10 @@ Confirmed with the calls.
 
 - **SF1 hits.** Frozen spectral tables would become an option for later arms: SR2-NP at 38.1M trained parameters. Before the result is used, a control with frozen random tables and the same two maps would be run (§7.10), to credit the closed form and not the maps alone. The same arm at 2B tokens would be the next question.
 - **SF1 misses and SF2 hits.** The trained tables stay in the core, and the arm prices them: 38.3M trained parameters for the measured cost, beside the tied arm's 19.3M for 1.44%. SF4 says where the cost sits.
-- **SF2 misses.** Closed-form tables are not a replacement for trained ones at this width. No further arm with frozen tables.
+- **SF2 misses.** Closed-form tables are not a replacement for trained ones at this width. No further arm with frozen tables. **Amended by the author on 2026-12-26, before SF2 is scored:** the arm with a trained gain on the head, SR2-NP-AT-G ([part 10](10_A_Trained_Gain_On_The_Output_Side.md)), runs whatever SF2 shows. The worse SR2-NP-AT settles, the more there is for a trained part on the output side to recover.
 - **SF3, in every case.** A hit would be the one sign that the closed form saves training tokens, and the arm to follow it would start trained tables at the spectral tables (§7.10). A miss closes that question too.
+
+**Stopped by the author on 2026-12-26, with this arm at step 27,000 and SF2 not yet scored.** With the arm 0.23 nats behind and the reading of part 11 finding no cheap trained addition on the output side, no further arm of this programme is run once SR2-NP-AT finishes: not SR2-NP-AT-G, whose calls TG1 to TG4 lapse unscored, not the spectral-start twin, not a GPT-2 twin, and not the richer hosts. The amendment above lapses with it. The author also weighed a host with the Poisson wells, PMX-K16-NP-AT-G, in case the wells, acting as a memory of the context, could make up for the frozen head, and judged that it does not make much sense either; it is not set up (§7.10). SR2-NP-AT itself is finished and scored: SF1, SF2 and SF4 on its settled run. By the author's decision of the same day it is not published on Hugging Face: the result is in this note and in EXPERIMENTS.md, and the best checkpoint is kept on Drive with the tables file it needs to load (the tables are buffers, not stored in the checkpoint). The tables can be rebuilt from the counts by `debug/analytic_tables.py` and checked against the SHA-256 of §7.6.
 
 ## 7.9 Readings after training, and cost
 
@@ -233,11 +276,15 @@ Confirmed with the calls.
 - Settled perplexity, and the validation loss at steps 500, 1,000 and 2,000 against SR2-NP's 6.138, 5.484 and 5.030.
 - The frequency fifths (SF4), with the matched GPT-2 beside them.
 - The two maps: their singular values and how far each has moved from the identity. A map that stays near a multiple of the identity would mean the factorisation's own coordinates were kept.
-- The causality check and the diagnostic cells run for SR2-NP and SR2-NP-T (flow or maps, the damped geodesic step, sparse forcing, $\omega \Delta t$ at the endpoint, the well screen).
+- The diagnostic cells of the notebook run for SR2-NP and SR2-NP-T, on Colab after Cell 6: 6b-7 (flow or maps), 6b-9 (the step against the damped geodesic), 6b-12 (is the forcing sparse), 6b-13 ($\omega \Delta t$ at the endpoint), 7 (component diagnostics) and 8 (the training curve). Cells 6b-8, 6b-10 and 6b-11 were not run for either reference and are not run here.
+- **Which mechanism stands in.** The reliance readings below, set beside SR2-NP's: a mechanism that took over work of the trained tables should carry more of the model's loss in the arm than in SR2-NP.
+- The local readings run for both references, on the CPU after the run folder is downloaded: the causality check (`debug/causality_check_checkpoint.py` with `bytag`) and the well screen (`debug/vtheta_well_probe.py`, `debug/keep_k_curves.py`). Like the frequency fifths of SF4, all of them rebuild the arm from its folder name through `tag_repl`.
 
 **Cost.** One run of 32,500 steps: about 6.6 hours on an A100 at SR2-NP's 0.74 s per step. The optimizer would hold 38.3M fewer parameters and their moments, so a step should be no slower.
 
 ## 7.10 Open choices
+
+**Closed by the author's decision of 2026-12-26 (§7.8).** None of the choices below is run; they stay as the record of what was weighed.
 
 The arm of this part is fixed: rank 384, square maps, the notebook's clip rule. The choices below concern what could follow it.
 
@@ -263,11 +310,35 @@ The same arm with the two spectral tables replaced by tables of random direction
 
 ### The twin that starts trained tables at the spectral tables
 
-Nothing frozen, 76.4M trained parameters, the loss at fixed early steps against SR2-NP's. Proposed only if SF3 hits.
+Nothing frozen, 76.4M trained parameters, the loss at fixed early steps against SR2-NP's. Proposed only if SF3 hits. SF3 hit (§7.7); the setup, the design readings and draft calls are in [part 9](09_The_Spectral_Start_Twin.md).
+
+### A trained part on the output side
+
+The frozen head is the one place where no other mechanism can stand in (§7.1). If the arm's cost sits there, the remedy would be to train something on the output side while the table stays frozen. Three forms, from the smallest:
+
+| form | trained numbers added | what it would free |
+| --- | ---: | --- |
+| a gain per type | 50,257 | the length of each head row |
+| a few trained columns beside the 384 frozen ones, 16 for instance | about 0.81M | that many new directions of logit space, each with a weight that depends on the state |
+| a trained head, with the input table still frozen | 19.3M | the whole output side |
+
+- **The gain per type.** The logit of type $y$ would be $g_y$ times the frozen head's output plus the output bias $b_y$, with $g_y$ trained and started at 1: a trained affine map per type after the head, of which the bias is already there. In matrix form $W = G \cdot s W^{(0)} B$ with $G$ diagonal. The factorisation fixes its tables up to a mixing of the 384 columns, which the map $B$ trains, and up to a weighting of the types, which was fixed by frequency (part 1, §1.6); the gain would train the second. It addresses a known mismatch: SR2-NP's trained head rows grow by a factor of 1.8 from the rarest fifth to the most frequent, and the spectral rows are flat (§7.3). It cannot change which types rise together.
+- **Trained columns.** The output bias is one trained column whose weight is always 1. More trained columns with weights computed from the state would let the model write in directions outside the span of the frozen table. Started at zero, they leave the arm's start unchanged.
+- **A trained head with a frozen input table** is the upper bound of any remedy on the output side, and the direct test of whether the cost sits there at all: 57.3M parameters, the mirror of the tied arm's saving.
+
+**The gain is built** as a third value of the switch, `ANALYTIC_TABLES = 'spectral_gain'`, and checked on the CPU; it is the arm **SR2-NP-AT-G**, and its setup and calls are in [part 10](10_A_Trained_Gain_On_The_Output_Side.md). By the author's order of 2026-12-26 it is the next arm on the GPU, ahead of any GPT-2 twin. The other two forms are not built. How much of a trained head each form can reproduce from the spectral table, and the loss with each fitted head in the trained model, is read on the CPU in [part 11](11_Sizing_the_Output_Side.md). Whether the arm's cost sits on the output side is not yet known; the head map's spread during the run hints at it (largest singular value 5.0 and smallest 0.17 at step 4,000; 6.6 and 0.08 at step 8,700), and SF4 and the readings after the run are the evidence.
+
+### A host with the Poisson wells
+
+The author weighed PMX-K16-NP-AT-G: the frozen tables, the maps and the gain in [PMX-K16-NP](../../../EXPERIMENTS.md#pmx-k16-np), the two-layer model with sixteen Poisson wells, in case the wells, acting as a memory of the context, could make up for the frozen tables. The note writer's reading agrees with the author's doubt.
+
+- **On the output side they cannot.** The wells act on the state before the head. Whatever the state, the logits of a frozen head with its map and gain are combinations of the 384 columns of the table, plus the output bias: no mechanism before the head can add a direction to that span. The wells could only place the state better inside it, which SR2-NP-AT's layers already do.
+- **On the input side they might, in principle.** A memory of the context could stand in for part of what a trained input table holds. Where SR2-NP-AT's cost sits, input or output side, has not been read; SF4, scored after the run, says in part.
+- **Even if their gain simply added,** the wells gain 0.076 nats over SR2-NP at 0.53B tokens (54.21 against 58.51), against an arm 0.23 nats behind: such a host would still trail SR2-NP by about 0.15 nats, at the cost of a second run.
 
 ### The clip of the input map
 
-The arm keeps the notebook's rule: `E.map` falls in the group `E`, clipped per microbatch at 0.3. That clip was introduced for outlier microbatches in a table whose rows are each touched by few tokens; a map touched by every token may not need it. The alternative is to clip it as an ordinary group, summed and then clipped at 1.0. The author's decision (2026-12-26) is to run with the rule as it is, watch the clip report of §7.6 during the run, and change the threshold only if the report shows the clip holding the map back.
+The arm keeps the notebook's rule: `E.map` falls in the group `E`, clipped per microbatch at 0.3. That clip was introduced for outlier microbatches in a table whose rows are each touched by few tokens; a map touched by every token may not need it. The alternative is to clip it as an ordinary group, summed and then clipped at 1.0. The author's decision (2026-12-26) is to run with the rule as it is, watch the clip report of §7.6 during the run, and change the threshold only if the report shows the clip holding the map back. To step 2,200 it does not: per microbatch the gradient norm of `E` averages 0.13 to 0.16, 0% to 4% of the microbatches are clipped, and `kept` stays at 0.98 or above. No step-level group reaches its cap of 1.0. The rule stays.
 
 ## 7.11 Caveats
 

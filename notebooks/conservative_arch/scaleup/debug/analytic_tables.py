@@ -33,10 +33,26 @@ Stages (each writes its own files in WORK and resumes from them; OUT receives th
            untrained SR2-NP with the tables installed (parameters, loss at step 0 over the maps' starting
            scales, gradient norms); writes the tables file an arm would load  -> WORK/arm.json,
            WORK/spectral_tables_owt_a<alpha>_r384.npz
+  ff14     design readings for a GPT-2 twin of FF14 with the same frozen tables (after arm): how FF14 carries its
+           unigram prior without an output bias and what a frozen head can carry; FF14's residual stream; the
+           untrained twin at step 0 over its starting scales and three forms of the head (output bias, none, none
+           with ln_f's bias at the prior); gradient norms; the maps in a zero-layer probe under the GPT-2
+           notebook's optimiser settings                                    -> WORK/ff14.json
+  init     design readings for a twin of SR2-NP whose trained tables start at the spectral tables (after arm): the
+           start against SR2-NP's random start (loss, lengths, entry sizes against AdamW's step, gradient norms),
+           and a zero-layer probe of how much of each start AdamW keeps   -> WORK/init.json
+  head     sizing of a trained part on the output side (after arm): how much of a trained head, as the states
+           that reach it see it, each form reproduces from the frozen spectral output table: a trained map; the
+           map and a gain per token type; the map and r trained columns; all three; r trained columns with no
+           table. Least-squares fits to the trained head in the metric of the states' covariance, weighted by
+           token frequency, then the loss with each fitted head on validation windows, from the model's own
+           final states. For SR2-NP, FF14 and SR2-NP-L8                    -> WORK/head_<name>.json
   report   gathers the stage files into OUT/analytic_tables.json and prints the tables
 
 Options: train=<tokens.npy> val=<tokens.npy> holdout=10000000 chunk=100000000 K=832 power=4 threads=8
          windows=128 models=<name:folder,...> plug=<name> plug_windows=64 arm_windows=16 probe_steps=400
+         ff14_out=0.10,0.14,0.18,0.23,0.30 head_models=SR2-NP,FF14,SR2-NP-L8 head_windows=128 head_fit_windows=64
+         head_iters=80
 
 Every reading is descriptive and no model is trained. The one exception is in the arm stage: the two
 384 x 384 maps of a zero-layer model are trained for a few hundred steps, to see that they train stably.
@@ -827,6 +843,660 @@ def stage_arm():
     say('written arm.json and', f.name, f.stat().st_size)
 
 
+# ---------------------------------------------------------------------------------------------- gpt-2 twin
+def gpt2_namespace():
+    """The matched GPT-2 notebook's Cell 0 (its defaults) and Cell 3 (the model class), as copy_split.gpt2_model runs them."""
+    import contextlib, io
+    nb = Path(__file__).resolve().parents[1] / 'colab_matched_gpt2_baseline_openwebtext.ipynb'
+    cells = [''.join(c['source']) for c in json.load(open(nb))['cells']]
+    g = {}
+    with contextlib.redirect_stdout(io.StringIO()):
+        exec('import math, torch, torch.nn as nn, torch.nn.functional as F, numpy as np', g)
+        exec(cells[1], g)
+        exec(cells[4], g)
+    return g
+
+
+def build_ff14(trained):
+    """FF14 as its checkpoint's config builds it (d = 384, L = 8, 6 heads, d_ff = 5376, untied, no output bias), with
+    the trained weights or as the notebook's own initialisation leaves it (seed 0)."""
+    import torch
+    g = gpt2_namespace()
+    folder, pat, _ = MODELS['FF14']
+    ck = [p for p in (DL / folder).glob(pat) if '_step' not in p.name]
+    assert len(ck) == 1, ck
+    d = torch.load(ck[0], map_location='cpu', weights_only=False)
+    cf = d['config']
+    torch.manual_seed(0)
+    m = g['GPT2'](vocab_size=cf['vocab_size'], d=cf['d'], n_layers=cf['n_layers'], n_heads=cf['n_heads'], d_ff=cf['d_ff'],
+                  max_len=cf['max_len'], dropout=0.0, tie_embeddings=cf['tie_embeddings'])
+    if trained:
+        m.load_state_dict(d['model_state_dict'])
+    m.eval()
+    return m, g, cf, {'step': int(d['step']), 'val_ppl': float(d['val_ppl'])}
+
+
+def stage_ff14():
+    """Design readings for a GPT-2 twin of FF14 with the frozen spectral tables (working name FF14-AT): how FF14
+    carries its unigram prior without an output bias, what the frozen head can carry, FF14's residual stream, the
+    untrained twin at step 0 over its starting scales and three forms of the head, gradient norms at step 0, and a
+    zero-layer probe of the maps under the GPT-2 notebook's optimiser settings. No GPU, no training of FF14."""
+    import torch
+    import torch.nn as nn
+    Fn = torch.nn.functional
+    torch.set_num_threads(THREADS)
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+    from spectral_tables import SpectralEmbedding, SpectralHead
+    arm0 = json.loads((WORK / 'arm.json').read_text())
+    best, s_head = arm0['alpha'], arm0['model']['with the tables']['output_scale']
+    C, n_pairs = load_counts()
+    p = (np.asarray(C.sum(0)).ravel().astype(np.float64) + 1.0) / (n_pairs + V)      # the add-one unigram of Counts.p
+    del C
+    logp = np.log(p)
+    pi, rank, fifth = run_frequencies()
+    E0, W0, gy = spectral(best, 384)
+    nw = int(OPTS.get('arm_windows', 16))
+    X, Y = (np.ascontiguousarray(a) for a in held_out_windows(nw))    # the GPT-2 forward views its targets
+    res = {'alpha': best, 'rank': 384, 'windows': nw, 'targets': int(X.size),
+           'unigram_on_windows': float(-logp[Y].mean()), 'uniform': float(np.log(V))}
+    for k in ('unigram', 'bigram'):
+        res[f'{k}_on_windows_arm_stage'] = arm0['model'][k]
+
+    ff, g, cf, ckinfo = build_ff14(trained=True)
+    res['FF14'] = dict(ckinfo, config=cf, weight_decay=0.1, grad_clip=g['GRAD_CLIP'], betas=[g['BETA1'], g['BETA2']])
+    Wt = ff.lm_head.weight.detach().double().numpy()
+    Et = ff.tok_emb.weight.detach().double().numpy()
+    beta_f = ff.ln_f.bias.detach().double().numpy()
+    gam_f = ff.ln_f.weight.detach().double().numpy()
+
+    def loss_on(m, layers=True, bs=4):
+        ce = []
+        with torch.no_grad():
+            for i in range(0, len(X), bs):
+                xb = torch.from_numpy(X[i:i + bs])
+                if layers:
+                    lg = m(xb)[0]
+                else:
+                    pos = torch.arange(xb.shape[1]).unsqueeze(0)
+                    lg = m.lm_head(m.ln_f(m.tok_emb(xb) + m.pos_emb(pos)))
+                ce.append(Fn.cross_entropy(lg.reshape(-1, lg.shape[-1]).float(), torch.from_numpy(Y[i:i + bs]).reshape(-1),
+                                           reduction='none'))
+        return float(torch.cat(ce).mean())
+
+    # (a) the unigram prior. FF14 has no output bias: the part of its logits that does not depend on the state is the
+    # head times ln_f's bias, W beta. Whatever the layers do, the logits of a model whose head is a fixed table T times a
+    # trained map lie in the span of T's columns (plus a constant, which the softmax ignores). The best unigram model in
+    # a span: min over v of the cross-entropy H(p, softmax(T v)), with p the training pool's add-one unigram.
+    def in_span(T):
+        Tt = torch.from_numpy(np.ascontiguousarray(T)).double()
+        pt = torch.from_numpy(p).double()
+        v = torch.zeros(Tt.shape[1], dtype=torch.float64, requires_grad=True)
+        opt = torch.optim.LBFGS([v], lr=1, max_iter=2000, tolerance_grad=1e-11, tolerance_change=1e-14, history_size=50,
+                                line_search_fn='strong_wolfe')
+
+        def closure():
+            opt.zero_grad()
+            loss = -(pt * torch.log_softmax(Tt @ v, 0)).sum()
+            loss.backward()
+            return loss
+        opt.step(closure)
+        with torch.no_grad():
+            lq = torch.log_softmax(Tt @ v, 0).numpy()
+        return lq, v.detach().numpy()
+
+    def prior_reading(lq):
+        z = lq - lq.mean()
+        lz = logp - logp.mean()
+        w = p / p.sum()
+        r_w = float(np.sum(w * (z - np.sum(w * z)) * (lz - np.sum(w * lz))) /
+                    np.sqrt(np.sum(w * (z - np.sum(w * z)) ** 2) * np.sum(w * (lz - np.sum(w * lz)) ** 2)))
+        out = {'pool_cross_entropy': float(-(p * lq).sum()), 'on_windows': float(-lq[Y].mean()),
+               'correlation_with_log_p': float(np.corrcoef(z, lz)[0, 1]), 'correlation_with_log_p_frequency_weighted': r_w}
+        for q in range(5):
+            out[f'Q{q}_mean_log_q_minus_log_p'] = float((lq - logp)[fifth == q].mean())
+        return out
+    H = float(-(p * logp).sum())
+    pr = {'entropy_of_p': H, 'uniform': float(np.log(V))}
+    with torch.no_grad():
+        n_mean = []
+        for i in range(0, len(X), 4):
+            xb = torch.from_numpy(X[i:i + 4])
+            pos = torch.arange(xb.shape[1]).unsqueeze(0)
+            h = ff.tok_emb(xb) + ff.pos_emb(pos)
+            for b in ff.blocks:
+                h = b(h)
+            n_mean.append(Fn.layer_norm(h, (h.shape[-1],), eps=ff.ln_f.eps).reshape(-1, h.shape[-1]).double())
+        n_mean = torch.cat(n_mean).mean(0).numpy()
+    for nm, z in (('FF14: head times ln_f bias', Wt @ beta_f),
+                  ('FF14: head times the final state averaged over the windows', Wt @ (gam_f * n_mean + beta_f))):
+        lq = z - np.log(np.exp(z - z.max()).sum()) - z.max()
+        pr[nm] = dict(prior_reading(lq), vector_norm=float(np.linalg.norm(beta_f if 'bias' in nm else gam_f * n_mean + beta_f)))
+        say(nm, pr[nm])
+    spans = {}
+    for nm, T in (('span of FF14 head columns', Wt), ('span of spectral output table', W0),
+                  ('span of spectral output table at rank 768', spectral(best, 768)[1] if (WORK / f'svd_a{best:g}.npz').exists()
+                   and np.load(WORK / f'svd_a{best:g}.npz')['s'].shape[0] >= 768 else None)):
+        if T is None:
+            continue
+        lq, v = in_span(T)
+        spans[nm] = dict(prior_reading(lq), coefficient_norm=float(np.linalg.norm(v)))
+        if nm == 'span of spectral output table':
+            v_spec = v
+        say(nm, spans[nm])
+    pr['best in span'] = spans
+    res['unigram_prior'] = pr
+
+    # (b) the lengths of FF14's rows and its residual stream on the windows: token row, position row, the stream after
+    # each block, what each block adds, and the state after ln_f
+    lens = {}
+    for nm, Xr in (('spectral input', E0), ('FF14 input', Et), ('spectral output', W0), ('FF14 head', Wt)):
+        nrm = np.linalg.norm(Xr, axis=1)
+        d = {'all types': quantiles(nrm)}
+        for q in range(5):
+            d[f'Q{q}'] = quantiles(nrm[fifth == q])
+        lens[nm] = d
+    res['row_length_mean_row_kept'] = lens
+
+    def stream(m):
+        rec = {k: [] for k in ('token row', 'position row', 'start', 'after ln_f', 'cos(start, before ln_f)')}
+        nb = len(m.blocks)
+        for l in range(nb):
+            rec[f'after block {l + 1}'] = []
+            rec[f'added by block {l + 1}'] = []
+        with torch.no_grad():
+            for i in range(0, len(X), 4):
+                xb = torch.from_numpy(X[i:i + 4])
+                pos = torch.arange(xb.shape[1]).unsqueeze(0)
+                te = m.tok_emb(xb)
+                pe = m.pos_emb(pos).expand_as(te)
+                h = te + pe
+                h0 = h
+                rec['token row'].append(te.norm(dim=-1).ravel()); rec['position row'].append(pe.norm(dim=-1).ravel())
+                rec['start'].append(h.norm(dim=-1).ravel())
+                for l, b in enumerate(m.blocks):
+                    h2 = b(h)
+                    rec[f'added by block {l + 1}'].append((h2 - h).norm(dim=-1).ravel())
+                    rec[f'after block {l + 1}'].append(h2.norm(dim=-1).ravel())
+                    h = h2
+                rec['cos(start, before ln_f)'].append(Fn.cosine_similarity(h0, h, dim=-1).ravel())
+                rec['after ln_f'].append(m.ln_f(h).norm(dim=-1).ravel())
+        return {k: quantiles(torch.cat(v).numpy()) for k, v in rec.items()}
+    res['stream'] = {'FF14 trained': stream(ff)}
+    res['FF14']['loss_on_windows'] = loss_on(ff)
+    say('FF14 trained: loss on the windows', res['FF14']['loss_on_windows'], 'stream', {k: round(v[2], 3) for k, v in res['stream']['FF14 trained'].items()})
+    del ff
+
+    # (c) the untrained FF14, and the untrained twin: tok_emb -> E0 * s_in times a map, lm_head -> W0 * s_out times a map,
+    # both maps at the identity; three forms of the head: an output bias at log p (as the ladder's out_bias), no bias
+    # (FF14's form), no bias with ln_f's bias started at the best in-span prior (FF14's form, prior placed in ln_f)
+    class BiasedHead(nn.Module):
+        def __init__(self, head, bias):
+            super().__init__()
+            self.head = head
+            self.bias = nn.Parameter(bias)
+
+        def forward(self, h):
+            return self.head(h) + self.bias
+
+    def grad_norms(m, extra_skip=()):
+        m.zero_grad(set_to_none=True)
+        with torch.enable_grad():
+            _, loss = m(torch.from_numpy(X[:4]), torch.from_numpy(Y[:4]))
+            loss.backward()
+        groups = {}
+        for n, q in m.named_parameters():
+            if q.grad is None or n in extra_skip:
+                continue
+            key = n if n.startswith(('tok_emb', 'lm_head', 'pos_emb', 'ln_f')) else n.split('.')[0]
+            groups[key] = groups.get(key, 0.0) + float((q.grad.double() ** 2).sum())
+        out = {k: float(np.sqrt(v)) for k, v in groups.items()}
+        out['all parameters'] = float(np.sqrt(sum(groups.values())))
+        out['clip factor at 1.0'] = float(min(1.0, 1.0 / out['all parameters']))
+        m.zero_grad(set_to_none=True)
+        return out
+
+    un, _, _, _ = build_ff14(trained=False)
+    n_ff = sum(q.numel() for q in un.parameters())
+    res['FF14 untrained'] = {'parameters': n_ff, 'loss': loss_on(un), 'loss_no_layers': loss_on(un, layers=False),
+                             'gradient_norm': grad_norms(un)}
+    res['stream']['FF14 untrained'] = stream(un)
+    say('FF14 untrained', res['FF14 untrained'])
+    d = 384
+    removed = un.tok_emb.weight.numel() + un.lm_head.weight.numel()
+    un.tok_emb = SpectralEmbedding(torch.from_numpy(E0).float(), d)
+    un.lm_head = BiasedHead(SpectralHead(torch.from_numpy(W0 * s_head).float(), d), torch.from_numpy(logp).float())
+    n_tw = sum(q.numel() for q in un.parameters())
+    med = float(np.median(np.linalg.norm(E0, axis=1)))
+    ff_med = float(np.median(np.linalg.norm(Et, axis=1)))
+    init_len = 0.02 * np.sqrt(d)
+    scales_in = {'FF14 starting length': init_len / med, 'FF14 trained length': ff_med / med, 'as factorised': 1.0,
+                 'twice as factorised': 2.0, 'four times as factorised': 4.0}
+    beta_prior = v_spec / s_head                     # ln_f bias whose head term s W0 beta is the best in-span prior
+    tw = {'parameters with output bias': n_tw, 'parameters without output bias': n_tw - V,
+          'trained parameters removed': removed, 'maps': int(un.tok_emb.map.numel() + un.lm_head.head.map.numel()),
+          'output_scale_stored': float(s_head), 'input_scales': scales_in, 'median_spectral_input_row_mean_kept': med,
+          'median_FF14_trained_input_row_mean_kept': ff_med, 'ln_f_bias_for_in_span_prior_norm': float(np.linalg.norm(beta_prior)),
+          'grid': {}}
+    eye = torch.eye(d)
+    forms = ('output bias at log p', 'no output bias', 'no output bias, ln_f bias at the in-span prior')
+    s_outs = tuple(float(s) for s in OPTS.get('ff14_out', '0.10,0.14,0.18,0.23,0.30').split(','))
+
+    def set_form(form, s_in, s_out):
+        with torch.no_grad():
+            un.tok_emb.map.copy_(s_in * eye)
+            un.lm_head.head.map.copy_((s_out / s_head) * eye)
+            un.lm_head.bias.copy_(torch.from_numpy(logp).float() if form == forms[0] else torch.zeros(V))
+            un.ln_f.bias.copy_(torch.from_numpy(beta_prior * s_head / s_out).float() if form == forms[2] else torch.zeros(d))
+    for form in forms:
+        for nm_in, s_in in scales_in.items():
+            for s_out in s_outs:
+                set_form(form, s_in, s_out)
+                key = f'{form} | input {nm_in} ({s_in:.4g}) | output {s_out:g}'
+                tw['grid'][key] = {'form': form, 'input': nm_in, 'input_scale': s_in, 'output_scale': s_out,
+                                   'loss': loss_on(un), 'loss_no_layers': loss_on(un, layers=False)}
+                say(key, {k: round(v, 4) for k, v in tw['grid'][key].items() if k in ('loss', 'loss_no_layers')})
+    tw['gradient_norm'] = {}
+    for form in forms:
+        for nm_in in ('FF14 trained length', 'as factorised', 'four times as factorised'):
+            set_form(form, scales_in[nm_in], s_head)
+            tw['gradient_norm'][f'{form} | input {nm_in} | output {s_head:g}'] = grad_norms(
+                un, extra_skip=() if form == forms[0] else ('lm_head.bias',))
+    for nm_in in ('FF14 trained length', 'as factorised', 'four times as factorised'):
+        set_form(forms[0], scales_in[nm_in], s_head)
+        res['stream'][f'twin untrained, input {nm_in}'] = stream(un)
+    res['twin'] = tw
+    del un
+
+    # (d) the two maps under the GPT-2 notebook's optimiser settings, in the zero-layer model of the arm stage (state
+    # LayerNormed, here with ln_f's gain and bias trained): AdamW (0.9, 0.95), peak 1.2e-3 after 50 warm-up steps, weight
+    # decay 0.1 on the maps and none on the 1-D parameters, the whole gradient clipped at norm 1.0; three forms of the head
+    xd, yd = held_out_pairs()
+    sub = np.random.default_rng(0).choice(len(xd), 2_000_000, replace=False)
+    xe, ye = torch.from_numpy(xd[sub][:8192]), torch.from_numpy(yd[sub][:8192])       # the arm stage's held-out pairs
+    del xd, yd
+    ids = np.load(TRAIN, mmap_mode='r')
+    n_pool = len(ids) - HOLD - 1
+    Ef, Wf = torch.from_numpy(E0).float(), torch.from_numpy(W0 * s_head).float()
+    steps, warm, ntok = int(OPTS.get('probe_steps', 400)), 50, 2048
+    probe = {'steps': steps, 'warmup_steps': warm, 'tokens_per_step': ntok, 'held_out_pairs': int(len(xe)), 'weight_decay': 0.1,
+             'grad_clip': 1.0, 'arm_stage_probe_for_comparison': arm0['map_probe']['runs']['0.0012']['held_out'], 'runs': {}}
+    lr = 1.2e-3
+    for form in forms:
+        A = torch.eye(d, requires_grad=True); B = torch.eye(d, requires_grad=True)
+        gam = torch.ones(d, requires_grad=True)
+        bet = (torch.from_numpy(beta_prior).float() if form == forms[2] else torch.zeros(d)).requires_grad_(True)
+        one_d = [gam, bet]
+        bias = None
+        if form == forms[0]:
+            bias = torch.from_numpy(logp).float().requires_grad_(True)
+            one_d.append(bias)
+        opt = torch.optim.AdamW([{'params': [A, B], 'weight_decay': 0.1}, {'params': one_d, 'weight_decay': 0.0}],
+                                lr=lr, betas=(0.9, 0.95))
+
+        def logits(xx):
+            z = (Fn.layer_norm(Ef[xx] @ A, (d,), gam, bet, eps=1e-5) @ B.T) @ Wf.T
+            return z if bias is None else z + bias
+
+        def held():
+            with torch.no_grad():
+                return float(sum(Fn.cross_entropy(logits(xe[i:i + 2048]), ye[i:i + 2048], reduction='sum')
+                                 for i in range(0, len(xe), 2048)) / len(xe))
+        rng = np.random.default_rng(0)
+        curve, gns = [[0, held()]], []
+        for step in range(1, steps + 1):
+            for gq in opt.param_groups:
+                gq['lr'] = lr * min(1.0, step / warm)
+            i = np.sort(rng.integers(0, n_pool, ntok))
+            xx = torch.from_numpy(np.asarray(ids[i]).astype(np.int64)); yy = torch.from_numpy(np.asarray(ids[i + 1]).astype(np.int64))
+            loss = Fn.cross_entropy(logits(xx), yy)
+            opt.zero_grad(set_to_none=True); loss.backward()
+            gns.append(float(torch.nn.utils.clip_grad_norm_([A, B] + one_d, 1.0)))
+            opt.step()
+            if step % 25 == 0:
+                curve.append([step, held()])
+                say(f'probe {form} step {step}: held-out {curve[-1][1]:.4f}, gradient norm {gns[-1]:.3f}')
+        with torch.no_grad():
+            sa, sb = torch.linalg.svdvals(A), torch.linalg.svdvals(B)
+        probe['runs'][form] = {'held_out': curve, 'gradient_norm_quantiles': quantiles(np.array(gns)),
+                               'share_of_steps_clipped': float(np.mean(np.array(gns) > 1.0)),
+                               'gradient_norm_first_10': gns[:10],
+                               'singular_values_A': [float(sa.max()), float(sa.median()), float(sa.min())],
+                               'singular_values_B': [float(sb.max()), float(sb.median()), float(sb.min())],
+                               'ln_f_bias_norm_end': float(bet.detach().norm()), 'ln_f_gain_median_end': float(gam.detach().median())}
+    res['map_probe'] = probe
+
+    # (e) what weight decay 0.1 does to a matrix that no gradient holds, under FF14's schedule (WSD: warm-up 5%, stable
+    # 60%, cosine to LR_MIN): each step multiplies it by 1 - lr * wd
+    tot = cf['total_steps']
+    we, se = int(g['WSD_WARMUP_FRAC'] * tot), int((g['WSD_WARMUP_FRAC'] + g['WSD_STABLE_FRAC']) * tot)
+    lrs = np.array([cf['lr'] * (s + 1) / we if s < we else cf['lr'] if s < se else
+                    g['LR_MIN'] + (cf['lr'] - g['LR_MIN']) * 0.5 * (1 + np.cos(np.pi * min((s - se) / (tot - se), 1.0)))
+                    for s in range(tot)])
+    res['decay_without_gradient'] = {'sum_of_learning_rates': float(lrs.sum()),
+                                     'factor_at_0.1': float(np.prod(1 - 0.1 * lrs)), 'factor_at_0.01': float(np.prod(1 - 0.01 * lrs))}
+    (WORK / 'ff14.json').write_text(json.dumps(res, indent=1))
+    say('written ff14.json')
+
+
+# ---------------------------------------------------------------------------------------- spectral start
+def stage_init():
+    """Design readings for a twin of SR2-NP whose two tables are trained, as in SR2-NP, but start at the spectral tables
+    of the arm's file (the input table as factorised, the head times the output scale) instead of at random: the start
+    against SR2-NP's own random start (loss, row lengths, entry sizes against AdamW's step, gradient norms at step 0),
+    and a zero-layer probe of how much of each start AdamW keeps in the first 400 steps."""
+    import torch
+    Fn = torch.nn.functional
+    torch.set_num_threads(THREADS)
+    arm0 = json.loads((WORK / 'arm.json').read_text())
+    best, s_head = arm0['alpha'], arm0['model']['with the tables']['output_scale']
+    z = np.load(WORK / f'spectral_tables_owt_a{best:g}_r384.npz')
+    E0, W0s = z['input'].astype(np.float32), z['output'].astype(np.float32)      # the file the arm loads
+    C, n_pairs = load_counts()
+    p = (np.asarray(C.sum(0)).ravel().astype(np.float64) + 1.0) / (n_pairs + V)
+    del C
+    logp = np.log(p)
+    pi, rank, fifth = run_frequencies()
+    nw = int(OPTS.get('arm_windows', 16))
+    X, Y = held_out_windows(nw)
+    model, run = build_untrained('SR2-NP')
+    with torch.no_grad():
+        model.out_bias.copy_(torch.from_numpy(logp).float())
+    E_r, W_r = model.E.weight.detach().clone(), model.lm_head.weight.detach().clone()
+
+    def loss_of():
+        ce = np.zeros(X.shape, dtype=np.float32)
+        for i in range(0, len(X), 4):
+            lg = run(X[i:i + 4])
+            ce[i:i + 4] = Fn.cross_entropy(lg.reshape(-1, lg.shape[-1]).float(), torch.from_numpy(Y[i:i + 4]).reshape(-1),
+                                           reduction='none').reshape(lg.shape[:2]).numpy()
+        return float(ce.mean())
+
+    def grad_norms():
+        model.zero_grad(set_to_none=True)
+        with torch.enable_grad():
+            _, loss = model(torch.from_numpy(X[:4]), torch.from_numpy(Y[:4]))
+            loss.backward()
+        ps = dict(model.named_parameters())
+        out = {n: float(ps[n].grad.norm()) for n in ('E.weight', 'lm_head.weight', 'P', 'out_bias')}
+        out['all parameters'] = float(torch.sqrt(sum((q.grad ** 2).sum() for q in ps.values() if q.grad is not None)))
+        model.zero_grad(set_to_none=True)
+        return out
+
+    def describe(Et, Wt):
+        d = {}
+        for nm, T in (('input table', Et), ('head', Wt)):
+            T = T.numpy() if hasattr(T, 'numpy') else T
+            a = np.abs(T)
+            d[nm] = {'row_length': quantiles(np.linalg.norm(T, axis=1)),
+                     'row_length_most_frequent_fifth': quantiles(np.linalg.norm(T[fifth == 4], axis=1)),
+                     'median_abs_entry': float(np.median(a)), 'rms_entry': float(np.sqrt((T.astype(np.float64) ** 2).mean())),
+                     'peak_lr_over_median_abs_entry': float(1.2e-3 / np.median(a))}
+        return d
+    res = {'alpha': best, 'output_scale': float(s_head), 'windows': nw, 'parameters': int(sum(q.numel() for q in model.parameters()))}
+    res['random start'] = {'loss': loss_of(), 'gradient_norm': grad_norms(), 'tables': describe(E_r, W_r)}
+    say('random start (SR2-NP)', {k: v for k, v in res['random start'].items() if k != 'tables'})
+    with torch.no_grad():
+        model.E.weight.copy_(torch.from_numpy(E0)); model.lm_head.weight.copy_(torch.from_numpy(W0s))
+    res['spectral start'] = {'loss': loss_of(), 'gradient_norm': grad_norms(), 'tables': describe(E0, W0s),
+                             'frozen_arm_start_for_comparison': arm0['model']['with the tables']['start']}
+    say('spectral start', {k: v for k, v in res['spectral start'].items() if k != 'tables'})
+    del model, run
+
+    # the zero-layer probe of the arm stage (state LayerNormed, bias trained, AdamW (0.9, 0.95), peak 1.2e-3 after 50
+    # warm-up steps, weight decay 0.01 on the matrices), with the two tables themselves trained, from either start
+    xd, yd = held_out_pairs()
+    sub = np.random.default_rng(0).choice(len(xd), 2_000_000, replace=False)
+    xe, ye = torch.from_numpy(xd[sub][:8192]), torch.from_numpy(yd[sub][:8192])
+    del xd, yd
+    ids = np.load(TRAIN, mmap_mode='r')
+    n_pool = len(ids) - HOLD - 1
+    steps, warm, ntok, lr = int(OPTS.get('probe_steps', 400)), 50, 2048, 1.2e-3
+    probe = {'steps': steps, 'warmup_steps': warm, 'tokens_per_step': ntok, 'held_out_pairs': int(len(xe)), 'weight_decay': 0.01,
+             'frozen_arm_probe_for_comparison': arm0['map_probe']['runs']['0.0012']['held_out'], 'runs': {}}
+    freq = torch.from_numpy(np.argsort(rank)[:1000])                 # the 1,000 most frequent types
+    for start, (Es, Ws) in (('spectral start', (torch.from_numpy(E0), torch.from_numpy(W0s))), ('random start', (E_r, W_r))):
+        Et = Es.clone().requires_grad_(True); Wt = Ws.clone().requires_grad_(True)
+        bias = torch.from_numpy(logp).float().requires_grad_(True)
+        opt = torch.optim.AdamW([{'params': [Et, Wt], 'weight_decay': 0.01}, {'params': [bias], 'weight_decay': 0.0}],
+                                lr=lr, betas=(0.9, 0.95))
+
+        def logits(xx):
+            return Fn.layer_norm(Et[xx], (Et.shape[1],), eps=1e-5) @ Wt.T + bias
+
+        def held():
+            with torch.no_grad():
+                return float(sum(Fn.cross_entropy(logits(xe[i:i + 2048]), ye[i:i + 2048], reduction='sum')
+                                 for i in range(0, len(xe), 2048)) / len(xe))
+
+        def kept():
+            with torch.no_grad():
+                out = {}
+                for nm, T, S in (('input table', Et, Es), ('head', Wt, Ws)):
+                    out[nm] = {'relative_change': float((T - S).norm() / S.norm()),
+                               'relative_change_1000_most_frequent': float((T[freq] - S[freq]).norm() / S[freq].norm()),
+                               'cosine_with_start_1000_most_frequent_median': float(Fn.cosine_similarity(T[freq], S[freq], dim=1).median())}
+                return out
+        rng = np.random.default_rng(0)
+        curve, track = [[0, held()]], []
+        for step in range(1, steps + 1):
+            for gq in opt.param_groups:
+                gq['lr'] = lr * min(1.0, step / warm)
+            i = np.sort(rng.integers(0, n_pool, ntok))
+            xx = torch.from_numpy(np.asarray(ids[i]).astype(np.int64)); yy = torch.from_numpy(np.asarray(ids[i + 1]).astype(np.int64))
+            loss = Fn.cross_entropy(logits(xx), yy)
+            opt.zero_grad(set_to_none=True); loss.backward(); opt.step()
+            if step % 25 == 0:
+                curve.append([step, held()])
+                if step % 100 == 0:
+                    track.append([step, kept()])
+                say(f'probe {start} step {step}: held-out {curve[-1][1]:.4f}')
+        probe['runs'][start] = {'held_out': curve, 'kept': track}
+    res['probe'] = probe
+    (WORK / 'init.json').write_text(json.dumps(res, indent=1))
+    say('written init.json')
+
+
+# ---------------------------------------------------------------------------------------------------- head
+HEAD_RANKS = (1, 4, 16, 64, 128)
+
+
+def head_states(name, windows):
+    """The states that reach the head of a trained model (the input of model.lm_head, after the readout's
+    normalisation) on each array of windows, with the head W, the output bias b (zeros if the model has none) and
+    the largest difference between the model's logits and h W^T + b on the first batch."""
+    import torch
+    got = []
+    if name.startswith('FF14'):
+        assert name == 'FF14', name
+        model, _, _, info = build_ff14(trained=True)
+        desc = f"FF14 step {info['step']}"
+
+        def run(x):
+            with torch.no_grad():
+                return model(torch.from_numpy(np.ascontiguousarray(x)))[0]
+    else:
+        model, run, desc = build_model(name)
+    hook = model.lm_head.register_forward_pre_hook(lambda mod, inp: got.append(inp[0].detach().float()))
+    W = model.lm_head.weight.detach().double().numpy().copy()
+    ob = getattr(model, 'out_bias', None)
+    b = np.zeros(V) if ob is None else ob.detach().double().numpy().copy()
+    out, worst = [], None
+    for X in windows:
+        H = np.zeros(X.shape + (W.shape[1],), dtype=np.float32)
+        for i in range(0, len(X), 4):
+            del got[:]
+            lg = run(X[i:i + 4])
+            h = got[-1]                                   # the call that made the logits is the last one
+            assert h.shape[:2] == X[i:i + 4].shape, (h.shape, X[i:i + 4].shape)
+            if worst is None:
+                worst = float((lg.float() - (h @ torch.from_numpy(W).float().T + torch.from_numpy(b).float())).abs().max())
+            H[i:i + 4] = h.numpy()
+        out.append(H.reshape(-1, W.shape[1]))
+    hook.remove()
+    return out, W, b, desc, worst
+
+
+def stage_head():
+    """Sizing of a trained part on the output side. A model with the frozen spectral output table W0 and a trained
+    map B has the head W0 B: every logit is a combination of the d columns of W0. Three trained additions are
+    compared (07_The_Frozen_Tables_Arm.md, section 7.10): a gain per token type, diag(g) W0 B; r trained columns,
+    W0 B + C U^T; a trained head. The reading asks how much of a TRAINED head each form can reproduce, in the terms
+    in which the head's errors cost loss.
+
+    The metric. With the state h that reaches the head, mean m and covariance S over positions, and a fitted head
+    W^ in place of W, the logit of type y changes by (h - m) . (W^_y - W_y) once the output bias has taken the
+    change at the mean state (every form here has a trained output bias). To second order the loss changes by half
+    the variance of that change over types and positions; with the types weighted by their frequency p_y this is
+        sum_y p_y (W^_y - W_y) S (W^_y - W_y)^T      up to a row common to all types, which the softmax ignores.
+    So the fits are least squares on the rows W'_y = Lambda^1/2 Q^T W_y (S = Q Lambda Q^T), weighted by p_y, with a
+    free common row. In these coordinates the state is h' = Lambda^-1/2 Q^T (h - m), of unit covariance, and
+    logit_y = h' . W'_y + (m . W_y + b_y): the logits at the mean state stay the trained model's.
+
+    The forms (W0 the stored spectral output table; B', C, U, g free; 1 c^T the common row):
+      map                 W0 B'                          least squares
+      map + gain          diag(g) W0 B'                  alternating: (B', c) given g; g_y given B' (one row each)
+      map + r columns     W0 B' + C U^T                  the map's fit plus the best rank-r part of its residual
+                                                         (the exact joint optimum: the residual is orthogonal to
+                                                         the table's columns under the weights)
+      map + gain + r      diag(g) W0 B' + C U^T          alternating over the three parts
+      r columns alone     C U^T                          best rank r of the head itself, no table
+    S comes from windows of the held-out tail of the training pool; the losses are on validation windows."""
+    import torch
+    torch.set_num_threads(THREADS)
+    names = OPTS.get('head_models', 'SR2-NP,FF14,SR2-NP-L8').split(',')
+    nw, nf = int(OPTS.get('head_windows', 128)), int(OPTS.get('head_fit_windows', 64))
+    Xv, Yv = val_windows(nw)
+    Xf, _ = (np.ascontiguousarray(a) for a in held_out_windows(nf))
+    pi, rank, fifth = run_frequencies()
+    w = pi / pi.sum()
+    arm0 = json.loads((WORK / 'arm.json').read_text())
+    z = np.load(WORK / f"spectral_tables_owt_a{arm0['alpha']:g}_r384.npz")
+    W0 = z['output'].astype(np.float64)                   # stored times its scale; the map absorbs any scale
+    one = np.ones((V, 1))
+
+    def wls(R, Yt):
+        """Weighted least squares of Yt on [R, 1]: the fitted rows."""
+        A = np.hstack([R, one])
+        G = (A * w[:, None]).T @ A
+        return A @ np.linalg.lstsq(G, (A * w[:, None]).T @ Yt, rcond=None)[0]
+
+    def low_rank(R, r):
+        """Best rank-r part of R under the weights, after its weighted mean row is taken out (the common row):
+        the rows projected on the top r eigenvectors of the weighted Gram matrix. Also its eigenvalues."""
+        mu = w @ R
+        Rc = R - mu
+        lam, Vv = np.linalg.eigh((Rc * w[:, None]).T @ Rc)
+        Vt = np.ascontiguousarray(Vv[:, ::-1][:, :r].T)       # a reversed view would take matmul off its fast path
+        return mu + (Rc @ Vt.T) @ Vt, lam[::-1].clip(min=0)
+
+    def cost(Wt, F):
+        R = Wt - F
+        R = R - w @ R
+        return float(w @ (R ** 2).sum(1))
+
+    def with_gain(Wt, r, iters=int(OPTS.get('head_iters', 80))):
+        """diag(g) W0 B' + 1 c^T (+ a rank-r part): block coordinate descent, each block at its exact minimum."""
+        g, Lr, last = np.ones(V), np.zeros_like(Wt), np.inf
+        for it in range(iters):
+            A = np.hstack([g[:, None] * W0, one])         # (B', c) given g and the rank-r part
+            coef = np.linalg.lstsq((A * w[:, None]).T @ A, (A * w[:, None]).T @ (Wt - Lr), rcond=None)[0]
+            u, c = W0 @ coef[:-1], coef[-1]
+            g = ((Wt - Lr - c) * u).sum(1) / np.maximum((u ** 2).sum(1), 1e-30)    # each type's own least squares
+            F = g[:, None] * u + c
+            if r:
+                Lr = low_rank(Wt - F, r)[0]
+            now = cost(Wt, F + Lr)
+            if last - now < 1e-7 * tot:
+                break
+            last = now
+        sc = float(w @ g)                                 # the scale of g belongs to B'; report g with weighted mean 1
+        return F + Lr, g / sc, it + 1
+
+    for name in names:
+        f = WORK / f"head_{name.replace('-', '').lower()}.json"
+        if f.exists():
+            say(name, 'done before:', f.name)
+            continue
+        (Hf, Hv), W, b, desc, worst = head_states(name, (Xf, Xv))
+        say(name, desc[-60:], f'states {Hf.shape} + {Hv.shape}; logits rebuilt from the states to {worst:.1e}')
+        m = Hf.astype(np.float64).mean(0)
+        S = np.cov(Hf.astype(np.float64), rowvar=False)
+        lam, Q = np.linalg.eigh(S)
+        keep = lam > 1e-9 * lam.max()
+        lam, Q = lam[keep], Q[:, keep]
+        Wt = (W @ Q) * np.sqrt(lam)                       # rows W'_y
+        mean_logit = W @ m + b
+        Hw = torch.from_numpy(((Hv.astype(np.float64) - m) @ Q / np.sqrt(lam)).astype(np.float32))
+        yv = torch.from_numpy(Yv.reshape(-1))
+        tot = cost(Wt, np.zeros_like(Wt))
+
+        def loss_of(F):
+            Ft = torch.from_numpy(np.ascontiguousarray(F, dtype=np.float32)).T.contiguous()
+            ml = torch.from_numpy(mean_logit.astype(np.float32))
+            ce = torch.empty(len(Hw))
+            for i in range(0, len(Hw), 2048):
+                ce[i:i + 2048] = torch.nn.functional.cross_entropy(Hw[i:i + 2048] @ Ft + ml, yv[i:i + 2048], reduction='none')
+            return ce.numpy()
+
+        base = loss_of(Wt)
+        with torch.no_grad():                             # the same loss from the states as the model holds them
+            direct = torch.cat([torch.nn.functional.cross_entropy(
+                torch.from_numpy(Hv[i:i + 2048]) @ torch.from_numpy(W.astype(np.float32)).T + torch.from_numpy(b.astype(np.float32)),
+                yv[i:i + 2048], reduction='none') for i in range(0, len(Hv), 2048)]).numpy()
+        res = {'model': name, 'checkpoint': desc, 'windows': nw, 'fit_windows': nf, 'targets': int(len(yv)),
+               'logits_rebuilt_max_abs_difference': worst, 'state_dimensions_kept': int(keep.sum()),
+               'state_covariance_eigenvalues': {'largest': float(lam.max()), 'median': float(np.median(lam)), 'smallest_kept': float(lam.min())},
+               'model_loss_on_windows': float(direct.mean()), 'loss_from_whitened_states': float(base.mean()),
+               'has_output_bias': bool(b.any()), 'forms': {}}
+        gap = [None]
+
+        def add(fn, F):
+            ce = base if fn == 'trained head' else loss_of(F)
+            d, se = paired(ce, base)
+            res['forms'][fn] = {'reproduced': float(1 - cost(Wt, F) / tot), 'loss': float(ce.mean()), 'minus_trained': d, 'se': se}
+            if fn == 'map':
+                gap[0] = d
+            if gap[0]:
+                res['forms'][fn]['share_of_map_gap_closed'] = float(1 - d / gap[0])
+            say(name, f"{fn}: reproduced {res['forms'][fn]['reproduced']:.3f}, loss {ce.mean():.4f} (+{d:.4f})")
+
+        add('trained head', Wt)
+        add('no state-dependent part (the logits at the mean state)', np.zeros_like(Wt))
+        Fm = wls(W0, Wt)
+        add('map', Fm)
+        e = low_rank(Wt - Fm, 1)[1]
+        res['residual_spectrum_after_map'] = [float(v) for v in (e / e.sum())[:256]]
+        e = low_rank(Wt, 1)[1]
+        res['own_spectrum'] = [float(v) for v in (e / e.sum())[:256]]
+        Fg, g, its = with_gain(Wt, 0)
+        add('map + gain', Fg)
+        np.save(WORK / f"head_gain_{name.replace('-', '').lower()}.npy", g.astype(np.float32))
+        gq = np.quantile(g, [0, 0.01, 0.05, 0.25, 0.5, 0.75, 0.95, 0.99, 1])
+        res['gain'] = {'iterations': its, 'quantiles_0_1_5_25_50_75_95_99_100': [float(v) for v in gq],
+                       'negative_share': float((g < 0).mean()),
+                       'median_by_frequency_fifth_rarest_first': [float(np.median(g[fifth == q])) for q in range(5)],
+                       'median_1000_most_frequent': float(np.median(g[rank < 1000])),
+                       'corr_with_log_frequency': float(np.corrcoef(g, np.log(pi))[0, 1]),
+                       'corr_with_log_frequency_frequent_fifth': float(np.corrcoef(g[fifth == 4], np.log(pi[fifth == 4]))[0, 1]),
+                       'corr_with_output_bias': float(np.corrcoef(g, b)[0, 1]) if b.any() else None,
+                       'trained_row_length_median_by_fifth': [float(np.median(np.linalg.norm(W[fifth == q], axis=1))) for q in range(5)],
+                       'table_row_length_median_by_fifth': [float(np.median(np.linalg.norm(W0[fifth == q], axis=1))) for q in range(5)]}
+        say(name, f'gain: {its} iterations, median by fifth (rarest first) '
+            + ' '.join(f'{v:.2f}' for v in res['gain']['median_by_frequency_fifth_rarest_first']))
+        del Fg
+        for r in HEAD_RANKS:
+            add(f'map + {r} columns', Fm + low_rank(Wt - Fm, r)[0])
+        for r in HEAD_RANKS:
+            Fgr, _, its = with_gain(Wt, r)
+            add(f'map + gain + {r} columns', Fgr)
+            res['forms'][f'map + gain + {r} columns']['iterations'] = its
+        for r in HEAD_RANKS + (256,):
+            add(f'{r} columns alone', low_rank(Wt, r)[0])
+        f.write_text(json.dumps(res, indent=1))
+        say('written', f.name)
+        del Hf, Hv, Hw
+
+
 # -------------------------------------------------------------------------------------------------- report
 def by_window(a):
     return a.reshape(-1, T).mean(1)
@@ -902,6 +1572,13 @@ def stage_report():
            'tables': tabs, 'plug': plugs, 'expectations': ex}
     if (WORK / 'arm.json').exists():
         out['arm'] = json.loads((WORK / 'arm.json').read_text())
+    if (WORK / 'ff14.json').exists():
+        out['ff14'] = json.loads((WORK / 'ff14.json').read_text())
+    if (WORK / 'init.json').exists():
+        out['init'] = json.loads((WORK / 'init.json').read_text())
+    heads = {d['model']: d for d in (json.loads(f.read_text()) for f in sorted(WORK.glob('head_*.json')))}
+    if heads:
+        out['head'] = heads
     (OUT / 'analytic_tables.json').write_text(json.dumps(out, indent=1))
     for k, v in ex.items():
         print(k, v)
@@ -909,4 +1586,5 @@ def stage_report():
 
 if __name__ == '__main__':
     {'count': stage_count, 'bigram': stage_bigram, 'svd': stage_svd, 'zero': stage_zero, 'tables': stage_tables,
-     'plug': stage_plug, 'arm': stage_arm, 'report': stage_report}[STAGE]()
+     'plug': stage_plug, 'arm': stage_arm, 'ff14': stage_ff14, 'init': stage_init, 'head': stage_head,
+     'report': stage_report}[STAGE]()

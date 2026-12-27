@@ -83,9 +83,10 @@ def tag_repl(folder):
             (("PAIR_POTENTIAL  = 'sparse_topk'", "PAIR_POTENTIAL  = 'none'"),)
     if 'tied' in parts:                          # SR2-NP-T (2026-11-21): tied embeddings; the tag carries the head switches
         repl += (('TIE_EMBEDDINGS  = False', 'TIE_EMBEDDINGS  = True'),)
-    if 'atspec' in parts:                        # SR2-NP-AT (2026-12-26): frozen spectral tables with trained maps;
+    if 'atspec' in parts or 'atgain' in parts:   # SR2-NP-AT (2026-12-26): frozen spectral tables with trained maps;
         f = 'spectral_tables_owt_a1_r384.npz'    # the tables file is read where debug/analytic_tables.py writes it
-        repl += (("ANALYTIC_TABLES        = 'none'", "ANALYTIC_TABLES        = 'spectral'"),
+        at = 'spectral_gain' if 'atgain' in parts else 'spectral'     # 'atgain': plus the head's trained gain
+        repl += (("ANALYTIC_TABLES        = 'none'", f"ANALYTIC_TABLES        = '{at}'"),
                  (f"ANALYTIC_TABLES_FILE   = '{f}'",
                   f"ANALYTIC_TABLES_FILE   = {str(Path.home() / 'Downloads' / 'analytic_tables' / f)!r}"))
     if 'nob' in parts:

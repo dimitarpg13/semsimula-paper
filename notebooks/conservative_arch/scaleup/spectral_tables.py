@@ -18,17 +18,32 @@ a vector common to every head row shifts all the logits of a position by the sam
 removes. The tables are not saved with the model's parameters (buffers with persistent=False): a checkpoint
 holds A and B, and the tables come from their file.
 
-    install_spectral_tables(model, E0, W0, output_scale)
+A trained gain on the output side (output_gain=True; 2026-12-26). With the two maps alone, every logit is a
+combination of the d columns of the frozen output table: B turns and stretches the state before the table reads
+it, and nothing trained acts on a single token type. The gain adds one trained number per type, g_y, started
+at 1:
 
-replaces model.E and model.lm_head in place and returns the number of trained parameters removed. It must run
-before the optimizer is built. The parameters are named E.map and lm_head.map, so the training loop's gradient
-clip groups, which are keyed by the first part of a parameter's name, keep their names 'E' and 'lm_head'.
+    W = G W0 B,  G = diag(g)      the logit of token y is  g_y (h @ B^T) . W0[y]
 
-In the ladder notebook the switch is ANALYTIC_TABLES = 'spectral' (Cell 0; the arm SR2-NP-AT): Cell 5 loads the
-tables file, compares the SHA-256 of both tables with Cell 0's, and calls install_spectral_tables. The check of
-the switch on the CPU is debug/verify_analytic_tables_switch.py.
+so the length of each head row is free while its direction stays the table's (turned by B). It is V = 50,257
+numbers, a vector like the model's output bias, which is added after it: logit_y = g_y z_y + b_y. Started at 1,
+the model with a gain starts as the same function as the model without one. Off (the default), the head has no
+such parameter and its saved state has no such entry, so a model built without a gain is unchanged.
 
-Companion note: companion_notes/productization/analytic_tables/07_The_Frozen_Tables_Arm.md.
+    install_spectral_tables(model, E0, W0, output_scale, output_gain=False)
+
+replaces model.E and model.lm_head in place and returns the number of trained parameters removed, net of the
+gain's. It must run before the optimizer is built. The parameters are named E.map, lm_head.map and
+lm_head.gain, so the training loop's gradient clip groups, which are keyed by the first part of a parameter's
+name, keep their names 'E' and 'lm_head'. The gain is a vector, so a training loop that decays only matrices
+leaves it out of weight decay (decay would pull it to 0, not to 1).
+
+In the ladder notebook the switch is ANALYTIC_TABLES (Cell 0): 'spectral' is the arm SR2-NP-AT, 'spectral_gain'
+the arm SR2-NP-AT-G, the same with the gain. Cell 5 loads the tables file, compares the SHA-256 of both tables with Cell 0's, and
+calls install_spectral_tables. The check of the switch on the CPU is debug/verify_analytic_tables_switch.py.
+
+Companion notes: companion_notes/productization/analytic_tables/07_The_Frozen_Tables_Arm.md and, for the gain,
+10_A_Trained_Gain_On_The_Output_Side.md in the same folder.
 """
 import torch
 import torch.nn as nn
@@ -54,27 +69,35 @@ class SpectralEmbedding(nn.Module):
 
 
 class SpectralHead(nn.Module):
-    """W = W0 B with W0 fixed (V x r) and B trained (r x d). Stands in for nn.Linear(d, V, bias=False)."""
+    """W = W0 B with W0 fixed (V x r) and B trained (r x d). Stands in for nn.Linear(d, V, bias=False).
+    With gain=True, W = diag(g) W0 B: one trained number per token type, started at 1, multiplies that type's
+    logit. With gain=False the module has no such parameter (self.gain is None)."""
 
-    def __init__(self, table: torch.Tensor, width: int):
+    def __init__(self, table: torch.Tensor, width: int, gain: bool = False):
         super().__init__()
         self.register_buffer('table', table.detach().clone().float(), persistent=False)
         self.map = nn.Parameter(torch.eye(table.shape[1], width))
+        self.register_parameter('gain', nn.Parameter(torch.ones(table.shape[0])) if gain else None)
         self.in_features, self.out_features = width, table.shape[0]
 
     def forward(self, h: torch.Tensor) -> torch.Tensor:
-        return F.linear(h @ self.map.T, self.table)
+        z = F.linear(h @ self.map.T, self.table)
+        return z if self.gain is None else z * self.gain
 
     @property
     def weight(self) -> torch.Tensor:
-        """The whole table W0 B, for code that reads model.lm_head.weight. Computed on each call."""
-        return self.table @ self.map
+        """The whole table W0 B (diag(g) W0 B with a gain), for code that reads model.lm_head.weight.
+        Computed on each call."""
+        w = self.table @ self.map
+        return w if self.gain is None else self.gain[:, None] * w
 
 
-def install_spectral_tables(model: nn.Module, input_table, output_table, output_scale: float = 1.0) -> int:
+def install_spectral_tables(model: nn.Module, input_table, output_table, output_scale: float = 1.0,
+                            output_gain: bool = False) -> int:
     """Replace model.E and model.lm_head by the frozen tables with their trained maps; the output table is
-    stored times output_scale. Returns the number of trained parameters this removes. The model must have an
-    untied head (model.lm_head is not None)."""
+    stored times output_scale. output_gain=True adds the head's trained gain per token type, started at 1.
+    Returns the number of trained parameters this removes, net of what it adds. The model must have an untied
+    head (model.lm_head is not None)."""
     if getattr(model, 'lm_head', None) is None:
         raise ValueError('install_spectral_tables needs an untied head (TIE_EMBEDDINGS = False)')
     old_e, old_w = model.E.weight, model.lm_head.weight
@@ -85,5 +108,5 @@ def install_spectral_tables(model: nn.Module, input_table, output_table, output_
         raise ValueError(f'tables have {e0.shape[0]} and {w0.shape[0]} rows, the model {v}')
     before = old_e.numel() + old_w.numel()
     model.E = SpectralEmbedding(e0, d).to(old_e.device)
-    model.lm_head = SpectralHead(w0, d).to(old_w.device)
-    return before - model.E.map.numel() - model.lm_head.map.numel()
+    model.lm_head = SpectralHead(w0, d, gain=output_gain).to(old_w.device)
+    return before - sum(p.numel() for m in (model.E, model.lm_head) for p in m.parameters())
