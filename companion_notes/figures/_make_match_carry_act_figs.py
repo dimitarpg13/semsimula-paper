@@ -276,24 +276,27 @@ def order_toy():
 # ----------------------------------------------------------------------------------------------------------------- 4
 def carrier():
     D = np.arange(1, 11)
-    fig, ax = plt.subplots(figsize=(8.2, 4.8))
-    for al, c in ((0.5, "#93C5FD"), (0.75, "#3B82F6"), (0.9, "#1D4ED8"), (0.97, "#1E3A8A")):
-        ax.plot(D, (1 - al) * al ** D, "o-", color=c, ms=4, lw=1.6, label=f"decay α = {al}")
+    fig, ax = plt.subplots(figsize=(11.0, 5.0))
+    # SR2-NP-L8's trained decays (best checkpoint, sigmoid of xi_module.raw_alpha)
+    for al, c in ((0.40, "#BFDBFE"), (0.52, "#93C5FD"), (0.86, "#3B82F6"), (0.984, "#1D4ED8"), (0.996, "#1E3A8A")):
+        ax.plot(D, (1 - al) * al ** D, "o-", color=c, ms=4, lw=1.6, label=f"decay {al}")
     env = (1 / (D + 1)) * (D / (D + 1)) ** D
     ax.plot(D, env, color=INK, lw=2.2, label="largest over all decays")
-    ax.axhline(1.0, color=SENT2, lw=2, ls="--", label="content-addressed: up to 1")
+    for b, ls in ((2.0, "--"), (4.0, ":")):
+        lift = np.exp(b) * env / (np.exp(b) * env + 1 - env)
+        ax.plot(D, lift, color=SENT2, lw=2, ls=ls, label=f"with a content-logit advantage of {b:g}")
     ax.axvspan(3, 5, color="#FEE2E2", alpha=0.7, lw=0)
-    ax.text(4, 0.45, "\"Therefore\" to the\ndecision position:\n3 to 5 tokens", ha="center", fontsize=9.5,
+    ax.text(4, 0.0011, "\"Therefore\" to the\ndecision position:\n3 to 5 tokens", ha="center", fontsize=9.5,
             color=ACT)
     ax.set_yscale("log")
-    ax.set_ylim(0.004, 1.6)
+    ax.set_ylim(0.0003, 1.6)
     ax.set_xlabel("distance Δ from the token that carries the match's result, in tokens")
     ax.set_ylabel("weight of that token in the channel")
-    ax.set_title("A distance-only channel keeps at most a tenth of one token")
-    ax.legend(frameon=False, fontsize=9, loc="lower left", ncol=2)
+    ax.set_title("By distance alone a channel keeps at most a tenth of one token; the content logit can lift it")
+    ax.legend(frameon=False, fontsize=9, loc="upper left", bbox_to_anchor=(1.01, 1.0))
     ax.spines[["top", "right"]].set_visible(False)
-    fig.text(0.01, -0.02, "Analytic: weight (1 − α)α^Δ of a normalised exponential average over a long context.",
-             fontsize=9, color=MUTED)
+    fig.text(0.01, -0.02, "Analytic: weight (1 − α)α^Δ of a normalised exponential average over a long context; "
+             "with advantage b, p becomes e^b p / (e^b p + 1 − p).", fontsize=9, color=MUTED)
     save(fig, "mca_carrier.png")
     for d in (3, 4, 5):
         print("carrier envelope", d, round(float((1 / (d + 1)) * (d / (d + 1)) ** d), 4))
