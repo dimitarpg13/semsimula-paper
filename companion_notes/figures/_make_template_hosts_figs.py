@@ -170,7 +170,7 @@ ax.axhline(0, color=GREY, lw=1)
 ax.axvline(0, color=GREY, lw=1, ls=":")
 ax.set_xlabel("position along a line through the centre (inflection radii)")
 ax.set_ylabel("force")
-ax.set_title("(a) A basin against a constant push")
+ax.set_title("(a) A well against a constant push")
 ax.legend(frameon=False, loc="lower left", fontsize=9)
 style(ax)
 ax = axs[1]

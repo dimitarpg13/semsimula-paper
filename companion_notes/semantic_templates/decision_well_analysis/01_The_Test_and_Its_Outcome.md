@@ -16,7 +16,7 @@ The hypothesis of the host note's §7.1 says that the conservative family is the
 
 - Does a template well written into the potential at the decision position raise the margin of the valid conclusion?
 - Is it cheaper and more selective than a push without a basin in the same model, the tilt?
-- Is it cheaper than the same basin applied once in the transformer, the basin kick?
+- Is it cheaper than the same well applied once in the transformer, the basin kick?
 
 ## 1.2 The design
 
@@ -31,17 +31,17 @@ $$
 - **The decision position.** The last token the two conclusion strings share: ", the road is" in ", the road is closed." against ", the road is not closed.". The margin is decided from there on.
 - **The layer.** The layer whose states at the decision position predict the valid margin best, by the cross-validated $R^{2}$ of a ridge regression with folds by clause: layer 3 of SR2-NP-L8 (mean 0.293 over the forms) and block 6 of GPT-2 W2 (0.198).
 - **The well's seven coordinates.** The summary-state reader's six discriminant directions ([Summary_State_Test.md](../Summary_State_Test.md)), fitted to tell nine kinds apart (four valid forms, four twins, ordinary text), and a seventh, the margin coordinate: the direction of the ridge regression of the valid margins, made orthogonal to the reader's six. All seven are linear in the state, $Y(h) = h A$ plus a constant.
-- **The well.** A Gaussian basin $U = -D e^{-q/2}$ in the coordinates, centred on the mean of the top third of the valid development premises by margin, with the quadratic $q = \tfrac{1}{4} (Y - c) C^{-1} (Y - c)^{\top}$, where $c$ is the centre and $C$ the covariance of the valid premises' coordinates.
+- **The well.** A Gaussian well $U = -D e^{-q/2}$ in the coordinates, centred on the mean of the top third of the valid development premises by margin, with the quadratic $q = \tfrac{1}{4} (Y - c) C^{-1} (Y - c)^{\top}$, where $c$ is the centre and $C$ the covariance of the valid premises' coordinates.
 - **The four arms**, each at every position of its layer:
 
 | arm | model | what it adds | its unit |
 | --- | --- | --- | --- |
-| template well | SR2-NP-L8 | the basin in layer 3's potential, integrated by the layer step like a trained well | the book's binding depth at the natural threshold |
+| template well | SR2-NP-L8 | the well in layer 3's potential, integrated by the layer step like a trained well | the book's binding depth at the natural threshold |
 | tilt | SR2-NP-L8 | a force of constant size along the well's force at the valid mean | the size of the well's force at the valid mean at unit depth |
-| basin kick | GPT-2 W2 | the same basin, built from GPT-2's states, applied once as a displacement at the entry of block 6 | the strength at which its displacement at the valid mean equals steering's unit |
+| basin kick | GPT-2 W2 | the same well, built from GPT-2's states, applied once as a displacement at the entry of block 6 | the strength at which its displacement at the valid mean equals steering's unit |
 | steering | GPT-2 W2 | a constant vector along the kick's displacement at the valid mean | the length of the smallest displacement that brings the valid mean to the centre |
 
-- **Equal units.** At unit strength each basin arm and its uniform arm push the valid mean state by the same amount in the same direction. Part 3 shows what this equality does and does not imply for the premises themselves.
+- **Equal units.** The template well and the basin kick are the **well arms**, the tilt and steering the **uniform arms**. At unit strength each well arm and its uniform arm push the valid mean state by the same amount in the same direction. Part 3 shows what this equality does and does not imply for the premises themselves.
 - **Strength search.** The unit times $2^{k/2}$. A pilot on every fifth valid development premise starts at $k = 0$ and walks up or down to reach 0.5 nats; all valid development premises then fix the operating strength.
 
 ## 1.3 The calls and how they missed
@@ -75,7 +75,7 @@ Each arm's reach on the valid development premises, in nats. "Reached at" gives 
 Three facts from this stage carry the analysis:
 
 - **MT is the one form where every arm writes, and the one form where both models prefer the wrong conclusion.** Its mean valid margin is −4.11 (SR2-NP-L8) and −4.46 (GPT-2 W2). On MP, DS1 and DS2 both models already prefer the valid conclusion by about 5 nats.
-- **At unit strength the basin arms do worse than their uniform arms on MP, DS1 and DS2, in both models.** The pilot's changes at unit strength (every fifth premise, nats):
+- **At unit strength the well arms do worse than their uniform arms on MP, DS1 and DS2, in both models.** The pilot's changes at unit strength (every fifth premise, nats):
 
 | form | template well | tilt | basin kick | steering |
 | --- | --- | --- | --- | --- |
@@ -97,10 +97,10 @@ Each arm at its operating strength, on 60 fresh clause triples (360 valid premis
 | basin kick | 2 | +0.47 (0.19 to 0.76) | −0.16 (−0.26 to −0.09) | +0.31 (0.05 to 0.58) | 0, no window changed |
 | steering | 2.8 | +0.34 (0.22 to 0.47) | +0.16 (0.02 to 0.30) | +0.18 (0.02 to 0.35) | 5.6% (5.1% to 6.2%) |
 
-The selectivity is $S = \overline{\Delta m}\_{\mathrm{valid}} - \lvert \overline{\Delta m}\_{\mathrm{twin}} \rvert$. The well's random control, the same basin centred at an ordinary-text state, changes the valid margin by 0.04 nats, so the well's write on MT is real (difference 0.33, interval 0.19 to 0.48). But it raises the twins more than the valid premises, in 63% of the test clauses.
+The selectivity is $S = \overline{\Delta m}\_{\mathrm{valid}} - \lvert \overline{\Delta m}\_{\mathrm{twin}} \rvert$. The well's random control, the same well centred at an ordinary-text state, changes the valid margin by 0.04 nats, so the well's write on MT is real (difference 0.33, interval 0.19 to 0.48). But it raises the twins more than the valid premises, in 63% of the test clauses.
 
 ![MT on the test premises: the change of the margin on valid premises and twins, and the perplexity cost, for the four arms](../../figures/template_hosts/wvb_mt.png)
 
 **Figure 1.2 (measured, test premises, MT; from the results note).** (a) The mean change of the margin on the valid conclusion for the valid premises and the DA twins, with 95% intervals over the 60 test clauses; the diamond is the random well. (b) The perplexity cost on 64 windows of ordinary text, log scale.
 
-**What the later parts explain.** Why the well lowers the margin on three forms at every depth tried (parts 2 to 4), why it writes on MT but raises the twins more (part 5), why the uniform tilt is the most selective arm (part 5), and why both basins are nearly free (part 5). Part 6 collects the causes.
+**What the later parts explain.** Why the well lowers the margin on three forms at every depth tried (parts 2 to 4), why it writes on MT but raises the twins more (part 5), why the uniform tilt is the most selective arm (part 5), and why both wells are nearly free (part 5). Part 6 collects the causes.

@@ -153,7 +153,7 @@ What a template deployed in our family would run on:
 
 ## I.3 A template trained in as a well
 
-**What it is.** The deployment the book has in mind when it says a conservative model can install a template: a well in the potential whose basin holds the premises of one form. A token whose state falls into the basin is pulled toward the well's centre; the template "fires" when the state is in the basin, and its action is the force on that and later tokens.
+**What it is.** The deployment the book has in mind when it says a conservative model can install a template: a well in the potential whose basin, its binding region at the firing threshold, holds the premises of one form. A token whose state falls into the basin is pulled toward the well's centre; the template "fires" when the state is in the basin, and its action is the force on that and later tokens.
 
 **How it would work.** The well bank already has wells of the form
 
@@ -166,7 +166,7 @@ with a learned centre, depth and precision; the code's bank is anisotropic, a di
 **Pros.**
 - **Native.** The template is part of the dynamics: its action is a conservative force, so energy accounting, the exact integrator and the decoder all apply unchanged.
 - **Inspectable.** The template is a well with a centre, a depth and a width that can be read, plotted and removed. This is the distinct claim of the architecture (status note, §5.4).
-- **Its action is local.** A Gaussian well acts only near its centre, so premises far from the basin feel almost nothing.
+- **Its action is local.** A Gaussian well acts only near its centre, so premises far from its centre feel almost nothing.
 
 **Cons.**
 - **A well cannot create state.** Deepening a potential adds no degree of freedom, so a template well is a push, job 2, and leaves the class unchanged (implementation path, §1.1). It can bias the model toward the right continuation; it cannot hold an intermediate result.
@@ -398,12 +398,12 @@ so with the templates' centres as the columns of $X$ it matches a state against 
 
 **Pros.**
 - **Templates are objects again**: a stored pattern or an expert can be inspected, added and removed.
-- **The Hopfield layer is the nearest thing to a well** a transformer can have: an energy, a basin around each stored pattern, a sharpness.
+- **The Hopfield layer is the nearest thing to a well** a transformer can have: an energy, a region of attraction around each stored pattern, a sharpness.
 - **Sparse routing scales** to large banks.
 
 **Cons.**
 - **Needs training from scratch or a long fine-tune** to make the rest of the network use the module.
-- **Retrieval, not a basin for the trajectory.** The Hopfield update replaces the query with a mixture of patterns at one layer; it is not a force that acts on the token at every later step.
+- **Retrieval, not a well for the trajectory.** The Hopfield update replaces the query with a mixture of patterns at one layer; it is not a force that acts on the token at every later step.
 - **Push only, order-blind.**
 
 **Challenges.**
@@ -492,7 +492,7 @@ so with the templates' centres as the columns of $X$ it matches a state against 
 | II.2 steering | push | standard method | no training; reversible | no basin; reading direction is not acting direction |
 | II.3 fine-tuning | push | standard method | the model acts on recognition | template stops being an object; forgetting |
 | II.4 editing | push | standard method, for facts | local, exactly reversible | forms are relational; locating is not editing |
-| II.5 template module | push | modules exist; not for templates | templates are objects; Hopfield has an energy | needs training; retrieval, not a basin |
+| II.5 template module | push | modules exist; not for templates | templates are objects; Hopfield has an energy | needs training; retrieval, not a well |
 | II.6 inserted token | create | related inserted-token methods exist | creates state; order available | model untrained on such tokens; a full token per firing |
 | II.7 emitted text or tool | create | standard | readable; tools are exact | text need not be faithful; costs tokens |
 | II.8 constrained decoding | read, then force | standard method | hard guarantee | needs a symbolic target; brittle |

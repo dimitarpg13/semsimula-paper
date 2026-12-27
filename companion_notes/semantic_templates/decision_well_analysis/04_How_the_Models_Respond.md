@@ -1,6 +1,6 @@
 # 4. How the Models Respond
 
-**What this part shows.** The four arms differ in how their effect grows with strength. The uniform pushes respond in proportion where they write. GPT-2's basin kick harms faster than it grows, as a push with no useful first-order part would. SR2-NP-L8's well has already done what it does at unit depth. The sign of the well's effect follows the polarity of the conclusion, not the form's confidence alone. On MT, where per-premise displacements are known, the margin change of the basin arms follows how far the reader's coordinates moved, not the margin coordinate.
+**What this part shows.** The four arms differ in how their effect grows with strength. The uniform pushes respond in proportion where they write. GPT-2's basin kick harms faster than it grows, as a push with no useful first-order part would. SR2-NP-L8's well has already done what it does at unit depth. The sign of the well's effect follows the polarity of the conclusion, not the form's confidence alone. On MT, where per-premise displacements are known, the margin change of the well arms follows how far the reader's coordinates moved, not the margin coordinate.
 
 ## Contents
 
@@ -48,12 +48,12 @@ That is a candidate account of the saturation, the large move and the overshoot.
 
 ## 4.3 The sign pattern
 
-**The facts.** Both models prefer the valid conclusion by about 5 nats on MP, DS1 and DS2 and the wrong one by about 4 nats on MT. On MT all four arms raise the valid margin and reach 0.5 nats at 2 to 4 units. On MP, DS1 and DS2, three of the twelve arm-form pairs reach 0.5 nats: the tilt on DS1 and DS2 at 11.3 units and steering on DS1 at 1.4. The basin arms lower the margin on these three forms, or leave it near zero. On MT the well raises the DA twins' margin too (+0.59), from a baseline of +1.22.
+**The facts.** Both models prefer the valid conclusion by about 5 nats on MP, DS1 and DS2 and the wrong one by about 4 nats on MT. On MT all four arms raise the valid margin and reach 0.5 nats at 2 to 4 units. On MP, DS1 and DS2, three of the twelve arm-form pairs reach 0.5 nats: the tilt on DS1 and DS2 at 11.3 units and steering on DS1 at 1.4. The well arms lower the margin on these three forms, or leave it near zero. On MT the well raises the DA twins' margin too (+0.59), from a baseline of +1.22.
 
 Two accounts fit part of this.
 
 - **A displacement that degrades the decision moves each margin toward zero.** Large moves along discriminant directions make a premise less like its own form, and a less recognisable premise gets a less decided conclusion. This fits MT's valid premises (from −3.6 upward) and the losses on the confident forms. It does not fit the well's twins on MT, which move away from zero (+1.22 to +1.81).
-- **A displacement that makes " not" likelier at the decision position.** The margin compares the valid conclusion with its other polarity. On MP, DS1 and DS2 the valid conclusion is affirmed and its rival carries " not"; on MT it is denied ("not P"), and the twins are read on the same denied string. A push that favours " not" after ", the road is" lowers the margin on MP, DS1 and DS2 and raises it on MT, for valid premises and twins alike. This fits every sign of the well, including the twins' gain. It also fits most of the kick: MP and DS2 fall, MT's valid premises rise, and the DA twins, which sit outside the kick's basin (part 5), change little (−0.16). DS1, where the kick's change is near zero (−0.01), fits less well. It does not fit the uniform arms' small gains on DS1 and DS2 (tilt) and steering's +0.41 on DS1.
+- **A displacement that makes " not" likelier at the decision position.** The margin compares the valid conclusion with its other polarity. On MP, DS1 and DS2 the valid conclusion is affirmed and its rival carries " not"; on MT it is denied ("not P"), and the twins are read on the same denied string. A push that favours " not" after ", the road is" lowers the margin on MP, DS1 and DS2 and raises it on MT, for valid premises and twins alike. This fits every sign of the well, including the twins' gain. It also fits most of the kick: MP and DS2 fall, MT's valid premises rise, and the DA twins, which lie far from the centre of the kick's well (part 5), change little (−0.16). DS1, where the kick's change is near zero (−0.01), fits less well. It does not fit the uniform arms' small gains on DS1 and DS2 (tilt) and steering's +0.41 on DS1.
 
 [Where_a_Template_Well_Can_Write.md](../Where_a_Template_Well_Can_Write.md) §6 worked out what such a polarity push scores in WV-b's reading: zero selectivity on MP and the disjunctive forms, minus twice the push on MT. The well's MT selectivity, −0.22 with both kinds raised, is of that kind.
 
@@ -63,7 +63,7 @@ The saved readings do not decide between the two accounts: the test kept margins
 
 On MT the test stage kept every premise's state entering the next layer, so the margin change can be set against the displacement premise by premise.
 
-**Data and method.** Per basin arm and premise kind, the least-squares fit of the margin change $\Delta m$ on the move $\Delta Y$ of the seven coordinates of the state entering the next layer: its $R^{2}$, and the $R^{2}$ and slope on the margin coordinate's move alone. For the uniform arms the fit says nothing, since every premise moves alike (common share 98% to 99.9%). Script: reading 6.
+**Data and method.** Per well arm and premise kind, the least-squares fit of the margin change $\Delta m$ on the move $\Delta Y$ of the seven coordinates of the state entering the next layer: its $R^{2}$, and the $R^{2}$ and slope on the margin coordinate's move alone. For the uniform arms the fit says nothing, since every premise moves alike (common share 98% to 99.9%). Script: reading 6.
 
 | arm and premises | variance of the margin change explained by the seven coordinates' move | by the margin coordinate's move alone | slope on the margin coordinate |
 | --- | --- | --- | --- |
@@ -72,7 +72,7 @@ On MT the test stage kept every premise's state entering the next layer, so the 
 | basin kick, valid (MT) | 50% | 18% | negative |
 | basin kick, twins (DA) | 88% | 66% | negative |
 
-- **Premise by premise, the basin arms' effect follows the reader's coordinates.** The seven coordinates' move explains 37% to 88% of the variance of the margin change; the margin coordinate alone explains 0.6% to 1.8% for the well.
+- **Premise by premise, the well arms' effect follows the reader's coordinates.** The seven coordinates' move explains 37% to 88% of the variance of the margin change; the margin coordinate alone explains 0.6% to 1.8% for the well.
 - **Where the margin coordinate does explain something, the sign is wrong.** For the kick, premises whose margin coordinate moved up lost margin (slope negative, 18% and 66%).
 
 Together with part 3 (the well moves the margin coordinate by 10% of its gap) and part 2 (in GPT-2 a large move of it does nothing on MP), this places the write on MT outside the mechanism the design intended. The well does not raise MT's margin by moving premises toward the confident third along the margin direction. It raises it as a side effect of moving the reader's coordinates, an effect that has the other sign on the three affirmed forms.

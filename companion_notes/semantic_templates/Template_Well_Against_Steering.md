@@ -86,7 +86,7 @@ The well's changes are of the size of the reading's rounding: the pilot's values
 ## 5. Readings not called
 
 - **Per frame.** The calls were to be read also per frame, conditional (MP, MT) and disjunctive (DS1, DS2), without a call. Neither frame has a reading, since no form had an operating strength.
-- **The well's basin separates the disjunctive twins.** The median quadratic $q$ of the valid development premises is 1.26 to 1.42 for all forms. For the twins it is 1.45 (MP) and 1.22 (MT), but 10.6 (DS1) and 10.8 (DS2). The AUROC of the well's Gaussian factor, valid against twin, is 0.55 (MP), 0.44 (MT), 1.00 (DS1) and 1.00 (DS2), where the reader's is 0.52, 0.48, 1.00 and 1.00. As found before any score, the reader separates only the disjunctive twins at "Therefore". The well's basin holds the disjunctive twins out, but it does not move the valid premises' conclusion.
+- **The well separates the disjunctive twins.** The median quadratic $q$ of the valid development premises is 1.26 to 1.42 for all forms. For the twins it is 1.45 (MP) and 1.22 (MT), but 10.6 (DS1) and 10.8 (DS2). The AUROC of the well's Gaussian factor, valid against twin, is 0.55 (MP), 0.44 (MT), 1.00 (DS1) and 1.00 (DS2), where the reader's is 0.52, 0.48, 1.00 and 1.00. As found before any score, the reader separates only the disjunctive twins at "Therefore". The well holds the disjunctive twins far from its centre, but it does not move the valid premises' conclusion.
 - **The kinetic energy at "Therefore".** In the span of $\Pi_T$ the median kinetic energy is 0.030 to 0.041. Over the full state it is 0.24 to 0.29. The well's unit is therefore about one fifth of the kinetic energy of the whole state, and the deepest well tried on DS1 was about 15 times the latter.
 - **The four steering vectors.** Their lengths are 0.88 (MP), 0.71 (MT), 5.26 (DS1) and 5.35 (DS2), against a median state length of 51 to 54. Their cosines, computed from the development files' vectors:
 
@@ -101,10 +101,10 @@ The MP and MT vectors point almost opposite ways, yet each lowers its own form's
 
 ## 6. What the outcome means
 
-**Why the well does not write.** Its centre is the mean state of the valid premises. It pulls each valid state toward that mean, weighted by its Gaussian factor, inside a six-dimensional subspace. With equal weights, a pull toward the mean of a cloud leaves the cloud's mean where it is. If the margin depends on the state roughly linearly there, the mean margin then does not change, to first order. The well also acts only near its centre, and the conclusion is decided several tokens later; whether the states of those tokens fall inside the basin was not measured. These development readings are why test WV-b was designed (host note §7.5), before WV was scored:
+**Why the well does not write.** Its centre is the mean state of the valid premises. It pulls each valid state toward that mean, weighted by its Gaussian factor, inside a six-dimensional subspace. With equal weights, a pull toward the mean of a cloud leaves the cloud's mean where it is. If the margin depends on the state roughly linearly there, the mean margin then does not change, to first order. The well also acts only near its centre, and the conclusion is decided several tokens later; whether the states of those tokens come near the well's centre was not measured. These development readings are why test WV-b was designed (host note §7.5), before WV was scored:
 - the well sits at the last token shared by the two conclusions, where the first differing token is predicted;
 - its centre is the mean of the valid premises with the highest third of margins, not of all of them;
-- a tilt control in the same host tells a basin from a uniform push.
+- a tilt control in the same host tells a well from a uniform push.
 
 Why each change matters, with the mathematics and the spread of the development margins: [Where_a_Template_Well_Can_Write.md](Where_a_Template_Well_Can_Write.md).
 

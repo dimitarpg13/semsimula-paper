@@ -312,7 +312,7 @@ $$
 u_k^{(T)}(h_j) = B_k(\xi_T)^{\top} \big( h_j - \mu_k(\xi_T) \big), \qquad s_k^{(T)}(h_j) = \mathrm{softmax}_k \big( \log w_k(\xi_T) - q_k^{(T)}(h_j) / 2 \big) .
 $$
 
-Differences between particles are then $B(\xi_T)^{\top} (h_i - h_j)$: twins coincide, and the coordinates are those of `Uh` in one chart. The semantic content is new: the shares $s^{(T)}(h_j)$ say into which basins of the conclusion's landscape each word of the premise falls, a direct reading of how the context at "Therefore" is organised around the premise. Expected: R1 near `S` (SR2-NP-L8, layer 1: 0.94).
+Differences between particles are then $B(\xi_T)^{\top} (h_i - h_j)$: twins coincide, and the coordinates are those of `Uh` in one chart. The semantic content is new: the shares $s^{(T)}(h_j)$ say under which wells of the conclusion's landscape each word of the premise falls, a direct reading of how the context at "Therefore" is organised around the premise. Expected: R1 near `S` (SR2-NP-L8, layer 1: 0.94).
 
 **B. The attractor.** Read the share-weighted centre in the model's own coordinates,
 
@@ -330,7 +330,7 @@ $$
 E_{ij} = V_{\theta}(h_j; \xi_i) - V_{\theta}(h_i; \xi_i) ,
 $$
 
-the work to move from particle $i$ to particle $j$ in $i$'s landscape. A twin of $i$ costs nearly nothing; a near miss climbs out of $i$'s basin. The matcher would read $-E$, symmetrised and scaled, in place of $G$. This is the most physical relational reading: two words are similar when the landscape around one holds the other.
+the work to move from particle $i$ to particle $j$ in $i$'s landscape. A twin of $i$ costs nearly nothing; a near miss has to climb out of the well around $i$. The matcher would read $-E$, symmetrised and scaled, in place of $G$. This is the most physical relational reading: two words are similar when the landscape around one holds the other.
 
 **Proposed calls** (not confirmed; the matcher, premises and scoring unchanged; SR2-NP-L8 at layer 1 and SR2-NP at layer 1):
 

@@ -2,7 +2,7 @@
 
 **What this note is.** An analysis note on tests WV and WV-b of [Template_Hosts_Time_Flow_and_Energy.md](Template_Hosts_Time_Flow_and_Energy.md) (§7.2 and §7.5). It explains the sentence that opens WV-b's design: "WV places the well at "Therefore" and centres it on the mean of the valid premises. Its development readings show the limits of that placement (§8)." It then works out why WV's well could not raise the valid conclusion's margin, and what WV-b changes. It adds no test and no call. WV-b's calls, WB1 to WB4, are those of the host note §7.5, confirmed by the author on 2026-12-24 before the script was built. One measurement is new (§5.3): the spread of the valid margin over WV's development premises, and how much of it lies between clauses. It is computed from the margins WV saved. The schematic and synthetic figures are marked as such.
 
-**What the two tests ask.** Neither test is about matching. The reader, the summary-state matcher at "Therefore" or at the decision position, only supplies the well's coordinates and its basin. Both tests ask whether a push **writes**: whether it raises the probability of the valid conclusion over its opposite, read as the change of the margin. The results of WV are in [Template_Well_Against_Steering.md](Template_Well_Against_Steering.md).
+**What the two tests ask.** Neither test is about matching. The reader, the summary-state matcher at "Therefore" or at the decision position, only supplies the well's coordinates and its width. Both tests ask whether a push **writes**: whether it raises the probability of the valid conclusion over its opposite, read as the change of the margin. The results of WV are in [Template_Well_Against_Steering.md](Template_Well_Against_Steering.md).
 
 ## In brief
 
@@ -11,7 +11,7 @@
 - **Around what.** For a cloud of states symmetric about the well's centre, the first-order change of the mean margin is exactly zero (Proposition 1, §4). The well narrows the spread of the margins toward their mean: premises above the mean lose what premises below it gain.
 - **What WV-b changes.** WV-b puts the well at $t^{\ast}$, at the layer whose states predict the margin best, and centres it on the top third of the premises by margin. If the margin is linear in the well's coordinates and both are jointly Gaussian, the well's force at the cloud's mean then points along the margin's regression direction (Proposition 2, §5). The largest mean write, reached when every premise is pulled to the centre, is $\rho R^{2} \Delta$: the alignment of the model's own gradient with the regression direction, times the share of the margin's variance the well's coordinates predict, times the gap between the top third's mean margin and the mean.
 - **What the development margins say.** The gap $\Delta$ is 2.7 to 3.0 nats in SR2-NP-L8. WB1's 0.25 nats therefore needs $\rho R^{2}$ of at least about 0.09 with a full pull, and about 0.18 with half a pull. But 95% to 98% of the margin's variance lies between clauses, and only 0.3% to 3.4% between the wordings of the form. The regression direction is therefore mostly a direction of the clause, and the test clauses are new. The decisive number is the cross-validated $R^{2}$, with folds by clause, which WV-b computes to choose its layer before any test premise is read.
-- **Selectivity.** WV-b reads the twin on the valid conclusion, so a push that only favours one polarity scores zero (§6). At "Therefore", WV's basin held the disjunctive twins out (Gaussian factor 0.004 to 0.005, against 0.49 to 0.53 for the valid premises) and the conditional twins in (0.48 to 0.55). A basin can be selective only on DS1 and DS2, if the same holds at $t^{\ast}$.
+- **Selectivity.** WV-b reads the twin on the valid conclusion, so a push that only favours one polarity scores zero (§6). At "Therefore", WV's well held the disjunctive twins far from its centre (Gaussian factor 0.004 to 0.005, against 0.49 to 0.53 for the valid premises) and the conditional twins as near as the valid premises (0.48 to 0.55). A well can be selective only on DS1 and DS2, if the same holds at $t^{\ast}$.
 - **Steering.** WV's vector, the valid mean minus the twin mean, carried the premise's "not". WV-b's steering direction is the well's force at the valid mean, which under the same model is the margin's regression direction carried back to the state (§7).
 - **The upshot.** WV-b removes the two zeros that fixed WV's outcome before it ran: the weak lever at "Therefore" and the centring on the mean. It does not remove the risk that the margin direction is a direction of the clause, which fresh clauses do not share, or one that the model does not use. WB1's probability of 0.55 stands as confirmed; this note's measurement came after the calls.
 
@@ -126,7 +126,7 @@ $$
 \left| (g_{\tau}^{\ell})^{\top} u \right| \lt \frac{0.01}{2} = 0.005 \ \text{nats per unit of state.}
 $$
 
-The well acts on every token, the decision position included. That the margin did not move at all also says something about $t^{\ast}$: there the well's force was either near zero, because the states of $t^{\ast}$ lie outside its basin, or orthogonal to the gradient. Which of the two was not measured. In both cases the well was in the wrong place to write.
+The well acts on every token, the decision position included. That the margin did not move at all also says something about $t^{\ast}$: there the well's force was either near zero, because the states of $t^{\ast}$ lie far from its centre, or orthogonal to the gradient. Which of the two was not measured. In both cases the well was in the wrong place to write.
 
 ![The tokens after "Therefore" and the layers: where WV's well acts, where the margin is decided, and the two paths](../figures/template_hosts/wvb_timeline.png)
 
@@ -260,7 +260,7 @@ $\rho$ compares two different things. The regression is made *across* premises: 
 
 In WV's reading a polarity bias looks selective on the disjunctive forms. In WV-b's it scores zero, or less.
 
-**The basin decides selectivity.** For a twin, $\Delta m_{\mathrm{twin}} \approx \tfrac{\eta D}{4} w_{\mathrm{twin}} b^{\top} C^{-1}(c_{Y} - Y_{\mathrm{twin}})$. A twin inside the basin and on the same side of the centre is raised as a valid premise is, which gives $S \approx 0$. A twin beyond the centre is pulled back, and $\lvert \cdot \rvert$ counts that against $S$ too. The well is selective only where $w_{\mathrm{twin}}$ is much smaller than $w_{\mathrm{valid}}$. At "Therefore" WV measured the factors at the median $q$:
+**Where the twins lie decides selectivity.** For a twin, $\Delta m_{\mathrm{twin}} \approx \tfrac{\eta D}{4} w_{\mathrm{twin}} b^{\top} C^{-1}(c_{Y} - Y_{\mathrm{twin}})$. A twin as near the centre as the valid premises, and on the same side of it, is raised as a valid premise is, which gives $S \approx 0$. A twin beyond the centre is pulled back, and $\lvert \cdot \rvert$ counts that against $S$ too. The well is selective only where $w_{\mathrm{twin}}$ is much smaller than $w_{\mathrm{valid}}$. At "Therefore" WV measured the factors at the median $q$:
 
 ![The well's Gaussian factor at the median quadratic, for the valid premises and the twins, at "Therefore"](../figures/template_hosts/wvb_basin.png)
 
@@ -276,7 +276,7 @@ The disjunctive twins sit far outside (0.004 and 0.005), and the conditional twi
 
 ## 8. Cost
 
-For a push $\delta(h)$ at one layer, the mean loss on ordinary text changes by about $\mathbb{E}[\nabla L^{\top} \delta] + \tfrac{1}{2} \mathbb{E}[\delta^{\top} \mathcal{H} \delta]$, with $\nabla L$ and $\mathcal{H}$ the gradient and Hessian of the loss with respect to the state. The tilt pushes every token by the same $\alpha u$. The well pushes a token by $\eta F(h)$, which carries its Gaussian factor $w(h)$. If ordinary-text states lie outside the basin, both terms are small. That is WB2's reasoning. How much ordinary text falls inside the basin at tokens like the decision position (" is", " road") was not measured, and it is the risk WB2's reasoning names.
+For a push $\delta(h)$ at one layer, the mean loss on ordinary text changes by about $\mathbb{E}[\nabla L^{\top} \delta] + \tfrac{1}{2} \mathbb{E}[\delta^{\top} \mathcal{H} \delta]$, with $\nabla L$ and $\mathcal{H}$ the gradient and Hessian of the loss with respect to the state. The tilt pushes every token by the same $\alpha u$. The well pushes a token by $\eta F(h)$, which carries its Gaussian factor $w(h)$. If ordinary-text states lie far from the well's centre, both terms are small. That is WB2's reasoning. How near the centre ordinary text comes at tokens like the decision position (" is", " road") was not measured, and it is the risk WB2's reasoning names.
 
 ## 9. Why WV-b may write, and why it may not
 

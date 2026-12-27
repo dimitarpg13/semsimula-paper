@@ -1,6 +1,6 @@
 # 3. Where the Push Goes
 
-**What this part shows.** The centre lies almost entirely along the margin coordinate, but the push the design derives from the well lands almost entirely on the reader's six directions. A basin also pulls each premise along its own deviation from the centre, so at the same strength it moves the typical premise several times as far as the push at the valid mean suggests. In GPT-2 W2, at unit strength, the basin kick throws premises past the centre on the reader's directions while barely moving them along the margin coordinate. In SR2-NP-L8 on MT the well does the same on the state entering the next layer.
+**What this part shows.** The centre lies almost entirely along the margin coordinate, but the push the design derives from the well lands almost entirely on the reader's six directions. A well also pulls each premise along its own deviation from the centre, so at the same strength it moves the typical premise several times as far as the push at the valid mean suggests. In GPT-2 W2, at unit strength, the basin kick throws premises past the centre on the reader's directions while barely moving them along the margin coordinate. In SR2-NP-L8 on MT the well does the same on the state entering the next layer.
 
 ## Contents
 
@@ -19,7 +19,7 @@ $$
 q(h) = \tfrac{1}{4} (Y - c) C^{-1} (Y - c)^{\top} = \lVert (h - \mu) B \rVert^{2}, \qquad B = \tfrac{1}{2} A C^{-1/2} .
 $$
 
-**The pull field.** Both basin arms use the same field,
+**The pull field.** Both well arms use the same field,
 
 $$
 P(h) = e^{-q/2} (\mu - h) B B^{\top} = \tfrac{1}{4} e^{-q/2} (c - Y) C^{-1} A^{\top} .
@@ -70,7 +70,7 @@ The two uniform arms, the tilt and steering, use exactly this push. To move the 
 
 ## 3.4 Equal at the mean is not equal on the premises
 
-At unit strength a basin arm and its uniform arm push the valid mean state identically. No premise sits at the valid mean.
+At unit strength a well arm and its uniform arm push the valid mean state identically. No premise sits at the valid mean.
 
 **Data and method.** For every valid development premise, the field $P(h)$ and its move of the coordinates $P(h) A$. Per form: the median Mahalanobis distance of the premises from the centre, $\lVert (Y - c) S^{-1} \rVert$ in the metric $\Omega^{-1}$; the distance of the centre from the mean; the common share, the squared length of the mean move over the mean squared length of the moves (1 if every premise moved alike, near 0 if the moves were each premise's own); the root mean square of the move over the move at the valid mean, both in the cloud's metric; the share of premises pulled down on the margin coordinate. Script: reading 1 and reading 3.
 
@@ -82,11 +82,11 @@ At unit strength a basin arm and its uniform arm push the valid mean state ident
 | DS2 | 2.61 | 0.97 | 4.1% | 1.7 | 2.67 | 0.95 | 1.0% | 3.1 |
 
 - **Each premise is far from the centre compared with the centre's distance from the mean.** In seven dimensions a premise sits about $\sqrt{7} \approx 2.6$ standard deviations from its cloud's mean, while the centre is 0.8 to 1.1 from it. The gap that the field pulls on is mostly the premise's own deviation.
-- **The moves are each premise's own.** The common share is 0.1% to 4.1%: almost none of the basin's move is the shared push the uniform arm applies. The design note expected the opposite, "most premises feel a nearly linear pull with a common component" ([Where_a_Template_Well_Can_Write.md](../Where_a_Template_Well_Can_Write.md) §5.1). That held at the cloud's mean ($q$ of 0.16 to 0.30 there), not at the premises ($q$ of 1.7 to 1.9).
-- **At the same strength the basin moves the typical premise 1.7 to 11.8 times as far** as it moves the valid mean state, in SR2-NP-L8's field, and 2.9 to 5.0 times in GPT-2 W2. The mean of the moves is about half the move at the mean (0.34 to 0.48 of its length), in nearly the same direction.
-- **A basin pulls some premises back.** 9% to 33% of the premises lie above the centre on the margin coordinate, and 11% to 29% are pulled down along it.
+- **The moves are each premise's own.** The common share is 0.1% to 4.1%: almost none of the well's move is the shared push the uniform arm applies. The design note expected the opposite, "most premises feel a nearly linear pull with a common component" ([Where_a_Template_Well_Can_Write.md](../Where_a_Template_Well_Can_Write.md) §5.1). That held at the cloud's mean ($q$ of 0.16 to 0.30 there), not at the premises ($q$ of 1.7 to 1.9).
+- **At the same strength the well moves the typical premise 1.7 to 11.8 times as far** as it moves the valid mean state, in SR2-NP-L8's field, and 2.9 to 5.0 times in GPT-2 W2. The mean of the moves is about half the move at the mean (0.34 to 0.48 of its length), in nearly the same direction.
+- **A well pulls some premises back.** 9% to 33% of the premises lie above the centre on the margin coordinate, and 11% to 29% are pulled down along it.
 
-So "equal at the valid mean" compares a basin that moves every premise by several cloud standard deviations, mostly on the narrow reader coordinates and toward the centre from wherever it sits, with a uniform push that moves every premise by the same smaller amount in one direction.
+So "equal at the valid mean" compares a well that moves every premise by several cloud standard deviations, mostly on the narrow reader coordinates and toward the centre from wherever it sits, with a uniform push that moves every premise by the same smaller amount in one direction.
 
 ## 3.5 The kick throws premises past the centre
 
