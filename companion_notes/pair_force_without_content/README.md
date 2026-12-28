@@ -4,4 +4,4 @@ Does the pair force take over the reading of earlier tokens by content when the 
 
 | note | what it holds |
 | --- | --- |
-| [01_Design_and_Calls.md](01_Design_and_Calls.md) | the question, the four arms, what the pair force can read and write, the readings, baselines on SR2 and SR2-NP, the calls PF1 to PF5 (proposed), setup and cost |
+| [01_Design_and_Calls.md](01_Design_and_Calls.md) | the question, the four arms, what the pair force can read and write, the readings, baselines on SR2 and SR2-NP, the calls PF1 to PF5 (confirmed 2026-12-28), setup and cost |

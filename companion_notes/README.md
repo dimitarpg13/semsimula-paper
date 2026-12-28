@@ -112,7 +112,7 @@
 - [Xi_Bottleneck_Diagnosis_Phase5](Xi_Bottleneck_Diagnosis_Phase5.md): diagnosing the plateau of the Gaussian-well Fock-PARFLM v2.1 at PPL ~222 on OpenWebText
 - [Context_Mixing_Mechanisms_in_the_Conservative_Framework](Context_Mixing_Mechanisms_in_the_Conservative_Framework.md): the context-mixing mechanism of Fock-PARFLM v2.1 and four conservative alternatives
 - [Analytic_Multi_Channel_Integration_in_Structured_Vtheta](Analytic_Multi_Channel_Integration_in_Structured_Vtheta.md): integrating several context channels analytically in one structured $V_\theta$ well
-- [pair_force_without_content/01_Design_and_Calls](pair_force_without_content/01_Design_and_Calls.md): does the pair force take over the reading by content when the channels are moving averages? SR2-NC and SR2-NP-NC against SR2 and SR2-NP (design, calls proposed)
+- [pair_force_without_content/01_Design_and_Calls](pair_force_without_content/01_Design_and_Calls.md): does the pair force take over the reading by content when the channels are moving averages? SR2-NC and SR2-NP-NC against SR2 and SR2-NP (design; calls confirmed 2026-12-28)
 
 
 ## The context potential and its wells
@@ -145,7 +145,7 @@
 - [Pairwise_vs_Aggregate_Decay_in_Semantic_Space](Pairwise_vs_Aggregate_Decay_in_Semantic_Space.md): why the pair force needs a partner cap and the Gaussian well does not
 - [Gradient_Checkpointing_for_PARF](Gradient_Checkpointing_for_PARF.md): per-layer-step gradient checkpointing for the PARF stack
 - [Eliminating_the_Autograd_Dependency_in_VPhi](Eliminating_the_Autograd_Dependency_in_VPhi.md): options for removing the autograd dependency of the $V_\phi$ force (design; nothing measured)
-- [pair_force_without_content/01_Design_and_Calls](pair_force_without_content/01_Design_and_Calls.md): does the pair force take over the reading by content when the channels are moving averages? SR2-NC and SR2-NP-NC against SR2 and SR2-NP (design, calls proposed)
+- [pair_force_without_content/01_Design_and_Calls](pair_force_without_content/01_Design_and_Calls.md): does the pair force take over the reading by content when the channels are moving averages? SR2-NC and SR2-NP-NC against SR2 and SR2-NP (design; calls confirmed 2026-12-28)
 
 
 ## The Fock mechanism: exchange field, registers, reverse channel

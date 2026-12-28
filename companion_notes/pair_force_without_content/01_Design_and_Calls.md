@@ -1,6 +1,6 @@
 # Does the Pair Force Take Over When the Context Channels Cannot Address by Content?
 
-**Status.** Design, 2026-12-28. Two arms are set up and checked on CPU, not run: SR2-NC and SR2-NP-NC. The calls PF1 to PF5 (§6) are proposed and not confirmed by the author. The baselines of §5 were measured on SR2 and SR2-NP the same day. Where the arms run, and with how many seeds, is for the author to decide (§8).
+**Status.** Design, 2026-12-28. Two arms are set up and checked on CPU, not run: SR2-NC and SR2-NP-NC. The calls PF1 to PF5 (§6) were confirmed by the author on 2026-12-28, before either arm runs. The baselines of §5 were measured on SR2 and SR2-NP the same day. SR2-NC runs first, on a Colab A100 (decided 2026-12-28); SR2-NP-NC follows, on Colab or on the rented machine. How many seeds is still open (§8).
 
 ## Contents
 
@@ -49,11 +49,13 @@ $$w_j(t, s) = \frac{\alpha_j^{\,t-s}}{\sum_{r \le t} \alpha_j^{\,t-r}}, \qquad s
 
 where $\alpha_j$ is the channel's decay, trained as in SR2 from the starting values 0.50, 0.75, 0.95, 0.99 and 0.995. The query and key maps of the content term are gone: two maps from the 384 dimensions of the state to 5 channels of 48 dimensions each, 184,320 parameters.
 
+These are the multi-channel causal moving averages of [Context_Mixing §3.2](../Context_Mixing_Mechanisms_in_the_Conservative_Framework.md#32-multi-channel-xi-causal-ema-context), the channels of the first conservative models. With the switch off, the context module runs the same code as theirs: the branch of `MultiChannelXi.forward` without a query map ([`model_multixi.py`, line 246](../../notebooks/conservative_arch/multixi/model_multixi.py#L246)), which weighs the earlier tokens by `causal_ema_weights`. What SR2-NC keeps from SR2 is everything else: five channels instead of four, their longer starting decays, the trained decays, and the rest of SR2's recipe.
+
 **The same start.** In SR2 and SR2-NP the query map starts at zero, so their channels start as exactly these moving averages. Each new arm therefore starts from the same function as its twin: with the twin's starting weights loaded (less the query and key maps), the new arm gives the same training loss, to 0.0 for SR2-NC and $4.8 \times 10^{-7}$ for SR2-NP-NC (§8). With the same seed, the arms also see the same batches in the same order. What differs is that the twins' content term grows from zero during training, and the new arms have none.
 
 **SR2-NP-NC** reads earlier tokens only through the five moving averages, and a moving average is computed by a recursion of fixed size ([Context_Mixing §8.2](../Context_Mixing_Mechanisms_in_the_Conservative_Framework.md#82-the-pooling-is-already-a-softmax)). It is a v0 simulator by construction: the v0 twin of the [v0-class test](../expressivity/The_v0_Class_Test.md), trained as such instead of cut out of a trained model.
 
-**SR2-NC** keeps the pair force, which is then its only read addressed by content.
+**SR2-NC** keeps the pair force, which is then its only read addressed by content. The particle registers are not a second one: with the reverse channel off (`norc` in the tag), the token step never receives the registers ([`model_fock_parf_multixi.py`, line 525](../../notebooks/conservative_arch/parf/model_fock_parf_multixi.py#L525)). The `cgqk` in the tag is the scoring of the registers' creation gate, not of the channels.
 
 ## 3. What the pair force can read and write
 
@@ -120,7 +122,7 @@ These numbers set the scale of the calls. They do not predict the trained arms: 
 
 ## 6. The calls
 
-Proposed 2026-12-28, after the baselines of §5 and before either arm runs; not confirmed by the author.
+Proposed 2026-12-28, after the baselines of §5, and confirmed by the author the same day, before either arm runs.
 
 | call | prediction | probability |
 | --- | --- | --- |
@@ -170,10 +172,10 @@ Proposed 2026-12-28, after the baselines of §5 and before either arm runs; not 
 - SR2-NP-NC: about 6.5 hours, at SR2-NP's 0.75 s per step on an A100 40 GB.
 - The CPU readings: a few minutes per model for the copy test and the recall probe.
 
-**Open for the author.**
+**Where and how many.**
 
-- Where the runs go: on a Colab A100 beside the rented machine, or on the rented machine after FO-b-2B.
-- How many seeds. One seed per arm is enough for PF3 to PF5, whose effects are tenths of a nat or more. PF1 and PF2 are perplexity gaps of 1 to 2%, inside the seed spread, which has not been measured for any arm.
+- SR2-NC first, on a Colab A100, by hand with its settings file's seven lines; SR2-NP-NC after it, on Colab or on the rented machine with the headless runner. On a 40 GB card, `LAYER_CHECKPOINT = True` (the tag is unchanged).
+- How many seeds is open. One seed per arm is enough for PF3 to PF5, whose effects are tenths of a nat or more. PF1 and PF2 are perplexity gaps of 1 to 2%, inside the seed spread, which has not been measured for any arm.
 
 ## 9. Caveats
 
