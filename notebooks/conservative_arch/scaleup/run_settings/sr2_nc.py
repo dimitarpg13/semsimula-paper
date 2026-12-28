@@ -29,8 +29,11 @@ Checks at launch.
 
 Card and time. SR2 ran on an A100 80 GB (evaluation peak 22.6 GB) in 15.6 hours (1.73 s per step); SR2-2B ran
 later on the same card at 1.05 s per step, with the code as it is now, so about 9.5 hours is expected (the build
-check measured this arm's CPU step at 0.96 of SR2's). On a 40 GB card set LAYER_CHECKPOINT = True (recompute,
-the same arithmetic).
+check measured this arm's CPU step at 0.96 of SR2's). On a 40 GB card add VPHI_FORCE_CHECKPOINT = True (the pair
+force recomputed in the backward; same arithmetic, not in the tag): without it, Cell 5's probe on that card put
+batch 16 over its budget for SR2-P-TE and fell back to 8 x 4, which breaks the pairing; with it SR2-P-TE ran
+16 x 2 in 12.2 hours (training peak 25.0 GB). LAYER_CHECKPOINT = True also fits, but recomputes every layer
+and is slower, about 14 to 15 hours.
 
 Run with --cells 0,1,1b,1c,1d,2,3,4,5,5b,6.
 """
