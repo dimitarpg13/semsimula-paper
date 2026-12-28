@@ -858,20 +858,145 @@ reshaping of whatever survived that compression.
 
 ### 8.2 The pooling is already a softmax
 
-The §3.2 EMA weights are
+The §3.2 EMA weights of channel $j$, as `causal_ema_weights` builds them with
+positions counted from 0, are
 
-$$W_j[t,s] = \frac{\alpha_j^{t-s}}{Z_t}, \qquad Z_t = \sum_{r \le t}\alpha_j^{t-r},$$
+$$W_j[t,s] = \frac{\alpha_j^{t-s}}{Z_t}, \qquad Z_t = \sum_{r \le t}\alpha_j^{t-r}, \qquad 0 \le s \le t,$$
 
-and `causal_ema_weights` computes them in log space as
-`exp(log_W - logsumexp(log_W))`. That is exactly
+and $W_j[t,s] = 0$ for $s \gt t$. They are the weights of the §3.2 recursion
+divided by their row total. Started from zero, the recursion gives source $s$
+the weight $(1-\alpha_j)\alpha_j^{t-s}$, and these weights sum over $s \le t$
+to $1 - \alpha_j^{t+1}$, which is $(1-\alpha_j) Z_t$. The two sets of weights
+differ only in the first few decay lengths of a sequence, where the
+recursion's sum to less than one; the division is the bias correction Adam
+applies to its moment estimates (Kingma and Ba 2015).
 
-$$W_j[t,s] = \mathrm{softmax}_{s \le t}\big[(t-s)\log\alpha_j\big].$$
+**From the ratio to the softmax.** Four steps.
 
-Verified numerically to `5.6e-17`. **The model therefore already performs
-attention over the token sequence** -- with logits that carry only a
-distance term. In transformer vocabulary the EMA is a relative-position bias
-with no content term, which makes content-addressing a strictly *additive*
-change rather than a replacement.
+1. A power of a positive number is the exponential of a multiple of its
+   logarithm: $\alpha_j^{n} = e^{n \ln \alpha_j}$ for $\alpha_j \gt 0$. For
+   the numerator $n = t - s$, and the exponent is called the **logit** of
+   source $s$ at token $t$:
+
+   $$\ell_j(t,s) = (t-s)\ln\alpha_j, \qquad 0 \le s \le t.$$
+
+2. The numerator is then $\alpha_j^{t-s} = e^{\ell_j(t,s)}$.
+3. The normaliser, term by term with the same identity, is
+
+   $$Z_t = \sum_{r \le t} e^{\ell_j(t,r)}.$$
+
+4. Substitute both into the ratio:
+
+   $$W_j[t,s] = \frac{e^{\ell_j(t,s)}}{\sum_{r \le t} e^{\ell_j(t,r)}} = \mathrm{softmax}_{s \le t}\big[\ell_j(t,s)\big] = \mathrm{softmax}_{s \le t}\big[(t-s)\ln\alpha_j\big].$$
+
+   The middle equality is the definition of the softmax: for logits $x_s$
+   over a set of sources, its value at source $s$ is $e^{x_s}$ divided by
+   the sum of $e^{x_r}$ over the set.
+
+Sources after the token can stay in both sums with the logit $-\infty$,
+because $e^{-\infty} = 0$: that is the causal mask, and it is how the code
+writes it. `causal_ema_logits` returns $\ell_j(t,s)$, with $-\infty$ above the
+diagonal, under the name `log_W` (the log of the weight before
+normalisation), and `causal_ema_weights` returns
+`exp(log_W - logsumexp(log_W))`, which is step 4 with $\ln Z_t$ computed as
+the logsumexp of the logits $\ell_j(t,r)$ over $r \le t$. Computed both
+ways, the weights agree to `5.6e-17`.
+
+Since $\ln\alpha_j \lt 0$, the logit is a penalty linear in the distance. It
+is zero for the token itself and falls by $\lvert \ln\alpha_j \rvert$ for each
+step back, so each step back multiplies the weight by $\alpha_j$. With
+$\tau_j = -1/\ln\alpha_j$, the decay length in tokens, the logit is
+$-(t-s)/\tau_j$. At $\alpha_j = 0.809$, $\tau_j = 4.7$ tokens and
+$W_j[3,3] = 1/Z_3 = 0.334$, the value §8.3 quotes.
+
+**What "already performs attention" means.** One causal attention head of a
+transformer (Vaswani et al. 2017) computes, for token $t$,
+
+$$a(t,s) = \mathrm{softmax}_{s \le t}\left[\frac{q_t^{\top} k_s}{\sqrt{d_k}} + b(t,s)\right], \qquad q_t = W_Q h_t, \qquad k_s = W_K h_s,$$
+
+$$o_t = W_O \sum_{s \le t} a(t,s) W_V h_s.$$
+
+Here $q_t$ is the token's query and $k_s$ the source's key, $W_Q$, $W_K$,
+$W_V$ and $W_O$ are the query, key, value and output maps, and $b(t,s)$ is an
+optional position bias. The head has three parts: a logit for each pair of
+token and earlier source, a softmax over the sources up to the token, which
+makes the weights positive with sum one, and a weighted sum over the sources.
+An EMA channel has the same three parts: the logit $\ell_j(t,s)$, the same
+softmax over $s \le t$, and the sum
+
+$$\xi_t^{(j)} = \sum_{s \le t} W_j[t,s] h_s.$$
+
+The channel is the head with three settings: no content term ($W_Q = 0$),
+the bias $b(t,s) = (t-s)\ln\alpha_j$, and the identity for $W_V$ and $W_O$.
+The claim is about the form of the computation. Each of the $K$ channels is
+a causal attention head of this kind.
+
+**What "a relative-position bias with no content term" means.** A position
+bias that depends on the pair only through the distance $t-s$ is called a
+relative-position bias. T5 (Raffel et al. 2020) learns one scalar for each
+bucket of distances in each head. ALiBi (Press et al. 2022) fixes it to
+$-m(t-s)$: linear in the distance, with a slope $m$ set per head before
+training. The EMA logit is ALiBi's bias with the slope $m_j = -\ln\alpha_j$,
+which is $1/\tau_j$, trained through $\alpha_j$ instead of fixed. A
+transformer head adds such a bias to its content logit, the first term inside
+its softmax; the EMA channel has the bias and nothing else.
+
+**What the claim does not mean.** Without a content term the weights do not
+depend on the text. Every sequence and every token gets the same profile over
+distance, up to the normalisation near the start of the sequence. Such a head
+cannot pick out an earlier token by what it contains, which is the limitation
+§3.5 states. "Attention" here names the form only: weights from a softmax over
+the sources, then a weighted sum. The selection that makes attention useful
+in a transformer is what the content term adds. Two differences from a
+transformer head remain after it is added (§8.3). The values are the states
+themselves, with no value or output map. And the result is an input of
+$V_\theta$, not an addition to the state.
+
+**Why this makes content addressing additive.** Because the EMA is already a
+softmax, content addressing is one more term in the same logit (§8.3):
+
+$$w_j(t,s) = \mathrm{softmax}_{s \le t}\big[\ell_j(t,s) + c_j(t,s)\big], \qquad c_j(t,s) = \frac{q_j(h_t)^{\top} k_j(h_s)}{\sqrt{d_k}}.$$
+
+Undo the softmax as in step 4. A sum in the logit is a product in the weight:
+
+$$w_j(t,s) = \frac{\alpha_j^{t-s} e^{c_j(t,s)}}{\sum_{r \le t} \alpha_j^{t-r} e^{c_j(t,r)}}.$$
+
+Each source keeps its EMA weight, multiplied by a content factor
+$e^{c_j(t,s)}$, and the row is normalised again. Three things follow.
+
+1. **The EMA model is a special case.** With $c_j = 0$ the content factor is
+   one and $w_j = W_j$ exactly. §8.4 starts training there, so the
+   content-addressed model begins bit-identical to the EMA model, and
+   whatever the EMA model computes, the content-addressed model can compute.
+2. **The distance prior stays.** Take a source $\Delta$ steps further back
+   than another. The ratio of its weight to the nearer source's weight is
+   $\alpha_j^{\Delta}$ times the ratio of their content factors. To outweigh
+   the nearer source, its content logit must exceed the nearer one's by more
+   than $\Delta / \tau_j$.
+3. **The interface stays.** Each channel is still a weighted average of the
+   states up to the token, with weights that sum to one, and of the same
+   shape. So $V_\theta$, the integrator, the registers and the pair potential
+   do not change (§8.3), and the warm start of §8.8 is exact.
+
+A replacement would put a standard attention head in the channel's place,
+with its own position scheme and its own value and output maps. The EMA model
+would then not be a special case at the start, and a trained checkpoint could
+not be warm-started exactly.
+
+**What the generalisation gives up.** With the distance logit alone, row $t$
+of the weights is row $t-1$ rescaled by one number, $\alpha_j Z_{t-1}$ over
+$Z_t$, with the token's own weight $1/Z_t$ appended. So the channel can be run
+as a recursion that carries one vector from token to token, the normalised
+form of §3.2's:
+
+$$\xi_t^{(j)} = \frac{\alpha_j Z_{t-1} \xi_{t-1}^{(j)} + h_t}{Z_t}, \qquad Z_t = \alpha_j Z_{t-1} + 1, \qquad Z_0 = 1.$$
+
+The content factor depends on the token's query $q_j(h_t)$, so row $t$ is not
+a rescaling of row $t-1$. The recursion no longer holds, and every earlier
+state must be kept, as in a transformer's key-value cache. In training the
+difference is small: as implemented, §3.2 already builds the full $(T, T)$
+matrix, so only the scores are new (§8.5). The difference that remains is in
+decoding one token at a time.
 
 ### 8.3 The content-addressed generalisation
 
@@ -1145,6 +1270,9 @@ flowchart TB
 5. Velickovic, P., et al. (2018). "Graph Attention Networks." *ICLR*.
 6. Ramsauer, H., et al. (2021). "Hopfield Networks is All You Need." *ICLR*.
 7. Arnol'd, V. I. (1989). *Mathematical Methods of Classical Mechanics*. Springer.
+8. Kingma, D. P. and Ba, J. (2015). "Adam: A Method for Stochastic Optimization." *ICLR*.
+9. Raffel, C., et al. (2020). "Exploring the Limits of Transfer Learning with a Unified Text-to-Text Transformer." *JMLR* 21(140).
+10. Press, O., Smith, N. A., and Lewis, M. (2022). "Train Short, Test Long: Attention with Linear Biases Enables Input Length Extrapolation." *ICLR*.
 
 ---
 
