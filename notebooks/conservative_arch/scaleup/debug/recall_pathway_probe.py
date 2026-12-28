@@ -10,7 +10,9 @@ q + 1 - p in a band (near 1-16, far 17-256); tokens occurring more than `maxfreq
 Control positions: targets that do not occur earlier in the window, with the same frequency filter. Cuts, each at
 one layer, applied to every recall pair at once:
   - vel:  the velocity entering the layer is set to zero (h_prev = h); a second-order model only;
-  - xi:   for each pair, p is removed from q's content-routed xi channels (its logit set to -inf);
+  - xi:   for each pair, p is removed from q's content-routed xi channels (its logit set to -inf); in a model whose
+    channels have no content term (SR2-NC, SR2-NP-NC, tag 'xinc'; 2026-12-28) the logit is the distance term alone,
+    so the cut removes p from q's moving averages and renormalises the rest;
   - phi:  for each pair, p is removed from q's V_phi sources (the causal mask at (q, p) set to False);
   - xiphi: both;
   - phioff: the whole pair force off (f_phi = 0), at one layer or at both (2026-11-22, the mean-field question:
@@ -54,7 +56,7 @@ m = got['model']; m.eval()
 print('model:', desc, flush=True)
 FOB = bool(getattr(m.cfg, 'first_order_overdamped', False))
 xm = m.xi_module
-assert getattr(xm, 'W_q', None) is not None, 'needs content-routed xi channels'
+CONTENT = getattr(xm, 'W_q', None) is not None   # False: moving averages only (tag 'xinc'), the xi cut has no content term
 MX = sys.modules[type(xm).__module__]
 
 # fresh windows: evenly spaced, offset by half a spacing
@@ -95,12 +97,17 @@ m._layer_step_langevin = step
 
 orig_xi = xm.forward
 def xi_masked(h):
-    """the content-routed branch of MultiChannelXi.forward, with -inf at the removed (q, p) entries"""
-    B, T_, d = h.shape; alphas = xm.alpha; dk = xm.content_d_k
+    """MultiChannelXi.forward, with -inf at the removed (q, p) entries: the content-routed branch, or the distance
+    term alone when the channels have no content term"""
+    B, T_, d = h.shape; alphas = xm.alpha
     base = torch.stack([MX.causal_ema_logits(T_, alphas[k], h.dtype, h.device) for k in range(xm.K)], dim=0)
-    q = xm.W_q(h).view(B, T_, xm.K, dk).permute(0, 2, 1, 3)
-    kk = xm.W_k(h).view(B, T_, xm.K, dk).permute(0, 2, 1, 3)
-    logits = base.unsqueeze(0) + (q @ kk.transpose(-1, -2)) * (dk ** -0.5)
+    if CONTENT:
+        dk = xm.content_d_k
+        q = xm.W_q(h).view(B, T_, xm.K, dk).permute(0, 2, 1, 3)
+        kk = xm.W_k(h).view(B, T_, xm.K, dk).permute(0, 2, 1, 3)
+        logits = base.unsqueeze(0) + (q @ kk.transpose(-1, -2)) * (dk ** -0.5)
+    else:
+        logits = base.unsqueeze(0).expand(B, -1, -1, -1)
     if st['REM'] is not None:
         logits = logits.masked_fill(st['REM'].unsqueeze(1), float('-inf'))
     w = torch.softmax(logits, dim=-1)

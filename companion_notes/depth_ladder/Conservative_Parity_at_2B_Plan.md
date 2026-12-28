@@ -563,7 +563,7 @@ Against them, a loss measured by removal overstates what a model trained without
 
 **Before launch.**
 
-1. `XI_CONTENT_ROUTE` does not reach the variant tag. With it off, the retrain would share SR2-NP-L8's Drive folder, and Cell 2 would try to resume from SR2-NP-L8's checkpoints. Cell 0 needs a tag part, written only when the switch is off, so that every existing tag stays the same.
+1. `XI_CONTENT_ROUTE` reaches the variant tag (done 2026-12-28, for the two-layer factorial of [../pair_force_without_content/01_Design_and_Calls.md](../pair_force_without_content/01_Design_and_Calls.md)). With the switch off, Cell 0 adds the part `xinc` and Cell 5b checks it, so the retrain cannot share SR2-NP-L8's Drive folder or resume from its checkpoints; every existing tag is unchanged. SR2-NP-L8's five lines with the switch off give `…cgqk_norc_nophi_xinc_xilive_sr2_L8probe…` (dry run).
 2. A run-settings file, `scaleup/run_settings/sr2_np_l8_nc.py`, as for the other arms.
 3. The warm-start prefix lists of the training cell name `xi_module.W_q` and `W_k`. With the maps absent they match nothing, which is harmless; to be confirmed in the first session's log.
 

@@ -159,7 +159,7 @@ sequence; §8.2 compares them and derives the recursion the code's weights
 solve. The matrix form costs $O(T^2 \cdot K \cdot d)$, not the linear cost
 above (§8.5).
 
-**Limitation:** the EMA compression is lossy. It cannot represent arbitrary functions of the past-token set; in particular, it cannot selectively attend to individual past tokens. This is the role of $V_\phi$.
+**Limitation:** the EMA compression is lossy. It cannot represent arbitrary functions of the past-token set; in particular, it cannot selectively attend to individual past tokens. This is the role of $V_\phi$. Whether a trained pair force takes on that role when the channels are moving averages, as in this section, is the question of [pair_force_without_content/01_Design_and_Calls.md](pair_force_without_content/01_Design_and_Calls.md): two models trained with channels of this kind, one with the pair force and one without, against SR2 and SR2-NP.
 
 ### 3.3 Sparse pairwise $V_\phi$: structural competitive variant
 

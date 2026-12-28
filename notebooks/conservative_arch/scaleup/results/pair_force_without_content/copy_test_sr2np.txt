@@ -1,0 +1,16 @@
+Copy test with the pair force and the content term: semsimula_fock_cfc_baoab_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_nophi_xilive_sr2_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn
+model fock_cfc_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_nophi_xilive_sr2_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn_best.pt (built tag xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_nophi_xilive_sr2_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn)
+content term: yes; pair force: no; 16 sequences per n (openwebtext_val_2M.npy); the v0-class test's sequences
+
+loss (nats) on the second copy of n random tokens, mean over sequences (se)
+
+      n                model              twin
+     32       8.993 (0.228)   12.044 (0.105)
+     64       8.968 (0.131)   11.937 (0.064)
+    128       8.767 (0.097)   11.760 (0.030)
+    192       9.065 (0.079)   11.862 (0.031)
+   first copy, n = 192: model 12.52  twin 12.18
+
+checks:
+  twin channels against causal_ema_weights: max |d| 3.58e-07
+  patched model with nothing cut against its own forward: max |d logit| 0.00e+00

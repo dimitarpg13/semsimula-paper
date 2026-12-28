@@ -1,0 +1,45 @@
+== SR2
+   tag xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_vplive_xilive_sr2_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn
+   5b: [xi-content] ON  d_k=48  init_scale=0.02  -> compare settled vs 81.58
+   params 76,572,110   eval loss 7.6048   train loss 7.6048   grad norm 0.987   forward+backward 7.57 s (median of 3, CPU, 2 x 512)
+   layer 0 step: grad -> earlier tokens 2.3849e+00   -> own token 1.8400e+03
+   layer 1 step: grad -> earlier tokens 2.8178e-01   -> own token 5.2510e+01
+== SR2-NC
+   tag xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_xinc_vplive_xilive_sr2_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn
+   5b: [xi-content] OFF  each context channel is a moving average with a learned
+   5b: decay; no query or key maps. Tag carries 'xinc'.
+   5b: NO CONTENT TERM (XI_CONTENT_ROUTE=False) -- NOT A LADDER POINT
+   5b: Each context channel is a moving average with a learned decay;
+   5b: the query and key maps are absent:
+   5b: 76,387,790 parameters.
+   params 76,387,790   eval loss 7.6046   train loss 7.6046   grad norm 0.987   forward+backward 7.28 s (median of 3, CPU, 2 x 512)
+   layer 0 step: grad -> earlier tokens 2.2513e+00   -> own token 1.8409e+03
+   layer 1 step: grad -> earlier tokens 2.9238e-01   -> own token 5.2488e+01
+   parameters: SR2 less this arm = 184,320 (query and key maps: 184,320)
+   SR2 weights at W_q = 0, loaded here: |d eval loss| 0.00e+00   |d train loss| 0.00e+00
+== SR2-NP
+   tag xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_nophi_xilive_sr2_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn
+   5b: [xi-content] ON  d_k=48  init_scale=0.02  -> compare settled vs 81.58
+   5b: NO PAIR POTENTIAL (PAIR_POTENTIAL='none') -- NOT A LADDER POINT
+   5b: multi-xi SPLM (run 10), 76,434,307 parameters.
+   params 76,434,307   eval loss 7.6048   train loss 7.6048   grad norm 0.987   forward+backward 3.14 s (median of 3, CPU, 2 x 512)
+   layer 0 step: grad -> earlier tokens 2.3846e+00   -> own token 1.8400e+03
+   layer 1 step: grad -> earlier tokens 2.8163e-01   -> own token 5.2510e+01
+== SR2-NP-NC
+   tag xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_nophi_xinc_xilive_sr2_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn
+   5b: [xi-content] OFF  each context channel is a moving average with a learned
+   5b: decay; no query or key maps. Tag carries 'xinc'.
+   5b: NO PAIR POTENTIAL (PAIR_POTENTIAL='none') -- NOT A LADDER POINT
+   5b: multi-xi SPLM (run 10), 76,249,987 parameters.
+   5b: NO CONTENT TERM (XI_CONTENT_ROUTE=False) -- NOT A LADDER POINT
+   5b: Each context channel is a moving average with a learned decay;
+   5b: the query and key maps are absent:
+   5b: 76,249,987 parameters.
+   params 76,249,987   eval loss 7.6046   train loss 7.6046   grad norm 0.987   forward+backward 3.00 s (median of 3, CPU, 2 x 512)
+   layer 0 step: grad -> earlier tokens 2.2511e+00   -> own token 1.8410e+03
+   layer 1 step: grad -> earlier tokens 2.9228e-01   -> own token 5.2488e+01
+   parameters: SR2-NP less this arm = 184,320 (query and key maps: 184,320)
+   SR2-NP weights at W_q = 0, loaded here: |d eval loss| 4.77e-07   |d train loss| 4.77e-07
+
+forward+backward time, SR2-NC over SR2: 0.96
+forward+backward time, SR2-NP-NC over SR2-NP: 0.96

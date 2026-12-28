@@ -1,0 +1,27 @@
+Copy test with the pair force and the content term: semsimula_fock_cfc_baoab_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_xinc_vplive_xilive_sr2_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn
+model sr2_contentcut.pt (built tag xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_xinc_vplive_xilive_sr2_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn)
+content term: no; pair force: yes; 16 sequences per n (openwebtext_val_2M.npy); the v0-class test's sequences
+
+loss (nats) on the second copy of n random tokens, mean over sequences (se)
+
+      n                model            phioff
+     32      12.481 (0.113)   12.480 (0.109)
+     64      12.283 (0.049)   12.296 (0.050)
+    128      12.030 (0.037)   12.048 (0.037)
+    192      11.960 (0.038)   11.983 (0.038)
+   first copy, n = 192: model 12.36  phioff 12.37
+
+the pair force as trained: how often p = q - n + 1 (the first copy's next token) is among the top-k sources
+it selects for q, mean over batches of four sequences (se), against the chance rate k / (sources q can select)
+   n =  32, layer 0: selected 0.105 (0.030); chance 0.032; ratio 3.25
+   n =  32, layer 1: selected 0.099 (0.028); chance 0.032; ratio 3.06
+   n =  64, layer 0: selected 0.085 (0.015); chance 0.033; ratio 2.56
+   n =  64, layer 1: selected 0.081 (0.012); chance 0.033; ratio 2.44
+   n = 128, layer 0: selected 0.061 (0.005); chance 0.036; ratio 1.70
+   n = 128, layer 1: selected 0.064 (0.007); chance 0.036; ratio 1.79
+   n = 192, layer 0: selected 0.050 (0.003); chance 0.039; ratio 1.28
+   n = 192, layer 1: selected 0.055 (0.001); chance 0.039; ratio 1.41
+
+checks:
+  twin channels against causal_ema_weights: max |d| 3.58e-07
+  patched model with nothing cut against its own forward: max |d logit| 0.00e+00

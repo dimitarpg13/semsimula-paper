@@ -11,6 +11,7 @@
 - [semantic_templates/](semantic_templates/README.md): building semantic templates into the models: where and when a template search may start, and the measurements that test it.
 - [training_instabilities/](training_instabilities/README.md): the training instabilities of Fock-PARFLM with a structured $V_\theta$, and the CfC+BAOAB integrator with its mitigations.
 - [layernorm/](layernorm/README.md): the LayerNorm projection that ends every layer step of the second-order models: what it does, what removing it costs and breaks, what can replace it, and at which layers it is needed (from December 2026).
+- [pair_force_without_content/](pair_force_without_content/README.md): the context channels without their content term, beside the pair force and without it: does the pair force take over the reading of earlier tokens by content (from December 2026)?
 - [causal_auditing/](causal_auditing/README.md): auditing the models for causal leaks: what the audits measure, what their verdicts mean, and the cases where a verdict and the model disagreed (from December 2026; the earlier leak notes stay at the top level).
 - [deep_dives/](deep_dives/): long-form Word documents (with PDFs): the SPLM model and code, the structured scalar potential, the Poisson-mode registers and semantic templates, and the Jacobi metric; and [layer_step_and_micro_batching/](deep_dives/layer_step_and_micro_batching/README.md), a code-level deep dive into the training step of SR2-NP-L8.
 - [figures/](figures/): the figures of the notes and the scripts that make them (`_make_<topic>_figs.py`).
@@ -111,6 +112,7 @@
 - [Xi_Bottleneck_Diagnosis_Phase5](Xi_Bottleneck_Diagnosis_Phase5.md): diagnosing the plateau of the Gaussian-well Fock-PARFLM v2.1 at PPL ~222 on OpenWebText
 - [Context_Mixing_Mechanisms_in_the_Conservative_Framework](Context_Mixing_Mechanisms_in_the_Conservative_Framework.md): the context-mixing mechanism of Fock-PARFLM v2.1 and four conservative alternatives
 - [Analytic_Multi_Channel_Integration_in_Structured_Vtheta](Analytic_Multi_Channel_Integration_in_Structured_Vtheta.md): integrating several context channels analytically in one structured $V_\theta$ well
+- [pair_force_without_content/01_Design_and_Calls](pair_force_without_content/01_Design_and_Calls.md): does the pair force take over the reading by content when the channels are moving averages? SR2-NC and SR2-NP-NC against SR2 and SR2-NP (design, calls proposed)
 
 
 ## The context potential and its wells
@@ -143,6 +145,7 @@
 - [Pairwise_vs_Aggregate_Decay_in_Semantic_Space](Pairwise_vs_Aggregate_Decay_in_Semantic_Space.md): why the pair force needs a partner cap and the Gaussian well does not
 - [Gradient_Checkpointing_for_PARF](Gradient_Checkpointing_for_PARF.md): per-layer-step gradient checkpointing for the PARF stack
 - [Eliminating_the_Autograd_Dependency_in_VPhi](Eliminating_the_Autograd_Dependency_in_VPhi.md): options for removing the autograd dependency of the $V_\phi$ force (design; nothing measured)
+- [pair_force_without_content/01_Design_and_Calls](pair_force_without_content/01_Design_and_Calls.md): does the pair force take over the reading by content when the channels are moving averages? SR2-NC and SR2-NP-NC against SR2 and SR2-NP (design, calls proposed)
 
 
 ## The Fock mechanism: exchange field, registers, reverse channel

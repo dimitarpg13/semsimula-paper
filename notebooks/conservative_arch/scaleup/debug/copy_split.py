@@ -93,6 +93,8 @@ def tag_repl(folder):
         repl += (('USE_OUTPUT_BIAS = True', 'USE_OUTPUT_BIAS = False'),)
     if 'norc' in parts:
         repl += (('REVERSE_CHANNEL              = True', 'REVERSE_CHANNEL              = False'),)
+    if 'xinc' in parts:                          # SR2-NC, SR2-NP-NC (2026-12-28): channels without the content term
+        repl += (('XI_CONTENT_ROUTE      = True', 'XI_CONTENT_ROUTE      = False'),)
     vf = next((t for t in parts if t.startswith('vfmix') or t.startswith('vfdense')), None)
     if vf:                                       # 2026-12-20: the router-free pair force (F3.1-mix, FO-b-PM2-CODE-mix)
         if vf != 'vfmix':                        # only Cell 0's mixture settings are rebuilt from the tag
