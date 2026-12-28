@@ -82,6 +82,23 @@ def _in_list_item(lines, j):
         j -= 1
     return False
 
+def _under_list_item(lines, j, indent):
+    """Does an indented line (0-based index j + 1, leading spaces `indent`) belong to a list item?
+
+    Walk back over blank lines and lines indented at least as far; the first line indented less
+    decides: a list marker means the line is part of that item.
+    """
+    while j >= 0:
+        prev = lines[j]
+        if prev.strip() == '':
+            j -= 1
+            continue
+        lead = len(prev) - len(prev.lstrip(' '))
+        if lead < indent:
+            return bool(re.match(r'^\s*([-*+]|\d+[.)])\s', prev))
+        j -= 1
+    return False
+
 def lint(path):
     lines = open(path).read().split('\n')
     hits = []
@@ -99,6 +116,13 @@ def lint(path):
         # script string turned the backslash of \times into a tab ("32 imes 32"), \frac into a form feed, ...
         if re.search(r'[\x00-\x08\x09\x0b\x0c\x0e-\x1f]', l):
             hits.append((i, 'R32', 'tab or control character outside a code fence (a script ate a backslash?)', l))
+        # R33 a $$ display indented under a list item (cheatsheet §33, 2026-12-27): GitHub renders it as small
+        # inline math, or prints it as source when the Markdown pass pairs two `}_` in it as italic. Displays go at
+        # top level; write the steps as bold-lead paragraphs.
+        if not in_display and stripped.startswith('$$') and l.startswith(' '):
+            lead = len(l) - len(l.lstrip(' '))
+            if _under_list_item(lines, i - 2, lead):
+                hits.append((i, 'R33', '$$ display inside a list item: take it out of the list', l))
         # R31 a one-line $$...$$ display glued to paragraph text (cheatsheet §31)
         if (not in_display and stripped.startswith('$$') and stripped.endswith('$$') and stripped.count('$$') == 2
                 and len(stripped) > 4 and not _in_list_item(lines, i - 2)):
@@ -249,6 +273,12 @@ def lint(path):
         # the row breaks. Put the display on one source line and write each row break as \cr.
         if in_display and '\\\\' in l:
             hits.append((i, 'R25b', r'\\ row break inside a multi-line $$ block: one source line, rows as \cr', l))
+
+        # R34 a math span ending in `)` followed directly by `)` (cheatsheet §34, 2026-12-27): `($O(T^2)$)`,
+        # `$f(x)$)` print as source on GitHub, dollar signs included
+        for s_, e_, b in spans:
+            if b.rstrip().endswith(')') and e_ < len(l) and l[e_] == ')':
+                hits.append((i, 'R34', 'math span ending in ) followed by ): the span prints as source', l))
 
         # extra: $ glued to a word character (renders literally on GitHub)
         for s, e, b in spans:

@@ -107,7 +107,7 @@ This is automatically conservative in $h_t$ as long as $V_\phi$ is a well-define
 The current context-mixing architecture in Fock-PARFLM v2.1 has two components:
 
 1. **Multi-channel causal EMA $\xi$**: $K$ exponential moving averages of the hidden state at different decay scales, providing a compressed causal context to $V_\theta$.
-2. **Sparse pairwise $V_\phi$**: a Gumbel-softmax top-$k$ routed pair interaction evaluated on selected $(h_t, h_s)$ pairs only.
+2. **Sparse pairwise $V_\phi$**: a Gumbel-softmax top $k$ routed pair interaction evaluated on selected $(h_t, h_s)$ pairs only.
 
 ```mermaid
 flowchart LR
@@ -173,7 +173,7 @@ $$
 U_\phi = \sum_t \sum_{s \lt t} \tilde{m}\_{ts} \cdot V_\phi(h_t, h_s)
 $$
 
-where $\tilde{m}\_{ts}$ is the Gumbel-softmax routing mask from the score head $\pi(h_t, h_s)$, selecting the top-$k$ most relevant sources for each target $t$.
+where $\tilde{m}\_{ts}$ is the Gumbel-softmax routing mask from the score head $\pi(h_t, h_s)$, selecting the top $k$ most relevant sources for each target $t$.
 
 **Code excerpt** (from `model_parf_multixi.py`, the gathered-form computation):
 
@@ -213,7 +213,7 @@ When $V_\theta$ is a structured variant (Gaussian, SARF, SQ3), the gradient is c
 
 **Limitations:**
 
-- **Information bottleneck**: the top-$k$ routing discards $(T - k)$ sources per target. With $k = 3$ and $T = 1024$, each token sees only 0.3% of its causal context through $V_\phi$.
+- **Information bottleneck**: the top $k$ routing discards $(T - k)$ sources per target. With $k = 3$ and $T = 1024$, each token sees only 0.3% of its causal context through $V_\phi$.
 - **Routing errors**: the score head $\pi$ must learn to identify the relevant sources without seeing their content through $V_\phi$ first (the score head uses $h$, not the $V_\phi$ internal projections).
 - **No all-to-all mixing**: unlike attention, there is no mechanism for every token to influence every other token (even softly).
 - **Shared $V_\theta$ across layers**: the same potential governs all layers, limiting the model's ability to perform different computations at different depths.
@@ -302,7 +302,7 @@ $$
 f_t = -\nabla_{h_t} V_\mathrm{attn} = \sum_{s \lt t} \alpha(t, s) \nabla_{h_t} \phi(h_t, h_s) + \sum_{s \lt t} \phi(h_t, h_s) \nabla_{h_t} \alpha(t, s)
 $$
 
-The second term exists whenever $\alpha$ depends on $h_t$ (as in standard attention where $\alpha \propto \exp(q_t^\top k_s / \sqrt{d})$). This term is well-defined and conservative as long as $V_\mathrm{attn}$ is differentiable, but it introduces additional complexity.
+The second term exists whenever $\alpha$ depends on $h_t$, as in standard attention, where $\alpha \propto \exp(q_t^{\top} k_s / \sqrt{d})$. This term is well-defined and conservative as long as $V_\mathrm{attn}$ is differentiable, but it introduces additional complexity.
 
 ### 4.3 Xi-routed variant: decoupling routing from forces
 
@@ -312,7 +312,7 @@ $$
 \alpha(t, s) = \frac{\exp(q(\xi_t)^\top k(\xi_s) / \sqrt{d_k})}{\sum_{s' \lt t} \exp(q(\xi_t)^\top k(\xi_{s'}) / \sqrt{d_k})}
 $$
 
-where $q(\cdot)$ and $k(\cdot)$ are learned projections of the detached EMA context $\xi_t$. Since $\xi_t$ is computed from $h.detach()$, the attention weights $\alpha(t, s)$ are **constant** with respect to $h_t$ in the current integration step. The potential simplifies to:
+where $q(\cdot)$ and $k(\cdot)$ are learned projections of the detached EMA context $\xi_t$. Since $\xi_t$ is computed from `h.detach()`, the attention weights $\alpha(t, s)$ are **constant** with respect to $h_t$ in the current integration step. The potential simplifies to:
 
 $$
 V_\mathrm{attn}(h_t, H_{\lt t}) = -\sum_{s \lt t} \alpha(t, s) \cdot \phi(h_t, h_s)
@@ -386,7 +386,7 @@ Each head can specialise in different scales or types of interaction, analogous 
 
 **Theorem.** The $\xi$-routed conservative attention potential $V_\mathrm{attn}$ defines a conservative force field.
 
-**Proof.** The attention weights $\alpha(t, s)$ depend on $\xi_t$ and $\xi_s$, which are computed from $h.detach()$ and are therefore constant with respect to $h_t$. The kernel $\phi(h_t, h_s)$ is a scalar function of $h_t$ (with $h_s$ detached). Therefore:
+**Proof.** The attention weights $\alpha(t, s)$ depend on $\xi_t$ and $\xi_s$, which are computed from `h.detach()` and are therefore constant with respect to $h_t$. The kernel $\phi(h_t, h_s)$ is a scalar function of $h_t$ (with $h_s$ detached). Therefore:
 
 $$
 V_\mathrm{attn}(h_t) = -\sum_{s \lt t} c_{ts} \cdot \phi(h_t, h_s)
@@ -398,7 +398,7 @@ where each $c_{ts} = \alpha(t, s)$ is a constant scalar. This is a finite linear
 
 **Advantages:**
 
-- **All-to-all mixing**: every token receives a weighted contribution from every past token, eliminating the top-$k$ information bottleneck.
+- **All-to-all mixing**: every token receives a weighted contribution from every past token, eliminating the top $k$ information bottleneck.
 - **Proven mechanism**: attention is empirically well-understood from transformer research.
 - **Smooth gradients**: the softmax produces smooth, non-zero gradients for all pairs.
 
@@ -578,7 +578,7 @@ where $c_t = \frac{1}{\lambda}\sum_{s \lt t} \psi(h_s)$ is a constant vector. Bo
 
 **Risks:**
 
-- **Expressivity**: the mean-field approximation is lossy. It cannot represent arbitrary pairwise interactions (e.g. "token $t$ interacts strongly with token $s$ but not with token $s'$" cannot be captured if $\psi(h_s) \approx \psi(h_{s'})$).
+- **Expressivity**: the mean-field approximation is lossy. It cannot represent arbitrary pairwise interactions: for example, "token $t$ interacts strongly with token $s$ but not with token $s'$" cannot be captured if $\psi(h_s) \approx \psi(h_{s'})$.
 - **Feature design**: the quality of the approximation depends entirely on the feature function $\psi$. A poorly designed $\psi$ may not capture the relevant aspects of the tokens.
 - **Mode collapse**: the shared field may converge to a trivial mean, providing no useful per-token information.
 
@@ -646,7 +646,7 @@ where $\omega_m \sim \mathcal{N}(0, \sigma^{-2} I)$ and $b_m \sim \mathrm{Unifor
 
 ### 6.5 Dense vs. gathered evaluation
 
-Like the current $V_\phi$, the symmetric kernel can be evaluated in either dense ($O(T^2)$) or gathered (top-$k$, $O(T \cdot k)$) form. The kernel value $K(h_t, h_s)$ itself can serve as the routing score, eliminating the need for a separate score head:
+Like the current $V_\phi$, the symmetric kernel can be evaluated in either dense form, at cost $O(T^2)$, or gathered form over the top $k$ sources, at cost $O(T \cdot k)$. The kernel value $K(h_t, h_s)$ itself can serve as the routing score, eliminating the need for a separate score head:
 
 $$
 \tilde{m}\_{ts} = \mathbb{1}[K(h_t, h_s) \in \mathrm{top}\text{-}k_s\lbrace K(h_t, h_{s'}) : s' \lt t\rbrace]
@@ -692,9 +692,7 @@ Both the current sparse routing and the attention alternative define the interac
 
 Given a sequence of $T$ tokens with hidden states $H = [h_1, \ldots, h_T] \in \mathbb{R}^{T \times d}$, define a learned causal adjacency matrix:
 
-$$
-A_{ts} = \begin{cases} \sigma(a(h_t, h_s)) & \text{if } s \lt t \\ 0 & \text{otherwise} \end{cases}
-$$
+$$A_{ts} = \begin{cases} \sigma(a(h_t, h_s)) & \text{if } s \lt t \cr 0 & \text{otherwise} \end{cases}$$
 
 where $a$ is a learned scoring function mapping token pairs to scalars and $\sigma$ is the sigmoid. The degree matrix is $D_{tt} = \sum_s A_{ts}$, and the graph Laplacian is:
 
@@ -720,7 +718,7 @@ $$
 f_t = -\nabla_{h_t} U_\mathrm{graph} = -\sum_{s \lt t} A_{ts}(h_t - h_s) - \frac{1}{2}\sum_{s \lt t} \nabla_{h_t} A_{ts} \lVert h_t - h_s \rVert^2
 $$
 
-When the adjacency weights $A_{ts}$ are detached (i.e. computed from $\xi$ or $h.detach()$), the second term vanishes and the force simplifies to:
+When the adjacency weights $A_{ts}$ are detached (i.e. computed from $\xi$ or `h.detach()`), the second term vanishes and the force simplifies to:
 
 $$
 f_t = -\sum_{s \lt t} A_{ts}(h_t - h_s)
@@ -763,7 +761,7 @@ flowchart LR
 
 ### 7.4 Sparse graph construction
 
-The adjacency matrix $A$ can be sparsified by retaining only the top-$k$ edges per node:
+The adjacency matrix $A$ can be sparsified by retaining only the top $k$ edges per node:
 
 $$
 \tilde{A}\_{ts} = A_{ts} \cdot \mathbb{1}[s \in \mathrm{top}\text{-}k_s\lbrace A_{ts'} : s' \lt t \rbrace]
@@ -810,7 +808,7 @@ where $l$ indexes the graph scale and $w_l$ are learnable scale weights.
 
 ### 7.8 Conservativity
 
-With detached adjacency weights (computed from $\xi$ or $h.detach()$):
+With detached adjacency weights (computed from $\xi$ or `h.detach()`):
 
 $$
 f_t = -\nabla_{h_t} \sum_{s \lt t} c_{ts} \phi(h_t - h_s)
@@ -873,25 +871,26 @@ applies to its moment estimates (Kingma and Ba 2015).
 
 **From the ratio to the softmax.** Four steps.
 
-1. A power of a positive number is the exponential of a multiple of its
-   logarithm: $\alpha_j^{n} = e^{n \ln \alpha_j}$ for $\alpha_j \gt 0$. For
-   the numerator $n = t - s$, and the exponent is called the **logit** of
-   source $s$ at token $t$:
+**Step 1.** A power of a positive number is the exponential of a multiple of
+its logarithm: $\alpha_j^{n} = e^{n \ln \alpha_j}$ for $\alpha_j \gt 0$. For
+the numerator $n = t - s$, and the exponent is called the **logit** of source
+$s$ at token $t$:
 
-   $$\ell_j(t,s) = (t-s)\ln\alpha_j, \qquad 0 \le s \le t.$$
+$$\ell_j(t,s) = (t-s)\ln\alpha_j, \qquad 0 \le s \le t.$$
 
-2. The numerator is then $\alpha_j^{t-s} = e^{\ell_j(t,s)}$.
-3. The normaliser, term by term with the same identity, is
+**Step 2.** The numerator is then $\alpha_j^{t-s} = e^{\ell_j(t,s)}$.
 
-   $$Z_t = \sum_{r \le t} e^{\ell_j(t,r)}.$$
+**Step 3.** The normaliser, term by term with the same identity, is
 
-4. Substitute both into the ratio:
+$$Z_t = \sum_{r \le t} e^{\ell_j(t,r)}.$$
 
-   $$W_j[t,s] = \frac{e^{\ell_j(t,s)}}{\sum_{r \le t} e^{\ell_j(t,r)}} = \mathrm{softmax}_{s \le t}\big[\ell_j(t,s)\big] = \mathrm{softmax}_{s \le t}\big[(t-s)\ln\alpha_j\big].$$
+**Step 4.** Substitute both into the ratio:
 
-   The middle equality is the definition of the softmax: for logits $x_s$
-   over a set of sources, its value at source $s$ is $e^{x_s}$ divided by
-   the sum of $e^{x_r}$ over the set.
+$$W_j[t,s] = \frac{e^{\ell_j(t,s)}}{\sum_{r \le t} e^{\ell_j(t,r)}} = \mathrm{softmax}_{s \le t}\big[\ell_j(t,s)\big] = \mathrm{softmax}_{s \le t}\big[(t-s)\ln\alpha_j\big].$$
+
+The middle equality is the definition of the softmax: for logits $x_s$ over a
+set of sources, its value at source $s$ is $e^{x_s}$ divided by the sum of
+$e^{x_r}$ over the set.
 
 Sources after the token can stay in both sums with the logit $-\infty$,
 because $e^{-\infty} = 0$: that is the causal mask, and it is how the code
@@ -1161,9 +1160,9 @@ E governs the path carrying 87.6% (§8.1).
 From most to least expressive (capacity to represent arbitrary pairwise interactions):
 
 1. **A: $\xi$-routed attention** -- full-rank attention matrix, non-linear kernel. Limited only by the kernel $\phi$.
-2. **Current: sparse $V_\phi$** -- arbitrary non-linear interaction through the structural decomposition, but limited to top-$k$ pairs.
+2. **Current: sparse $V_\phi$** -- arbitrary non-linear interaction through the structural decomposition, but limited to top $k$ pairs.
 3. **D: graph-structured** -- arbitrary graph topology, but interaction form is typically simpler (quadratic or Plummer-softened).
-4. **C: symmetric kernel** -- rich kernel theory, but the RFF approximation introduces a rank-$M$ bottleneck.
+4. **C: symmetric kernel** -- rich kernel theory, but the RFF approximation introduces a rank $M$ bottleneck.
 5. **B: latent field** -- mean-field approximation; cannot represent interactions that depend on the specific identity of the source token (only on its contribution to the field).
 
 **E is not on this ladder.** It does not represent pairwise interactions at
@@ -1214,13 +1213,13 @@ flowchart TB
 
 **Experiment 1: MLP $V_\phi$ (already supported).** Before exploring new mechanisms, test the MLP $V_\phi$ variant which removes the structural decomposition bottleneck. This diagnoses whether the structural $V_\phi$ architecture itself is the binding constraint.
 
-**Experiment 2: increased top-$k$.** Double the current $k$ value. If PPL improves significantly, the information bottleneck in the routing is confirmed and mechanisms providing denser mixing (A, B) become high-priority.
+**Experiment 2: increased top $k$.** Double the current $k$ value. If PPL improves significantly, the information bottleneck in the routing is confirmed and mechanisms providing denser mixing (A, B) become high-priority.
 
 ### 9.2 Medium-term extensions
 
 **Experiment 3: latent field augmentation.** Add a latent field potential (Alternative B, Option B3) alongside the existing sparse $V_\phi$. This adds $O(T \cdot d \cdot d_z)$ cost (negligible for small $d_z$) and provides all-to-all mixing without replacing the proven sparse mechanism.
 
-**Experiment 4: $\xi$-routed attention (single-head).** Replace the top-$k$ routing with a single-head conservative attention potential using a dot-product kernel. This provides a direct comparison between sparse routing and attention-based all-to-all mixing at the cost of $O(T^2)$ memory.
+**Experiment 4: $\xi$-routed attention (single-head).** Replace the top $k$ routing with a single-head conservative attention potential using a dot-product kernel. This provides a direct comparison between sparse routing and attention-based all-to-all mixing at the cost of $O(T^2)$ memory.
 
 ### 9.3 Long-term research directions
 

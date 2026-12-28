@@ -10,7 +10,7 @@ A reference for writing LaTeX math **and** Mermaid diagrams in Markdown files th
 
 The cheatsheet has two parts:
 
-- **Part I — KaTeX math rendering** (rules §1–§13, §19, §25–§30): inline math and display `$$...$$` math. Inline is `$...$` on GitHub but **must** be `\\( ... \\)` on Hugging Face — see §5b before writing a model card.
+- **Part I — KaTeX math rendering** (rules §1–§13, §19, §25–§34): inline math and display `$$...$$` math. Inline is `$...$` on GitHub but **must** be `\\( ... \\)` on Hugging Face — see §5b before writing a model card.
 - **Part II — Mermaid diagram rendering** (rules §14–§18, §20–§24, including §22a): ` ```mermaid ` fenced blocks.
 
 ---
@@ -730,6 +730,48 @@ Observed 2026-12-04 in `productization/eigensolves_optimization/README.md`: `$32
 
 **Rule:** write Markdown from a script only through raw strings (`r"..."`) or with every backslash doubled, and never leave a tab or control character outside a fenced code block. `_ghlint.py` reports them as **R32**.
 
+## 33. A `$$...$$` display inside a list item — take it out of the list
+
+Observed 2026-12-27 in `Context_Mixing_Mechanisms_in_the_Conservative_Framework.md` §8.2, and probed through GitHub's Markdown API (`gh api markdown`, mode `gfm`), which returns the HTML before the math is typeset: a display comes back as `<math-renderer class="js-display-math">`, inline math as `js-inline-math`. A derivation was written as a numbered list, with a one-line `$$...$$` display under three of its items, each indented to the item's content column and set off by blank lines as §30 asks. None rendered as display math. Two came back as inline math: small, left-aligned, a sum with its limits beside it. The third, which held `\mathrm{softmax}_{s \le t}` twice, never reached the math renderer: the Markdown pass paired its two `}_` as an italic run (the mechanism of §5 and §12), and the formula printed as source.
+
+Probes of the same shapes found no rule that holds inside a list. A one-line `$$a = b$$` under an item came back inline; the same line holding two `}_{` came back as display; a multi-line block indented under an item came back as display with `a = b` in it and as source with an italic run when it held two `}_{`. Every display at top level came back as display, and so does a `$$` block at column 0 after a bullet, because it ends the list.
+
+```markdown
+<!-- Broken: displays under list items, inline at best -->
+1. The normaliser is
+
+   $$Z_t = \sum_{r \le t} e^{\ell(t,r)}.$$
+
+2. Substitute both into the ratio:
+
+   $$W[t,s] = \mathrm{softmax}_{s \le t}\big[\ell(t,s)\big] = \mathrm{softmax}_{s \le t}\big[(t-s)\ln\alpha\big].$$
+
+<!-- Safe: bold-lead paragraphs, displays at top level -->
+**Step 1.** The normaliser is
+
+$$Z_t = \sum_{r \le t} e^{\ell(t,r)}.$$
+
+**Step 2.** Substitute both into the ratio:
+
+$$W[t,s] = \mathrm{softmax}_{s \le t}\big[\ell(t,s)\big] = \mathrm{softmax}_{s \le t}\big[(t-s)\ln\alpha\big].$$
+```
+
+**Rule:** never put a `$$...$$` display inside a list item. Write the steps as paragraphs led by a bold label, with the displays between them at top level, or end the list before the display. §30's safe form works for this reason: its `$$` lines at column 0 end the list, and the text after the block is a new paragraph, not part of the item. `_ghlint.py` reports a display indented under a list item as **R33**.
+
+## 34. A closing `$` between `)` and `)` — the span prints as source
+
+Observed 2026-12-27 in the same note: `dense ($O(T^2)$) or`, `if $\psi(h_s) \approx \psi(h_{s'})$).`, `computed from $\xi$ or $h.detach()$)` and `where $\alpha \propto \exp(q_t^\top k_s / \sqrt{d})$)` each printed as source, dollar signs included. Probed through the Markdown API: a span fails whenever its last character is `)` and the character after its closing `$` is also `)`. `($a$)`, `($a + b$)`, `$f(x)$,` and `$f(x)$ or` all render.
+
+```markdown
+<!-- Broken: ")$)" -->
+evaluated in either dense ($O(T^2)$) or gathered form.
+
+<!-- Safe: no ")" after the span -->
+evaluated in either dense form, at cost $O(T^2)$, or gathered form.
+```
+
+**Rule:** never follow a math span that ends in `)` directly with `)`. Rephrase so the parenthesis is not needed, or end the span on another character. Code such as `h.detach()` goes in a code span, not in math. `_ghlint.py` reports the pattern as **R34**.
+
 ---
 
 # Part II — Mermaid diagrams
@@ -1184,6 +1226,8 @@ failure inside that span, not a delimiter-pairing problem.
 | `$$...$$` block directly under a bullet's text, no blank lines around it | raw LaTeX shows inside the bullet | blank line before the opening `$$` and after the closing one; indent the continuation two spaces (§30) |
 | `$$...$$` block glued to paragraph text, no blank lines around it | raw LaTeX in the paragraph, often only when an underscore pairs across it | blank line before the opening `$$` and after the closing one, everywhere (§31) |
 | tab or control character from a non-raw script string (`\t` in `\times`, `\f` in `\frac`) | "32 imes 32", missing commands | write Markdown through raw strings; no tab or control character outside code fences (§32) |
+| `$$...$$` display indented under a list item | renders as small inline math, or as source with an italic run when it holds two `}_` | take it out of the list: bold-lead paragraphs, displays at top level (§33) |
+| math span ending in `)` followed directly by `)`, e.g. `($O(T^2)$)` | the span prints as source, dollar signs included | rephrase so no `)` follows; code goes in a code span (§34) |
 
 ### Mermaid (Part II)
 
