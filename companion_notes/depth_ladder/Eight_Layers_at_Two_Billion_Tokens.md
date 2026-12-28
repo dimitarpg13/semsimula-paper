@@ -29,7 +29,7 @@
 
 **The tokens.** 2.13B, the budget of SR2-2B and G2B, at the ladder's batch of 16 sequences of 1,024 tokens.
 
-**The sessions.** Five, from 2026-12-03 to 2026-12-08: on an A100 80 GB, except the second, on a G4 (RTX PRO 6000, 102 GB). About 2.4 s per step on the A100 without layer checkpointing; 130,000 steps at that rate take about 87 hours. The run resumed exactly at each session's start: the optimizer and the batch sampler were restored, so the batches continue as in one uninterrupted run.
+**The sessions.** Five Google Colab sessions, from 2026-12-03 to 2026-12-08: on an A100 80 GB, except the second, on a G4 (RTX PRO 6000, 102 GB). About 2.4 s per step on the A100 without layer checkpointing; 130,000 steps at that rate take about 87 hours. The run resumed exactly at each session's start: the optimizer and the batch sampler were restored, so the batches continue as in one uninterrupted run.
 
 ## 2. The result
 

@@ -2,7 +2,7 @@
 
 **What this note is.** The plan for PMX-K16-2B: SR2-2B, the two-layer conservative model with the pair force, with the sixteen exact Poisson-mode wells of PMX-K16 added, trained on 2.13B tokens. It sets out why the arm runs, what the 0.53B runs predict, the calls, the cost and the checks done before launch. The same model at 0.53B tokens is PMX-K16 ([First_vs_Second_Order_Series.md](First_vs_Second_Order_Series.md), §9). The reference is SR2-2B ([Two_Billion_Token_Runs.md](Two_Billion_Token_Runs.md), §3 and §4). The eight-layer counterpart is [L8_PMX_K16_NP_at_2B_and_4B.md](L8_PMX_K16_NP_at_2B_and_4B.md).
 
-**Status 2026-12-26: training, at step 88,500 of 130,000, the decay just begun.** The wells lead SR2-2B at all 177 evaluations so far; the lead fell to 0.094 nats near step 28,000 and then rose again, to 0.148 at the end of the peak-rate phase, because SR2-2B stalled there while PMX-K16-2B did not (§3, the reading of 2026-12-26). The calls are scored on the settled values, at about 2026-12-27 17:00 UTC (noon EST). The author chose the arm on 2026-12-24: with the pair force, so that it is SR2-2B's twin. It was launched on 2026-12-25 at 16:45 UTC on the rented A100 80 GB, after L8-PMX-K16-NP-2B stopped at its screen ([L8_PMX_K16_NP_at_2B_and_4B.md](L8_PMX_K16_NP_at_2B_and_4B.md), §4). The dry run and the pre-flight on the VM gave what the CPU build gave (§6): 76,578,318 parameters, a batch of 16 with two accumulation steps, a fresh start, and the wells integrated exactly. In the first hour it led SR2-2B at both evaluations, on the same evaluation batches: 836.90 against 850.58 at step 500 (a lead of 0.0162 nats) and 423.43 against 428.60 at step 1,000 (0.0121), at about 1.30 s per step; the run should end on about 2026-12-27. **The calls WT1 to WT4 (§4) were proposed by the agent and confirmed by the author on 2026-12-24, as written, before launch; they are binding.** The settings file, its dry run and the CPU build are done (§6).
+**Status 2026-12-27: done and scored.** PMX-K16-2B settled at 43.34 (the mean of the last three evaluations; best 42.27 at step 126,500), against SR2-2B's 48.59: a gap of 0.114 nats, larger than the 0.073 at 0.53B tokens. WT1, WT3 and WT4 hit; WT2 misses, because the gap grew instead of shrinking (§8). The wells led SR2-2B at all 260 evaluations; the lead peaked in the decay, at 0.160 nats at step 95,500, and the decay took 23% of it. The diagnostic cells ran on the best checkpoint (§9): the model leans on its velocity less than at 0.53B tokens (+3,234% against +5,788%) but fails whole-stack refinement far more than SR2-2B (3.14 nats at three steps against 0.77), and no fault of the wells' tuning is indicated. It trained from 2026-12-25 16:45 UTC to 2026-12-27 16:43 UTC, 47.98 hours, in one session on the rented A100 80 GB. **The calls WT1 to WT4 (§4) were proposed by the agent and confirmed by the author on 2026-12-24, as written, before launch.** The plan as written before the run follows in §1 to §7; §3 keeps the readings made while it trained.
 
 ---
 
@@ -15,6 +15,8 @@
 5. [Cost and queue](#5-cost-and-queue)
 6. [Before launch](#6-before-launch)
 7. [How the outcomes read](#7-how-the-outcomes-read)
+8. [The result](#8-the-result)
+9. [The diagnostic cells](#9-the-diagnostic-cells)
 
 ---
 
@@ -152,3 +154,86 @@ Proposed on 2026-12-24 and confirmed by the author the same day, as written, bef
 | the gap closes | near zero | the tokens take it too: given time, the two-layer model learns the wells' job, as eight layers do by step 3,000 |
 
 With one seed, a gap within about 0.01 nats of a boundary is read as a tie between the two neighbouring rows.
+
+## 8. The result
+
+**Data.** The console logs of the two runs (`>>> EVAL` lines), 260 evaluations each at the same steps on the same evaluation batches: PMX-K16-2B's in its results folder (§9, *Files*), SR2-2B's in `L2_SR2-2B_OWT_130Ksteps_training_output.txt` of its own. The lead is defined as in §3; the settled values and the decay gains as in §4.
+
+**Settled.** PMX-K16-2B's last three evaluations read 43.18, 43.83 and 43.02: settled 43.34. Its best evaluation is 42.27, at step 126,500. SR2-2B settled at 48.59. The settled gap is $G = \ln(48.59/43.34) = 0.114$ nats, a perplexity 10.8% lower; at 0.53B tokens it was 0.073.
+
+**The lead through the decay.** Continuing the table of §3 (mean validation losses by window, all evaluations in each window):
+
+| steps | phase | evaluations | SR2-2B loss | PMX-K16-2B loss | mean lead (nats) | spread (nats) |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| 80,500 to 84,500 | peak | 9 | 4.1059 | 3.9602 | +0.1457 | 0.0028 |
+| 85,000 to 88,500 | decay | 8 | 4.1078 | 3.9588 | +0.1490 | 0.0033 |
+| 89,000 to 95,000 | decay | 13 | 4.0983 | 3.9474 | +0.1509 | 0.0033 |
+| 95,500 to 100,000 | decay | 10 | 4.0814 | 3.9267 | +0.1547 | 0.0044 |
+| 100,500 to 105,000 | decay | 10 | 4.0343 | 3.8840 | +0.1502 | 0.0041 |
+| 105,500 to 110,000 | decay | 10 | 4.0098 | 3.8716 | +0.1382 | 0.0052 |
+| 110,500 to 115,000 | decay | 10 | 3.9724 | 3.8414 | +0.1310 | 0.0038 |
+| 115,500 to 120,000 | decay | 10 | 3.9410 | 3.8157 | +0.1253 | 0.0038 |
+| 120,500 to 125,000 | decay | 10 | 3.9061 | 3.7862 | +0.1199 | 0.0032 |
+| 125,500 to 130,000 | decay | 10 | 3.8933 | 3.7761 | +0.1172 | 0.0028 |
+| settled (mean of the last three) | | | | | +0.1142 | |
+
+- **The lead kept rising for the first 15,000 steps of the decay,** to 0.155 nats over steps 95,500 to 100,000 (the largest single evaluation is 0.160, at step 95,500), as §3 thought possible: SR2-2B's loss fell by only 0.024 nats from the end of the peak rate to step 100,000, PMX-K16-2B's by 0.034. From step 100,000 on, SR2-2B gains faster, and the lead falls in every window, to 0.117 over the last 4,500 steps.
+- **The decay took 23% of the lead.** Over steps 82,500 to 84,500 the lead is 0.148 nats; settled it is 0.114, 77% of it, against 73% at 0.53B tokens. The decay gains are 0.186 nats for PMX-K16-2B and 0.220 for SR2-2B (perplexities 52.22 and 60.53 over steps 82,500 to 84,500).
+- **The lead is positive at every evaluation of the run.** It never fell below half of either peak: after the first, 0.140 at step 9,500, its lowest is 0.084 (step 28,500); after the second, 0.160 at step 95,500, its lowest is the settled 0.114.
+- **Against the forecasts of §3.** The three forecasts made at 0.53B gave settled gaps of 0.017, 0.038 and 0.073 nats; the result is above all three. The projections made on 2026-12-26, from step 88,500, gave about 43.5 (between 42.5 and 44.5) and a gap near 0.11 nats.
+
+**The calls.**
+
+| call | prediction | threshold | result | verdict |
+| --- | --- | --- | --- | --- |
+| WT1 | the wells are still ahead at 2.13B tokens | settled below 48.59 | 43.34 | **HIT** |
+| WT2 | the gap is smaller than at 0.53B tokens | settled above 45.19 | 43.34: the gap grew, 0.114 against 0.073 nats | **MISS** |
+| WT3 | the gap keeps at least half its 0.53B size | settled 46.86 or below | 43.34 | **HIT** |
+| WT4 | PMX-K16-2B's decay gain is below SR2-2B's | below 0.220 nats | 0.186 | **HIT** |
+
+**Reported, not called.**
+
+- **The lead curve and the half-peak step:** above; the lead never falls below half its peak.
+- **The lead at steps 20,000 to 25,000:** 0.098 nats (§3), against the eight-layer pair's screen value of −0.0148 nats at its step 25,000 ([L8_PMX_K16_NP_at_2B_and_4B.md](L8_PMX_K16_NP_at_2B_and_4B.md), §4).
+- **Against the eight-layer pair at 2.13B tokens:** SR2-NP-L8-2B settled at 38.90, 0.108 nats below PMX-K16-2B. L8-PMX-K16-NP-2B stopped at its screen, at step 30,600, so it has no settled value.
+
+**What it reads as (the table of §7).** The gap did not hold, shrink or close: it grew, by 0.041 nats. So more tokens do not take the wells' gain at two layers, and the loss of the gain at eight layers is depth's, as the first row of §7 reads, with a margin. Two qualifications:
+
+- **Part of the growth is SR2-2B's, not the wells'.** The lead rose from step 50,000 on, while SR2-2B stalled at the peak rate with its gradient norm above the clip in more than half its steps and PMX-K16-2B did not (§3). How much of the 0.041 nats is the wells keeping SR2-2B's training stable, and how much is what they add to a model that trains well, this run cannot separate.
+- **One seed.** The spread between seeds has not been measured for these arms. The window spreads above, at most 0.005 nats, measure the evaluation noise within one run, not that spread.
+
+## 9. The diagnostic cells
+
+**What ran.** The notebook's diagnostic cells 6b-7, 6b-9, 6b-13, 6b-15 and 7, with Cell 8's curve, on the best checkpoint (step 126,500, perplexity 42.27), on 2026-12-27 on the same A100, with no training, in 5 minutes. Every cell loaded the checkpoint with no missing or unexpected keys, and Gate 0 (the patched loop against the model) and the replayed layer steps of 6b-9 agree exactly. The cells are described in [Ladder_Notebook_Diagnostic_Cells.md](Ladder_Notebook_Diagnostic_Cells.md). The comparisons are SR2-2B at 2.13B tokens (same cells, its own results folder) and PMX-K16 at 0.53B tokens (cells 6b-13 and 6b-15, and its Gate 1 from [First_vs_Second_Order_Series.md](First_vs_Second_Order_Series.md), §9).
+
+**The velocity (Gate 1 of 6b-7).** Zeroing the velocity between layers, which turns each layer step into a gradient step on the potential, with no retraining, takes the perplexity from 43.04 to 1,434.78 on the cell's batches: +3,234%. At 0.53B tokens PMX-K16 read +5,788%; SR2-2B reads +86.9% and SR2 at 0.53B +3.9%. With four times the tokens the wells' model leans on its velocity less, and SR2 more, but the wells' model still leans on it about 37 times as much.
+
+**Whole-stack refinement (Gate 3 of 6b-7).** The whole two-layer stack run in more, smaller steps over the same total time $T = 8$, at inference. By the number of steps (two as trained):
+
+| steps | 3 | 4 | 6 | 8 |
+| --- | ---: | ---: | ---: | ---: |
+| PMX-K16-2B, penalty in nats | 3.138 | 4.173 | 4.247 | 4.254 |
+| SR2-2B, penalty in nats | 0.772 | 1.634 | 2.535 | 2.847 |
+
+The penalty is the log of the perplexity at that number of steps over the perplexity at two. The trained stack is a pair of maps, not a sample of a flow, and the wells' model fails refinement about four times as hard at three steps. More hops at the trained step size (Gate 2) fail too, and from four hops on the perplexity runs into the hundreds of thousands. Whole-stack refinement is not the per-layer flow, which this run did not test.
+
+**The step against the geodesic (6b-9).** The deflection $R$ of the trained step from the damped geodesic of $V_{\theta}$ alone, relative to the step's length, is 0.46 at layer 0 and 2.13 at layer 1 (mean 1.30). Adding the wells to the geodesic removes 0.99 of it, the pair force 0.003, the LayerNorm projection 0.66; with $V_{\theta}$, the pair force and the wells together the deflection left is 0.26 and 0.35, all of it the LayerNorm projection (the model is conservative-only, so the full step adds nothing further). So the wells set most of the step at layer 1, and the pair force almost none of it. The cell's printed sentence on a reverse channel worth +31.3% is a fixed text about another model and does not apply here.
+
+**Stiffness (6b-13).** The median $\omega \Delta t$ of $V_{\theta}$'s stiff modes is 3.53 (registered band for two layers 3.3 to 4.2: in it), with 99.8% of readings past the explicit integrator's limit of 2, which the exact integration handles. By layer, 3.14 and 4.04; at 0.53B tokens 2.87 and 4.55, and SR2-2B 5.00 and 2.79. The wells' model keeps its stiffest $V_{\theta}$ in the second layer, where its wells also act most (below); SR2-2B keeps it in the first.
+
+**The wells' tuning (6b-15).** None of the four faults it tests is indicated: step size, weight decay, placement and width, occupation scale. No mode is dead (0 of 16), every token reaches a mode at both layers, and no mode is silent at either. Against 0.53B tokens:
+
+| reading | 0.53B tokens | 2.13B tokens |
+| --- | --- | --- |
+| median half-life of an occupation, tokens | 7.9 | 3.9 |
+| median curvature of a well times the width (1 at the start) | 0.58 | 0.24 |
+| median distance of a well's centre from the origin | 14.4 | 7.3 |
+| median norm of the token states, layer 0 and layer 1 | 3.8 and 18.4 | 7.1 and 30.3 |
+| wells' force over the conservative force, layer 0 | 0.53 | 0.86 |
+| wells' force over the conservative force, layer 1 | 3.53 | 4.48 |
+
+With more tokens the occupations forget faster, the wells are flatter and their centres sit closer to the origin, and the wells carry more of the force at both layers: at layer 1 four and a half times the rest of the conservative force.
+
+**The registers (Cell 7).** The model has no reverse channel, so the register bank has no path to the tokens: removing it changes nothing (41.55 with and without, on the cell's batches). The leak checks at the end of training are clean (the run's log: future perturbation 0, and the last-position perplexity 24.02 no higher than the mid-window 24.29 on the probe's targets).
+
+**Files.** `notebooks/conservative_arch/scaleup/results/cfc_baoab_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_vplive_xilive_pm16_pmx16_sr2_st130000_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn/`: the training log `L2_PMX-K16_2B_OWT_130Ksteps_output.txt`, the diagnostics log `L2_PMX-K16_2B_OWT_diagnostics_output.txt`, and one file per diagnostic cell.
