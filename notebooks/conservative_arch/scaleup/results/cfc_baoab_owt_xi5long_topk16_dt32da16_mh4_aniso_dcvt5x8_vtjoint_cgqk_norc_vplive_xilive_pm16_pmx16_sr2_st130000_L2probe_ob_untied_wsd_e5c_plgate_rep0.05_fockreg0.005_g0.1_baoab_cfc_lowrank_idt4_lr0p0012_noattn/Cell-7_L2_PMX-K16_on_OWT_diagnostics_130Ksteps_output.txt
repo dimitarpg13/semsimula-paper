@@ -1,0 +1,21 @@
+[runner] 2026-12-27 17:00:09 UTC  colab_fock_cfc_baoab_lowrank_depth_ladder_openwebtext_d384.ipynb  (repo HEAD 55e4ad36 semantic templates: embedding matcher experiment results and analysis)
+[runner] cells 0, 1, 1b, 1c, 1d, 2, 3, 4, 5, 6b-7, 6b-9, 6b-13, 6b-15, 7, 8; settings run_settings/pmx_k16_l2_2b.py:
+
+[runner] ===== Cell 7 (notebook cell 33), 17:05:05 =====
+Probe target -> fock_cfc_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_vplive_xilive_pm16_pmx16_sr2_st130000_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn_best.pt  step 126500  PPL 42.27
+GPU free 78.0 / 85.1 GB before probe
+========================================================================
+Fock v2.1 STRUCTURAL HEALTH
+========================================================================
+     layer  active_fra  reg_cos_si  create_ent  create_alp  rev_entrop   rev_scale  qforce_rat  destroy_me
+     0.000       1.000      -0.000       0.050       0.980        None       0.000       0.000       0.009
+     1.000       1.000       0.000       5.311       0.040        None       0.000       0.000       0.500
+------------------------------------------------------------------------
+summary: {'active_frac': 1.0, 'salience_mean': 0.618, 'salience_std': 0.025, 'reg_cos_sim': -0.0, 'destroy_mean': 0.254, 'qforce_ratio': 0.0, 'rev_scale': 0.0, 'create_alpha_max': 0.51, 'create_entropy': 2.681}
+  * reverse channel effectively OFF (|scale|=0.0e+00): the non-conservative force is not being used -> either it has no headroom here, or warmup is still ramping / gate init needs help
+
+========================================================================
+arm                         loss       ppl      dPPL
+full model                3.7268     41.55     +0.00
+  - registers (all)       3.7268     41.55     +0.00
+[runner] Cell 7 done in 8 s

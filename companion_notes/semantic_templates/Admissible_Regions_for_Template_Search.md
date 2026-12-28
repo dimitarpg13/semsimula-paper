@@ -19,6 +19,8 @@ Companion note to [*Implementing Semantic Templates: A Path*](../Implementing_Se
 9. [What this does not settle](#9-what-this-does-not-settle)
 10. [Reproduce](#10-reproduce)
 
+Appendix A, in its own file: [How the Context Reaches the Token](How_the_Context_Reaches_the_Token.md), the mechanics of the context route through the equations of motion of one layer.
+
 ---
 
 ## The test at a glance
@@ -40,6 +42,7 @@ layer   step     owning well   its dominance share   distance from well 5's cent
 **The words in that table.**
 - **The state** is the vector of 384 numbers that the layer receives for the token, before its step: at layer 0 the embedded token, at layer 1 what layer 0 produced. The states are the positions of the token's trajectory; the wells are the landscape it moves in.
 - **A well** is one Gaussian bump of the potential. At every token each well has a centre, a width in every direction and a weight, all set by the token's context: five channels, each an average of the states up to and including the token, weighted by a learned decay with distance and by a learned score between each state and the token's own (§2). So the same well sits somewhere else at every token.
+- **How the earlier text reaches the token.** Only through the wells. The five channel averages set where each well sits, how wide it is and how strongly it pulls, and the force on the token's state is the pull of those wells. No earlier token pulls on the state directly: that would be the pair force, which SR2-NP does not have (§2; the whole mechanism in [Appendix A](How_the_Context_Reaches_the_Token.md)).
 - **The dominance share** of a well is the fraction of the pull on the state that this well carries. **The owning well** is the well with the largest share.
 - **The distance in widths** is the distance from the well's centre measured in the well's own width along each direction, so 1 is one width out. It is the well radius of §3.
 
@@ -52,7 +55,7 @@ The token follows the population. At step 500, layer 0, well 3 owns 69% of the t
 2. **Dominant:** on those tokens, the median dominance share.
 3. **Context-tame:** how far the context moves the well's centre away from its average centre, in widths of the well (the context spread of §4), next to the same motion in plain units, relative to the centre's length.
 4. **Settled:** between two consecutive checkpoints, whether the well owns the same tokens (the overlap of the two sets), whether the distances in widths have the same distribution, and whether the tokens keep their order by distance and by the length of their stiff coordinates (two rank correlations, §5).
-5. **Warm:** how little weight the context gives to the text missing before the window's start. With the distance term alone the position would set it: at position 400, where token 6,544 sits, the slowest channel would give 0.12 of its weight to the missing text at step 500, 0.09 at step 22,500 and 0.05 at step 31,000, and the other four channels less than 0.02 (the trained decays, §2). The content term can shift weight onto or off the missing text, so the position alone no longer decides it (Definition 5 and the bound after it).
+5. **Warm:** how little of its averaging weight each context channel puts on the text missing before the window's start. The window is cut out of a longer document, so that text exists but the model never sees it; each channel's weights are spread over the positions inside the window instead. With the distance term alone the position would set it: at position 400, where token 6,544 sits, the slowest channel would give 0.12 of its weight to the missing text at step 500, 0.09 at step 22,500 and 0.05 at step 31,000, and the other four channels less than 0.02 (the trained decays, §2). The content term can shift weight onto or off the missing text, so the position alone no longer decides it (Definition 5 and the bound after it).
 
 **How it is read, step by step.** Run the 16 windows through each checkpoint. At each layer, record the bank's centres, widths and weights at every token, and the state the layer receives. Compute the per-token quantities above. Collect them per well and checkpoint (clauses 1 to 3). Then compare each well's tokens between step 500 and step 22,500, and between step 22,500 and step 31,000 (clause 4).
 
@@ -87,7 +90,7 @@ $$
 w_c(t, s) = \mathrm{softmax}_{s \le t}\left[(t - s)\ln\alpha_c + \frac{q_c(h_t)^{\top} k_c(h_s)}{\sqrt{d_k}}\right], \qquad \xi_t^{(c)} = \sum_{s \le t} w_c(t, s) h_s,
 $$
 
-with $q_c$ and $k_c$ linear maps from $\mathbb{R}^d$ to $\mathbb{R}^{d_k}$, $d_k = 48$, the same at every layer (code: `MultiChannelXi` in `multixi/model_multixi.py`, switched on by `XI_CONTENT_ROUTE` in the ladder notebook). The decays $\alpha_c$ are trained, from 0.50, 0.75, 0.95, 0.99 and 0.995; at the best checkpoint of SR2-NP (§7) they are 0.384, 0.522, 0.892, 0.987 and 0.992. The query maps start at zero, so training starts from exponential moving averages, the channels without the content logit, and moves away from them. Without the pair force, as in SR2-NP, only $\xi$ crosses positions.
+with $q_c$ and $k_c$ linear maps from $\mathbb{R}^d$ to $\mathbb{R}^{d_k}$, $d_k = 48$, the same at every layer (code: `MultiChannelXi` in `multixi/model_multixi.py`, switched on by `XI_CONTENT_ROUTE` in the ladder notebook). The decays $\alpha_c$ are trained, from 0.50, 0.75, 0.95, 0.99 and 0.995; at the best checkpoint of SR2-NP (§7) they are 0.384, 0.522, 0.892, 0.987 and 0.992. The query maps start at zero, so training starts from exponential moving averages, the channels without the content logit, and moves away from them. Without the pair force, as in SR2-NP, only $\xi$ crosses positions. The context is built once per layer, from the states the layer receives, and held fixed during the layer's step. The force on the token's state is $-\partial V_\theta / \partial h$ at $h_t$, with $\xi_t$ held fixed, so an earlier state $h_s$ changes the token's motion only by changing the wells $\mu_k(\xi_t)$, $P_k(\xi_t)$ and $w_k(\xi_t)$ below. With `XI_GRAD_PATH = 'live'`, as in the SR2 family, the loss gradient also flows back through $\xi_t$ to the earlier states during training; the force in the forward pass is the same. The channel weights $w_c(t, s)$ are averaging weights over positions, not to be confused with the well weights $w_k(\xi)$ or the force weights $g_k$ below. [Appendix A](How_the_Context_Reaches_the_Token.md) follows the whole route, from an earlier state through the context and the wells to the token's next state.
 
 **The bank.** The anisotropic Gaussian bank $V_\theta$ (code: `AnisotropicMixtureGaussianVTheta`, depth-conditioned and joint over the channels) has $K$ wells. Well $k$ at context $\xi$ is the triple
 

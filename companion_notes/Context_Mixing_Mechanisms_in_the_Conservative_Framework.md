@@ -1004,6 +1004,12 @@ initialisation to `4.4e-16`, gradient flow per §8.4, causality per §8.7.
 [Gates 3](Refinement_Experiments_and_Variable_Step_Training.md#n-gates) and beyond are recorded in
 [`joint_vtheta_arm/Content_Addressed_Context_Routing.md`](joint_vtheta_arm/Content_Addressed_Context_Routing.md).
 
+In the trained ladder models (`XI_GRAD_PATH = 'live'`) the pooling input is the live state rather
+than `h.detach()`; the force is still the partial in the state with the context held fixed, so
+§8.6 holds for the force as stated. The mechanics of this route as trained, from an earlier state
+through the context and the wells to the token's next state, are in
+[`semantic_templates/How_the_Context_Reaches_the_Token.md`](semantic_templates/How_the_Context_Reaches_the_Token.md).
+
 ---
 
 ## 9. Comparison and cost analysis

@@ -1,0 +1,55 @@
+[runner] 2026-12-27 17:00:09 UTC  colab_fock_cfc_baoab_lowrank_depth_ladder_openwebtext_d384.ipynb  (repo HEAD 55e4ad36 semantic templates: embedding matcher experiment results and analysis)
+[runner] cells 0, 1, 1b, 1c, 1d, 2, 3, 4, 5, 6b-7, 6b-9, 6b-13, 6b-15, 7, 8; settings run_settings/pmx_k16_l2_2b.py:
+
+[runner] ===== Cell 6b-15 (notebook cell 26), 17:05:04 =====
+probing fock_cfc_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_vplive_xilive_pm16_pmx16_sr2_st130000_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn_best.pt
+   step 126,500  val ppl 42.27
+
+MODES  K=16  L=2
+   half-life (tokens): init 4.0-128.0; trained p05 2.4  p50 3.9  p95 11.4  (median |log2(trained/init)| 2.60)
+   kappa^2 x d: init 1.00; trained p05 0.08  p50 0.24  p95 4.26
+   layer 0: depth p05/p50/p95 -0.259 / -0.163 / +0.430  positive 19%   PM force / conservative force 0.863
+   layer 1: depth p05/p50/p95 -1.386 / +1.536 / +3.033  positive 75%   PM force / conservative force 4.478
+
+(A) STEP SIZE -- Adam moments at the checkpoint
+   noise floor of the consistency c: 0.229   (other tensors: median c 0.184, median relative step 4.48e-05)
+             tensor       c  c/floor   rel step  x median
+              pm_mu   0.232     1.01   4.63e-05      1.03
+           pm_depth   0.360     1.57   1.58e-05      0.35
+      pm_log_kappa2   0.249     1.09   2.70e-06      0.06
+    pm_logit_lambda   0.342     1.49   1.19e-05      0.27
+   -> (A) not indicated
+
+(B) WEIGHT DECAY
+   |mu_v| p05/p50/p95 5.4 / 7.3 / 9.1  (init ~ sqrt(d) = 19.6)
+   dead modes (no token at any layer reaches overlap 0.01): 0 of 16 (0%)
+       pm_mu: weight decay 0.01; decay step / Adam step 0.02; cosine(Adam step, theta) +0.00 (loss pushes outward)
+    pm_depth: weight decay 0.01; decay step / Adam step 0.05; cosine(Adam step, theta) +0.08 (loss pushes outward)
+   -> (B) not indicated
+
+(D) PLACEMENT AND WIDTH -- do the modes reach the tokens at each layer?
+   layer 0: median |h|     7.1  (median |mu| 7.3); tokens reaching a mode 100.0%; mean overlap 7.84e-01; modes silent here 0/16
+   layer 1: median |h|    30.3  (median |mu| 7.3); tokens reaching a mode 100.0%; mean overlap 4.53e-01; modes silent here 0/16
+   -> (D) not indicated
+
+(C) OCCUPATION SCALE -- by half-life quartile (short <= 3.5 tokens, long >= 4.3)
+   layer 0: occupation phi  short   2.99  long  12.81  (x4.3)
+            force share   short  14.3%  long  33.2%  (balanced: 25% each)   Spearman(half-life, share) +0.36
+            function-space step per update, long / short: x15.1
+   layer 1: occupation phi  short   2.18  long   6.80  (x3.1)
+            force share   short  19.9%  long  25.4%  (balanced: 25% each)   Spearman(half-life, share) +0.04
+            function-space step per update, long / short: x2.7
+   -> (C) not indicated
+
+CLIP GROUP pm_ on one batch: group norm 0.371; share of norm^2 by tensor: pm_depth 78%, pm_mu 18%, pm_logit_lambda 2%, pm_log_kappa2 2%
+   (a group clip scales all four together: if one tensor carries most of the
+    norm, the others are clipped on its account)
+
+SUMMARY
+   (A) step size         not indicated
+   (B) weight decay      not indicated
+   (C) occupation scale  not indicated
+   (D) placement, width  not indicated
+   filed -> /content/drive/MyDrive/semsimula_fock_cfc_baoab_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_vplive_xilive_pm16_pmx16_sr2_st130000_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn/results/pm_tuning_diagnostics.jsonl
+   live training state restored
+[runner] Cell 6b-15 done in 2 s
