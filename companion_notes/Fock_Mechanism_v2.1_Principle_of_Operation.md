@@ -269,11 +269,15 @@ This write-then-read structure through a small set of intermediate slots is know
 
 ### 6.5 Why the read is not the gradient of a potential
 
-A force on the tokens is conservative only if it is the gradient of one scalar of all the token states. Then the cross-Jacobian is symmetric: $\partial Q_i / \partial h_j = (\partial Q_j / \partial h_i)^{\top}$. The read violates this for two reasons:
+A force on the tokens is conservative in the strong sense if it is the gradient of one scalar of all the token states. Then the cross-Jacobian is symmetric: $\partial Q_i / \partial h_j = (\partial Q_j / \partial h_i)^{\top}$. The read fails this test for two reasons:
 - **Write and read are different maps.** Token $j$ reaches token $i$ through $\alpha$ (a softmax over tokens, with creation projections) and then $\beta$ (a softmax over registers, with independent read projections). The influence of $j$ on $i$ and of $i$ on $j$ are products of different factors.
 - **No back-reaction.** Reading a register leaves it unchanged: the token exerts no force on what it reads.
 
-A layer of a Gen 3 model is therefore a damped flow under $V_\theta$, $V_\phi$ and the exchange field, followed by a non-conservative read. The geometric statements about the conservative flow (its Jacobi metric, geodesic tests) describe the integrator step. The full layer map adds the read.
+**These two reasons do not set the read apart from the exchange field.** The field fails the same test. Its query and key maps differ, so the influence of $s$ on $t$ and of $t$ on $s$ are products of different factors, and under the causal mask its sources feel no reaction (§4.2). No term of a Gen 3 layer that couples one token to another passes the strong test. What the field passes is the weaker test of §4.2, per token: with its routing and its sources held, it is minus the gradient of a potential in the token's own state. The pair force passes it with its sources held, and $V_\theta$ with its context held. The read would pass it too. With its read weights and the registers held, $Q_i$ does not depend on the token's state, and a push that does not depend on the token's state is the gradient of a linear function: the reason the field passes (§4.2).
+
+**What sets the read apart is how it is built and where it enters.** The field is defined as the gradient of the attention potential and integrated as a force inside the step, through the friction and the harmonic flow. The read is defined as a mixture of register values, not as a gradient, and it is added to the positions after the step and its normalisation (§6.2). The velocity absorbs it as it would a force, but outside the integrator's equation of motion (§3).
+
+A layer of a Gen 3 model is therefore a damped flow under $V_\theta$, $V_\phi$ and the exchange field, each conservative per token with its context, sources or routing held, followed by a read that is a displacement outside the flow. The geometric statements about the conservative flow (its Jacobi metric, geodesic tests) describe the integrator step. The full layer map adds the read.
 
 ## 7. What the reverse channel adds to expressivity
 
