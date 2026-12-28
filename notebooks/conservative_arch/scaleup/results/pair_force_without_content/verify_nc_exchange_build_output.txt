@@ -1,0 +1,41 @@
+== SR2-NP-NC
+   tag xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_nophi_xinc_xilive_sr2_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn
+   5b: [xi-content] OFF  each context channel is a moving average with a learned
+   5b: decay; no query or key maps. Tag carries 'xinc'.
+   5b: NO PAIR POTENTIAL (PAIR_POTENTIAL='none') -- NOT A LADDER POINT
+   5b: multi-xi SPLM (run 10), 76,249,987 parameters.
+   5b: NO CONTENT TERM (XI_CONTENT_ROUTE=False) -- NOT A LADDER POINT
+   5b: Each context channel is a moving average with a learned decay;
+   5b: the query and key maps are absent:
+   5b: 76,249,987 parameters.
+   params 76,249,987   eval loss 7.6046   train loss 7.6046   forward+backward 4.17 s (median of 3, CPU, 2 x 512)
+   saved for the backward (2 x 512): 1.29 GiB; x 8 for 16 sequences: 10.3 GiB
+   layer 0 step: grad -> earlier tokens 2.2511e+00   -> own token 1.8410e+03
+   layer 1 step: grad -> earlier tokens 2.9228e-01   -> own token 5.2488e+01
+== SR2-NP-NC-XF
+   tag xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_nophi_xinc_rglive_xilive_rfqk_rfclip0p3_sr2_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_attnpot
+   5b: [xi-content] OFF  each context channel is a moving average with a learned
+   5b: decay; no query or key maps. Tag carries 'xinc'.
+   5b: NO PAIR POTENTIAL (PAIR_POTENTIAL='none') -- NOT A LADDER POINT
+   5b: multi-xi SPLM (run 10), 76,839,819 parameters.
+   5b: NO CONTENT TERM (XI_CONTENT_ROUTE=False) -- NOT A LADDER POINT
+   5b: Each context channel is a moving average with a learned decay;
+   5b: the query and key maps are absent:
+   5b: 76,839,819 parameters.
+   params 76,839,819   eval loss 7.6054   train loss 7.6054   forward+backward 4.44 s (median of 3, CPU, 2 x 512)
+   saved for the backward (2 x 512): 1.41 GiB; x 8 for 16 sequences: 11.2 GiB
+   layer 0 step: grad -> earlier tokens 4.0151e+01   -> own token 1.8404e+03
+   layer 1 step: grad -> earlier tokens 1.1376e+00   -> own token 5.2449e+01
+   exchange field: XiRoutedConservativeAttention, heads 8, key and value width 48/48, route from h, qk_norm True, grad path live, gate scalar, lambda [1.0, 1.0]
+   readout zeroed: eval loss 7.6045 against 7.6054 (field on); max |d logit| 3.363e-01
+   force_live against -grad of the potential at frozen routing (2 x 64, random states): relative error 2.14e-07
+   tokens from 256 on replaced: max |d logit| before 256 0.00e+00, from 256 on 2.13e+00
+
+tags: twin xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_nophi_xinc_xilive_sr2_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn
+      arm  xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_nophi_xinc_rglive_xilive_rfqk_rfclip0p3_sr2_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_attnpot
+parameters: the arm less the twin = 589,832 (the field: 4 x 384 x 384 + 8 = 589,832)
+state entries only in the arm: ['relax_lambda', 'relax_field.logit_scale', 'relax_field.W_q.weight', 'relax_field.W_k.weight', 'relax_field.W_uq.weight', 'relax_field.W_v.weight']
+shared starting tensors that differ: 11 of 32 (['register_embed', 'V_theta.depth_code', 'V_theta.bank.banks.0.mu_proj.weight', 'V_theta.bank.banks.0.B_proj.weight', 'creation_gate_qkv.W_Q', 'creation_gate_qkv.W_K'] ...)
+loss, the arm less the twin, at their own starting weights: eval +7.91e-04   train +7.91e-04
+forward+backward time, the arm over the twin: 1.07
+saved for the backward, the arm less the twin, 16 sequences: +0.90 GiB

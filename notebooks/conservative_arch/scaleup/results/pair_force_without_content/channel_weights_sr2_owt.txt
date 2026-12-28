@@ -1,0 +1,40 @@
+channel weights at recall positions: semsimula_fock_cfc_baoab_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_vplive_xilive_sr2_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn
+model: fock_cfc_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_vplive_xilive_sr2_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn_best.pt (built tag xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_vplive_xilive_sr2_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn)
+windows 16 (offset half a spacing), maxfreq 8; pairs: near 317, far 1507
+trained decays: 0.3854 (tau 1.0), 0.5222 (tau 1.5), 0.8878 (tau 8.4), 0.9811 (tau 52.5), 0.9952 (tau 205.9)
+
+layer 0: rebuilt summaries against the model's own: max |diff| 0.00e+00; channel calls per layer in one pass {0: 1, 1: 1} (the first call of each layer is read)
+layer 1: rebuilt summaries against the model's own: max |diff| 0.00e+00; channel calls per layer in one pass {0: 1, 1: 1} (the first call of each layer is read)
+
+weight on the earlier occurrence p: median [quartiles], content-addressed vs distance alone; median ratio; share of pairs where p has the largest content-addressed weight of all sources (chance: the mean of 1 / sources; with the distance alone the largest weight is always on the token itself); share of pairs with a weight on p above 0.1, content-addressed vs distance alone
+layer 0 channel 0 (alpha 0.385)  far: content 6.21e-30 [0.0e+00, 1.2e-16]  distance alone 1.65e-29 [0.0e+00, 2.9e-16]  ratio nan  p on top 0.000 (chance 0.005)  weight on p > 0.1: 0.000 vs 0.000
+layer 0 channel 0 (alpha 0.385) near: content 1.04e-04 [3.6e-06, 1.6e-03]  distance alone 2.99e-04 [6.6e-06, 2.0e-03]  ratio 0.5  p on top 0.000 (chance 0.013)  weight on p > 0.1: 0.044 vs 0.050
+layer 0 channel 1 (alpha 0.522)  far: content 2.49e-20 [1.1e-33, 2.7e-11]  distance alone 1.61e-20 [6.7e-34, 1.7e-11]  ratio nan  p on top 0.000 (chance 0.005)  weight on p > 0.1: 0.000 vs 0.000
+layer 0 channel 1 (alpha 0.522) near: content 4.04e-03 [3.2e-04, 2.2e-02]  distance alone 2.64e-03 [2.0e-04, 9.7e-03]  ratio 1.6  p on top 0.044 (chance 0.013)  weight on p > 0.1: 0.091 vs 0.076
+layer 0 channel 2 (alpha 0.888)  far: content 3.05e-05 [1.0e-07, 1.2e-03]  distance alone 3.05e-05 [1.1e-07, 1.4e-03]  ratio 0.9  p on top 0.000 (chance 0.005)  weight on p > 0.1: 0.000 vs 0.000
+layer 0 channel 2 (alpha 0.888) near: content 4.39e-02 [2.7e-02, 6.4e-02]  distance alone 4.33e-02 [2.7e-02, 6.2e-02]  ratio 1.0  p on top 0.013 (chance 0.013)  weight on p > 0.1: 0.050 vs 0.006
+layer 0 channel 3 (alpha 0.981)  far: content 3.63e-03 [1.2e-03, 9.6e-03]  distance alone 5.27e-03 [2.1e-03, 9.7e-03]  ratio 0.7  p on top 0.011 (chance 0.005)  weight on p > 0.1: 0.004 vs 0.000
+layer 0 channel 3 (alpha 0.981) near: content 1.12e-02 [7.4e-03, 2.8e-02]  distance alone 1.69e-02 [1.6e-02, 1.9e-02]  ratio 0.6  p on top 0.050 (chance 0.013)  weight on p > 0.1: 0.041 vs 0.009
+layer 0 channel 4 (alpha 0.995)  far: content 4.68e-03 [3.4e-03, 6.5e-03]  distance alone 4.58e-03 [3.5e-03, 5.8e-03]  ratio 1.0  p on top 0.009 (chance 0.005)  weight on p > 0.1: 0.000 vs 0.000
+layer 0 channel 4 (alpha 0.995) near: content 8.00e-03 [6.0e-03, 1.3e-02]  distance alone 6.93e-03 [5.5e-03, 1.1e-02]  ratio 1.0  p on top 0.088 (chance 0.013)  weight on p > 0.1: 0.013 vs 0.009
+layer 1 channel 0 (alpha 0.385)  far: content 3.27e-42 [0.0e+00, 1.3e-29]  distance alone 1.65e-29 [0.0e+00, 2.9e-16]  ratio nan  p on top 0.000 (chance 0.005)  weight on p > 0.1: 0.000 vs 0.000
+layer 1 channel 0 (alpha 0.385) near: content 2.59e-17 [6.9e-21, 3.0e-13]  distance alone 2.99e-04 [6.6e-06, 2.0e-03]  ratio 0.0  p on top 0.000 (chance 0.013)  weight on p > 0.1: 0.000 vs 0.050
+layer 1 channel 1 (alpha 0.522)  far: content 2.46e-21 [1.9e-34, 5.7e-12]  distance alone 1.61e-20 [6.7e-34, 1.7e-11]  ratio nan  p on top 0.000 (chance 0.005)  weight on p > 0.1: 0.000 vs 0.000
+layer 1 channel 1 (alpha 0.522) near: content 6.77e-04 [4.6e-05, 8.2e-03]  distance alone 2.64e-03 [2.0e-04, 9.7e-03]  ratio 0.3  p on top 0.038 (chance 0.013)  weight on p > 0.1: 0.079 vs 0.076
+layer 1 channel 2 (alpha 0.888)  far: content 1.03e-05 [2.6e-08, 4.3e-04]  distance alone 3.05e-05 [1.1e-07, 1.4e-03]  ratio 0.4  p on top 0.003 (chance 0.005)  weight on p > 0.1: 0.010 vs 0.000
+layer 1 channel 2 (alpha 0.888) near: content 1.82e-02 [5.0e-03, 6.3e-02]  distance alone 4.33e-02 [2.7e-02, 6.2e-02]  ratio 0.4  p on top 0.060 (chance 0.013)  weight on p > 0.1: 0.164 vs 0.006
+layer 1 channel 3 (alpha 0.981)  far: content 2.41e-03 [3.8e-04, 1.6e-02]  distance alone 5.27e-03 [2.1e-03, 9.7e-03]  ratio 0.6  p on top 0.054 (chance 0.005)  weight on p > 0.1: 0.078 vs 0.000
+layer 1 channel 3 (alpha 0.981) near: content 7.61e-03 [1.9e-03, 4.0e-02]  distance alone 1.69e-02 [1.6e-02, 1.9e-02]  ratio 0.4  p on top 0.107 (chance 0.013)  weight on p > 0.1: 0.142 vs 0.009
+layer 1 channel 4 (alpha 0.995)  far: content 6.81e-03 [9.4e-04, 5.8e-02]  distance alone 4.58e-03 [3.5e-03, 5.8e-03]  ratio 1.4  p on top 0.149 (chance 0.005)  weight on p > 0.1: 0.202 vs 0.000
+layer 1 channel 4 (alpha 0.995) near: content 1.28e-02 [2.1e-03, 1.3e-01]  distance alone 6.93e-03 [5.5e-03, 1.1e-02]  ratio 1.6  p on top 0.215 (chance 0.013)  weight on p > 0.1: 0.274 vs 0.009
+
+example, window 0, layer 0 channel 0: q 202, p 185, distance 18; weight on p 1.439e-07 vs 5.617e-08
+example, window 0, layer 0 channel 1: q 237, p 221, distance 17; weight on p 3.136e-05 vs 1.459e-05
+example, window 0, layer 0 channel 2: q 300, p 280, distance 21; weight on p 2.002e-02 vs 1.039e-02
+example, window 0, layer 0 channel 3: q 68, p 12, distance 57; weight on p 1.105e-01 vs 8.877e-03
+example, window 0, layer 0 channel 4: q 38, p 8, distance 31; weight on p 2.750e-02 vs 2.427e-02
+example, window 0, layer 1 channel 0: q 194, p 172, distance 23; weight on p 6.823e-15 vs 4.778e-10
+example, window 0, layer 1 channel 1: q 237, p 221, distance 17; weight on p 3.183e-04 vs 1.459e-05
+example, window 0, layer 1 channel 2: q 200, p 183, distance 18; weight on p 7.324e-02 vs 1.484e-02
+example, window 0, layer 1 channel 3: q 200, p 183, distance 18; weight on p 2.180e-01 vs 1.395e-02
+example, window 0, layer 1 channel 4: q 164, p 114, distance 51; weight on p 9.958e-01 vs 6.894e-03

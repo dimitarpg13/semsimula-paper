@@ -112,6 +112,9 @@ def tag_repl(folder):
         repl += (('LOWRANK_SERIES_FLOW = False', 'LOWRANK_SERIES_FLOW = True'),)
         if 'r3d' in parts:
             repl += (('LOWRANK_SERIES_LIVE_OPERATOR = True', 'LOWRANK_SERIES_LIVE_OPERATOR = False'),)
+    tk = next((int(t[4:]) for t in parts if re.fullmatch(r'topk\d+', t)), 16)
+    if tk != 16:                                 # SR2-NC-PFK64 (2026-12-28): the router keeps tk earlier tokens
+        repl += (('TOP_K           = 16', f'TOP_K           = {tk}'),)
     if parts[0] != 'xi5long':                    # XI6-CODE: the tag starts with the xi preset
         repl += (("XI_OVERRIDE     = '5long'", f"XI_OVERRIDE     = '{parts[0][2:]}'"),)
     n_l = next((int(t[1:-5]) for t in parts if re.fullmatch(r'L\d+probe', t)), 2)

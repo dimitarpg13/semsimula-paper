@@ -1,0 +1,31 @@
+== SR2-NC
+   tag xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_xinc_vplive_xilive_sr2_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn
+   5b: [xi-content] OFF  each context channel is a moving average with a learned
+   5b: decay; no query or key maps. Tag carries 'xinc'.
+   5b: NO CONTENT TERM (XI_CONTENT_ROUTE=False) -- NOT A LADDER POINT
+   5b: Each context channel is a moving average with a learned decay;
+   5b: the query and key maps are absent:
+   5b: 76,387,790 parameters.
+   params 76,387,790   eval loss 7.6046   train loss 7.6046   forward+backward 8.18 s (median of 3, CPU, 2 x 512)
+   sources kept by the router, per call: [16]
+   saved for the backward (2 x 512): 1.29 GiB with the pair-force checkpoint, 3.37 GiB without; x 8 for the micro-batch of 16: 10.3 and 26.9 GiB
+   layer 0 step: grad -> earlier tokens 2.2513e+00   -> own token 1.8409e+03
+   layer 1 step: grad -> earlier tokens 2.9238e-01   -> own token 5.2488e+01
+== SR2-NC-PFK64
+   tag xi5long_topk64_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_xinc_vplive_xilive_sr2_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn
+   5b: [xi-content] OFF  each context channel is a moving average with a learned
+   5b: decay; no query or key maps. Tag carries 'xinc'.
+   5b: NO CONTENT TERM (XI_CONTENT_ROUTE=False) -- NOT A LADDER POINT
+   5b: Each context channel is a moving average with a learned decay;
+   5b: the query and key maps are absent:
+   5b: 76,387,790 parameters.
+   params 76,387,790   eval loss 7.6047   train loss 7.6047   forward+backward 16.03 s (median of 3, CPU, 2 x 512)
+   sources kept by the router, per call: [64]
+   saved for the backward (2 x 512): 1.29 GiB with the pair-force checkpoint, 6.82 GiB without; x 8 for the micro-batch of 16: 10.3 and 54.6 GiB
+   layer 0 step: grad -> earlier tokens 2.2519e+00   -> own token 1.8408e+03
+   layer 1 step: grad -> earlier tokens 2.9262e-01   -> own token 5.2489e+01
+
+tags differ only in topk16 -> topk64; parameters equal (76,387,790); starting weights identical
+loss, SR2-NC-PFK64 less SR2-NC, same weights: eval +6.39e-05   train +6.48e-05
+forward+backward time, SR2-NC-PFK64 over SR2-NC: 1.96
+saved for the backward, SR2-NC-PFK64 less SR2-NC, micro-batch of 16: +0.0 GiB with the pair-force checkpoint, +27.6 GiB without
