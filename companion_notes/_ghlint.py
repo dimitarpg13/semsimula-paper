@@ -4,8 +4,8 @@
     python3 _ghlint.py FILE.md [FILE.md ...]
 
 Read-only. Reports rule hits with line numbers. Rule ids match the
-cheatsheet's section numbers; `Rglue` is an extra check for an inline `$`
-touching an adjacent word character or hyphen, which GitHub does not open.
+cheatsheet's section numbers; `Rglue` (cheatsheet §35) checks for an inline `$`
+touching a character next to which GitHub does not open or close the span.
 
 The `_` analysis implements CommonMark's flanking rules, so it flags a line
 only when one underscore can genuinely OPEN an emphasis run and another can
@@ -274,18 +274,24 @@ def lint(path):
         if in_display and '\\\\' in l:
             hits.append((i, 'R25b', r'\\ row break inside a multi-line $$ block: one source line, rows as \cr', l))
 
-        # R34 a math span ending in `)` followed directly by `)` (cheatsheet §34, 2026-12-27): `($O(T^2)$)`,
-        # `$f(x)$)` print as source on GitHub, dollar signs included
+        # R34 the same punctuation mark on both sides of a closing `$` (cheatsheet §34, 2026-12-27): `($O(T^2)$)`,
+        # `$f(x)$)`, `$t'$'s`, `$f]$]` print as source on GitHub, dollar signs included; `$f'$)` renders
         for s_, e_, b in spans:
-            if b.rstrip().endswith(')') and e_ < len(l) and l[e_] == ')':
-                hits.append((i, 'R34', 'math span ending in ) followed by ): the span prints as source', l))
+            if b and e_ < len(l) and b[-1] == l[e_] and l[e_] in ')]}"\'':
+                hits.append((i, 'R34', 'same punctuation on both sides of a closing $: the span prints as source', l))
 
-        # extra: $ glued to a word character (renders literally on GitHub)
+        # Rglue: what may touch an inline $ (cheatsheet §35, probed through GitHub's Markdown API 2026-12-27).
+        # An opening $ opens only after whitespace, the start of the line, `(`, a code span's closing backtick,
+        # bold `**` or a table pipe; a quote, bracket, dash, comma, colon, `~`, `=` and the like before it leave
+        # the span as source. A closing $ may not be followed by a letter, a digit or `_`.
+        table_row = stripped.startswith('|')
         for s, e, b in spans:
             before = l[s-1] if s > 0 else ' '
             after = l[e] if e < len(l) else ' '
-            if re.match(r'[A-Za-z0-9-]', before) or re.match(r'[A-Za-z0-9]', after):
-                hits.append((i, 'Rglue', 'inline $ glued to an adjacent word character', l))
+            open_ok = (before.isspace() or before in '(`' or (before == '*' and l[s-2:s] == '**')
+                       or (before == '|' and table_row))
+            if not open_ok or re.match(r'[A-Za-z0-9_]', after):
+                hits.append((i, 'Rglue', 'inline $ glued to an adjacent character: open after a space or (', l))
     return hits
 
 if __name__ == '__main__':

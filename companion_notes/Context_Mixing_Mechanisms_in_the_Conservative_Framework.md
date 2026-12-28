@@ -151,6 +151,14 @@ The scalar potential $V_\theta$ takes this extended context as input: $V_\theta(
 - Strictly causal: $\xi_t^k$ depends only on $h_1, \ldots, h_t$.
 - No pairwise interactions: $\xi$ compresses past context into a fixed-size summary per token.
 
+**As implemented.** The code (`causal_ema_weights`) does not run this
+recursion. It builds the weights as a $(T, T)$ matrix per channel and divides
+each row by its total, so that $\xi_t^k$ is a weighted average from the first
+token on. The two agree once the token is a few decay lengths into the
+sequence; §8.2 compares them and derives the recursion the code's weights
+solve. The matrix form costs $O(T^2 \cdot K \cdot d)$, not the linear cost
+above (§8.5).
+
 **Limitation:** the EMA compression is lossy. It cannot represent arbitrary functions of the past-token set; in particular, it cannot selectively attend to individual past tokens. This is the role of $V_\phi$.
 
 ### 3.3 Sparse pairwise $V_\phi$: structural competitive variant
@@ -861,13 +869,18 @@ positions counted from 0, are
 
 $$W_j[t,s] = \frac{\alpha_j^{t-s}}{Z_t}, \qquad Z_t = \sum_{r \le t}\alpha_j^{t-r}, \qquad 0 \le s \le t,$$
 
-and $W_j[t,s] = 0$ for $s \gt t$. They are the weights of the §3.2 recursion
-divided by their row total. Started from zero, the recursion gives source $s$
-the weight $(1-\alpha_j)\alpha_j^{t-s}$, and these weights sum over $s \le t$
-to $1 - \alpha_j^{t+1}$, which is $(1-\alpha_j) Z_t$. The two sets of weights
-differ only in the first few decay lengths of a sequence, where the
-recursion's sum to less than one; the division is the bias correction Adam
-applies to its moment estimates (Kingma and Ba 2015).
+and $W_j[t,s] = 0$ for $s \gt t$. These weights are not the solution of the
+§3.2 recursion but a bias-corrected version of it. Started from zero, the
+recursion gives source $s$ the weight $(1-\alpha_j)\alpha_j^{t-s}$. With
+positions counted from 0 these weights sum over $s \le t$ to
+$1 - \alpha_j^{t+1}$, which is $(1-\alpha_j) Z_t$. §3.2 numbers positions
+from 1, and counted that way the sum is $1 - \alpha_j^{t}$. Early in a
+sequence the sum is below one, so the recursion's average is pulled toward
+the zero it started from. $W_j$ divides each weight by the sum, so every row
+sums to one from the first token on. This is the bias correction Adam applies
+to its moment estimates (Kingma and Ba 2015). The two sets of weights differ
+only in the first few decay lengths. $W_j$ is the exact solution of a
+recursion of its own, derived at the end of this section.
 
 **From the ratio to the softmax.** Four steps.
 
@@ -982,20 +995,62 @@ with its own position scheme and its own value and output maps. The EMA model
 would then not be a special case at the start, and a trained checkpoint could
 not be warm-started exactly.
 
-**What the generalisation gives up.** With the distance logit alone, row $t$
-of the weights is row $t-1$ rescaled by one number, $\alpha_j Z_{t-1}$ over
-$Z_t$, with the token's own weight $1/Z_t$ appended. So the channel can be run
-as a recursion that carries one vector from token to token, the normalised
-form of §3.2's:
+**The recursion $W_j$ solves.** $W_j$ is the exact solution of a recursion
+with the shape of §3.2's and a gain that changes along the sequence. Four
+steps, with positions counted from 0; $\xi_t$ stands for $\xi_t^{(j)}$, the
+channel being fixed.
 
-$$\xi_t^{(j)} = \frac{\alpha_j Z_{t-1} \xi_{t-1}^{(j)} + h_t}{Z_t}, \qquad Z_t = \alpha_j Z_{t-1} + 1, \qquad Z_0 = 1.$$
+**Step 1: $\xi_t$ as one fraction.** All the weights in the sum that defines
+$\xi_t$ share the denominator $Z_t$, so
 
-The content factor depends on the token's query $q_j(h_t)$, so row $t$ is not
-a rescaling of row $t-1$. The recursion no longer holds, and every earlier
-state must be kept, as in a transformer's key-value cache. In training the
-difference is small: as implemented, §3.2 already builds the full $(T, T)$
-matrix, so only the scores are new (§8.5). The difference that remains is in
-decoding one token at a time.
+$$\xi_t = \frac{N_t}{Z_t}, \qquad N_t = \sum_{s \le t} \alpha_j^{t-s} h_s.$$
+
+$N_t$ is the numerator of that fraction: the states weighted by
+$\alpha_j^{t-s}$ before normalisation.
+
+**Step 2: a recursion for each sum.** Take the term $s = t$ out of $N_t$ and
+factor one $\alpha_j$ out of the rest:
+
+$$N_t = h_t + \alpha_j \sum_{s \le t-1} \alpha_j^{t-1-s} h_s = \alpha_j N_{t-1} + h_t, \qquad N_0 = h_0.$$
+
+$Z_t$ is the same sum with every state replaced by 1, so
+
+$$Z_t = \alpha_j Z_{t-1} + 1, \qquad Z_0 = 1, \qquad Z_t = \frac{1 - \alpha_j^{t+1}}{1 - \alpha_j},$$
+
+the last form being the sum of a geometric series.
+
+**Step 3: substitute.** Step 1 at $t-1$ gives $N_{t-1}$ as
+$Z_{t-1} \xi_{t-1}$, so
+
+$$\xi_t = \frac{\alpha_j N_{t-1} + h_t}{Z_t} = \frac{\alpha_j Z_{t-1}}{Z_t} \xi_{t-1} + \frac{1}{Z_t} h_t.$$
+
+**Step 4: simplify the first coefficient.** The recursion for $Z_t$ gives
+$\alpha_j Z_{t-1}$ as $Z_t - 1$, so the first coefficient is $1 - 1/Z_t$.
+Writing the gain as $\lambda_t = 1/Z_t$,
+
+$$\xi_t = (1 - \lambda_t) \xi_{t-1} + \lambda_t h_t, \qquad \lambda_t = \frac{1}{Z_t} = \frac{1 - \alpha_j}{1 - \alpha_j^{t+1}}.$$
+
+This is the §3.2 recursion with its fixed gain $1 - \alpha_j$ replaced by
+$\lambda_t$. At $t = 0$ the gain is 1, so $\xi_0 = h_0$ and no starting value
+is needed. The gain then falls toward $1 - \alpha_j$, and once
+$\alpha_j^{t+1}$ is negligible the recursion is §3.2's. The gain is also the
+token's own weight, $W_j[t,t] = 1/Z_t$. At $\alpha_j = 0.809$ it is 1, 0.553,
+0.406 and 0.334 at positions 0 to 3 (the last is the value §8.3 quotes),
+against $1 - \alpha_j = 0.191$, and it is within 1% of $0.191$ from position
+21 on, about 4.5 decay lengths in.
+
+**With the content term there is no recursion.** Step 2 is what makes the
+recursion possible: row $t$ of the weights is row $t-1$ rescaled by one
+number, $\alpha_j Z_{t-1}$ over $Z_t$, with the token's own weight appended.
+With the content term of §8.3 each weight also carries the factor
+$e^{c_j(t,s)}$, which depends on the token's query $q_j(h_t)$. Each new token
+reweights every earlier state, so row $t$ is not a rescaling of row $t-1$,
+$\xi_t$ cannot be computed from $\xi_{t-1}$, and every earlier state must be
+kept, as in a transformer's key-value cache. The §3.2 recursion, and the one
+above, describe the pooling only with the content term off ($W_q = 0$). In
+training the difference is small: as implemented, §3.2 already builds the
+full $(T, T)$ matrix, so only the scores are new (§8.5). The difference that
+remains is in decoding one token at a time.
 
 ### 8.3 The content-addressed generalisation
 

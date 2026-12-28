@@ -105,7 +105,7 @@ Entry-wise:
 
 $$S^{(i)}_{t,t'} = \frac{q_t^{(i)} \cdot k_{t'}^{(i)}}{\sqrt{d_k}}$$
 
-This is the **affinity between token $t$'s query and token $t'$'s key**, in head $i$. Large positive values mean strong attraction; large negative values, strong repulsion.
+This is the **affinity between the query of token $t$ and the key of token $t'$**, in head $i$. Large positive values mean strong attraction; large negative values, strong repulsion.
 
 #### Motivation for the $\sqrt{d_k}$ scaling factor
 
@@ -173,7 +173,7 @@ If you instead applied the mask **after** the softmax — zeroing out the forbid
 
 #### Numerical detail: implementations use a large finite negative number
 
-In production code the "$-\infty$" is realized as a large finite negative value (typically $-10^9$, or `float('-inf')` via masked-fill) for two reasons:
+In production code the $-\infty$ is realized as a large finite negative value (typically $-10^9$, or `float('-inf')` via masked-fill) for two reasons:
 
 - `exp(-inf) = 0` is well-defined in IEEE 754, but `inf - inf = nan`, which can arise in rare edge cases (e.g., an entire row masked out due to padding combined with causal masking).
 - A value like $-10^4$ is already enough: $\exp(-10^4)$ underflows to zero in float32 anyway.
@@ -462,7 +462,7 @@ Two structural facts that matter for Lagrangian / shared-potential analysis:
 
 1. **The FFN sub-layer is strictly local in the position index $t$**. It contributes a *per-token* term to the equation of motion. In a Lagrangian framing this is a single-particle potential $V(h_t)$ acting independently on each trajectory.
 
-2. **The MHA sub-layer is the only non-local coupling between positions**. Its "interaction kernel" $A^{(i)}_{t,t'}$ is itself **state-dependent**, because $A$ depends on $h_t$ and $h_{t'}$ through $Q$ and $K$. This is a many-body interaction whose coupling strength is set by the configuration itself — structurally more like a self-consistent mean-field term than a fixed two-body potential.
+2. **The MHA sub-layer is the only non-local coupling between positions**. Its "interaction kernel" $A_{t,t'}^{(i)}$ is itself **state-dependent**, because $A$ depends on $h_t$ and $h_{t'}$ through $Q$ and $K$. This is a many-body interaction whose coupling strength is set by the configuration itself — structurally more like a self-consistent mean-field term than a fixed two-body potential.
 
 Consequently, in the per-row trajectory picture $\lbrace h_t^{(\ell)}\rbrace_{\ell=0}^{L}$ (one trajectory per token position), a clean separable shared potential would have to absorb a *state-dependent non-local kernel* into a single-particle term. The extent to which this approximately works — measured by your shared-potential R² separator — is therefore a direct architectural diagnostic of how strongly attention is acting as effective single-particle dynamics versus genuinely many-body dynamics at a given layer.
 
@@ -603,7 +603,7 @@ The QK matrices and the unembedding are pure **readers**. The $W_O$ projection i
 
 Three substantial consequences:
 
-1. **Depth is a budget, not a transformation chain.** There are $2L$ "writes" available in a depth-$L$ model. The model's job is to allocate these writes to perform useful computation, with each head able to specialize in writing one kind of information at one layer.
+1. **Depth is a budget, not a transformation chain.** There are $2L$ "writes" available in a model of depth $L$. The model's job is to allocate these writes to perform useful computation, with each head able to specialize in writing one kind of information at one layer.
 
 2. **Linearity dominates the stream.** Because the stream is built by addition, and LN is approximately linear in its operating regime, much of what flows through the stream is *linearly decomposable*. One can talk about "the direction encoding indirect-object identity" or "the subspace carrying syntactic gender" as if these were independent additive contributions — and this is approximately true. The nonlinearities (softmax, GeLU) live inside sub-layers, not on the stream itself.
 
@@ -615,7 +615,7 @@ The residual-stream view is the natural setting for the Lagrangian framework bec
 
 - **The state space is fixed and Euclidean.** $\mathcal{R}\_t = \mathbb{R}^d$ is the same at every layer. The trajectory $\lbrace h\_t^{(\ell)}\rbrace\_{\ell=0}^{L}$ is a literal discrete-time path in a single 768-dimensional space (for GPT-2 small).
 - **The update equation is a discrete dynamical system in obvious form.** Schematically, $h_t^{(\ell+1)} - h_t^{(\ell)} = \Delta_t^{\text{MHA}} + \Delta_t^{\text{FFN}}$, which is exactly the discrete analog of $\dot h = F(h, \ell)$. In the continuum limit (Neural ODE / continuous-depth Transformer), the stream becomes a literal solution to an ODE in $\mathbb{R}^d$, parameterized by depth.
-- **Attention provides the only cross-row coupling on the stream.** The non-local term in the equation of motion comes entirely from MHA; FFN is per-position. The interaction kernel is the attention pattern $A^{(\ell)}_{t, t'}$. FFN contributes only single-particle potential terms.
+- **Attention provides the only cross-row coupling on the stream.** The non-local term in the equation of motion comes entirely from MHA; FFN is per-position. The interaction kernel is the attention pattern $A_{t, t'}^{(\ell)}$. FFN contributes only single-particle potential terms.
 - **The shared-potential question is naturally a residual-stream statement.** Asking whether all rows obey the same single-particle dynamics is asking whether the same potential governs all rows of the residual stream. The R² separator measures how cleanly the dynamics decompose — high R² means per-row trajectories are well-approximated as independent particles in a shared field; low R² means many-body coupling (attention's state-dependent kernel) is doing essential work.
 
 ### 8.8 A subtle implementation point
@@ -661,7 +661,7 @@ $W_U$ is one of the **two largest matrices in any modern transformer** (the othe
 | Llama 3 8B | 4,096 | 128,256 | ~525M |
 | Llama 3 70B | 8,192 | 128,256 | ~1.05B |
 
-For GPT-2 small the 38.6M parameters in $W_U$ are about 30% of the model's total $\sim 124$M parameters.
+For GPT-2 small the 38.6M parameters in $W_U$ are about 30% of the model's total of about 124M parameters.
 
 ### 9.3 Weight tying: $W_U$ and $W_E$ as one matrix
 
@@ -669,7 +669,7 @@ The **embedding matrix** $W_E \in \mathbb{R}^{V \times d}$ maps a one-hot token 
 
 Motivation:
 
-1. **Parameter savings.** Without tying, both matrices cost $2Vd$ parameters; with tying, $Vd$. For GPT-2 small, that is the difference between $\sim$77M and $\sim$39M parameters.
+1. **Parameter savings.** Without tying, both matrices cost $2Vd$ parameters; with tying, $Vd$. For GPT-2 small, that is the difference between about 77M and about 39M parameters.
 2. **Conceptual symmetry.** The embedding maps token → direction; the unembedding finds the closest token direction. Tying enforces a single per-token representation shared between input encoding and output decoding.
 
 The cost: tying constrains the model. The embedding's job (write a token-identity signal into the stream) and the unembedding's job (read out a next-token prediction from a heavily-processed stream) are genuinely different tasks. **Modern frontier models increasingly untie**: Llama 3, Gemma, and most ~2023+ models use separate $W_U$ and $W_E$. The parameter cost is judged worth the added flexibility.
@@ -690,7 +690,7 @@ $$\mathrm{argmax}_v  \text{logits}_t[v] = \mathrm{argmax}_v  h_t^{(L)} \cdot u_v
 
 Under weight tying, $u_v$ is literally token $v$'s embedding. The residual stream, in this view, is a vector that *points toward the next token's embedding*, and the transformer's job during the $L$ blocks of computation is to rotate the stream to point in the right direction.
 
-This geometry is the basis of the **logit lens** (nostalgebraist, 2020), which applies $W_U$ to *intermediate* hidden states $h_t^{(\ell)}$ for $\ell < L$ to see what the model "would predict" if it stopped at layer $\ell$. It works because $W_U$ is a fixed linear readout defined independently of which layer feeds it. Predictions typically get sharper and more accurate as $\ell$ grows — direct evidence that the residual stream is *progressively refined toward the answer* rather than being transformed arbitrarily.
+This geometry is the basis of the **logit lens** (nostalgebraist, 2020), which applies $W_U$ to *intermediate* hidden states $h_t^{(\ell)}$ for $\ell \lt L$ to see what the model "would predict" if it stopped at layer $\ell$. It works because $W_U$ is a fixed linear readout defined independently of which layer feeds it. Predictions typically get sharper and more accurate as $\ell$ grows — direct evidence that the residual stream is *progressively refined toward the answer* rather than being transformed arbitrarily.
 
 ### 9.5 $W_U$ is not an isometry
 
@@ -717,7 +717,7 @@ Putting it together, the unembedding step does three things at once:
 2. **Rank tokens by similarity** — order the vocabulary by alignment with the current stream state.
 3. **Convert to probabilities via softmax** — exponentiate and normalize.
 
-The third step is worth pausing on: softmax depends on *differences* of logits (it's translation-invariant), and since $h \cdot u_v$ scales with $\|h\|$, **the temperature of the output distribution is governed by the norm of the residual stream**. Larger $\|h_t^{(L)}\|$ produces sharper (more confident) predictions; smaller $\|h_t^{(L)}\|$ produces flatter ones. This is why the $10\text{–}100\times$ growth of residual-stream norm through depth (§8.3) is significant: it controls the model's output confidence.
+The third step is worth pausing on: softmax depends on *differences* of logits (it's translation-invariant), and since $h \cdot u_v$ scales with $\lVert h \rVert$, **the temperature of the output distribution is governed by the norm of the residual stream**. Larger $\lVert h_t^{(L)} \rVert$ produces sharper (more confident) predictions; smaller $\lVert h_t^{(L)} \rVert$ produces flatter ones. This is why the $10\text{–}100\times$ growth of residual-stream norm through depth (§8.3) is significant: it controls the model's output confidence.
 
 ### 9.8 How $W_U$ is trained
 
@@ -774,7 +774,7 @@ In summary, $W_U$ is the **fixed linear readout** that translates the residual s
 | 6 | Output projection $OW_O$ | $(T, d)$ | $(T, d)$ | $d^2$ |
 | 7 | Add & Norm | $(T, d)$ | $(T, d)$ | $2d$ (LN $\gamma, \beta$) |
 
-**Total parameter count for MHA + LN**: $4d^2 + 2d$ per block (ignoring biases). For GPT-2 small ($d = 768$): $\approx 2.36$M parameters in MHA + LN per layer.
+**Total parameter count for MHA + LN**: $4d^2 + 2d$ per block (ignoring biases). For GPT-2 small, with $d = 768$, that is about 2.36M parameters in MHA + LN per layer.
 
 ---
 

@@ -10,7 +10,7 @@ A reference for writing LaTeX math **and** Mermaid diagrams in Markdown files th
 
 The cheatsheet has two parts:
 
-- **Part I — KaTeX math rendering** (rules §1–§13, §19, §25–§34): inline math and display `$$...$$` math. Inline is `$...$` on GitHub but **must** be `\\( ... \\)` on Hugging Face — see §5b before writing a model card.
+- **Part I — KaTeX math rendering** (rules §1–§13, §19, §25–§35): inline math and display `$$...$$` math. Inline is `$...$` on GitHub but **must** be `\\( ... \\)` on Hugging Face — see §5b before writing a model card.
 - **Part II — Mermaid diagram rendering** (rules §14–§18, §20–§24, including §22a): ` ```mermaid ` fenced blocks.
 
 ---
@@ -758,19 +758,38 @@ $$W[t,s] = \mathrm{softmax}_{s \le t}\big[\ell(t,s)\big] = \mathrm{softmax}_{s \
 
 **Rule:** never put a `$$...$$` display inside a list item. Write the steps as paragraphs led by a bold label, with the displays between them at top level, or end the list before the display. §30's safe form works for this reason: its `$$` lines at column 0 end the list, and the text after the block is a new paragraph, not part of the item. `_ghlint.py` reports a display indented under a list item as **R33**.
 
-## 34. A closing `$` between `)` and `)` — the span prints as source
+## 34. The same punctuation mark on both sides of a closing `$` — the span prints as source
 
-Observed 2026-12-27 in the same note: `dense ($O(T^2)$) or`, `if $\psi(h_s) \approx \psi(h_{s'})$).`, `computed from $\xi$ or $h.detach()$)` and `where $\alpha \propto \exp(q_t^\top k_s / \sqrt{d})$)` each printed as source, dollar signs included. Probed through the Markdown API: a span fails whenever its last character is `)` and the character after its closing `$` is also `)`. `($a$)`, `($a + b$)`, `$f(x)$,` and `$f(x)$ or` all render.
+Observed 2026-12-27 in `Context_Mixing_Mechanisms_in_the_Conservative_Framework.md` (`dense ($O(T^2)$) or`, `if $\psi(h_s) \approx \psi(h_{s'})$).`, `computed from $\xi$ or $h.detach()$)`, `where $\alpha \propto \exp(q_t^\top k_s / \sqrt{d})$)`) and in `Multi-Head_Attention_in_Transformer_Block.md` (`token $t'$'s key`), each printed as source, dollar signs included. Probed through the Markdown API: a span fails when its last character and the character after its closing `$` are the same mark, one of `)`, `]`, `}`, `"`, `'`. `$x)$)`, `$f'$'`, `$f]$]` and `$f"$"` fail; `$f'$)`, `$f)$'`, `($a$)`, `$f(x)$,` and `$t$'s` render.
 
 ```markdown
-<!-- Broken: ")$)" -->
+<!-- Broken: ")$)" and "'$'" -->
 evaluated in either dense ($O(T^2)$) or gathered form.
+the affinity between token $t'$'s key and ...
 
-<!-- Safe: no ")" after the span -->
+<!-- Safe: the mark is not repeated across the closing $ -->
 evaluated in either dense form, at cost $O(T^2)$, or gathered form.
+the affinity between the key of token $t'$ and ...
 ```
 
-**Rule:** never follow a math span that ends in `)` directly with `)`. Rephrase so the parenthesis is not needed, or end the span on another character. Code such as `h.detach()` goes in a code span, not in math. `_ghlint.py` reports the pattern as **R34**.
+**Rule:** never put the same mark on both sides of a closing `$`. Rephrase so the parenthesis or possessive is not needed, or end the span on another character. Code such as `h.detach()` goes in a code span, not in math. `_ghlint.py` reports the pattern as **R34**.
+
+## 35. What may touch an inline `$` — open after a space or `(`
+
+Observed 2026-12-27 in `Multi-Head_Attention_in_Transformer_Block.md`: `the "$-\infty$" is realized` printed as source, quotes and dollar signs included. Probed through the Markdown API, one character at a time:
+
+- **Before an opening `$`** only whitespace, the start of the line, `(`, the closing backtick of a code span, bold `**` and a table pipe let the span open. Every other character tried leaves it as source: a letter, a digit, `-`, `—`, `"`, `'`, `“`, `[`, `{`, `/`, a single `*`, `_`, `:`, `,`, `.`, `=`, `<`, `>`, `|` outside a table, `!`, `?`, `+`, `~`, `≈`, `&`, `%`, `#`, `@`. So `top-$k$`, `"$x$"`, `[$x$](#a)`, `—$x$—` and `~$x$` all fail, and so does italic `*$x$*` (§4).
+- **After a closing `$`** whitespace and punctuation are fine, including `)`, `]`, `}`, `"`, `'`, `-`, `:`, `/`, `*`, `?`, `%` and `|`, except as in §34. A letter, a digit or `_` straight after it leaves the span as source: `$\sim 124$M`, `$x$_1`.
+
+```markdown
+<!-- Broken -->
+the "$-\infty$" is realized ... in a depth-$L$ model ... about $\sim 124$M parameters
+
+<!-- Safe -->
+the $-\infty$ is realized ... in a model of depth $L$ ... about 124M parameters
+```
+
+**Rule:** start an inline span after a space or `(`, and end it before a space or punctuation. Drop quotes around math, write `a model of depth $L$` for `depth-$L$` and `top $k$` for `top-$k$`, and put units outside math with plain words (`about 124M`). `_ghlint.py` reports both sides as **Rglue**.
 
 ---
 
@@ -1227,7 +1246,8 @@ failure inside that span, not a delimiter-pairing problem.
 | `$$...$$` block glued to paragraph text, no blank lines around it | raw LaTeX in the paragraph, often only when an underscore pairs across it | blank line before the opening `$$` and after the closing one, everywhere (§31) |
 | tab or control character from a non-raw script string (`\t` in `\times`, `\f` in `\frac`) | "32 imes 32", missing commands | write Markdown through raw strings; no tab or control character outside code fences (§32) |
 | `$$...$$` display indented under a list item | renders as small inline math, or as source with an italic run when it holds two `}_` | take it out of the list: bold-lead paragraphs, displays at top level (§33) |
-| math span ending in `)` followed directly by `)`, e.g. `($O(T^2)$)` | the span prints as source, dollar signs included | rephrase so no `)` follows; code goes in a code span (§34) |
+| the same mark on both sides of a closing `$`, e.g. `($O(T^2)$)`, `$t'$'s` | the span prints as source, dollar signs included | rephrase so the mark is not repeated; code goes in a code span (§34) |
+| an opening `$` after anything but a space, `(`, a backtick, `**` or a table pipe, e.g. `"$x$"`, `top-$k$`; a letter, digit or `_` after a closing `$`, e.g. `$\sim 124$M` | the span prints as source | open after a space or `(`; units in words outside math (§35) |
 
 ### Mermaid (Part II)
 
