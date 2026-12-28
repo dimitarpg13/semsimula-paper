@@ -27,6 +27,8 @@
 10. [Recommendations and roadmap](#10-recommendations-and-roadmap)
 11. [References](#11-references)
 
+Appendix A. [The multi-channel EMA context: model and implementation](#n-cm-ema-model)
+
 ---
 
 ## 1. Introduction
@@ -131,33 +133,32 @@ flowchart LR
 
 ### 3.2 Multi-channel $\xi$: causal EMA context
 
-The context summary $\xi_t^k$ for channel $k$ is computed as a causal exponential moving average:
+The model has $K$ context channels. Channel $j$ has one parameter, a decay $\alpha_j$ between 0 and 1, and its context summary at token $t$ is a weighted average of the states up to and including the token. The weight of a state falls by the factor $\alpha_j$ for each step back, and the weights are divided by their total. With positions counted from 0:
 
 $$
-\xi_t^k = \alpha_k \xi_{t-1}^k + (1 - \alpha_k) h_t
+\xi_t^{(j)} = \sum_{s \le t} W_j[t,s] h_s, \qquad W_j[t,s] = \frac{\alpha_j^{t-s}}{Z_t}, \qquad Z_t = \sum_{r \le t} \alpha_j^{t-r}
 $$
 
-where $\alpha_k \in [0, 1)$ is a learnable decay parameter. With $K$ channels at different decay scales (e.g. $\alpha \in \lbrace 0.0, 0.5, 0.9, 0.99 \rbrace$), the EMA bank captures both short-range and long-range context. The concatenated context is:
+Here $h_s$ is the state of token $s$ at the input of the layer, $W_j[t,s] = 0$ for $s \gt t$, and $Z_t$ is the total of the weights before normalisation, so that every row of $W_j$ sums to one. This is what the code computes (`causal_ema_weights` and `MultiChannelXi` in [`model_multixi.py`](../notebooks/conservative_arch/multixi/model_multixi.py)).
+
+The decay length $\tau_j = -1/\ln\alpha_j$, in tokens, is the distance over which the weight falls by the factor $e$. The decays are trained. With channels at different decay scales (e.g. decays of 0.0, 0.5, 0.9 and 0.99, where a decay of 0 gives the token's own state), the bank captures both short-range and long-range context.
+
+The channel is an exponential moving average (EMA). The same summary can be computed token by token, from the previous summary and the new state, by a first-order recursion whose gain, the weight it gives the new state, starts at 1 and settles at $1 - \alpha_j$. [Appendix A](#n-cm-ema-model) derives that recursion, sets it beside the textbook EMA with a fixed gain, which the code does not compute, and describes the implementation.
+
+The concatenated context is:
 
 $$
-\bar{\xi}\_t = [h_t; \xi_t^1; \xi_t^2; \ldots; \xi_t^K] \in \mathbb{R}^{(K+1)d}
+\bar{\xi}\_t = [h_t; \xi_t^{(1)}; \xi_t^{(2)}; \ldots; \xi_t^{(K)}] \in \mathbb{R}^{(K+1)d}
 $$
 
 The scalar potential $V_\theta$ takes this extended context as input: $V_\theta(\bar{\xi}\_t, h_t) \to \mathbb{R}$.
 
 **Key properties:**
 
-- $O(T \cdot K \cdot d)$ compute for all $\xi$ channels (linear in $T$).
-- Strictly causal: $\xi_t^k$ depends only on $h_1, \ldots, h_t$.
+- Strictly causal: $\xi_t^{(j)}$ depends only on $h_0, \ldots, h_t$.
+- Content-independent: the weight on the state of token $s$ depends on the distance $t-s$ and, through $Z_t$, on the position $t$. It does not depend on any state.
 - No pairwise interactions: $\xi$ compresses past context into a fixed-size summary per token.
-
-**As implemented.** The code (`causal_ema_weights`) does not run this
-recursion. It builds the weights as a $(T, T)$ matrix per channel and divides
-each row by its total, so that $\xi_t^k$ is a weighted average from the first
-token on. The two agree once the token is a few decay lengths into the
-sequence; §8.2 compares them and derives the recursion the code's weights
-solve. The matrix form costs $O(T^2 \cdot K \cdot d)$, not the linear cost
-above (§8.5).
+- Cost: $O(T^2 \cdot K \cdot d)$ per layer as implemented, one $(T, T)$ weight matrix per channel multiplied by the states. The recursion gives the same values in $O(T \cdot K \cdot d)$, but the code does not run it (Appendix A.6).
 
 **Limitation:** the EMA compression is lossy. It cannot represent arbitrary functions of the past-token set; in particular, it cannot selectively attend to individual past tokens. This is the role of $V_\phi$. Whether a trained pair force takes on that role when the channels are moving averages, as in this section, is the question of [pair_force_without_content/01_Design_and_Calls.md](pair_force_without_content/01_Design_and_Calls.md): two models trained with channels of this kind, one with the pair force and one without, against SR2 and SR2-NP.
 
@@ -864,23 +865,14 @@ reshaping of whatever survived that compression.
 
 ### 8.2 The pooling is already a softmax
 
-The §3.2 EMA weights of channel $j$, as `causal_ema_weights` builds them with
+The §3.2 weights of channel $j$, as `causal_ema_weights` builds them with
 positions counted from 0, are
 
 $$W_j[t,s] = \frac{\alpha_j^{t-s}}{Z_t}, \qquad Z_t = \sum_{r \le t}\alpha_j^{t-r}, \qquad 0 \le s \le t,$$
 
-and $W_j[t,s] = 0$ for $s \gt t$. These weights are not the solution of the
-§3.2 recursion but a bias-corrected version of it. Started from zero, the
-recursion gives source $s$ the weight $(1-\alpha_j)\alpha_j^{t-s}$. With
-positions counted from 0 these weights sum over $s \le t$ to
-$1 - \alpha_j^{t+1}$, which is $(1-\alpha_j) Z_t$. §3.2 numbers positions
-from 1, and counted that way the sum is $1 - \alpha_j^{t}$. Early in a
-sequence the sum is below one, so the recursion's average is pulled toward
-the zero it started from. $W_j$ divides each weight by the sum, so every row
-sums to one from the first token on. This is the bias correction Adam applies
-to its moment estimates (Kingma and Ba 2015). The two sets of weights differ
-only in the first few decay lengths. $W_j$ is the exact solution of a
-recursion of its own, derived at the end of this section.
+and $W_j[t,s] = 0$ for $s \gt t$. This section writes them as a softmax over
+the sources and reads the channel as an attention head. Their other reading,
+as the solution of a recursion, is in [Appendix A](#n-cm-ema-model).
 
 **From the ratio to the softmax.** Four steps.
 
@@ -917,11 +909,11 @@ ways, the weights agree to `5.6e-17`.
 Since $\ln\alpha_j \lt 0$, the logit is a penalty linear in the distance. It
 is zero for the token itself and falls by $\lvert \ln\alpha_j \rvert$ for each
 step back, so each step back multiplies the weight by $\alpha_j$. With
-$\tau_j = -1/\ln\alpha_j$, the decay length in tokens, the logit is
+$\tau_j = -1/\ln\alpha_j$, the decay length in tokens (§3.2), the logit is
 $-(t-s)/\tau_j$. At $\alpha_j = 0.809$, $\tau_j = 4.7$ tokens and
 $W_j[3,3] = 1/Z_3 = 0.334$, the value §8.3 quotes.
 
-**What "already performs attention" means.** One causal attention head of a
+**The channel as a causal attention head.** One causal attention head of a
 transformer (Vaswani et al. 2017) computes, for token $t$,
 
 $$a(t,s) = \mathrm{softmax}_{s \le t}\left[\frac{q_t^{\top} k_s}{\sqrt{d_k}} + b(t,s)\right], \qquad q_t = W_Q h_t, \qquad k_s = W_K h_s,$$
@@ -940,10 +932,10 @@ $$\xi_t^{(j)} = \sum_{s \le t} W_j[t,s] h_s.$$
 
 The channel is the head with three settings: no content term ($W_Q = 0$),
 the bias $b(t,s) = (t-s)\ln\alpha_j$, and the identity for $W_V$ and $W_O$.
-The claim is about the form of the computation. Each of the $K$ channels is
-a causal attention head of this kind.
+The correspondence is one of form: each of the $K$ channels is a causal
+attention head of this kind.
 
-**What "a relative-position bias with no content term" means.** A position
+**The logit as a relative-position bias.** A position
 bias that depends on the pair only through the distance $t-s$ is called a
 relative-position bias. T5 (Raffel et al. 2020) learns one scalar for each
 bucket of distances in each head. ALiBi (Press et al. 2022) fixes it to
@@ -953,7 +945,7 @@ which is $1/\tau_j$, trained through $\alpha_j$ instead of fixed. A
 transformer head adds such a bias to its content logit, the first term inside
 its softmax; the EMA channel has the bias and nothing else.
 
-**What the claim does not mean.** Without a content term the weights do not
+**What the channel cannot do.** Without a content term the weights do not
 depend on the text. Every sequence and every token gets the same profile over
 distance, up to the normalisation near the start of the sequence. Such a head
 cannot pick out an earlier token by what it contains, which is the limitation
@@ -964,7 +956,7 @@ transformer head remain after it is added (§8.3). The values are the states
 themselves, with no value or output map. And the result is an input of
 $V_\theta$, not an addition to the state.
 
-**Why this makes content addressing additive.** Because the EMA is already a
+**Content addressing as one more term in the logit.** Because the EMA is already a
 softmax, content addressing is one more term in the same logit (§8.3):
 
 $$w_j(t,s) = \mathrm{softmax}_{s \le t}\big[\ell_j(t,s) + c_j(t,s)\big], \qquad c_j(t,s) = \frac{q_j(h_t)^{\top} k_j(h_s)}{\sqrt{d_k}}.$$
@@ -995,62 +987,9 @@ with its own position scheme and its own value and output maps. The EMA model
 would then not be a special case at the start, and a trained checkpoint could
 not be warm-started exactly.
 
-**The recursion $W_j$ solves.** $W_j$ is the exact solution of a recursion
-with the shape of §3.2's and a gain that changes along the sequence. Four
-steps, with positions counted from 0; $\xi_t$ stands for $\xi_t^{(j)}$, the
-channel being fixed.
-
-**Step 1: $\xi_t$ as one fraction.** All the weights in the sum that defines
-$\xi_t$ share the denominator $Z_t$, so
-
-$$\xi_t = \frac{N_t}{Z_t}, \qquad N_t = \sum_{s \le t} \alpha_j^{t-s} h_s.$$
-
-$N_t$ is the numerator of that fraction: the states weighted by
-$\alpha_j^{t-s}$ before normalisation.
-
-**Step 2: a recursion for each sum.** Take the term $s = t$ out of $N_t$ and
-factor one $\alpha_j$ out of the rest:
-
-$$N_t = h_t + \alpha_j \sum_{s \le t-1} \alpha_j^{t-1-s} h_s = \alpha_j N_{t-1} + h_t, \qquad N_0 = h_0.$$
-
-$Z_t$ is the same sum with every state replaced by 1, so
-
-$$Z_t = \alpha_j Z_{t-1} + 1, \qquad Z_0 = 1, \qquad Z_t = \frac{1 - \alpha_j^{t+1}}{1 - \alpha_j},$$
-
-the last form being the sum of a geometric series.
-
-**Step 3: substitute.** Step 1 at $t-1$ gives $N_{t-1}$ as
-$Z_{t-1} \xi_{t-1}$, so
-
-$$\xi_t = \frac{\alpha_j N_{t-1} + h_t}{Z_t} = \frac{\alpha_j Z_{t-1}}{Z_t} \xi_{t-1} + \frac{1}{Z_t} h_t.$$
-
-**Step 4: simplify the first coefficient.** The recursion for $Z_t$ gives
-$\alpha_j Z_{t-1}$ as $Z_t - 1$, so the first coefficient is $1 - 1/Z_t$.
-Writing the gain as $\lambda_t = 1/Z_t$,
-
-$$\xi_t = (1 - \lambda_t) \xi_{t-1} + \lambda_t h_t, \qquad \lambda_t = \frac{1}{Z_t} = \frac{1 - \alpha_j}{1 - \alpha_j^{t+1}}.$$
-
-This is the §3.2 recursion with its fixed gain $1 - \alpha_j$ replaced by
-$\lambda_t$. At $t = 0$ the gain is 1, so $\xi_0 = h_0$ and no starting value
-is needed. The gain then falls toward $1 - \alpha_j$, and once
-$\alpha_j^{t+1}$ is negligible the recursion is §3.2's. The gain is also the
-token's own weight, $W_j[t,t] = 1/Z_t$. At $\alpha_j = 0.809$ it is 1, 0.553,
-0.406 and 0.334 at positions 0 to 3 (the last is the value §8.3 quotes),
-against $1 - \alpha_j = 0.191$, and it is within 1% of $0.191$ from position
-21 on, about 4.5 decay lengths in.
-
-**With the content term there is no recursion.** Step 2 is what makes the
-recursion possible: row $t$ of the weights is row $t-1$ rescaled by one
-number, $\alpha_j Z_{t-1}$ over $Z_t$, with the token's own weight appended.
-With the content term of §8.3 each weight also carries the factor
-$e^{c_j(t,s)}$, which depends on the token's query $q_j(h_t)$. Each new token
-reweights every earlier state, so row $t$ is not a rescaling of row $t-1$,
-$\xi_t$ cannot be computed from $\xi_{t-1}$, and every earlier state must be
-kept, as in a transformer's key-value cache. The §3.2 recursion, and the one
-above, describe the pooling only with the content term off ($W_q = 0$). In
-training the difference is small: as implemented, §3.2 already builds the
-full $(T, T)$ matrix, so only the scores are new (§8.5). The difference that
-remains is in decoding one token at a time.
+One property of the EMA does not carry over. Without the content term the
+summary of a channel can be computed token by token from the previous summary.
+With it, every earlier state must be kept (Appendix A.7).
 
 ### 8.3 The content-addressed generalisation
 
@@ -1327,6 +1266,151 @@ flowchart TB
 8. Kingma, D. P. and Ba, J. (2015). "Adam: A Method for Stochastic Optimization." *ICLR*.
 9. Raffel, C., et al. (2020). "Exploring the Limits of Transfer Learning with a Unified Text-to-Text Transformer." *JMLR* 21(140).
 10. Press, O., Smith, N. A., and Lewis, M. (2022). "Train Short, Test Long: Attention with Linear Biases Enables Input Length Extrapolation." *ICLR*.
+
+---
+
+<a name="n-cm-ema-model"></a>
+
+## Appendix A. The multi-channel EMA context: model and implementation
+
+This appendix collects what the note says about the context channels of §3.2 as moving averages: the model the code computes, the textbook exponential moving average (EMA) it is compared with, the recursion that the model's weights solve, the meaning of that recursion's two coefficients, how long the two recursions differ, and the implementation. Until A.7 the channels have no content term: they are the channels of §3.2, which the content-addressed channels of §8 reduce to when their query map is zero.
+
+**Notation.** Positions are counted from 0. One channel $j$ is fixed, with a decay $\alpha_j$ strictly between 0 and 1, and $\xi_t$ stands for $\xi_t^{(j)}$. $h_s$ is the state of token $s$ at the input of the layer. The decay length is $\tau_j = -1/\ln\alpha_j$ tokens, so $\alpha_j^{n} = e^{-n/\tau_j}$.
+
+### A.1 The model: a normalised weighted average
+
+The channel's summary at token $t$ is the weighted average of §3.2,
+
+$$\xi_t = \sum_{s \le t} W_j[t,s] h_s, \qquad W_j[t,s] = \frac{\alpha_j^{t-s}}{Z_t}, \qquad Z_t = \sum_{r \le t} \alpha_j^{t-r} = \frac{1 - \alpha_j^{t+1}}{1 - \alpha_j}.$$
+
+Before normalisation the token's own state has the weight 1, and each step back multiplies the weight by $\alpha_j$. $Z_t$ is the total of those weights; its last form is the sum of a geometric series. It is 1 at $t = 0$ and grows toward $1/(1-\alpha_j)$. Dividing by it makes the weights of every row sum to one, so $\xi_t$ is an average of states at every position, the first included.
+
+Two limits bracket the model (module header of `model_multixi.py`). As $\alpha_j \to 0$, $Z_t \to 1$ and $\xi_t = h_t$: the channel holds the token's own state. As $\alpha_j \to 1$, $Z_t \to t + 1$, every weight is $1/(t+1)$ and $\xi_t$ is the plain mean of the states so far. That is the causal cumulative mean, the single context of the SPLM that the multi-channel model extends.
+
+### A.2 The textbook EMA with a fixed gain
+
+The textbook EMA is defined by a recursion with constant coefficients, started from zero. Write $\eta_t$ for its summary, to keep it apart from the model's $\xi_t$:
+
+$$\eta_t = \alpha_j \eta_{t-1} + (1 - \alpha_j) h_t, \qquad \eta_{-1} = 0.$$
+
+Unrolled, it is a weighted sum of the states with the weights $(1-\alpha_j)\alpha_j^{t-s}$:
+
+$$\eta_t = (1 - \alpha_j) \sum_{s \le t} \alpha_j^{t-s} h_s.$$
+
+These weights sum to $(1-\alpha_j) Z_t$, which is $1 - \alpha_j^{t+1}$ and so below one. The missing $\alpha_j^{t+1}$ is the weight the recursion still holds on its zero starting value, so early in a sequence $\eta_t$ is pulled toward zero. The model's weights are these weights divided by their sum:
+
+$$\xi_t = \frac{\eta_t}{1 - \alpha_j^{t+1}}.$$
+
+This division is the bias correction that Adam applies to its moment estimates (Kingma and Ba 2015). At every position the fixed-gain summary is the model's summary scaled down by $1 - \alpha_j^{t+1}$. The two point in the same direction and differ in size, and the difference fades as $\alpha_j^{t+1}$ goes to zero (A.5).
+
+The code computes the model of A.1. It does not run the fixed-gain recursion anywhere. The fixed-gain EMA is the form the model tends to after the first few decay lengths, and for a slow channel that can be longer than the context window (A.5).
+
+### A.3 The recursion the model's weights solve
+
+The model is itself the exact solution of a recursion, of the same shape as A.2's and with coefficients that change along the sequence. Four steps.
+
+**Step 1: $\xi_t$ as one fraction.** All the weights in the sum that defines $\xi_t$ share the denominator $Z_t$, so
+
+$$\xi_t = \frac{N_t}{Z_t}, \qquad N_t = \sum_{s \le t} \alpha_j^{t-s} h_s.$$
+
+$N_t$ is the numerator of that fraction: the states weighted by $\alpha_j^{t-s}$ before normalisation.
+
+**Step 2: a recursion for each sum.** Take the term $s = t$ out of $N_t$ and factor one $\alpha_j$ out of the rest:
+
+$$N_t = h_t + \alpha_j \sum_{s \le t-1} \alpha_j^{t-1-s} h_s = \alpha_j N_{t-1} + h_t, \qquad N_0 = h_0.$$
+
+$Z_t$ is the same sum with every state replaced by 1, so
+
+$$Z_t = \alpha_j Z_{t-1} + 1, \qquad Z_0 = 1.$$
+
+**Step 3: substitute.** Step 1 at $t-1$ gives $N_{t-1}$ as $Z_{t-1} \xi_{t-1}$, so
+
+$$\xi_t = \frac{\alpha_j N_{t-1} + h_t}{Z_t} = \frac{\alpha_j Z_{t-1}}{Z_t} \xi_{t-1} + \frac{1}{Z_t} h_t.$$
+
+**Step 4: simplify the first coefficient.** The recursion for $Z_t$ gives $\alpha_j Z_{t-1}$ as $Z_t - 1$, so the first coefficient is $1 - 1/Z_t$. Writing $\lambda_t = 1/Z_t$,
+
+$$\xi_t = (1 - \lambda_t) \xi_{t-1} + \lambda_t h_t, \qquad \lambda_t = \frac{1}{Z_t} = \frac{1 - \alpha_j}{1 - \alpha_j^{t+1}}.$$
+
+At $t = 0$ the coefficient $\lambda_0$ is 1, so $\xi_0 = h_0$ whatever $\xi_{-1}$ is taken to be: the recursion needs no starting value.
+
+### A.4 The two coefficients: the gain and the share kept
+
+The recursion of A.3 has two coefficients. $\lambda_t$ multiplies the new state $h_t$ and is called the **gain**. $1 - \lambda_t$ multiplies the previous summary and is the share of it that is kept. The fixed-gain recursion of A.2 has the same two places, and they hold $1 - \alpha_j$ and $\alpha_j$. So the two recursions have one form and differ in one respect: the fixed-gain EMA uses the gain $1 - \alpha_j$ at every position, and the model uses a gain that depends on the position.
+
+**The name.** Rearranged, the recursion reads
+
+$$\xi_t = \xi_{t-1} + \lambda_t \left(h_t - \xi_{t-1}\right).$$
+
+The summary moves toward the new state by the fraction $\lambda_t$ of the gap between them. This is the form of the update in a Kalman filter, where the factor in that place is the Kalman gain. The model's gain is the one that keeps the summary an exact weighted least-squares fit: $\xi_t$ is the vector $x$ that minimises
+
+$$\sum_{s \le t} \alpha_j^{t-s} \lVert h_s - x \rVert^2,$$
+
+since setting the gradient in $x$ to zero gives $x = N_t / Z_t$. In recursive least squares $\alpha_j$ is called the forgetting factor, and $1/Z_t$ is the gain of that estimator when it fits a constant. The fixed gain $1 - \alpha_j$ is its limit at large $t$.
+
+**The gain is the token's own weight.** $\xi_{t-1}$ is built from $h_0, \ldots, h_{t-1}$ only, so $h_t$ enters $\xi_t$ only through the term $\lambda_t h_t$. Its weight in the average is therefore $\lambda_t$, which is $W_j[t,t] = 1/Z_t$.
+
+**One number depends on the position.** Both coefficients change with $t$, but they sum to one, so the share kept is fixed by the gain. As $\alpha_j^{t+1}$ goes to zero the gain falls from 1 toward $1 - \alpha_j$, and the share kept rises from 0 toward $\alpha_j$.
+
+**Values.** At $\alpha_j = 0.809$, the decay of the example in §8.3, the fixed gain is 0.191 and the fixed share kept is 0.809. The model's coefficients are:
+
+| position | decay to the power of the position plus one | gain | share kept | gain over the fixed gain |
+| -------: | ------: | ----: | ----: | ----: |
+| 0 | 0.809 | 1.000 | 0.000 | 5.24 |
+| 1 | 0.654 | 0.553 | 0.447 | 2.89 |
+| 2 | 0.529 | 0.406 | 0.594 | 2.13 |
+| 3 | 0.428 | 0.334 | 0.666 | 1.75 |
+| 21 | 0.009 | 0.193 | 0.807 | 1.01 |
+
+The gain at position 3 is the weight $W[3,3] = 0.334$ that §8.3 quotes for the inclusive mask. Early in the sequence the model gives the new state much more weight than the fixed-gain EMA does: 5.2 times as much at position 0 and 1.75 times at position 3. A row for an early token has few states to share the weight, and the weights must sum to one, so the token's own state takes a large share, all of it at position 0. The fixed-gain EMA gives the new state 0.191 at every position and leaves $\alpha_j^{t+1}$ of the weight on its zero starting value.
+
+### A.5 How long the two recursions differ
+
+The ratio of the model's gain to the fixed gain is
+
+$$\frac{\lambda_t}{1 - \alpha_j} = \frac{1}{1 - \alpha_j^{t+1}} = \frac{1}{1 - e^{-(t+1)/\tau_j}},$$
+
+the same factor that separates the two summaries (A.2). It is within a fraction $\varepsilon$ of one when $\alpha_j^{t+1} \le \varepsilon/(1+\varepsilon)$, that is, when
+
+$$t + 1 \ge \tau_j \ln\frac{1+\varepsilon}{\varepsilon}.$$
+
+For $\varepsilon$ of 1% the logarithm is $\ln 101 = 4.62$. Measured in decay lengths the answer does not depend on the decay: the gain of any channel is within 1% of its fixed gain after 4.6 decay lengths. At $\alpha_j = 0.809$ the decay length is 4.72 tokens and the condition is $t + 1 \ge 21.8$. The gain is within 1% from position 21 on, about 4.5 decay lengths in: the ratio is 1.012 at position 20 and 1.0095 at position 21.
+
+For a slow channel 4.6 decay lengths is a long way. The ladder models start from the decays below (`xi_alpha_inits` in [`train_fock.py`](../notebooks/conservative_arch/scaleup/train_fock.py)) and train on windows of 512 tokens:
+
+| decay | decay length in tokens | first position with the gain within 1% of the fixed gain | gain over the fixed gain at position 511 | sum of the fixed-gain weights at position 49 |
+| ----: | ----: | ----: | ----: | ----: |
+| 0.50 | 1.4 | 6 | 1.000 | 1.000 |
+| 0.75 | 3.5 | 16 | 1.000 | 1.000 |
+| 0.95 | 19.5 | 89 | 1.000 | 0.923 |
+| 0.99 | 99.5 | 459 | 1.006 | 0.395 |
+| 0.995 | 199.5 | 920 | 1.083 | 0.222 |
+
+The channel with decay 0.99 reaches its fixed gain only near the end of the window, and the channel with decay 0.995 does not reach it inside the window. A channel settles inside a window of $T$ tokens only if its decay length is below $T/4.62$. For $T = 512$ that is 111 tokens, a decay of 0.991.
+
+The last column shows what the fixed-gain EMA would do to the slow channels. At position 49 its summary would be the model's summary scaled to 0.395 or 0.222 of its size, and the scale would keep changing along the window. With the model's weights the summary is an average of states at every position, and a channel much slower than the window is close to the plain mean of the window so far (A.1).
+
+The decays are trained, so the trained values differ from these starting values. The rule of 4.6 decay lengths holds for any value.
+
+### A.6 As implemented
+
+The channels are computed by `MultiChannelXi` in [`model_multixi.py`](../notebooks/conservative_arch/multixi/model_multixi.py), in the branch of its `forward` without a query map.
+
+- **Decays.** The module stores one number per channel, `raw_alpha`, and the decay is its sigmoid, so it stays strictly between 0 and 1. The starting values come from `alpha_inits`, and the decays are trained unless `learnable` is off.
+- **Log-weights.** `causal_ema_logits` returns a $(T, T)$ matrix whose entry for token $t$ and source $s$ is $(t-s)\ln\alpha_j$ when $s \le t$ and $-\infty$ when $s \gt t$. The decay is clamped into the range from `1e-6` to `1 - 1e-6` before the logarithm.
+- **Normalisation.** `causal_ema_weights` returns `exp(log_W - logsumexp(log_W))`, row by row: the division by $Z_t$ of A.1, done in log space. The module header gives the reason, that the log-space form is stable for decays near 0 and near 1. The exponential of a logit minus the log of the summed exponentials is a softmax over the sources, which is where §8.2 starts.
+- **Summaries.** For each channel the $(T, T)$ weight matrix multiplies the states, which gives all $T$ summaries of the sequence at once. The $K$ results are stacked to the shape `(B, T, K, d)`.
+
+Neither recursion is run. The matrix form costs $O(T^2 \cdot K \cdot d)$ per layer. The recursion of A.3 would cost $O(T \cdot K \cdot d)$ and would carry a state of fixed size per channel, the previous summary and the position. For a whole sequence the matrix form is one product per channel, and the recursion is a loop of $T$ steps. Part A of [`bench_inference.py`](../notebooks/conservative_arch/scaleup/debug/bench_inference.py) computes the channels both ways: by the matrix, and by the recursion for $N_t$ of step 2 divided by the closed form of $Z_t$. It asserts that the two agree to `1e-9` in double precision and times them.
+
+Decoding one token at a time is where a state of fixed size would pay. The repository's token-by-token decoder ([`incremental_decoder.py`](../notebooks/conservative_arch/parf/incremental_decoder.py)) does not use the recursion either. It keeps the earlier states of every layer in a cache and applies the same softmax over them, with or without the content term.
+
+### A.7 With the content term there is no recursion
+
+Step 2 of A.3 is what makes the recursion possible: row $t$ of the weights is row $t-1$ rescaled by one number, $\alpha_j Z_{t-1}$ over $Z_t$, with the token's own weight appended. With the content term of §8.3 each weight also carries the factor $e^{c_j(t,s)}$, which depends on the token's query $q_j(h_t)$. Each new token reweights every earlier state, so row $t$ is not a rescaling of row $t-1$, $\xi_t$ cannot be computed from $\xi_{t-1}$, and every earlier state must be kept, as in a transformer's key-value cache.
+
+So A.1 to A.5 describe the pooling only with the content term off ($W_q = 0$). That is the case for the models trained before the content term existed, for a content-addressed model at initialisation (§8.4), and for the arms of the [pair_force_without_content](pair_force_without_content/README.md) series, which train with the content term switched off. Models trained with content-addressed channels, SR2 among them ([00_Context_Channels_Without_the_Content_Term.md](pair_force_without_content/00_Context_Channels_Without_the_Content_Term.md), §4), have the content term on. For them neither recursion describes the pooling. The distance term of A.1 remains inside the softmax as a prior over distance (§8.2), and the weights are set by it and the content term together.
+
+In training the content term changes little in cost: the implementation of A.6 already builds the full $(T, T)$ matrix, so only the scores are new (§8.5). The difference that remains is in decoding one token at a time, where a channel without the content term could carry a summary of fixed size and a channel with it must keep every earlier state.
 
 ---
 
