@@ -20,22 +20,30 @@
 
 ## 1. The chain at a glance
 
-In a model without the pair force, such as SR2-NP, no earlier token pulls on a token's state. The earlier text acts on it in four links, at every layer:
+In a model without the pair force, such as SR2-NP, no earlier token pulls on a token's state. The earlier text acts on it in four links, at every layer. In the chart a box is a quantity, and an arrow is the operation that makes the box it points to, labelled with the section that writes it out. The four links are the solid arrows, one section each from §4 to §7. The depth code is trained, not taken from the text. The dotted arrow marks the token's own state, the point at which the wells' pull is taken.
 
-```text
-the states the layer receives, at the token and at every earlier position
-   |   each context channel averages them, with weights set by distance and content      (section 4)
-   v
-the context of the token: five averages, plus the layer's depth code
-   |   linear maps and a softmax                                                         (section 5)
-   v
-the wells at the token: their centres, precisions and weights
-   |   the gradient of the potential in the state, with the context held fixed          (section 6)
-   v
-the force on the token's state
-   |   one damped step of the layer, then the LayerNorm                                  (section 7)
-   v
-the token's state, and its velocity, at the next layer
+```mermaid
+flowchart TD
+  S["the states the layer receives:<br>the token's own and every earlier one"]
+  DC["the layer's depth code:<br>one trained vector per channel"]
+  C["the context of the token:<br>five averages, each shifted by the depth code"]
+  subgraph WELLS["the wells at the token"]
+    direction LR
+    MU["centres"]
+    PR["precisions"]
+    WT["weights"]
+  end
+  F["the force on the token's state"]
+  N["the token's state and velocity<br>at the next layer"]
+
+  S -->|"§4: each channel averages them,<br>weights set by distance and content"| C
+  DC -->|"§5: added to each channel"| C
+  C -->|"§5: linear maps"| MU
+  C -->|"§5: linear maps; the diagonal part<br>through a softplus; both parts capped"| PR
+  C -->|"§5: a softmax over the wells"| WT
+  WELLS -->|"§6: minus the gradient of the potential<br>in the state, the context held fixed"| F
+  S -.->|"§6: the token's own state,<br>where the gradient is taken"| F
+  F -->|"§7: one damped step from the token's state<br>and velocity, then the LayerNorm"| N
 ```
 
 The earlier states are the *data* the wells are built from, not sources of a force. The text before a token decides where the token's wells sit, how wide they are and how strongly each pulls; the token then moves in that landscape. §8 writes the four links as one first-order response, and §9 follows it across layers.
