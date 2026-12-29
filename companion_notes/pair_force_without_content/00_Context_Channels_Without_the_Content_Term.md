@@ -4,7 +4,7 @@
 
 **Status 2026-12-28.**
 
-- SR2-NC is training on a Colab A100; §7 reads its log to step 16,000.
+- SR2-NC is training on a Colab A100; §7 reads its log to step 19,500.
 - SR2-NC-PFK64 and SR2-NP-NC are set up and checked on CPU.
 - SR2-NP-NC-XF, a conservative attention in the pair slot, is set up and checked on CPU.
 - SR2-NC-PFK64 stops at step 15,000 unless it is at least 0.5% ahead of SR2-NC by then ([02, §6](02_Top_K_64_Arm.md#6-a-stop-rule-at-step-15000)).
@@ -157,7 +157,7 @@ Each step back multiplies a source's weight by $\alpha_j$. The logit is a penalt
 
 $$\xi_t^{(j)} = \left(1 - \lambda_t\right)\xi_{t-1}^{(j)} + \lambda_t h_t, \qquad \lambda_t = \frac{1}{Z_t} = \frac{1 - \alpha_j}{1 - \alpha_j^{t+1}},$$
 
-with $\xi_0^{(j)} = h_0$. This is the exponential moving average with its fixed gain $1 - \alpha_j$ replaced by a gain $\lambda_t$ that starts at 1 and falls to $1 - \alpha_j$ within a few decay lengths: the bias correction Adam applies to its moment estimates ([Context_Mixing, §8.2](../Context_Mixing_Mechanisms_in_the_Conservative_Framework.md#82-the-pooling-is-already-a-softmax), "The recursion $W_j$ solves"). To decode the next token, a channel needs only its last summary and the position: a state of fixed size.
+with $\xi_0^{(j)} = h_0$. This is the exponential moving average with its fixed gain $1 - \alpha_j$ replaced by a gain $\lambda_t$ that starts at 1 and falls to $1 - \alpha_j$ within a few decay lengths: the bias correction Adam applies to its moment estimates ([Context_Mixing, Appendix A](../Context_Mixing_Mechanisms_in_the_Conservative_Framework.md#n-cm-ema-model)). To decode the next token, a channel needs only its last summary and the position: a state of fixed size.
 
 ### 4.3 The content-addressed channel
 
@@ -277,7 +277,7 @@ In a transformer, attention picks the earlier tokens, moves their content and mi
 
 ## 7. First readings
 
-SR2-NC to step 16,000 of 32,500, in the stable phase of the learning rate, against SR2 on the same evaluation windows. These are readings of a run in progress, not a result:
+SR2-NC to step 19,500 of 32,500, in the stable phase of the learning rate, against SR2 on the same evaluation windows. These are readings of a run in progress, not a result:
 
 | step | SR2-NC | SR2 | SR2-NC against SR2 | SR2-NP against SR2 |
 | ---: | ---: | ---: | ---: | ---: |
@@ -290,8 +290,10 @@ SR2-NC to step 16,000 of 32,500, in the stable phase of the learning rate, again
 | 12,000 | 94.00 | 82.01 | +14.6% | −0.6% |
 | 14,000 | 91.86 | 78.81 | +16.6% | −0.7% |
 | 16,000 | 87.85 | 73.68 | +19.2% | −0.9% |
+| 18,000 | 87.61 | 72.84 | +20.3% | −0.5% |
+| 19,500 | 87.23 | 71.07 | +22.7% | +0.2% |
 
-- **The gap grows at every evaluation.** At step 16,000 it is 0.176 nats per token. The pair force is worth 0.003 in SR2, and the content term was worth 0.022 when added to a trained model. SR2-NP, trained without the pair force, stays within 0.9% of SR2 at every one of these steps.
+- **The gap grows, more slowly as the run goes on.** At step 19,500 it is 0.205 nats per token, after 0.176 at step 16,000 and 0.105 at step 10,000. SR2-NC now has the training loss SR2 had near step 9,700: it has needed twice the steps. Set beside the arm with frozen closed-form tables, the gap is the same size at equal steps, for 0.24% of the trained parameters against half of them ([05_Against_the_Frozen_Tables_Arm.md](05_Against_the_Frozen_Tables_Arm.md)). The pair force is worth 0.003 in SR2, and the content term was worth 0.022 when added to a trained model. SR2-NP, trained without the pair force, stays within 0.9% of SR2 at every one of these steps.
 - **This comparison does not yet say whether the pair force makes up any of the gap.** SR2-NC against SR2 measures the content term with the pair force present. If the pair force made up part of it, SR2-NP-NC would trail SR2-NC; that is PF1 and PF2. So far the pair force has not made up most of the gap.
 - **The wells stay soft.** The training log's resonance monitor reads the stiffness of each well's directions as $\omega \Delta t$, the angle each layer step turns along them. From step 10,000 to step 16,000 its median stays between 1.2 and 1.5 in SR2-NC, with 47% to 49% of the readings above the explicit integrators' bound of 2. In SR2-NP it rises from 3.6 to 5.8 over the same steps, with 94% to 99% above 2. With moving-average context the well bank has, so far, built far softer wells, and they are not stiffening.
 - **One decay moves differently.** At step 16,000 SR2-NC's second channel has the decay 0.732 (decay length 3.2 tokens), against 0.586 (1.9 tokens) in SR2 and 0.585 in SR2-NP. Its other four decays are within 0.04 of SR2's.
@@ -302,6 +304,8 @@ SR2-NC to step 16,000 of 32,500, in the stable phase of the learning rate, again
 - [01_Design_and_Calls.md](01_Design_and_Calls.md): the factorial of the content term and the pair force; what the pair force can read and write; the readings; baselines on SR2 and SR2-NP; the calls PF1 to PF5
 - [02_Top_K_64_Arm.md](02_Top_K_64_Arm.md): SR2-NC-PFK64; the CPU build check; the calls PK1 to PK4; the stop rule at step 15,000
 - [03_Conservative_Attention_Arm.md](03_Conservative_Attention_Arm.md): SR2-NP-NC-XF, the exchange field in the pair slot; the CPU build check; the calls XF1 to XF5
+- [04_Content_Routes_Compared.md](04_Content_Routes_Compared.md): the routes to earlier tokens compared: which contains which, and what each has been measured to be worth
+- [05_Against_the_Frozen_Tables_Arm.md](05_Against_the_Frozen_Tables_Arm.md): SR2-NC's gap beside the frozen-tables arm's, in nats, in training steps and per trained parameter
 - [Context_Mixing_Mechanisms_in_the_Conservative_Framework.md](../Context_Mixing_Mechanisms_in_the_Conservative_Framework.md), §3.2 and §8: the two kinds of channel as first defined, with the derivations used in §4
 - [Fock_Mechanism_v2.1_Principle_of_Operation.md](../Fock_Mechanism_v2.1_Principle_of_Operation.md): the particle registers' routes
 - [The_Mixture_Pair_Force_Arm.md](../mean_field/The_Mixture_Pair_Force_Arm.md): the mixture pair force
