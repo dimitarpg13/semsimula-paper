@@ -173,7 +173,7 @@ $$
 where:
 
 - **Sign channel** $\Theta_\phi \in [-1, 1]$: encodes whether the pair interaction is attractive or repulsive, computed via $\tanh$ of the cosine similarity between angle projections.
-- **Type-gate** $\tilde{\Phi}\_\phi$: a row-softmax competitive gate that determines how much attention to allocate to each source, computed from type-projection distances.
+- **Type-gate** $\tilde{\Phi}\_\phi$: computed from type-projection distances. In dense evaluation, over every earlier token, it is a row-softmax competitive gate that determines how much attention to allocate to each source. Under sparse routing to the $k$ highest-scoring sources, which every OpenWebText model and every Gen 3 model uses, the potential is evaluated at the selected sources only, and there the gate is the plain Gaussian of the type distance: no softmax is applied, and the weights do not sum to one ([`route_form_checks.py`](../notebooks/conservative_arch/scaleup/debug/route_form_checks.py), part C).
 - **Distance kernel** $1/(r + \epsilon)$: a gravity-like radial kernel based on the squared norm of the difference.
 
 The total pairwise contribution to the potential is:
@@ -218,7 +218,7 @@ When $V_\theta$ is a structured variant (Gaussian, SARF, SQ3), the gradient is c
 - $O(T \cdot k)$ memory for the gathered form (vs. $O(T^2)$ for dense).
 - Exact conservativity: forces are always $-\nabla U$.
 - The structural decomposition provides interpretable channels (sign, type, distance).
-- The competitive gate imports attention-like selectivity.
+- In dense evaluation the competitive gate imports attention-like selectivity. Under sparse routing the selection of the $k$ sources is the competition.
 
 **Limitations:**
 
