@@ -1,0 +1,53 @@
+$ python3 debug/paired_gap.py <SR2-NC-PFK64 log> <SR2-NC log> --stop-above -0.5
+arm  results/cfc_baoab_owt_xi5long_topk64_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_xinc_vplive_xilive_sr2_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn/L2_SR2-NC-PFK64_0.5B_OWT_32500steps_output.txt
+twin results/cfc_baoab_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_xinc_vplive_xilive_sr2_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn/L2_SR2-NC_0.5B_OWT_32500steps_output.txt
+   step       arm      twin    gap %
+ 10,000     97.42     95.45    +2.04
+ 10,500     96.00     93.71    +2.41
+ 11,000     97.61     95.52    +2.16
+ 11,500     97.86     95.69    +2.24
+ 12,000     96.33     94.00    +2.45
+ 12,500     97.86     95.61    +2.33
+ 13,000     95.31     93.31    +2.12
+ 13,500     90.34     88.39    +2.18
+ 14,000     94.35     91.86    +2.67
+ 14,500     94.29     92.46    +1.96
+ 15,000     92.74     90.56    +2.38
+mean paired gap, steps 10,000 to 15,000 (11 evaluations): +2.27%
+rule: stop if the mean gap is above -0.50% -> STOP
+
+$ python3 debug/paired_gap.py <SR2-NC-PFK64 log> <SR2-NC log> --from 500 --to 15000
+arm  results/cfc_baoab_owt_xi5long_topk64_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_xinc_vplive_xilive_sr2_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn/L2_SR2-NC-PFK64_0.5B_OWT_32500steps_output.txt
+twin results/cfc_baoab_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_xinc_vplive_xilive_sr2_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn/L2_SR2-NC_0.5B_OWT_32500steps_output.txt
+   step       arm      twin    gap %
+    500    465.65    462.73    +0.63
+  1,000    242.50    243.23    -0.30
+  1,500    180.93    181.51    -0.32
+  2,000    153.62    154.02    -0.26
+  2,500    136.77    136.92    -0.11
+  3,000    131.26    131.06    +0.15
+  3,500    123.69    123.53    +0.13
+  4,000    121.94    121.72    +0.18
+  4,500    113.88    113.16    +0.63
+  5,000    113.28    112.22    +0.94
+  5,500    108.39    107.60    +0.73
+  6,000    107.53    106.23    +1.22
+  6,500    107.40    106.08    +1.24
+  7,000    102.94    101.78    +1.13
+  7,500    101.78    100.32    +1.44
+  8,000    101.42     99.90    +1.51
+  8,500     98.31     96.30    +2.07
+  9,000     99.18     97.70    +1.50
+  9,500    100.52     98.51    +2.02
+ 10,000     97.42     95.45    +2.04
+ 10,500     96.00     93.71    +2.41
+ 11,000     97.61     95.52    +2.16
+ 11,500     97.86     95.69    +2.24
+ 12,000     96.33     94.00    +2.45
+ 12,500     97.86     95.61    +2.33
+ 13,000     95.31     93.31    +2.12
+ 13,500     90.34     88.39    +2.18
+ 14,000     94.35     91.86    +2.67
+ 14,500     94.29     92.46    +1.96
+ 15,000     92.74     90.56    +2.38
+mean paired gap, steps 500 to 15,000 (30 evaluations): +1.32%
