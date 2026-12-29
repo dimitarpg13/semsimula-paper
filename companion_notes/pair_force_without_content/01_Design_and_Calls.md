@@ -1,6 +1,6 @@
 # Does the Pair Force Take Over When the Context Channels Cannot Address by Content?
 
-**Status.** Design, 2026-12-28. Two arms are set up and checked on CPU, not run: SR2-NC and SR2-NP-NC. The calls PF1 to PF5 (§6) were confirmed by the author on 2026-12-28, before either arm runs. The baselines of §5 were measured on SR2 and SR2-NP the same day. SR2-NC runs first, on a Colab A100 (decided 2026-12-28); SR2-NP-NC follows, on Colab or on the rented machine. How many seeds is still open (§8).
+**Status 2026-12-28.** SR2-NC is finished; its results and the scores of PF3 to PF5 are in [06_SR2_NC_Results.md](06_SR2_NC_Results.md). SR2-NP-NC is set up and checked on CPU, not run, so PF1 and PF2 are open. The calls PF1 to PF5 (§6) were confirmed by the author on 2026-12-28, before either arm ran. The baselines of §5 were measured on SR2 and SR2-NP the same day. How many seeds is still open (§8).
 
 The series this arm belongs to, its terms and the two kinds of context channel are set out in [00_Context_Channels_Without_the_Content_Term.md](00_Context_Channels_Without_the_Content_Term.md).
 

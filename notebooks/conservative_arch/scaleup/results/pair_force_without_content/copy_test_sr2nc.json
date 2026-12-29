@@ -1,0 +1,172 @@
+{
+ "model": "fock_cfc_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_xinc_vplive_xilive_sr2_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn_best.pt (built tag xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_xinc_vplive_xilive_sr2_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn)",
+ "folder": "semsimula_fock_cfc_baoab_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_xinc_vplive_xilive_sr2_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn",
+ "val": "~/Downloads/semsimula_splm_openwebtext/data/openwebtext_val_2M.npy",
+ "copies": 16,
+ "content_term": false,
+ "pair_force": true,
+ "variants": [
+  "model",
+  "phioff"
+ ],
+ "checks": [
+  "twin channels against causal_ema_weights: max |d| 4.77e-07",
+  "patched model with nothing cut against its own forward: max |d logit| 0.00e+00"
+ ],
+ "copy": {
+  "32": {
+   "model": {
+    "second": [
+     12.490815818309784,
+     0.11031718169012421
+    ],
+    "first": [
+     13.038930475711823,
+     0.11201436738107964
+    ]
+   },
+   "phioff": {
+    "second": [
+     12.458885610103607,
+     0.10864105451976551
+    ],
+    "first": [
+     12.99066162109375,
+     0.11286107719622795
+    ]
+   }
+  },
+  "64": {
+   "model": {
+    "second": [
+     12.34855055809021,
+     0.05049501204496604
+    ],
+    "first": [
+     12.74175488948822,
+     0.046043024401187384
+    ]
+   },
+   "phioff": {
+    "second": [
+     12.331462860107422,
+     0.0500737605860703
+    ],
+    "first": [
+     12.7040975689888,
+     0.04553424456073659
+    ]
+   }
+  },
+  "128": {
+   "model": {
+    "second": [
+     12.222206830978394,
+     0.04340779095830219
+    ],
+    "first": [
+     12.56179279088974,
+     0.03709622981188395
+    ]
+   },
+   "phioff": {
+    "second": [
+     12.200720071792603,
+     0.040619540196329906
+    ],
+    "first": [
+     12.523842334747314,
+     0.03510013303911301
+    ]
+   }
+  },
+  "192": {
+   "model": {
+    "second": [
+     12.325827360153198,
+     0.04313236520128619
+    ],
+    "first": [
+     12.556052446365356,
+     0.050115302662448506
+    ]
+   },
+   "phioff": {
+    "second": [
+     12.29873275756836,
+     0.042576036019615036
+    ],
+    "first": [
+     12.519345760345459,
+     0.04915260559257535
+    ]
+   }
+  }
+ },
+ "selection": {
+  "32": {
+   "0": {
+    "selected": [
+     0.22177419354838712,
+     0.0247472481714005
+    ],
+    "chance": 0.03226856039702957
+   },
+   "1": {
+    "selected": [
+     0.046370967741935484,
+     0.012482644906590531
+    ],
+    "chance": 0.03226856039702957
+   }
+  },
+  "64": {
+   "0": {
+    "selected": [
+     0.14186507936507936,
+     0.010791778354550741
+    ],
+    "chance": 0.03338129676433558
+   },
+   "1": {
+    "selected": [
+     0.07142857142857142,
+     0.00958424387975492
+    ],
+    "chance": 0.03338129676433558
+   }
+  },
+  "128": {
+   "0": {
+    "selected": [
+     0.06102362204724409,
+     0.0049539596031960295
+    ],
+    "chance": 0.03595636836120723
+   },
+   "1": {
+    "selected": [
+     0.045767716535433066,
+     0.0038854065886899645
+    ],
+    "chance": 0.03595636836120723
+   }
+  },
+  "192": {
+   "0": {
+    "selected": [
+     0.025196335078534034,
+     0.0031781854896015408
+    ],
+    "chance": 0.039159376976394274
+   },
+   "1": {
+    "selected": [
+     0.05922774869109948,
+     0.0061013814445667535
+    ],
+    "chance": 0.039159376976394274
+   }
+  }
+ }
+}

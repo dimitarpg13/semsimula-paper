@@ -3,7 +3,7 @@
 Generates figures/pair_force_without_content/two_deficits.png: how far two arms trail their twins over the run.
 
   (a) the paired gap in validation loss, ln(PPL_arm / PPL_twin) in nats per token, at every evaluation step:
-      SR2-NC against SR2 (no content term in the context channels; to step 19,500, the run is in progress) and
+      SR2-NC against SR2 (no content term in the context channels; the whole run) and
       SR2-NP-AT against SR2-NP (input table and head frozen at closed-form tables; the whole run).
   (b) the twin's step with the same training loss, as a share of the arm's step, over the stable phase of the
       learning rate (fits of the logged training losses; see debug/deficit_curves.py).
@@ -55,11 +55,11 @@ a1.axvline(DECAY, color=MUTED, lw=1, ls=":")
 a1.text(DECAY + 0.3, LO + 0.012, "learning rate\ndecays from here", color=MUTED, fontsize=9.5, va="bottom")
 a1.annotate("frozen tables\n(SR2-NP-AT against SR2-NP)", xy=(10.0, 0.133), xytext=(6.2, 0.205), color=INK, fontsize=10,
             ha="center", arrowprops=dict(arrowstyle="-", color=MUTED, lw=0.8))
-a1.annotate("no content term\n(SR2-NC against SR2),\nto step 19,500", xy=(13.0, 0.143), xytext=(15.6, 0.045), color=INK,
+a1.annotate("no content term\n(SR2-NC against SR2)", xy=(13.0, 0.143), xytext=(15.6, 0.045), color=INK,
             fontsize=10, ha="center", arrowprops=dict(arrowstyle="-", color=MUTED, lw=0.8))
 a1.annotate("ahead by 0.77 nats\nat step 500", xy=(1.55, LO), xytext=(3.4, -0.085), color=INK, fontsize=9.5,
             arrowprops=dict(arrowstyle="->", color=MUTED, lw=0.8))
-a1.set_xlim(0, 33); a1.set_ylim(LO, 0.26)
+a1.set_xlim(0, 33); a1.set_ylim(LO, 0.29)
 a1.set_xlabel("training step (thousands)", color=INK)
 a1.set_ylabel("arm's validation loss above its twin's (nats per token)", color=INK)
 a1.set_title("(a) How far each arm trails its twin")

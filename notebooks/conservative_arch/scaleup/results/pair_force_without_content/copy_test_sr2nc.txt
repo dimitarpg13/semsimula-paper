@@ -1,0 +1,27 @@
+Copy test with the pair force and the content term: semsimula_fock_cfc_baoab_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_xinc_vplive_xilive_sr2_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn
+model fock_cfc_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_xinc_vplive_xilive_sr2_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn_best.pt (built tag xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_xinc_vplive_xilive_sr2_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn)
+content term: no; pair force: yes; 16 sequences per n (openwebtext_val_2M.npy); the v0-class test's sequences
+
+loss (nats) on the second copy of n random tokens, mean over sequences (se)
+
+      n                model            phioff
+     32      12.491 (0.110)   12.459 (0.109)
+     64      12.349 (0.050)   12.331 (0.050)
+    128      12.222 (0.043)   12.201 (0.041)
+    192      12.326 (0.043)   12.299 (0.043)
+   first copy, n = 192: model 12.56  phioff 12.52
+
+the pair force as trained: how often p = q - n + 1 (the first copy's next token) is among the top-k sources
+it selects for q, mean over batches of four sequences (se), against the chance rate k / (sources q can select)
+   n =  32, layer 0: selected 0.222 (0.025); chance 0.032; ratio 6.87
+   n =  32, layer 1: selected 0.046 (0.012); chance 0.032; ratio 1.44
+   n =  64, layer 0: selected 0.142 (0.011); chance 0.033; ratio 4.25
+   n =  64, layer 1: selected 0.071 (0.010); chance 0.033; ratio 2.14
+   n = 128, layer 0: selected 0.061 (0.005); chance 0.036; ratio 1.70
+   n = 128, layer 1: selected 0.046 (0.004); chance 0.036; ratio 1.27
+   n = 192, layer 0: selected 0.025 (0.003); chance 0.039; ratio 0.64
+   n = 192, layer 1: selected 0.059 (0.006); chance 0.039; ratio 1.51
+
+checks:
+  twin channels against causal_ema_weights: max |d| 4.77e-07
+  patched model with nothing cut against its own forward: max |d logit| 0.00e+00

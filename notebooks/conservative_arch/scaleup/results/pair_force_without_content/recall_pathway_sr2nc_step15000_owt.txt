@@ -1,0 +1,22 @@
+Recall pathway probe: semsimula_fock_cfc_baoab_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_xinc_vplive_xilive_sr2_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn
+model fock_cfc_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_xinc_vplive_xilive_sr2_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn_step15000.pt (built tag xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_xinc_vplive_xilive_sr2_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn)
+16 fresh validation windows x 512 (openwebtext_val_2M.npy; offset half a spacing); first order False; tokens over 8 occurrences per window excluded; positions: {'near': 317, 'far': 1507, 'control': 4198}
+change of the per-token loss (nats) at the class, mean over windows (se over windows)
+
+      cut         near recall          far recall             control       all positions  far / control
+     base    +0.0000 (0.0000)    +0.0000 (0.0000)    +0.0000 (0.0000)    +0.0000 (0.0000)            nan
+    vel@1    +0.0346 (0.0131)    +0.0261 (0.0052)    +0.0180 (0.0027)    +0.0171 (0.0028)           1.45
+     xi@1    -0.0000 (0.0000)    -0.0000 (0.0000)    +0.0000 (0.0000)    -0.0000 (0.0000)         -46.31
+    phi@1    -0.0000 (0.0000)    +0.0000 (0.0000)    +0.0000 (0.0000)    +0.0000 (0.0000)            nan
+  xiphi@1    -0.0000 (0.0001)    -0.0000 (0.0000)    +0.0000 (0.0000)    -0.0000 (0.0000)         -31.82
+  xiphi@0    +0.6279 (0.0338)    +0.1343 (0.0079)    -0.0001 (0.0001)    +0.0489 (0.0029)       -1757.07
+    phi@0    +0.0236 (0.0040)    +0.0236 (0.0020)    -0.0000 (0.0000)    +0.0051 (0.0005)      -97786.82
+   phioff    +0.0589 (0.0208)    +0.0998 (0.0158)    +0.0014 (0.0051)    +0.0296 (0.0059)          73.71
+ phioff@0    +0.0582 (0.0208)    +0.0996 (0.0158)    +0.0011 (0.0051)    +0.0294 (0.0059)          87.65
+ phioff@1    +0.0001 (0.0002)    +0.0002 (0.0001)    -0.0001 (0.0000)    +0.0000 (0.0000)          -3.97
+
+the pair force's top-k sources: how often the earlier occurrence p is among q's selected sources (mean over windows, se), against the chance rate k / (sources q can select)
+  layer 0, near recall: selected 0.209 (0.030); chance 0.159; ratio 1.32
+  layer 0,  far recall: selected 0.139 (0.012); chance 0.077; ratio 1.81
+  layer 1, near recall: selected 0.191 (0.028); chance 0.159; ratio 1.20
+  layer 1,  far recall: selected 0.126 (0.010); chance 0.077; ratio 1.63

@@ -1,0 +1,18 @@
+A. The exchange field in the token's own state (random maps)
+   routing plain dot product (G3): row form against the class 9.4e-16; recomputed |J| 3.201e+01, antisymmetric share 0.699; held |J| 0.0e+00; formula against autograd 7.9e-16
+   routing normalised (G3 prime): row form against the class 5.0e-16; recomputed |J| 3.392e+01, antisymmetric share 0.716; held |J| 0.0e+00
+   tied maps (U = W_q, W_v = W_k), plain routing: recomputed |J| 5.579e+01, antisymmetric share 3.7e-16
+   attention's write, weights held: the self term's Jacobian a(t,t) W_O W_V has antisymmetric share 0.692 for random maps
+
+B. The same reading on G3 prime (best checkpoint), one validation sequence of 512 tokens
+   heads 8, d_k 48, normalised routing True; the field is evaluated 2 times
+   layer 0: positions 32, 64, 128, 256, 384, 511: row form against the class at most 6.9e-07; recomputed |J| 0.073 to 0.496, antisymmetric share 0.705, 0.705, 0.705, 0.703, 0.705, 0.705; held |J| exactly 0 at all six
+   layer 1: positions 32, 64, 128, 256, 384, 511: row form against the class at most 8.4e-07; recomputed |J| 0.432 to 1.130, antisymmetric share 0.708, 0.704, 0.706, 0.705, 0.707, 0.705; held |J| exactly 0 at all six
+
+C. The pair potential's gate: gathered evaluation against the dense one at the same pairs
+   structural              : |gathered - dense| / |dense| = 6.80e-08
+   structural_competitive  : |gathered - dense| / |dense| = 7.78e-01
+
+D. One softmax attention head on a fixed memory: the antisymmetric part of its Jacobian in the query
+   values differ from keys: |antisymmetric part| 1.726; against the formula with the mean term 2.9e-15; against the sum over memories alone 11.863
+   values equal to keys: antisymmetric share 3.3e-16

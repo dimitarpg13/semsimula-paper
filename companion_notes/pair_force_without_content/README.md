@@ -6,7 +6,22 @@ What does the content term of the context channels buy, at what price, and does 
 | --- | --- |
 | [00_Context_Channels_Without_the_Content_Term.md](00_Context_Channels_Without_the_Content_Term.md) | the overview: terms and definitions, the problem, the questions and the arms, the two kinds of channel in mathematical form, what could stand in for the content term, discussion, first readings |
 | [01_Design_and_Calls.md](01_Design_and_Calls.md) | the question, the four arms, what the pair force can read and write, the readings, baselines on SR2 and SR2-NP, the calls PF1 to PF5 (confirmed 2026-12-28), setup and cost |
-| [02_Top_K_64_Arm.md](02_Top_K_64_Arm.md) | SR2-NC-PFK64, the router keeping 64 earlier tokens instead of 16: why it runs, the CPU build check, the calls PK1 to PK4 (confirmed 2026-12-28), the stop rule at step 15,000, card, time and launch checks |
+| [02_Top_K_64_Arm.md](02_Top_K_64_Arm.md) | SR2-NC-PFK64, the router keeping 64 earlier tokens instead of 16: why it runs, the CPU build check, the calls PK1 to PK4 (confirmed 2026-12-28), the stop rule at step 15,000, card, time and launch checks; the run to step 15,000: stopped by its rule, 2.27% behind SR2-NC; the readings at step 15,000: PK1 hits at layer 0, PK2, PK3 and PK4 miss |
 | [03_Conservative_Attention_Arm.md](03_Conservative_Attention_Arm.md) | SR2-NP-NC-XF, G3′'s exchange field in the empty pair slot of SR2-NP-NC: why this form and not the pair-slot module, the CPU build check, the readings, the calls XF1 to XF5 (confirmed 2026-12-28), card and time |
 | [04_Content_Routes_Compared.md](04_Content_Routes_Compared.md) | the routes to earlier tokens compared: routed pair force, conservative attention (the exchange field), register path, and the content-addressed channel; one form for the conservative routes, which contains which, what each has been measured to be worth, whether the register path stands in for the others |
-| [05_Against_the_Frozen_Tables_Arm.md](05_Against_the_Frozen_Tables_Arm.md) | SR2-NC's gap to SR2 beside the gap of the frozen-tables arm SR2-NP-AT to SR2-NP, read from the logs: the paired gap in nats, the same gap in training steps, the gap per trained parameter given up; interim, to step 19,500 of SR2-NC |
+| [05_Against_the_Frozen_Tables_Arm.md](05_Against_the_Frozen_Tables_Arm.md) | SR2-NC's gap to SR2 beside the gap of the frozen-tables arm SR2-NP-AT to SR2-NP, read from the logs: the paired gap in nats, the same gap in training steps, the gap per trained parameter given up |
+| [06_SR2_NC_Results.md](06_SR2_NC_Results.md) | SR2-NC finished: settled 75.54 against SR2's 58.32; the gap over the run; PF3 hits, PF4 and PF5 miss; the copy test, the recall probe, the diagnostic cells (an idle second layer), the ablations |
+
+## Names
+
+The same mechanisms carry different names in these notes, in the older design note and in the book:
+
+| in these notes | in [Context_Mixing_Mechanisms_in_the_Conservative_Framework.md](../Context_Mixing_Mechanisms_in_the_Conservative_Framework.md) | in the book |
+| --- | --- | --- |
+| routed pair force | the baseline (sparse pairwise potential) | the baseline, the pair force |
+| conservative attention, Family A | Alternative A | family A |
+| exchange field | Alternative A as built in G3 and G3′, with the routing read from the token states | the exchange field, an instance of family A |
+| mixture pair force | an instance of Alternative C | a kernel through random features, family C |
+| content-addressed channel | Alternative E | family E |
+
+"Conservative" is used of three different tests, which order these routes differently. They are set out in [04_Content_Routes_Compared.md](04_Content_Routes_Compared.md), §3.

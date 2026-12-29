@@ -1,0 +1,27 @@
+Copy test with the pair force and the content term: semsimula_fock_cfc_baoab_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_xinc_vplive_xilive_sr2_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn
+model fock_cfc_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_xinc_vplive_xilive_sr2_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn_step15000.pt (built tag xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_xinc_vplive_xilive_sr2_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn)
+content term: no; pair force: yes; 16 sequences per n (openwebtext_val_2M.npy); the v0-class test's sequences
+
+loss (nats) on the second copy of n random tokens, mean over sequences (se)
+
+      n                model            phioff
+     32      12.551 (0.113)   12.517 (0.112)
+     64      12.413 (0.052)   12.401 (0.054)
+    128      12.233 (0.045)   12.225 (0.045)
+    192      12.314 (0.038)   12.304 (0.038)
+   first copy, n = 192: model 12.59  phioff 12.57
+
+the pair force as trained: how often p = q - n + 1 (the first copy's next token) is among the top-k sources
+it selects for q, mean over batches of four sequences (se), against the chance rate k / (sources q can select)
+   n =  32, layer 0: selected 0.181 (0.030); chance 0.032; ratio 5.62
+   n =  32, layer 1: selected 0.069 (0.023); chance 0.032; ratio 2.12
+   n =  64, layer 0: selected 0.128 (0.009); chance 0.033; ratio 3.83
+   n =  64, layer 1: selected 0.067 (0.008); chance 0.033; ratio 2.02
+   n = 128, layer 0: selected 0.076 (0.002); chance 0.036; ratio 2.12
+   n = 128, layer 1: selected 0.065 (0.008); chance 0.036; ratio 1.81
+   n = 192, layer 0: selected 0.036 (0.002); chance 0.039; ratio 0.92
+   n = 192, layer 1: selected 0.060 (0.007); chance 0.039; ratio 1.52
+
+checks:
+  twin channels against causal_ema_weights: max |d| 4.77e-07
+  patched model with nothing cut against its own forward: max |d logit| 0.00e+00

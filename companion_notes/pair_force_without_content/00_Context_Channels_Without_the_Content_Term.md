@@ -2,12 +2,12 @@
 
 **What this note is.** The overview of a series of trained arms that remove the content term from the context channels of a Gen 3 model and ask what, if anything, takes its place. It sets out the terms, the problem, the questions, the two kinds of context channel in mathematical form, the mechanisms that could stand in for the content term, and the reasoning that chose the arms. Each arm's design, readings and calls are in its own note: [01_Design_and_Calls.md](01_Design_and_Calls.md) for the factorial of the content term and the pair force, [02_Top_K_64_Arm.md](02_Top_K_64_Arm.md) for the wider router, [03_Conservative_Attention_Arm.md](03_Conservative_Attention_Arm.md) for the conservative attention.
 
-**Status 2026-12-28.**
+**Status 2026-12-29.**
 
-- SR2-NC is training on a Colab A100; §7 reads its log to step 19,500.
-- SR2-NC-PFK64 and SR2-NP-NC are set up and checked on CPU.
+- SR2-NC is finished: settled 75.54, against SR2's 58.32; PF3 hits, PF4 and PF5 miss ([06_SR2_NC_Results.md](06_SR2_NC_Results.md), and §7 in short).
+- SR2-NC-PFK64 ran to step 15,000 and its stop rule stops it there: 2.27% behind SR2-NC on average over steps 10,000 to 15,000, so PK4 misses ([02, §8](02_Top_K_64_Arm.md#8-the-run-to-step-15000)). On the step-15,000 checkpoints PK1 hits at layer 0 and PK2 and PK3 miss: its router selects the right source 2.4 times as often as SR2-NC's, but the model leans less on its pair force at recall, and neither model copies ([02, §8.5](02_Top_K_64_Arm.md#85-the-readings-at-step-15000)).
+- SR2-NP-NC is set up and checked on CPU.
 - SR2-NP-NC-XF, a conservative attention in the pair slot, is set up and checked on CPU.
-- SR2-NC-PFK64 stops at step 15,000 unless it is at least 0.5% ahead of SR2-NC by then ([02, §6](02_Top_K_64_Arm.md#6-a-stop-rule-at-step-15000)).
 - An arm with the mixture pair force and an arm with the register path are planned, not set up.
 - Every arm runs at 0.53B tokens of OpenWebText; none is planned at 2B tokens for now.
 - The calls PF1 to PF5, PK1 to PK4 and XF1 to XF5 were confirmed by the author before their arms ran.
@@ -84,9 +84,9 @@ The arms answer both on a Gen 3 recipe with Gen 1's channels, changing one mecha
 
 | question | arm | compared with | calls | status |
 | --- | --- | --- | --- | --- |
-| Q1. What is the content term worth, trained from scratch? | SR2-NP-NC, SR2-NC | SR2-NP, SR2 | PF1 | SR2-NC training; SR2-NP-NC set up |
-| Q2. Does the routed pair force take over the reading by content? | SR2-NC | SR2-NP-NC | PF2 to PF5 | as above |
-| Q3. Does the number of sources the router keeps limit that read? | SR2-NC-PFK64 | SR2-NC | PK1 to PK4 | set up |
+| Q1. What is the content term worth, trained from scratch? | SR2-NP-NC, SR2-NC | SR2-NP, SR2 | PF1 | SR2-NC finished: 0.259 nats with the pair force present; SR2-NP-NC set up |
+| Q2. Does the routed pair force take over the reading by content? | SR2-NC | SR2-NP-NC | PF2 to PF5 | no: PF3 hits, PF4 and PF5 miss; PF2 open |
+| Q3. Does the number of sources the router keeps limit that read? | SR2-NC-PFK64 | SR2-NC | PK1 to PK4 | stopped by its rule at step 15,000: 2.27% behind SR2-NC; PK1 hits at layer 0; PK2, PK3 and PK4 miss: the router selects more, the force makes less of it |
 | Q4. Does a smooth field over every earlier token, weighted by similarity, recover part of the content term's value? | SR2-mix-NC | SR2-NP-NC, SR2-mix | not written | planned |
 | Q5. Does a conservative attention in the pair slot take over the reading by content? | SR2-NP-NC-XF | SR2-NP-NC, SR2-NC | XF1 to XF5 | set up |
 | Q6. Does the register path take over? | an NC arm with the reverse channel on | SR2-NC | not written | planned; name and base arm not set |
@@ -99,9 +99,9 @@ flowchart LR
     SR2["SR2<br/>content term, routed pair force k = 16<br/>settled 58.32"]
     NP["SR2-NP<br/>content term, no pair force<br/>settled 58.51"]
     MIX["SR2-mix<br/>content term, mixture pair force<br/>settled 58.08"]
-    NC["SR2-NC<br/>moving averages, routed pair force k = 16<br/>training"]
+    NC["SR2-NC<br/>moving averages, routed pair force k = 16<br/>settled 75.54"]
     NPNC["SR2-NP-NC<br/>moving averages, no pair force<br/>set up"]
-    K64["SR2-NC-PFK64<br/>moving averages, routed pair force k = 64<br/>set up"]
+    K64["SR2-NC-PFK64<br/>moving averages, routed pair force k = 64<br/>stopped at step 15,000, 2.27% behind SR2-NC"]
     MIXNC["SR2-mix-NC<br/>moving averages, mixture pair force<br/>planned"]
     XF["SR2-NP-NC-XF<br/>moving averages, conservative attention<br/>set up"]
     FOCK["NC arm with the register path<br/>planned"]
@@ -240,7 +240,7 @@ The routed pair force's write is the gradient of one function of the pair. It ca
 
 **Why the routed pair force might not take over.** In SR2 its router already points the right way, weakly. Without the content term it has nothing else to read by content, which gives training a reason to sharpen it. Against that, the router is a network with 32 hidden units trained only through a straight-through gate, and even a router that finds the right source feeds a force that cannot copy what followed it. The copy test separates the two: SR2-NC's router can select the right source (PF4) while its force fails to copy (PF5).
 
-**Why a wider router.** If SR2-NC's router ranks the right source high but often outside the first 16, four times the slots give it up to four times the selections. SR2-NC-PFK64 tests that coverage. It is the cheap last check before concluding that the routed pair force does not take over. It cannot help if the limit is the write.
+**Why a wider router.** If SR2-NC's router ranks the right source high but often outside the first 16, four times the slots give it up to four times the selections. SR2-NC-PFK64 tests that coverage. It is the cheap last check before concluding that the routed pair force does not take over. It cannot help if the limit is the write. Run to step 15,000, it brought no gain: the arm is 2.27% behind SR2-NC ([02, §8](02_Top_K_64_Arm.md#8-the-run-to-step-15000)). Its router selects the right source 2.4 times as often at layer 0, but each right source it selects is worth about a sixth as much to the force, the model leans less on its pair force at recall, and it does not copy ([02, §8.5](02_Top_K_64_Arm.md#85-the-readings-at-step-15000)).
 
 **Why a much wider router would not make the pair force attention.** At 512 tokens, a router that keeps 511 sources keeps them all: the pair force over every earlier token, with no selection. Two differences from attention remain, and neither depends on $k$:
 
@@ -277,35 +277,22 @@ In a transformer, attention picks the earlier tokens, moves their content and mi
 
 ## 7. First readings
 
-SR2-NC to step 19,500 of 32,500, in the stable phase of the learning rate, against SR2 on the same evaluation windows. These are readings of a run in progress, not a result:
+SR2-NC is finished. Its results are in [06_SR2_NC_Results.md](06_SR2_NC_Results.md); in short:
 
-| step | SR2-NC | SR2 | SR2-NC against SR2 | SR2-NP against SR2 |
-| ---: | ---: | ---: | ---: | ---: |
-| 1,000 | 243.23 | 242.50 | +0.3% | −0.7% |
-| 3,000 | 131.06 | 129.07 | +1.5% | +0.1% |
-| 5,000 | 112.22 | 108.37 | +3.6% | −0.3% |
-| 7,500 | 100.32 | 93.87 | +6.9% | −0.5% |
-| 10,000 | 95.45 | 85.96 | +11.0% | +0.1% |
-| 11,000 | 95.52 | 84.76 | +12.7% | −0.1% |
-| 12,000 | 94.00 | 82.01 | +14.6% | −0.6% |
-| 14,000 | 91.86 | 78.81 | +16.6% | −0.7% |
-| 16,000 | 87.85 | 73.68 | +19.2% | −0.9% |
-| 18,000 | 87.61 | 72.84 | +20.3% | −0.5% |
-| 19,500 | 87.23 | 71.07 | +22.7% | +0.2% |
-
-- **The gap grows, more slowly as the run goes on.** At step 19,500 it is 0.205 nats per token, after 0.176 at step 16,000 and 0.105 at step 10,000. SR2-NC now has the training loss SR2 had near step 9,700: it has needed twice the steps. Set beside the arm with frozen closed-form tables, the gap is the same size at equal steps, for 0.24% of the trained parameters against half of them ([05_Against_the_Frozen_Tables_Arm.md](05_Against_the_Frozen_Tables_Arm.md)). The pair force is worth 0.003 in SR2, and the content term was worth 0.022 when added to a trained model. SR2-NP, trained without the pair force, stays within 0.9% of SR2 at every one of these steps.
-- **This comparison does not yet say whether the pair force makes up any of the gap.** SR2-NC against SR2 measures the content term with the pair force present. If the pair force made up part of it, SR2-NP-NC would trail SR2-NC; that is PF1 and PF2. So far the pair force has not made up most of the gap.
-- **The wells stay soft.** The training log's resonance monitor reads the stiffness of each well's directions as $\omega \Delta t$, the angle each layer step turns along them. From step 10,000 to step 16,000 its median stays between 1.2 and 1.5 in SR2-NC, with 47% to 49% of the readings above the explicit integrators' bound of 2. In SR2-NP it rises from 3.6 to 5.8 over the same steps, with 94% to 99% above 2. With moving-average context the well bank has, so far, built far softer wells, and they are not stiffening.
-- **One decay moves differently.** At step 16,000 SR2-NC's second channel has the decay 0.732 (decay length 3.2 tokens), against 0.586 (1.9 tokens) in SR2 and 0.585 in SR2-NP. Its other four decays are within 0.04 of SR2's.
-- **No call is read yet.** PF1 and PF2 need SR2-NP-NC; PF3 to PF5 need SR2-NC's best checkpoint on CPU. The gap may still change in the decay of the learning rate, from step 21,125.
+- **It settles at 75.54, against SR2's 58.32: 29.5% higher, 0.259 nats per token.** The gap opens after step 2,000 and grows in every phase of the learning rate: 0.105 nats at step 10,000, 0.208 at step 21,000, the last evaluation of the stable phase, and 0.259 settled. SR2-NP, trained without the pair force, stays within 0.01 nats of SR2 throughout. The content term was worth 0.022 nats when added to a trained model, and the pair force is worth 0.003 in SR2.
+- **The pair force does not take over the reading by content.** Switching it off costs 0.130 nats per token at far recall positions, against 0.029 in SR2 (PF3 hits), and its router selects the right earlier token about twice as often as SR2's. But the model cannot copy a repeated random sequence at all, and switching the pair force off does not change that (PF4 and PF5 miss).
+- **The second layer does almost nothing.** Run with the first layer alone, SR2-NC loses 0.025 nats, where SR2 loses 0.735. Its wells at layer 1 have no stiffness left: the median of $\omega \Delta t$, the angle a layer step turns along a well's direction, is 0.003 there, against 5.46 in SR2.
+- **Set beside the arm with frozen closed-form tables,** the gap is the same size at equal steps to step 26,500 and larger after: 0.259 against 0.237 nats settled, for 0.24% of the trained parameters against half of them ([05_Against_the_Frozen_Tables_Arm.md](05_Against_the_Frozen_Tables_Arm.md)).
+- **What is still open.** SR2-NC against SR2 measures the content term with the pair force present. How much of the gap the pair force makes up is PF1 and PF2, which need SR2-NP-NC.
 
 ## 8. Notes and files
 
 - [01_Design_and_Calls.md](01_Design_and_Calls.md): the factorial of the content term and the pair force; what the pair force can read and write; the readings; baselines on SR2 and SR2-NP; the calls PF1 to PF5
-- [02_Top_K_64_Arm.md](02_Top_K_64_Arm.md): SR2-NC-PFK64; the CPU build check; the calls PK1 to PK4; the stop rule at step 15,000
+- [02_Top_K_64_Arm.md](02_Top_K_64_Arm.md): SR2-NC-PFK64; the CPU build check; the calls PK1 to PK4; the stop rule at step 15,000; the run and the readings at step 15,000
 - [03_Conservative_Attention_Arm.md](03_Conservative_Attention_Arm.md): SR2-NP-NC-XF, the exchange field in the pair slot; the CPU build check; the calls XF1 to XF5
 - [04_Content_Routes_Compared.md](04_Content_Routes_Compared.md): the routes to earlier tokens compared: which contains which, and what each has been measured to be worth
 - [05_Against_the_Frozen_Tables_Arm.md](05_Against_the_Frozen_Tables_Arm.md): SR2-NC's gap beside the frozen-tables arm's, in nats, in training steps and per trained parameter
+- [06_SR2_NC_Results.md](06_SR2_NC_Results.md): SR2-NC's results: the gap over the run, the calls scored, the copy test, the recall probe, the diagnostic cells, the ablations
 - [Context_Mixing_Mechanisms_in_the_Conservative_Framework.md](../Context_Mixing_Mechanisms_in_the_Conservative_Framework.md), §3.2 and §8: the two kinds of channel as first defined, with the derivations used in §4
 - [Fock_Mechanism_v2.1_Principle_of_Operation.md](../Fock_Mechanism_v2.1_Principle_of_Operation.md): the particle registers' routes
 - [The_Mixture_Pair_Force_Arm.md](../mean_field/The_Mixture_Pair_Force_Arm.md): the mixture pair force

@@ -52,7 +52,7 @@ The notebook's defaults give the rest: 8 heads, key and value width 48, routing 
 
 The detached form is the starved class. A Gen 2 model with the conservative field and detached sources trained to 80.90, against 66.98 for the same model without the field ([EXPERIMENTS](../../EXPERIMENTS.md#gen2-attnpot)). The live form helped: XRB-F, F3.1 with G3′'s field and no register read, settled at 54.27, 6.0% below F3.1's 57.76 ([EXPERIMENTS](../../EXPERIMENTS.md#xrb-f)). A null result from the starved form would say nothing about conservative attention, so the arm uses the live one, on the settings it has trained with. With the pair force off, the field sits in the pair slot.
 
-**Why without the pair force.** The routed pair force is worth 0.3% in SR2 (SR2-NP against SR2), and SR2-NC so far shows it is not making up most of the content term's loss ([00, §7](00_Context_Channels_Without_the_Content_Term.md#7-first-readings)). Leaving it out makes the field the only read of the past by content, and makes the twin SR2-NP-NC, the model with nothing in the pair slot. The three arms SR2-NP-NC, SR2-NC and SR2-NP-NC-XF then compare an empty pair slot, the routed pair force and a conservative attention, all without the content term. An arm with both the field and the pair force, SR2-NC with the field, would add little at this pair force's value.
+**Why without the pair force.** The routed pair force is worth 0.3% in SR2 (SR2-NP against SR2), and SR2-NC shows it does not make up the content term's loss: that arm settles 0.259 nats behind SR2 ([06](06_SR2_NC_Results.md)). Leaving it out makes the field the only read of the past by content, and makes the twin SR2-NP-NC, the model with nothing in the pair slot. The three arms SR2-NP-NC, SR2-NC and SR2-NP-NC-XF then compare an empty pair slot, the routed pair force and a conservative attention, all without the content term. An arm with both the field and the pair force, SR2-NC with the field, would add little at this pair force's value.
 
 **Routing from the states.** The field routes from the token states, as trained. Family A's routing from the context channels would, in an NC model, read moving averages: a key would carry the states around a source, not the source alone. That variant is not planned.
 
@@ -113,7 +113,7 @@ Proposed 2026-12-28 and confirmed by the author the same day, before the arm run
 - **XF1 hits, XF2 misses, XF4 and XF5 hit.** The field copies, but most of the content term's value lies in what the wells see, not in copying.
 - **XF1 misses.** A conservative attention in the pair slot does not help at this scale, even with the live path, and the series turns to the register path.
 
-Read together with SR2-NC-PFK64: a miss there and a hit here locate the routed pair force's limit in its write and its missing normalisation.
+Read together with SR2-NC-PFK64: a miss there and a hit here locate the routed pair force's limit in its write and its missing normalisation. SR2-NC-PFK64 has missed on its perplexity: stopped by its rule at step 15,000, 2.27% behind SR2-NC ([02, §8](02_Top_K_64_Arm.md#8-the-run-to-step-15000)). On its step-15,000 checkpoint its router selects the right source more often (PK1 hits) and it does not copy (PK3 misses), the miss on the write ([02, §8.5](02_Top_K_64_Arm.md#85-the-readings-at-step-15000)).
 
 ## 7. Caveats
 
