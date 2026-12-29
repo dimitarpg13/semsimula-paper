@@ -95,6 +95,15 @@ def tag_repl(folder):
         repl += (('REVERSE_CHANNEL              = True', 'REVERSE_CHANNEL              = False'),)
     if 'xinc' in parts:                          # SR2-NC, SR2-NP-NC (2026-12-28): channels without the content term
         repl += (('XI_CONTENT_ROUTE      = True', 'XI_CONTENT_ROUTE      = False'),)
+    if 'attnpot' in parts:                       # the exchange field as an attention potential (G3, G3', XRB-F,
+        repl += (("LADDER_MECHANISM = 'none'", "LADDER_MECHANISM = 'attention_potential'"),)    # SR2-NP-NC-XF; 2026-12-29)
+    if 'rglive' in parts:                        # its live gradient path
+        repl += (("RELAX_GRAD_PATH        = 'default'", "RELAX_GRAD_PATH        = 'live'"),)
+    if 'rfqk' in parts:                          # its QK-normalised routing (G3', XRB-F, SR2-NP-NC-XF)
+        repl += (('RELAX_ATTN_QK_NORM          = False', 'RELAX_ATTN_QK_NORM          = True'),)
+    rfc = next((t for t in parts if re.fullmatch(r'rfclip[\dp]+', t)), None)
+    if rfc:                                      # its own gradient-clip group (training only; needed for the tag check)
+        repl += (('RELAX_FIELD_CLIP            = None', f"RELAX_FIELD_CLIP            = {rfc[6:].replace('p', '.')}"),)
     vf = next((t for t in parts if t.startswith('vfmix') or t.startswith('vfdense')), None)
     if vf:                                       # 2026-12-20: the router-free pair force (F3.1-mix, FO-b-PM2-CODE-mix)
         if vf != 'vfmix':                        # only Cell 0's mixture settings are rebuilt from the tag

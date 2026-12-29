@@ -16,12 +16,17 @@ it, at p = q - n + 1: a read addressed by content. Variants of the model:
   twin         the content term cut: each channel the moving average of its distance term alone, w_j(t, s)
                proportional to alpha_j^(t - s) (a model with a content term)
   twin+phioff  both cut: a state of fixed size, a v0 simulator (a model with both)
+  fieldoff     the exchange field's force zero at every layer (a model with the field; 2026-12-29, SR2-NP-NC-XF R4)
+  readoff      the register path's read zero at every layer (a model with the reverse channel; SR2-NP-NC-RC R4)
 
 A model without a content term and without a pair force (SR2-NP-NC) is a v0 simulator as trained.
 
 Readings: the loss on the second copy, mean over sequences, with its standard error, and on the first copy (which
 cannot be predicted) for reference; for a model with a pair force, as trained, how often p is among the top-k
-sources the pair force selects for q at each layer, against the chance rate k / (sources q can select).
+sources the pair force selects for q at each layer, against the chance rate k / (sources q can select); for a
+model with the exchange field or the register read, as trained, how often p gets the largest weight of all tokens
+s < q in the field's routing (per head and averaged over heads) and in the register path's kernel, per layer,
+against the chance rate 1 / q (route_switches.py).
 
 Checks: the re-implemented twin channels equal MultiChannelXi's own moving-average path on a random input; with
 nothing cut the patched model reproduces its own forward exactly.
@@ -95,12 +100,19 @@ if PHI:
         return r
     m._sparse_topk_indices = topk
 
-VARIANTS = [('model', False, False)] + ([('phioff', False, True)] if PHI else []) + \
-           ([('twin', True, False)] if CONTENT else []) + ([('twin+phioff', True, True)] if CONTENT and PHI else [])
+from route_switches import Routes, pair_rates                       # 2026-12-29: the field and the register read
+RT = Routes(m)
+HAS_ROUTES = RT.field is not None or RT.read is not None
+VARIANTS = [('model', False, False, None)] + ([('phioff', False, True, None)] if PHI else []) + \
+           ([('twin', True, False, None)] if CONTENT else []) + \
+           ([('twin+phioff', True, True, None)] if CONTENT and PHI else []) + \
+           ([('fieldoff', False, False, 'field')] if RT.field is not None else []) + \
+           ([('readoff', False, False, 'read')] if RT.read is not None else [])
 
 
-def logits(x, twin=False, phioff=False, record=None):
+def logits(x, twin=False, phioff=False, record=None, route=None, route_record=None):
     st.update(twin=twin, phioff=phioff, record=record)
+    RT.set(off={route} if route else (), record=route_record)
     with torch.enable_grad():                                        # the pair force is an autograd gradient
         lg = m(torch.from_numpy(x))[0].detach()
     st.update(twin=False, phioff=False, record=None)
@@ -114,7 +126,7 @@ def unpatched_logits(x):
     """the model's own forward, every patch removed for the call"""
     saved = {a: m.__dict__.pop(a) for a in PATCHED}; xf = xm.__dict__.pop('forward')
     try:
-        with torch.enable_grad():
+        with RT.unpatched(), torch.enable_grad():
             return m(torch.from_numpy(x))[0].detach()
     finally:
         m.__dict__.update(saved); xm.forward = xf
@@ -133,7 +145,7 @@ rng = np.random.default_rng(20261215)
 cstarts = (np.arange(NC) * ((len(v) - T) / NC) + (len(v) - T) / (2 * NC)).astype(np.int64)
 
 res = {'model': desc, 'folder': FOLDER, 'val': VAL, 'copies': NC, 'content_term': CONTENT, 'pair_force': PHI,
-       'variants': [k for k, _, _ in VARIANTS], 'checks': [], 'copy': {}, 'selection': {}}
+       'variants': [k for k, _, _, _ in VARIANTS], 'checks': [], 'copy': {}, 'selection': {}, 'route_weights': {}}
 
 # ---------------------------------------------------------------- checks
 g = torch.Generator().manual_seed(0)
@@ -143,8 +155,9 @@ res['checks'].append(f'twin channels against causal_ema_weights: max |d| {float(
 
 t0 = time.time()
 for n in NCOPY:
-    rows = {k: {'second': [], 'first': []} for k, _, _ in VARIANTS}
+    rows = {k: {'second': [], 'first': []} for k, _, _, _ in VARIANTS}
     sel = {}
+    rsel = {}
     seqs = []
     for c in range(NC):
         r = POOL[rng.integers(0, len(POOL), n)]
@@ -155,9 +168,30 @@ for n in NCOPY:
     second = np.arange(a + n, a + 2 * n - 1)                         # predicting r[i+1] inside the second copy
     for i in range(0, NC, 4):
         xb, yb = Xc[i:i + 4], Yc[i:i + 4]
-        for k, tw, po in VARIANTS:
+        for k, tw, po, ro in VARIANTS:
             rec = {} if (k == 'model' and PHI) else None
-            lg = logits(xb, tw, po, rec)
+            rrec = {} if (k == 'model' and HAS_ROUTES) else None
+            lg = logits(xb, tw, po, rec, ro, rrec)
+            if rrec:
+                for L_, rr_ in rrec.items():
+                    mats = {}
+                    if 'field' in rr_:
+                        mats['field, heads averaged'] = rr_['field'][0].mean(1)
+                        for c_ in range(rr_['field'][0].shape[1]):
+                            mats[f'field head {c_}'] = rr_['field'][0][:, c_]
+                    if 'read' in rr_ and 'write' in rr_:
+                        mats['register kernel'] = RT.register_kernel(L_)
+                    for name, Wm in mats.items():
+                        hit, ch = [], []
+                        for b in range(Wm.shape[0]):
+                            h_, _, c__, _ = pair_rates(Wm[b], [(int(q), int(q) - n + 1) for q in second])
+                            hit += h_; ch += c__
+                        rsel.setdefault((name, L_), {'hit': [], 'chance': []})
+                        rsel[(name, L_)]['hit'].append(float(np.mean(hit)))
+                        rsel[(name, L_)]['chance'].append(float(np.mean(ch)))
+                if n == NCOPY[0] and i == 0:
+                    res['checks'] += [f'{k_}: max |d| {v_:.2e}' for k_, v_ in RT.check_records().items()]
+                RT.set()
             if n == NCOPY[0] and i == 0 and k == 'model':
                 lg_own = unpatched_logits(xb)
                 res['checks'].append(f'patched model with nothing cut against its own forward: max |d logit| '
@@ -176,6 +210,8 @@ for n in NCOPY:
     res['copy'][str(n)] = {k: {'second': ms(r_['second']), 'first': ms(r_['first'])} for k, r_ in rows.items()}
     res['selection'][str(n)] = {str(L_): {'selected': ms(s_['hit']), 'chance': float(np.mean(s_['chance']))}
                                 for L_, s_ in sel.items()}
+    res['route_weights'][str(n)] = {f'{name}/{L_}': {'largest': ms(s_['hit']), 'chance': float(np.mean(s_['chance']))}
+                                    for (name, L_), s_ in rsel.items()}
     print(f'  copy test: n = {n}  ({time.time() - t0:.0f} s)', flush=True)
 
 # ---------------------------------------------------------------- report
@@ -183,7 +219,7 @@ L = [f'Copy test with the pair force and the content term: {FOLDER}', f'model {d
      f'content term: {"yes" if CONTENT else "no"}; pair force: {"yes" if PHI else "no"}; '
      f'{NC} sequences per n ({Path(VAL).name}); the v0-class test\'s sequences', '',
      'loss (nats) on the second copy of n random tokens, mean over sequences (se)', '']
-keys = [k for k, _, _ in VARIANTS]
+keys = [k for k, _, _, _ in VARIANTS]
 L.append('      n   ' + ''.join(f'{k:>18s}' for k in keys))
 for n in NCOPY:
     L.append(f'   {n:4d}   ' + ''.join(f'{res["copy"][str(n)][k]["second"][0]:9.3f} ({res["copy"][str(n)][k]["second"][1]:.3f})'
@@ -196,6 +232,14 @@ if PHI:
         for L_, s_ in res['selection'][str(n)].items():
             L.append(f'   n = {n:3d}, layer {L_}: selected {s_["selected"][0]:.3f} ({s_["selected"][1]:.3f}); '
                      f'chance {s_["chance"]:.3f}; ratio {s_["selected"][0] / s_["chance"]:.2f}')
+if HAS_ROUTES:
+    L += ['', 'the routes as trained: how often p = q - n + 1 (the first copy\'s next token) gets the largest weight of all',
+          'tokens s < q, mean over batches of four sequences (se), against the chance rate 1 / q']
+    for n in NCOPY:
+        for key, s_ in sorted(res['route_weights'][str(n)].items(), key=lambda kv: (kv[0].split('/')[1], kv[0])):
+            name, L_ = key.rsplit('/', 1)
+            L.append(f'   n = {n:3d}, layer {L_}, {name:>22}: largest on p {s_["largest"][0]:.3f} ({s_["largest"][1]:.3f}); '
+                     f'chance {s_["chance"]:.4f}; ratio {s_["largest"][0] / s_["chance"]:.1f}')
 L += ['', 'checks:'] + ['  ' + c for c in res['checks']]
 OUT.mkdir(parents=True, exist_ok=True)
 (OUT / f'copy_test_{STEM}.txt').write_text('\n'.join(L) + '\n')

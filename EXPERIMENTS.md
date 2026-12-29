@@ -52,7 +52,7 @@ hyphens) and the name exactly as the book writes it.
 | [KM1–KM6, KT1–KT3](#kernel-mean-field) | — | Kernel mean-field pair force in place of the routed (top-16) one: substitution on F3.1 and FO-b-PMX-K16, convergence with the number of sources, CPU timing | done (1 of 9 calls hit) |
 | [KR1–KR6, KT-D](#kernel-mean-field-repair) | — | Repairs of the kernel mean-field surrogate (per-position scale, force fit, Gaussian mixture, distance projection, random features) on F3.1 and FO-b-PMX-K16; CPU step time of the router-free kernel | done (3 of 6 calls hit) |
 | [KF1–KF8](#kernel-mean-field-features) | — | Random features for the kernel mean-field mixture: narrowness of the terms against the features' error, a cap on the narrowness, a fit through one fixed draw, orthogonal features, 1,024 features, on F3.1 and FO-b-PMX-K16 | done (4 of 8 calls hit) |
-| [MA1–MA6, CN1–CN2, CX1–CX3, SM1, FS1–FS3](#mixture-pair-force-arm) | — | The router-free mixture pair force trained on GPU in place of the routed one: F3.1-mix and SR2-mix on OpenWebText, FO-b-PM2-CODE-mix on Python code, with FO-b-PM2-CODE-NP, the code recipe without a pair force; on the CPU, why F3.1's per-layer flow does not settle (FS) | F3.1-mix: 6 of 6 hit; FO-b-PM2-CODE-NP: CN1, CN2 hit; FO-b-PM2-CODE-mix: CX1, CX2, CX3 miss; SR2-mix: SM1 hit; FS1–FS3 miss |
+| [MA1–MA6, CN1–CN2, CX1–CX3, SM1, FS1–FS3](#mixture-pair-force-arm) | §20.6.2, §29.11 | The router-free mixture pair force trained on GPU in place of the routed one: F3.1-mix and SR2-mix on OpenWebText, FO-b-PM2-CODE-mix on Python code, with FO-b-PM2-CODE-NP, the code recipe without a pair force; on the CPU, why F3.1's per-layer flow does not settle (FS) | F3.1-mix: 6 of 6 hit; FO-b-PM2-CODE-NP: CN1, CN2 hit; FO-b-PM2-CODE-mix: CX1, CX2, CX3 miss; SR2-mix: SM1 hit; FS1–FS3 miss |
 | [SG1–SG4, KC1–KC3](#mixture-code-why) | — | Why the mixture earns nothing on code: where the routed force's gain over the twin lies on the code tokens (SG), and the kernel ladder on the frozen code model (KM-C), on the CPU | SG1, SG3, SG4 hit; SG2 miss; KC1 miss; KC2, KC3 not read |
 | [L1–L3](#l1l3) | Table 99 | TinyStories Phase 2 large-scale architecture comparison | completed |
 | [M1–M4](#m1) | Table 56 | First-order vs second-order ODE trajectory fitting on GPT-2 | completed |
@@ -683,7 +683,7 @@ KM-R's three-term mixture recovered the router-free kernel's value when evaluate
   - By the confirmed rule, a GPU arm would train the mixture with one fixed draw of 256 features per term.
 - **Written up in:** [Random_Features_for_the_Kernel_Mean_Field_Mixture.md](companion_notes/mean_field/Random_Features_for_the_Kernel_Mean_Field_Mixture.md). The arm's code, its checks and the GPU probe that sets its projection and starting values: [The_Mixture_Pair_Force_Arm.md](companion_notes/mean_field/The_Mixture_Pair_Force_Arm.md).
 
-<a name="mixture-pair-force-arm"></a>**MA1–MA6, CN1–CN2, CX1–CX3, SM1, FS1–FS3** — Book: not yet in the book
+<a name="mixture-pair-force-arm"></a>**MA1–MA6, CN1–CN2, CX1–CX3, SM1, FS1–FS3** — Book: §20.6.2 (`subsubsec:parf-mixture`), §29.11 (`subsec:cm-pair-force`)
 
 KM-R2 chose a router-free pair force that frozen models could use: a mixture of three Gaussian terms over every earlier token, each carried by one fixed draw of 256 random features. Trained from scratch in place of the routed top-16 force, does it earn back what the routed force earns, and at what cost?
 

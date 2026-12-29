@@ -20,9 +20,14 @@ one layer, applied to every recall pair at once:
     With arms=phioff_layers (2026-11-22, for deep models such as L8-CODE) only the pair force is cut: off in every
     layer, and off in one layer at a time for each layer of the model. With arms=phioff_deep: off in every layer, in
     layer 0 only, and in every layer but layer 0 (the deep layers jointly).
+  - fieldoff, readoff (2026-12-29, SR2-NP-NC-XF and SR2-NP-NC-RC, reading R2): the exchange field's force, or the
+    register path's read, zero at every layer and at one layer at a time (route_switches.py).
 For a model with a pair force the base pass also records the top-k sources the pair force selects at each layer,
 and reads how often the earlier occurrence p is among q's selected sources, against the chance rate k / (sources
-q can select).
+q can select). For a model with the exchange field or the register read the base pass also records their weights
+(reading R3, route_switches.py): per layer, the field's routing weights per head and averaged over heads, and the
+register path's kernel; for each recall pair, whether p gets the largest weight of all tokens s < q, the weight on
+p renormalised over s < q, against the chance rate 1 / q, and the kernel's share on q itself.
 Readings: the change of the per-token loss (nats) at near and far recall positions, at control positions and over
 all positions, averaged within each window and then over windows, with the standard error over windows. The windows are evenly
 spaced over the validation set and offset by half a spacing, so they are not the windows of the earlier probes.
@@ -160,6 +165,35 @@ CLS = ('near', 'far', 'control', 'all')
 per = {a: {c: [] for c in CLS} for a, _, _ in ARMS}
 from collections import defaultdict
 sel = defaultdict(lambda: {c: [] for c in ('near', 'far')})      # per layer and window: selected rate, chance rate
+# 2026-12-29: the exchange field and the register read off (R2) and their weights at the recall pairs (R3)
+from route_switches import Routes, pair_rates
+RT = Routes(m)
+ROUTE = {'fieldoff': 'field', 'readoff': 'read'}
+for _key, _route in ROUTE.items():
+    if getattr(RT, _route) is not None:
+        ARMS += [(_key, {_key}, None)] + [(f'{_key}@{l_}', {_key}, l_) for l_ in range(m.cfg.L)]
+HAS_ROUTES = RT.field is not None or RT.read is not None
+per.update({a: {c: [] for c in CLS} for a, _, _ in ARMS if a not in per})
+rsel = defaultdict(lambda: {c: [] for c in ('near', 'far')})     # per (matrix, layer) and window
+
+
+def route_rates(cl, B):
+    for Ls, rec in RT.record.items():
+        mats = {}
+        if 'field' in rec:
+            Wf = rec['field'][0]                                   # (B, H, T, T)
+            mats['field, heads averaged'] = Wf.mean(1)
+            for c_ in range(Wf.shape[1]):
+                mats[f'field head {c_}'] = Wf[:, c_]
+        if 'read' in rec and 'write' in rec:
+            mats['register kernel'] = RT.register_kernel(Ls)       # (B, T, T)
+        for name, Wm in mats.items():
+            for b in range(B):
+                for c in ('near', 'far'):
+                    if cl[b][c]:
+                        hit, wp, ch, sf = pair_rates(Wm[b], cl[b][c])
+                        rsel[(name, Ls)][c].append((float(np.mean(hit)), float(np.mean(wp)), float(np.mean(ch)),
+                                                    float(np.mean(sf))))
 n_cls = {c: 0 for c in ('near', 'far', 'control')}
 checks = []
 for i in range(0, W, 4):
@@ -176,8 +210,16 @@ for i in range(0, W, 4):
     for a, cut, L in ARMS:
         st.update(cut=cut, cut_layer=L, REM=REM if cut & {'xi', 'phi'} else None,
                   record={} if (a == 'base' and PHI) else None)
+        _rk = next((k_ for k_ in cut if k_ in ROUTE), None)
+        RT.set(off={ROUTE[_rk]} if _rk else (), layer=L if _rk else None,
+               record={} if (a == 'base' and HAS_ROUTES) else None)
         with torch.enable_grad():                       # the V_phi pair force is an autograd gradient here
             lg = m(torch.from_numpy(xb))[0].detach()
+        if RT.record:
+            route_rates(cl, B)
+            if OPTS.get('check', '0') == '1' and i == 0:
+                checks += [f'{k_}: max |d| {v_:.2e}' for k_, v_ in RT.check_records().items()]
+        RT.set()
         if st['record']:
             mk = orig_mask(T, 'cpu'); n_src = mk.sum(-1) if mk.dim() == 2 else None
             for Ls, idx in st['record'].items():
@@ -201,6 +243,19 @@ for i in range(0, W, 4):
         ce_e = torch.nn.functional.cross_entropy(lg_e.reshape(-1, lg_e.shape[-1]).float(),
                                                  torch.from_numpy(yb).reshape(-1), reduction='none').view(B, T)
         checks.append(f'xi re-implementation with nothing removed: max |d loss| {float((ce_e - ce["base"]).abs().max()):.2e}')
+        if HAS_ROUTES:
+            st.update(cut=set(), cut_layer=None, REM=None, record=None)
+            with torch.enable_grad():
+                lg_r = m(torch.from_numpy(xb))[0].detach()
+            with RT.unpatched(), torch.enable_grad():
+                lg_u = m(torch.from_numpy(xb))[0].detach()
+            ce_r = torch.nn.functional.cross_entropy(lg_r.reshape(-1, lg_r.shape[-1]).float(),
+                                                     torch.from_numpy(yb).reshape(-1), reduction='none').view(B, T)
+            checks.append(f'route switches restored after the off arms: max |d loss| '
+                          f'{float((ce_r - ce["base"]).abs().max()):.2e}; patched against unpatched forward: '
+                          f'max |d logit| {float((lg_r - lg_u).abs().max()):.2e}')
+            for a_ in [a_ for a_, c_, _ in ARMS if c_ & set(ROUTE)]:
+                checks.append(f'{a_} acts: mean |d loss| over all positions {float((ce[a_] - ce["base"]).abs().mean()):.3e}')
         q0 = min(q for b in range(B) for c in ('near', 'far') for q, _ in cl[b][c])
         checks.append(f'cut {_cut} before the first recall position ({q0}): max |d loss| '
                       f'{float((ce[_cut][:, :q0] - ce["base"][:, :q0]).abs().max()):.2e}')
@@ -219,7 +274,7 @@ lines = [f'Recall pathway probe: {FOLDER}', f'model {desc}',
          f'{W} fresh validation windows x {T} ({Path(CS["VAL"]).name}; offset half a spacing); first order {FOB}; '
          f'tokens over {MAXF} occurrences per window excluded; positions: {n_cls}',
          'change of the per-token loss (nats) at the class, mean over windows (se over windows)', '',
-         f'{"cut":>9}  {"near recall":>18}  {"far recall":>18}  {"control":>18}  {"all positions":>18}  {"far / control":>13}']
+         f'{"cut":>10}  {"near recall":>18}  {"far recall":>18}  {"control":>18}  {"all positions":>18}  {"far / control":>13}']
 for a, _, _ in ARMS:
     r = {}
     for c in CLS:
@@ -228,7 +283,7 @@ for a, _, _ in ARMS:
     r['per_window'] = per[a]
     res['arms'][a] = r
     ratio = r['far'][0] / r['control'][0] if r['control'][0] != 0 else float('nan')
-    lines.append(f'{a:>9}  {r["near"][0]:+9.4f} ({r["near"][1]:.4f})  {r["far"][0]:+9.4f} ({r["far"][1]:.4f})  '
+    lines.append(f'{a:>10}  {r["near"][0]:+9.4f} ({r["near"][1]:.4f})  {r["far"][0]:+9.4f} ({r["far"][1]:.4f})  '
                  f'{r["control"][0]:+9.4f} ({r["control"][1]:.4f})  {r["all"][0]:+9.4f} ({r["all"][1]:.4f})  {ratio:13.2f}')
 if any(sel[L][c] for L in sel for c in sel[L]):
     lines += ['', 'the pair force\'s top-k sources: how often the earlier occurrence p is among q\'s selected sources '
@@ -243,6 +298,22 @@ if any(sel[L][c] for L in sel for c in sel[L]):
                                             'chance': float(cv.mean())}
             lines.append(f'  layer {L}, {c:>4} recall: selected {hv.mean():.3f} ({hv.std(ddof=1) / np.sqrt(len(hv)):.3f}); '
                          f'chance {cv.mean():.3f}; ratio {hv.mean() / cv.mean():.2f}')
+if rsel:
+    lines += ['', 'the routes\' weights at the recall pairs: how often the earlier occurrence p gets the largest weight of',
+              'all tokens s < q (mean over windows, se), the mean weight on p renormalised over s < q, the chance rate 1 / q,',
+              'and the share of the row on q itself (the register kernel only; the field has no weight on q)']
+    res['route_weights'] = {}
+    for (name, L_), d_ in sorted(rsel.items(), key=lambda kv: (kv[0][1], kv[0][0])):
+        for c in ('near', 'far'):
+            if not d_[c]:
+                continue
+            hv, wv, cv, sv = (np.array([x[j] for x in d_[c]]) for j in range(4))
+            se = float(hv.std(ddof=1) / np.sqrt(len(hv))) if len(hv) > 1 else float('nan')
+            res['route_weights'][f'{name}/{c}@{L_}'] = {'largest': [float(hv.mean()), se], 'weight_on_p': float(wv.mean()),
+                                                         'chance': float(cv.mean()), 'self_share': float(sv.mean())}
+            lines.append(f'  layer {L_}, {name:>22}, {c:>4} recall: largest on p {hv.mean():.3f} ({se:.3f}); weight on p '
+                         f'{wv.mean():.3f}; chance {cv.mean():.4f}; ratio {hv.mean() / cv.mean():.1f}'
+                         + (f'; on q itself {sv.mean():.3f}' if name == 'register kernel' else ''))
 if checks:
     lines += ['', 'checks:'] + ['  ' + c for c in checks]
 stem = OPTS.get('name', FOLDER[-40:])
