@@ -1,0 +1,24 @@
+# python3 debug/lead_screen.py <SR2-2B>/results/L2_SR2-2B_OWT_130Ksteps_training_output.txt <FO-b-2B>/results/L2_FO-b_2B_OWT_130Ksteps_output.txt --windows 500-5000,5500-10000,10500-20000,20500-32500,33000-50000,50500-65000,65500-82000,82500-84500,85000-95000,95500-105000,105500-116000,116500-130000
+# Both logs are console logs (>>> EVAL lines). The lead is SR2-2B's validation loss minus FO-b-2B's: negative where the first-order model is behind. This run had no screen: the screen lines at the end use the eight-layer plan's threshold and do not apply to it.
+reference: 260 evaluations to step 130,000   arm: 260 to step 130,000   shared: 260
+
+steps              n   mean lead (nats)   spread (nats)
+    500 to   5,000  10   +0.0287            0.0042
+  5,500 to  10,000  10   +0.0536            0.0481
+ 10,500 to  20,000  20   -0.0521            0.0087
+ 20,500 to  32,500  25   -0.0399            0.0045
+ 33,000 to  50,000  35   -0.0348            0.0033
+ 50,500 to  65,000  30   -0.0264            0.0070
+ 65,500 to  82,000  34   -0.0308            0.0088
+ 82,500 to  84,500   5   -0.0289            0.0039
+ 85,000 to  95,000  21   -0.0201            0.0051
+ 95,500 to 105,000  20   -0.0106            0.0046
+105,500 to 116,000  22   -0.0165            0.0037
+116,500 to 130,000  28   -0.0235            0.0026
+
+screen window, steps 20,000 to 25,000: 11 of 11 evaluations shared
+   20k -0.0457  20.5k -0.0439  21k -0.0469  21.5k -0.0372  22k -0.0451  22.5k -0.0453  23k -0.0463  23.5k -0.0455  24k -0.0377  24.5k -0.0417  25k -0.0366
+   Lambda = -0.04290 nats (standard error 0.0012); threshold 1 x g* = 0.01454
+   rule: STOP after step 25,000
+
+settled: reference 48.59 (steps [129000, 129500, 130000]), arm 49.84 (steps [129000, 129500, 130000]); settled lead ln(ref/arm) = -0.0255 nats
