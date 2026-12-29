@@ -1,0 +1,42 @@
+== SR2-NP-NC
+   tag xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_nophi_xinc_xilive_sr2_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn
+   5b: [xi-content] OFF  each context channel is a moving average with a learned
+   5b: decay; no query or key maps. Tag carries 'xinc'.
+   5b: NO PAIR POTENTIAL (PAIR_POTENTIAL='none') -- NOT A LADDER POINT
+   5b: multi-xi SPLM (run 10), 76,249,987 parameters.
+   5b: NO CONTENT TERM (XI_CONTENT_ROUTE=False) -- NOT A LADDER POINT
+   5b: Each context channel is a moving average with a learned decay;
+   5b: the query and key maps are absent:
+   5b: 76,249,987 parameters.
+   params 76,249,987   eval loss 7.6101   train loss 7.6101   forward+backward 3.40 s (median of 3, CPU, 2 x 512)
+   saved for the backward (2 x 512): 1.29 GiB; x 8 for 16 sequences: 10.3 GiB
+   layer 0 step: grad -> earlier tokens 2.0780e+00   -> own token 1.7785e+03
+   layer 1 step: grad -> earlier tokens 2.9878e-01   -> own token 5.2586e+01
+== SR2-NP-NC-RC
+   tag xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_nophi_xinc_xilive_sr2_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn
+   5b: [xi-content] OFF  each context channel is a moving average with a learned
+   5b: decay; no query or key maps. Tag carries 'xinc'.
+   5b: NO PAIR POTENTIAL (PAIR_POTENTIAL='none') -- NOT A LADDER POINT
+   5b: Fock-SPLM (run 11), 76,448,134 parameters.
+   5b: NO CONTENT TERM (XI_CONTENT_ROUTE=False) -- NOT A LADDER POINT
+   5b: Each context channel is a moving average with a learned decay;
+   5b: the query and key maps are absent:
+   5b: 76,448,134 parameters.
+   at the start: gate s = [0.0, 0.0], warmup step 1 of 4000; grad of s [1.531345333205536e-06, 1.3981975826027337e-05]; grad norm of the read's maps 0.000e+00
+   params 76,448,134   eval loss 7.6094   train loss 7.6094   forward+backward 4.17 s (median of 3, CPU, 2 x 512)
+   saved for the backward (2 x 512): 1.53 GiB; x 8 for 16 sequences: 12.2 GiB
+   layer 0 step: grad -> earlier tokens 2.3458e+00   -> own token 1.7779e+03
+   layer 1 step: grad -> earlier tokens 3.0773e-01   -> own token 5.2280e+01
+   reverse channel: ReverseChannel, d_k 64, stable True, pre_ln True, soft_norm True, gates 2 (per layer), warmup 4000 steps; registers 32, prefix-causal True; 198,147 parameters
+   gate opened (tanh(0.5) = 0.462, warmup done): eval loss 7.6282 against 7.6094 shut; max |d logit| 2.231e+00; read increment rms / state rms by layer [0.2604, 1.1563]
+   eval mode, tokens from 256 on replaced: max |d logit| before 256 0.00e+00, from 256 on 2.24e+00
+   training mode, tokens from 256 on replaced: max |d logit| before 256 0.00e+00, from 256 on 2.24e+00
+
+tags: twin xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_nophi_xinc_xilive_sr2_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn
+      arm  xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_nophi_xinc_xilive_sr2_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn
+parameters: the arm less the twin = 198,147 (the read and its per-layer gates: 198,147)
+state entries only in the arm: ['reverse_channel_scale', 'reverse_ch.logit_scale', 'reverse_ch.W_Q_rev.weight', 'reverse_ch.W_K_rev.weight', 'reverse_ch.W_V_rev.weight', 'reverse_ch.ln_h.weight', 'reverse_ch.ln_h.bias', 'reverse_ch.ln_r.weight', 'reverse_ch.ln_r.bias']
+shared starting tensors that differ: 3 of 32 (['V_theta.depth_code', 'V_theta.bank.banks.0.mu_proj.weight', 'V_theta.bank.banks.0.B_proj.weight'] ...)
+loss, the arm less the twin, at their own starting weights: eval -6.53e-04   train -6.53e-04
+forward+backward time, the arm over the twin: 1.22
+saved for the backward, the arm less the twin, 16 sequences: +1.89 GiB
