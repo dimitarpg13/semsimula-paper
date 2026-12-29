@@ -262,7 +262,7 @@ Pre-registered 2026-10-22, before any 2B run; the block sits just before [p-sr2-
 | TL5 | the decay-phase pattern holds at 2B: in both pairs the second-order arm gains more from 84,500 to 130,000 | 65% |
 | TL6 | the core gap grows with training: SR2-2B is more than 4.9% better than FO-b-2B at the end | 50% |
 
-TL7 to TL10 (the number of modes in use and whether the wells start to remember content) were registered with them. On 2026-11-12 the author put SR2-2B first, ahead of the PMX pair. Its result is filed at [p-sr2-2b-result](https://github.com/dimitarpg13/semsimula-paper/blob/0e3e3f22199a5595d86c15c39a27319746b55ae2/companion_notes/Depth_Ladder_and_Matched_Baseline_Protocol.md#p-sr2-2b-result). TL3, TL5 and TL6 need FO-b-2B, and TL2 needs three of its four arms; none of TL1 to TL6 is scored as of this note.
+TL7 to TL10 (the number of modes in use and whether the wells start to remember content) were registered with them. On 2026-11-12 the author put SR2-2B first, ahead of the PMX pair. Its result is filed at [p-sr2-2b-result](https://github.com/dimitarpg13/semsimula-paper/blob/0e3e3f22199a5595d86c15c39a27319746b55ae2/companion_notes/Depth_Ladder_and_Matched_Baseline_Protocol.md#p-sr2-2b-result). FO-b-2B has run ([FO_b_at_2B_Two_Layers.md](FO_b_at_2B_Two_Layers.md)): it settles at 49.84 against SR2-2B's 48.58, 2.6% above it, so TL6 misses, and TL5 misses on the SR2 pair's half, where the decay gains are 0.220 and 0.223 nats. TL3 and TL4 wait for the flow readings on its snapshots, TL2 needs three of its four arms, and TL1 waits for the descent reading to support SR2.
 
 ## 14. What stands and what is open
 
@@ -281,7 +281,7 @@ TL7 to TL10 (the number of modes in use and whether the wells start to remember 
 
 - The seed spread (MS1). Every tie in this note, and the 2.3% TinyStories gap, is read against an unmeasured spread.
 - The top of the dose ($K = 256$), and so MS2 itself. MS2′, MS3, MS6 and MS7 have no filed result.
-- The 2B pairs (MS4, TL1 to TL10). SR2-2B has run and FO-b-2B is training ([FO_b_at_2B_Two_Layers.md](FO_b_at_2B_Two_Layers.md)); the pair with 64 wells has not run. With 16 wells, PMX-K16-2B has run and FO-b-PMX-K16-2B is scheduled ([FO_b_PMX_K16_at_2B_Two_Layers.md](FO_b_PMX_K16_at_2B_Two_Layers.md)).
+- The 2B pairs (MS4, TL1 to TL10). SR2-2B and FO-b-2B have run: without wells the first-order gap is 2.6% at 2.13B tokens, against 4.9% at 0.53B ([FO_b_at_2B_Two_Layers.md](FO_b_at_2B_Two_Layers.md)). The snapshot readings on FO-b-2B are not done, and the pair with 64 wells has not run. With 16 wells, PMX-K16-2B has run and FO-b-PMX-K16-2B is running since 2026-12-29 ([FO_b_PMX_K16_at_2B_Two_Layers.md](FO_b_PMX_K16_at_2B_Two_Layers.md)).
 - FO-OWT (FO-a on OpenWebText, for FB3) and the lower-learning-rate check of FO-b-OWT.
 - The revised wording of the memory-substitution hypothesis (future note §7, book §17h), which the protocol leaves to the author.
 - The code set (MS5): see [Code_Set_First_vs_Second_Order.md](Code_Set_First_vs_Second_Order.md). The direct probes of the memory reading: see [Second_Order_Memory_Probes.md](Second_Order_Memory_Probes.md).

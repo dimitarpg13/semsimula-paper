@@ -2,7 +2,7 @@
 
 **What this note is.** The plan for FO-b-PMX-K16-2B: PMX-K16-2B, the two-layer conservative model with the pair force and sixteen exact Poisson-mode wells, trained as a true first-order gradient flow on 2.13B tokens. It sets out why the arm runs, what the runs so far say, the calls, the cost and the checks done before launch. The same pair at 0.53B tokens is PMX-K16 and FO-b-PMX-K16, the protocol's FO-b-PM16-PMX16 ([First_vs_Second_Order_Series.md](First_vs_Second_Order_Series.md), §9). The second-order twin at 2.13B tokens is PMX-K16-2B ([PMX_K16_at_2B_Two_Layers.md](PMX_K16_at_2B_Two_Layers.md)); the first-order model without wells at that budget is FO-b-2B ([FO_b_at_2B_Two_Layers.md](FO_b_at_2B_Two_Layers.md)).
 
-**Status 2026-12-28: scheduled, not launched.** The author scheduled the run on 2026-12-28, for the rented A100 80 GB (§5). The settings file, its dry run and the CPU build are done (§6). **The calls FK1 to FK6 (§4) were proposed by the agent and confirmed by the author on 2026-12-28, as written, before launch; they are binding.**
+**Status 2026-12-29: running.** Launched on 2026-12-29 on the rented A100 80 GB (§5), from scratch, at commit `1dbf1a14`; it should end on 2026-12-31. Its first logged step retraces PMX-K16-2B: a training loss of 7.6341 at step 50 against 7.6344, at the same learning rate, with a batch of 16 by 2 and 76,578,318 parameters. The author scheduled the run on 2026-12-28. The settings file, its dry run and the CPU build are done (§6). **The calls FK1 to FK6 (§4) were proposed by the agent and confirmed by the author on 2026-12-28, as written, before launch; they are binding.**
 
 ---
 
@@ -38,14 +38,14 @@ Everything else is PMX-K16-2B's:
 
 ## 2. Why it runs
 
-**It is the fourth corner.** The comparison crosses the order of the dynamics with the wells. At 0.53B tokens and two layers all four runs exist. At 2.13B tokens two have finished and the third ends on 2026-12-29:
+**It is the fourth corner.** The comparison crosses the order of the dynamics with the wells. At 0.53B tokens and two layers all four runs exist. At 2.13B tokens three have finished:
 
 | | second order, no wells | first order, no wells | second order, 16 wells | first order, 16 wells |
 | --- | ---: | ---: | ---: | ---: |
 | 0.53B tokens | SR2: 58.32 | FO-b-OWT: 61.16 | PMX-K16: 54.24 | FO-b-PMX-K16: 53.73 |
-| 2.13B tokens | SR2-2B: 48.59 | FO-b-2B: training | PMX-K16-2B: 43.34 | FO-b-PMX-K16-2B: this run |
+| 2.13B tokens | SR2-2B: 48.59 | FO-b-2B: 49.84 | PMX-K16-2B: 43.34 | FO-b-PMX-K16-2B: this run |
 
-**The first-order question is decided with wells.** At 0.53B tokens the second-order core without wells settles 4.9% below its first-order twin. With wells the first-order twins are level or slightly ahead: by 1.1% at 64 wells, 0.9% at 16 and 1.6% at 2. The series reads this as memory substitution: a second-order step reads two past states and a first-order step one, and where the wells carry at least that memory the advantage of the velocity disappears ([First_vs_Second_Order_Series.md](First_vs_Second_Order_Series.md), §8). The claim was registered for 2.13B tokens on 2026-10-22 as the call MS4, for the pair with 64 wells, and no pair with wells has run at that budget. FO-b-2B tests only the half of the claim without wells.
+**The first-order question is decided with wells.** At 0.53B tokens the second-order core without wells settles 4.9% below its first-order twin. With wells the first-order twins are level or slightly ahead: by 1.1% at 64 wells, 0.9% at 16 and 1.6% at 2. The series reads this as memory substitution: a second-order step reads two past states and a first-order step one, and where the wells carry at least that memory the advantage of the velocity disappears ([First_vs_Second_Order_Series.md](First_vs_Second_Order_Series.md), §8). The claim was registered for 2.13B tokens on 2026-10-22 as the call MS4, for the pair with 64 wells, and no pair with wells has run at that budget. FO-b-2B tested only the half of the claim without wells: it settled 2.6% above SR2-2B, against 4.9% at 0.53B tokens ([FO_b_at_2B_Two_Layers.md](FO_b_at_2B_Two_Layers.md), §8).
 
 **The wells' lead grew with tokens in second order.** PMX-K16-2B settled 0.114 nats below SR2-2B, against 0.073 at 0.53B tokens ([PMX_K16_at_2B_Two_Layers.md](PMX_K16_at_2B_Two_Layers.md), §8). At 0.53B tokens the wells gained more in first order than in second: 0.130 nats against 0.073. If that holds at 2.13B tokens, the first-order model with wells is the best two-layer conservative model at that budget, and it has no velocity.
 
@@ -87,7 +87,7 @@ FO-b-PMX-K16 against PMX-K16, 65 evaluations each. The 0.53B schedule warms up t
 
 ### 3.2 The three corners at 2.13B tokens
 
-SR2-2B and PMX-K16-2B are complete (260 evaluations each). FO-b-2B's log of 2026-12-28 runs to step 116,200 of 130,000 (232 evaluations), so its last rows are interim, and its settled value belongs to its own note. The wells' lead is SR2-2B's loss minus PMX-K16-2B's. The schedule warms up to step 6,500, holds the peak to step 84,500 and decays to step 130,000.
+SR2-2B, PMX-K16-2B and FO-b-2B are complete (260 evaluations each); FO-b-2B's result is in its own note ([FO_b_at_2B_Two_Layers.md](FO_b_at_2B_Two_Layers.md), §8). The wells' lead is SR2-2B's loss minus PMX-K16-2B's. The schedule warms up to step 6,500, holds the peak to step 84,500 and decays to step 130,000.
 
 | steps | phase | FO-b-2B's gap to SR2-2B (nats) | wells' lead in second order (nats) |
 | --- | --- | ---: | ---: |
@@ -102,7 +102,7 @@ SR2-2B and PMX-K16-2B are complete (260 evaluations each). FO-b-2B's log of 2026
 | 85,000 to 95,000 | decay | +0.020 | +0.150 |
 | 95,500 to 105,000 | decay | +0.011 | +0.153 |
 | 105,500 to 116,000 | decay | +0.017 | +0.134 |
-| 116,500 to 130,000 | decay | not yet run | +0.120 |
+| 116,500 to 130,000 | decay | +0.023 | +0.120 |
 
 The median gradient norm of the step lines, with the share of them above the clip of 1.0 in brackets:
 
@@ -116,18 +116,19 @@ The median gradient norm of the step lines, with the share of them above the cli
 | 85,000 to 95,000 | 1.80 (71%) | 0.77 (28%) | 0.41 (0%) |
 | 95,500 to 105,000 | 1.62 (71%) | 0.75 (28%) | 0.41 (0%) |
 | 105,500 to 116,000 | 1.05 (51%) | 0.71 (20%) | 0.41 (0%) |
+| 116,500 to 130,000 | 0.53 (14%) | 0.65 (12%) | 0.39 (0%) |
 
 - **Before the decay the no-wells gap did not change with the tokens.** At the end of the stable phase FO-b-2B is 0.029 nats behind SR2-2B (62.31 against 60.54), the same 0.029 as the 0.53B pair at the end of its stable phase. FO-b-2B again leads early, to about step 10,000, and is behind from there.
-- **The decay differs.** At 0.53B tokens the decay widened the no-wells gap, from 0.029 to 0.048 nats. At 2.13B tokens it has narrowed it so far, to 0.011 nats over steps 95,500 to 105,000 and 0.017 over the last window read.
+- **The decay differs.** At 0.53B tokens the decay widened the no-wells gap, from 0.029 to 0.048 nats. At 2.13B tokens it did not: the gap fell to 0.011 nats over steps 95,500 to 105,000, rose again to 0.023 over the last window, and settled at 0.026 nats, 0.003 below its level at the end of the stable phase.
 - **Both models without wells grow their gradient at the peak rate, the first-order one less.** Over steps 65,500 to 84,500 the median is 1.48 for SR2-2B and 0.90 for FO-b-2B, against 0.41 for PMX-K16-2B. So the growth is not the velocity's alone, and the wells remove it in second order. At 0.53B tokens no arm shows it, and FO-b-PMX-K16's gradient is at or below PMX-K16's in every window.
 
 ### 3.3 Three forecasts
 
-The settled gap of this pair is $G = \ln(S / 43.34)$, where $S$ is FO-b-PMX-K16-2B's settled perplexity and 43.34 is PMX-K16-2B's; it is negative when first order is ahead. At 0.53B tokens it is $-0.009$ nats. None of the three forecasts is called; they are the basis of the calls' probabilities. Two of them need FO-b-2B's settled gap to SR2-2B, which is not yet known: a value between 0.02 and 0.03 nats is assumed, from the last windows of §3.2 and from the 0.53B pair, whose gap rose through the last tenths of the decay. They are restated when FO-b-2B ends.
+The settled gap of this pair is $G = \ln(S / 43.34)$, where $S$ is FO-b-PMX-K16-2B's settled perplexity and 43.34 is PMX-K16-2B's; it is negative when first order is ahead. At 0.53B tokens it is $-0.009$ nats. None of the three forecasts is called; they are the basis of the calls' probabilities. Two of them use FO-b-2B's settled gap to SR2-2B, 0.026 nats (49.84 against 48.58). The calls of §4 were confirmed while FO-b-2B was training, on an assumed gap of 0.02 to 0.03 nats; the forecasts are stated here with the settled value.
 
 - **The 0.53B gap carries.** $G = -0.009$ nats, a settled perplexity of about 42.9. The no-wells pair supports it before the decay, where its gap was the same at both budgets.
-- **The no-wells pair's change carries.** From 0.53B to 2.13B tokens the no-wells gap moves from 0.048 to the assumed 0.02 to 0.03 nats, by about 0.02 to 0.03 nats in first order's favour. The same change here gives $G$ between $-0.04$ and $-0.03$ nats, about 41.8 to 42.2.
-- **The wells' gain scales in first order as in second.** In second order the wells' gain grew by the factor 1.57 (from 0.073 to 0.114 nats). The same factor on first order's 0.130 gives 0.204 nats below FO-b-2B, about 40.4 to 40.8, and $G$ between $-0.07$ and $-0.06$ nats.
+- **The no-wells pair's change carries.** From 0.53B to 2.13B tokens the no-wells gap moves from 0.048 to 0.026 nats, by 0.022 nats in first order's favour. The same change here gives $G = -0.031$ nats, about 42.0.
+- **The wells' gain scales in first order as in second.** In second order the wells' gain grew by the factor 1.57 (from 0.073 to 0.114 nats). The same factor on first order's 0.130 gives 0.203 nats below FO-b-2B's 49.84, about 40.7, and $G = -0.063$ nats.
 
 All three leave first order ahead. Against them stands the eight-layer reversal of §2: a lead of 0.009 nats at 0.53B tokens, at one seed, is a small base to extrapolate from.
 
@@ -169,7 +170,7 @@ All three leave first order ahead. Against them stands the eight-layer reversal 
 ## 5. Cost and queue
 
 - **Speed.** PMX-K16-2B ran at 1.33 s per step with evaluations on the rented A100 80 GB. At 0.53B tokens the first-order twin was 4.8% faster than PMX-K16 (42,441 s against 44,567 s at step 32,000). So 1.27 to 1.33 s per step is expected: 46 to 48 hours for 130,000 steps, about USD 71 to 75 at the rented card's rate. The first evaluations measure it.
-- **Queue (2026-12-28).** On the rented A100 80 GB: FO-b-2B, due to end on 2026-12-29; then SR2-NC-PFK64 at 0.53B tokens, which stops at its step-15,000 rule or runs to step 32,500 ([02_Top_K_64_Arm.md](../pair_force_without_content/02_Top_K_64_Arm.md)); then this run; then SR2-mix-L8-2B to its screen at step 25,000.
+- **Queue (2026-12-28).** On the rented A100 80 GB, after FO-b-2B, which has finished: SR2-NC-PFK64 at 0.53B tokens, which stops at its step-15,000 rule or runs to step 32,500 ([02_Top_K_64_Arm.md](../pair_force_without_content/02_Top_K_64_Arm.md)); then this run; then SR2-mix-L8-2B to its screen at step 25,000.
 - **No screen.** The calls read the end of the stable phase and the settled values. The no-wells pair's gap moved by 0.02 nats inside the decay (§3.2), so no earlier reading decides them, and the run goes to step 130,000.
 - **Drive.** The run has its own folder (§6). With the nine snapshots, the 7,500-step grid and a full checkpoint at every new best, as for PMX-K16-2B, about 80 GB.
 
@@ -201,4 +202,4 @@ The settled gap $G$ of §3.3, against its 0.53B value of $-0.009$ nats:
 
 With one seed, a value within about 1% of a boundary is read as a tie between the two neighbouring rows.
 
-**With FO-b-2B, the four corners give an interaction.** The order gap without wells, FO-b-2B against SR2-2B, minus the order gap with wells, this run against PMX-K16-2B, is what the wells are worth to first order beyond what they are worth to second. At 0.53B tokens it is 0.057 nats (0.048 plus 0.009). A value near that at 2.13B tokens says the substitution holds with the tokens; a value near zero says the wells help both orders alike and the first-order deficit is theirs to keep. FK4 and FK5 then say whether the pair's gap is made before the decay or in it, and FK6 whether the wells steady first-order training as they steady second-order training.
+**With FO-b-2B, the four corners give an interaction.** The order gap without wells, FO-b-2B against SR2-2B, minus the order gap with wells, this run against PMX-K16-2B, is what the wells are worth to first order beyond what they are worth to second. At 0.53B tokens it is 0.057 nats (0.048 plus 0.009). At 2.13B tokens its first term is 0.026 nats. A value near that at 2.13B tokens says the substitution holds with the tokens; a value near zero says the wells help both orders alike and the first-order deficit is theirs to keep. FK4 and FK5 then say whether the pair's gap is made before the decay or in it, and FK6 whether the wells steady first-order training as they steady second-order training.

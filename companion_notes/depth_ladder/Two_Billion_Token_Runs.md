@@ -2,7 +2,7 @@
 
 **What this note is.** A short, readable summary of the 2B-token series of the depth ladder, written 2026-11-17. It covers the plan and its calls (the 2B-token block of §5.13, pre-registered 2026-10-22), the first 2B run, SR2-2B ([protocol, `p-sr2-2b-setup`](https://github.com/dimitarpg13/semsimula-paper/blob/0e3e3f22199a5595d86c15c39a27319746b55ae2/companion_notes/Depth_Ladder_and_Matched_Baseline_Protocol.md#p-sr2-2b-setup) and [protocol, `p-sr2-2b-result`](https://github.com/dimitarpg13/semsimula-paper/blob/0e3e3f22199a5595d86c15c39a27319746b55ae2/companion_notes/Depth_Ladder_and_Matched_Baseline_Protocol.md#p-sr2-2b-result)), the decay-gain calls DG1 and DG2 and the decay branches DB1 to DB3 ([protocol, `p-decay-branch-setup`](https://github.com/dimitarpg13/semsimula-paper/blob/0e3e3f22199a5595d86c15c39a27319746b55ae2/companion_notes/Depth_Ladder_and_Matched_Baseline_Protocol.md#p-decay-branch-setup)), and the well-occupancy calls OC1 to OC3 ([protocol, `p-well-occupancy-setup`](https://github.com/dimitarpg13/semsimula-paper/blob/0e3e3f22199a5595d86c15c39a27319746b55ae2/companion_notes/Depth_Ladder_and_Matched_Baseline_Protocol.md#p-well-occupancy-setup)). Every number, verdict and date is copied from the [protocol](https://github.com/dimitarpg13/semsimula-paper/blob/0e3e3f22199a5595d86c15c39a27319746b55ae2/companion_notes/Depth_Ladder_and_Matched_Baseline_Protocol.md), which keeps the full log and remains the record of truth. The matched GPT-2 at 2B tokens (G2B) appears only as the comparison number.
 
-**Status in one line.** SR2-2B has run and is scored: RT3 MISS, DG1 refuted, DG2 HIT, OC1 MISS, OC2 MISS, OC3 HIT. The other 2B arms (PMX-2B, FO-b-PMX-2B, FO-b-2B) and the decay branches have no result in the entries read here, so most TL calls are still open. FO-b-2B has been training on the rented A100 since 2026-12-27 (plan [FO_b_at_2B_Two_Layers.md](FO_b_at_2B_Two_Layers.md)). With sixteen wells, PMX-K16-2B has run ([PMX_K16_at_2B_Two_Layers.md](PMX_K16_at_2B_Two_Layers.md)) and its first-order twin FO-b-PMX-K16-2B is scheduled ([FO_b_PMX_K16_at_2B_Two_Layers.md](FO_b_PMX_K16_at_2B_Two_Layers.md)).
+**Status in one line.** SR2-2B has run and is scored: RT3 MISS, DG1 refuted, DG2 HIT, OC1 MISS, OC2 MISS, OC3 HIT. FO-b-2B, its first-order twin, has run: it settles at 49.84, 2.6% above SR2-2B's 48.58, so TL6 misses, and TL5 misses on this pair's half ([FO_b_at_2B_Two_Layers.md](FO_b_at_2B_Two_Layers.md), §8 and §9). The pair with 64 wells (PMX-2B, FO-b-PMX-2B) and the decay branches have no result, and the TL calls that read the snapshots are still open. With sixteen wells, PMX-K16-2B has run ([PMX_K16_at_2B_Two_Layers.md](PMX_K16_at_2B_Two_Layers.md)) and its first-order twin FO-b-PMX-K16-2B is running since 2026-12-29 ([FO_b_PMX_K16_at_2B_Two_Layers.md](FO_b_PMX_K16_at_2B_Two_Layers.md)).
 
 ---
 
@@ -195,8 +195,11 @@ An optional decayed 1B point (a branch from step 37,500 with a 65,000-step sched
 | OC3 | 70% | HIT |
 | TL2 | 60% | condition holds on SR2-2B; scored when three of four arms have run |
 | TL1 | 80% | waits for descent_readout.py to support SR2 |
-| TL3, TL5, TL6 | 55%, 65%, 50% | wait for FO-b-2B, training since 2026-12-27 ([FO_b_at_2B_Two_Layers.md](FO_b_at_2B_Two_Layers.md)) |
-| TL4, TL7 to TL10, MS4 | as registered | wait for the first-order and PMX 2B arms |
+| TL6 | 50% | MISS: FO-b-2B settles at 49.84, 2.6% above SR2-2B, against the 4.9% of the 0.53B pair ([FO_b_at_2B_Two_Layers.md](FO_b_at_2B_Two_Layers.md), §9) |
+| TL5 | 65% | MISS: on the SR2 pair the decay gains are 0.220 (second order) against 0.223 (first order), and the call needs both pairs |
+| TL3 | 55% | the SR2 pair's half waits for the flow readings on FO-b-2B's snapshots |
+| FD1, FD2 | 75%, 60% | HIT, MISS: FO-b-2B is 0.029 nats behind at the end of the stable phase, and the decay does not widen the gap |
+| TL4, TL7 to TL10, MS4 | as registered | TL4's half on FO-b-2B waits for the readings on its snapshots; the rest wait for the PMX 2B arms |
 | DB1 to DB3 | 65%, 50%, 50% | no branch result recorded |
 
 <a name="open"></a>
@@ -212,6 +215,6 @@ An optional decayed 1B point (a branch from step 37,500 with a 65,000-step sched
 
 **Open.**
 
-- The first-order twin FO-b-2B (training, [FO_b_at_2B_Two_Layers.md](FO_b_at_2B_Two_Layers.md)) and the PMX pair with 64 wells at 2B, and with them most TL calls and MS4. The pair with 16 wells is PMX-K16-2B, which has run, and FO-b-PMX-K16-2B, which is scheduled with calls of its own ([FO_b_PMX_K16_at_2B_Two_Layers.md](FO_b_PMX_K16_at_2B_Two_Layers.md)).
+- The snapshot readings on FO-b-2B (TL1 to TL4; its settled result is in [FO_b_at_2B_Two_Layers.md](FO_b_at_2B_Two_Layers.md)) and the PMX pair with 64 wells at 2B, and with them TL7 to TL10 and MS4. The pair with 16 wells is PMX-K16-2B, which has run, and FO-b-PMX-K16-2B, which is running since 2026-12-29 with calls of its own ([FO_b_PMX_K16_at_2B_Two_Layers.md](FO_b_PMX_K16_at_2B_Two_Layers.md)).
 - The decay branches DB1 to DB3.
 - Whether the deleted training file was the first 2B tokens of the rebuilt stream.

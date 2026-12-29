@@ -129,7 +129,7 @@ FF14-4B, continued from FF14-2B at the same step, is its reference.
 | SR2-mix-L8-2B, the whole run | about 94 h | 130,000 steps at about 2.6 s: SR2-NP-L8-2B's 2.42 s with evaluations, plus the mixture's 7% at two layers if it holds at eight |
 | SR2-mix-L8-4B, from step 82,500 | about 122 h | 177,500 steps at about 2.5 s: SR2-NP-L8-4B's 2.30 s with evaluations, plus 7% |
 
-**The queue now (2026-12-28).** After FO-b-2B, which ends on 2026-12-29, the card takes SR2-NC-PFK64 at 0.53B tokens ([02_Top_K_64_Arm.md](../pair_force_without_content/02_Top_K_64_Arm.md)) and then FO-b-PMX-K16-2B, PMX-K16-2B's first-order twin ([FO_b_PMX_K16_at_2B_Two_Layers.md](FO_b_PMX_K16_at_2B_Two_Layers.md)); this arm follows, to its screen at step 25,000.
+**The queue now (2026-12-28).** FO-b-2B has finished; the card takes SR2-NC-PFK64 at 0.53B tokens ([02_Top_K_64_Arm.md](../pair_force_without_content/02_Top_K_64_Arm.md)) and then FO-b-PMX-K16-2B, PMX-K16-2B's first-order twin ([FO_b_PMX_K16_at_2B_Two_Layers.md](FO_b_PMX_K16_at_2B_Two_Layers.md)); this arm follows, to its screen at step 25,000.
 
 **The queue of 2026-12-25.** The wells run stopped at its screen. PMX-K16-2B runs first, then FO-b-2B, SR2-2B's first-order twin ([FO_b_at_2B_Two_Layers.md](FO_b_at_2B_Two_Layers.md)), then this arm to its screen at step 25,000.
 
