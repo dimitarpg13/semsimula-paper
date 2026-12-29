@@ -131,8 +131,8 @@ The claims are numbered FC1 to FC36. Book sites are given by section, with the n
 | FC27 | A change to tokens more than a distance back moves the state after the layer steps by at most a bound that falls geometrically with the distance | T3 note §5.4 | b | M |
 | FC28 | With a fixed margin, a decision depends only on a window of the last tokens; if the position input is periodic, the model is then a finite automaton | T3 note §5.4 | b | S–M |
 | FC29 | A pair force whose partners lie within a fixed window keeps the v0 premise, so the model is at most a finite automaton | §20.7 | b | S once FC5 is done |
-| FC35 | A model that decodes left to right with a state of a given number of bits keeps apart at most two to that power of prefixes, so a task with a set of pairwise distinguishable prefixes of one length needs at least the base-2 logarithm of the set's size in bits | [state-and-work note](What_Forces_a_Growing_State_and_a_Quadratic_Read.md) §3 | a | S (pigeonhole; Mathlib's Myhill–Nerode for the regular case) |
-| FC36 | Copying a string of tokens, and lookup among as many pairs, need a state of the string's length times the bits per token; parity needs one bit, and majority the logarithm of the length | [state-and-work note](What_Forces_a_Growing_State_and_a_Quadratic_Read.md) §3 | a | S once FC35 is stated |
+| FC35 | A model that decodes left to right with a state of a given number of bits keeps apart at most two to that power of prefixes, so a task with a set of pairwise distinguishable prefixes of one length needs at least the base-2 logarithm of the set's size in bits | §11.3; [state-and-work note](What_Forces_a_Growing_State_and_a_Quadratic_Read.md) §3 | a | S (pigeonhole; Mathlib's Myhill–Nerode for the regular case) |
+| FC36 | Copying a string of tokens, and lookup among as many pairs, need a state of the string's length times the bits per token; parity needs one bit, and majority the logarithm of the length | §11.3; [state-and-work note](What_Forces_a_Growing_State_and_a_Quadratic_Read.md) §3 | a | S once FC35 is stated |
 
 ### 3.4 The staging above v0 (§11.4 to §11.6)
 
