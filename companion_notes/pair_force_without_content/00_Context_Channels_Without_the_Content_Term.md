@@ -88,8 +88,8 @@ The arms answer both on a Gen 3 recipe with Gen 1's channels, changing one mecha
 | Q2. Does the routed pair force take over the reading by content? | SR2-NC | SR2-NP-NC | PF2 to PF5 | no: PF3 hits, PF4 and PF5 miss; PF2 open |
 | Q3. Does the number of sources the router keeps limit that read? | SR2-NC-PFK64 | SR2-NC | PK1 to PK4 | stopped by its rule at step 15,000: 2.27% behind SR2-NC; PK1 hits at layer 0; PK2, PK3 and PK4 miss: the router selects more, the force makes less of it |
 | Q4. Does a smooth field over every earlier token, weighted by similarity, recover part of the content term's value? | SR2-mix-NC | SR2-NP-NC, SR2-mix | not written | planned |
-| Q5. Does a conservative attention in the pair slot take over the reading by content? | SR2-NP-NC-XF | SR2-NP-NC, SR2-NC | XF1 to XF5 | set up |
-| Q6. Does the register path take over? | an NC arm with the reverse channel on | SR2-NC | not written | planned; name and base arm not set |
+| Q5. Does a conservative attention in the pair slot take over the reading by content? | SR2-NP-NC-XF | SR2-NP-NC, SR2-NC | XF1 to XF5 | running since 2026-12-29 ([03](03_Conservative_Attention_Arm.md)) |
+| Q6. Does the register path take over? | SR2-NP-NC-RC: SR2-NP-NC with the reverse channel on | SR2-NP-NC, SR2-NP-NC-XF | RC1 to RC5 | set up; runs after SR2-NP-NC-XF ([07](07_Register_Path_Arm.md)) |
 | Q7. What does the content term cost? | the build checks and the decoding state | | | §4.4 |
 
 The arms form a **mechanism ladder**: each differs from its neighbour by one mechanism, at the same tokenizer, corpus, batches, width and token budget. Two layers, 32,500 steps of 32 sequences of 512 tokens (0.53B tokens), seed 0. Every arm of the series runs at this budget; none is planned at 2B tokens for now.

@@ -86,7 +86,7 @@ What follows for the plan:
 
 ## 3. The inventory
 
-The claims are numbered FC1 to FC34. Book sites are given by section, with the number of the theorem or equation in the current build where there is one. Claims that come from the literature and that the book only quotes are in §3.6. Where a claim has a fault, its row says "see §4", and §4 gives the fault and the corrected statement.
+The claims are numbered FC1 to FC36. Book sites are given by section, with the number of the theorem or equation in the current build where there is one. Claims that come from the literature and that the book only quotes are in §3.6. Where a claim has a fault, its row says "see §4", and §4 gives the fault and the corrected statement.
 
 ### 3.1 The v0 class and its ceiling (§11.2 and §11.3)
 
@@ -131,6 +131,8 @@ The claims are numbered FC1 to FC34. Book sites are given by section, with the n
 | FC27 | A change to tokens more than a distance back moves the state after the layer steps by at most a bound that falls geometrically with the distance | T3 note §5.4 | b | M |
 | FC28 | With a fixed margin, a decision depends only on a window of the last tokens; if the position input is periodic, the model is then a finite automaton | T3 note §5.4 | b | S–M |
 | FC29 | A pair force whose partners lie within a fixed window keeps the v0 premise, so the model is at most a finite automaton | §20.7 | b | S once FC5 is done |
+| FC35 | A model that decodes left to right with a state of a given number of bits keeps apart at most two to that power of prefixes, so a task with a set of pairwise distinguishable prefixes of one length needs at least the base-2 logarithm of the set's size in bits | [state-and-work note](What_Forces_a_Growing_State_and_a_Quadratic_Read.md) §3 | a | S (pigeonhole; Mathlib's Myhill–Nerode for the regular case) |
+| FC36 | Copying a string of tokens, and lookup among as many pairs, need a state of the string's length times the bits per token; parity needs one bit, and majority the logarithm of the length | [state-and-work note](What_Forces_a_Growing_State_and_a_Quadratic_Read.md) §3 | a | S once FC35 is stated |
 
 ### 3.4 The staging above v0 (§11.4 to §11.6)
 
@@ -162,7 +164,8 @@ These are other authors' theorems. The book's use of each is to be checked again
 - linear state-space models are in TC0 (Merrill, Petty and Sabharwal 2024);
 - the classes reached by chain of thought of each length (Merrill and Sabharwal 2024; Feng and others 2023);
 - the one-sided bracket languages are in TC0 (Barrington and Corbett 1989);
-- bounded LCFRS and MCFG are equivalent (Vijay-Shanker, Weir and Joshi 1987; Seki and others 1991).
+- bounded LCFRS and MCFG are equivalent (Vijay-Shanker, Weir and Joshi 1987; Seki and others 1991);
+- quoted in the [state-and-work note](What_Forces_a_Growing_State_and_a_Quadratic_Read.md), not in the book, with the references there: a state of fixed size cannot copy beyond its bits, and a recurrent network needs a state of linear size for index lookup (Jelassi and others 2024; Bhattamishra and others 2024); under the Strong Exponential Time Hypothesis, attention and matching by similarity over all pairs need quadratic time (Duman Keles and others 2023; Alman and Song 2023; Alman and Yu 2025).
 
 The statements in §11.9.2 about chain of thought (that linear-length chain of thought "captures NL") are the first to recheck against the paper.
 
@@ -207,7 +210,7 @@ Items 1 to 6 change no conclusion that the book's later text uses, except the co
 
 ## 6. The plan in stages
 
-**Stage 0, set-up.** The Lake project and its continuous integration; the blueprint with FC1 to FC34 as nodes and their dependencies; a file of named hypotheses for §3.6.
+**Stage 0, set-up.** The Lake project and its continuous integration; the blueprint with FC1 to FC36 as nodes and their dependencies; a file of named hypotheses for §3.6.
 
 **Stage 1, the claims that need no model** (kind a). These include the facts the book leans on most:
 

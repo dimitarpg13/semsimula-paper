@@ -2,7 +2,7 @@
 
 **What this note is.** The design of one arm of the series on context channels without the content term ([00_Context_Channels_Without_the_Content_Term.md](00_Context_Channels_Without_the_Content_Term.md)). It fills the pair slot of SR2-NP-NC, empty there, with a conservative attention, and asks whether a conservative force that reads by content can take over what the content term did.
 
-**Status 2026-12-28.** Set up and checked on CPU, not run. The calls XF1 to XF5 (§5) were confirmed by the author on 2026-12-28, before the arm runs, and the name SR2-NP-NC-XF was kept. The arm runs at 0.53B tokens of OpenWebText, like every arm of the series.
+**Status 2026-12-29.** Running on an A100 40 GB since 2026-12-29. The calls XF1 to XF5 (§5) were confirmed by the author on 2026-12-28, before the arm ran, and the name SR2-NP-NC-XF was kept. The arm runs at 0.53B tokens of OpenWebText, like every arm of the series.
 
 ## Contents
 
@@ -90,7 +90,7 @@ The ratio $v_{X}/c$ is the share of the content term's value the field recovers.
 - **R4, copying.** The copy test with $n$ = 32, 64, 128 and 192 random tokens: the loss on the second copy, against SR2-NP-NC's, and its rise when the field is switched off.
 - **The wells' stiffness**, read from the training log's resonance monitor, against SR2-NP-NC's. Not a call: the field's potential is linear in the token's state, so it adds no curvature of its own.
 
-R2 to R4 need a field-off switch and a routing record in the probe scripts, which so far switch only the pair force. They will be added before the arm is scored.
+The field-off switch (the field's force zero at every layer, or at one) and the record of its routing weights are in the probe scripts [`recall_pathway_probe.py`](../../notebooks/conservative_arch/scaleup/debug/recall_pathway_probe.py) (arms `fieldoff`, `fieldoff@0`, `fieldoff@1`) and [`copy_test_pair_force.py`](../../notebooks/conservative_arch/scaleup/debug/copy_test_pair_force.py) (variant `fieldoff`), through [`route_switches.py`](../../notebooks/conservative_arch/scaleup/debug/route_switches.py). The switch at every layer gives exactly the model with the field's readout at zero, and the recorded weights reproduce the field's force exactly ([`verify_route_switches.py`](../../notebooks/conservative_arch/scaleup/debug/verify_route_switches.py), [output](../../notebooks/conservative_arch/scaleup/results/pair_force_without_content/verify_route_switches_output.txt)).
 
 ## 5. The calls
 
@@ -108,10 +108,12 @@ Proposed 2026-12-28 and confirmed by the author the same day, before the arm run
 
 ## 6. What the outcomes would mean
 
-- **XF1 to XF3 hit.** A conservative force can carry the reading by content in place of the content term: the price of the content term (a decoding state that grows with the context) would then buy nothing the field cannot.
+- **XF1 to XF3 hit.** A conservative force on the token can carry the reading by content in place of the content term, at a similar decoding cost: the field's state for decoding also grows with the context (below).
 - **XF1 and XF2 hit, XF3 misses.** The field takes over most of the reading by content; the remainder is what the content term gives the wells' input, which a force on the token cannot give.
 - **XF1 hits, XF2 misses, XF4 and XF5 hit.** The field copies, but most of the content term's value lies in what the wells see, not in copying.
 - **XF1 misses.** A conservative attention in the pair slot does not help at this scale, even with the live path, and the series turns to the register path.
+
+**The state for decoding.** Neither model decodes with a state of fixed size. SR2-NP's content-addressed channels keep, for every earlier token and at every layer, its state and its five keys: $384 + 5 \times 48 = 624$ numbers. In SR2-NP-NC-XF the moving-average channels need only five running sums of 384 per layer, a fixed size, but the field keeps, for every earlier token and at every layer, its eight keys and eight values: $2 \times 8 \times 48 = 768$ numbers, 1.23 times SR2-NP's. Keeping only the states and recomputing the keys and values, both would keep 384. Of the routes compared in [00, §5](00_Context_Channels_Without_the_Content_Term.md#5-what-could-stand-in-for-the-content-term), only the register path and the mixture pair force decode with a state of fixed size. A hit here would therefore not make the model leaner than SR2-NP; whether a route with a fixed-size state can take the content term's place is the question of the register-path arm ([04, §7](04_Content_Routes_Compared.md#7-what-the-arms-of-the-series-add)). What a state of fixed size excludes as the context grows, and what is known about the quadratic work of the reads that keep every token, is in [What_Forces_a_Growing_State_and_a_Quadratic_Read.md](../expressivity/What_Forces_a_Growing_State_and_a_Quadratic_Read.md).
 
 Read together with SR2-NC-PFK64: a miss there and a hit here locate the routed pair force's limit in its write and its missing normalisation. SR2-NC-PFK64 has missed on its perplexity: stopped by its rule at step 15,000, 2.27% behind SR2-NC ([02, §8](02_Top_K_64_Arm.md#8-the-run-to-step-15000)). On its step-15,000 checkpoint its router selects the right source more often (PK1 hits) and it does not copy (PK3 misses), the miss on the write ([02, §8.5](02_Top_K_64_Arm.md#85-the-readings-at-step-15000)).
 
@@ -124,12 +126,13 @@ Read together with SR2-NC-PFK64: a miss there and a hit here locate the routed p
 
 ## 8. Card, time and order
 
-The CPU step is 1.07 times SR2-NP-NC's, with 0.9 GiB more saved for the backward at 16 sequences (11.2 GiB in all). SR2-NP ran at about 0.75 s per step on an A100 40 GB with no memory switch, so about 7 hours is expected on the same card. The twin, SR2-NP-NC, should run first: it is also the twin of PF1 and PF2.
+The CPU step is 1.07 times SR2-NP-NC's, with 0.9 GiB more saved for the backward at 16 sequences (11.2 GiB in all). SR2-NP ran at about 0.75 s per step on an A100 40 GB with no memory switch, so about 7 hours is expected on the same card. By the author's decision the arm runs first, then the register-path arm SR2-NP-NC-RC ([07](07_Register_Path_Arm.md)), then the twin SR2-NP-NC, which is also the twin of PF1 and PF2. The arms do not start from the same weights (§3), so the order does not change the comparison. XF1, XF2 and XF5 are scored once SR2-NP-NC has run; XF3 and XF4 need only this arm.
 
 ## 9. Files
 
 - Settings: [`sr2_np_nc_xf.py`](../../notebooks/conservative_arch/scaleup/run_settings/sr2_np_nc_xf.py)
 - Build check: [`verify_nc_exchange_build.py`](../../notebooks/conservative_arch/scaleup/debug/verify_nc_exchange_build.py) and its [output](../../notebooks/conservative_arch/scaleup/results/pair_force_without_content/verify_nc_exchange_build_output.txt)
+- Probe switches and records: [`route_switches.py`](../../notebooks/conservative_arch/scaleup/debug/route_switches.py), used by [`recall_pathway_probe.py`](../../notebooks/conservative_arch/scaleup/debug/recall_pathway_probe.py) and [`copy_test_pair_force.py`](../../notebooks/conservative_arch/scaleup/debug/copy_test_pair_force.py); check [`verify_route_switches.py`](../../notebooks/conservative_arch/scaleup/debug/verify_route_switches.py) and its [output](../../notebooks/conservative_arch/scaleup/results/pair_force_without_content/verify_route_switches_output.txt)
 - The field: [`model_xi_attention.py`](../../notebooks/conservative_arch/parf/model_xi_attention.py) (`XiRoutedConservativeAttention`, `force_live`); its construction in [`model_parf_multixi.py`](../../notebooks/conservative_arch/parf/model_parf_multixi.py)
 - [Fock_Mechanism_v2.1_Principle_of_Operation.md, §4](../Fock_Mechanism_v2.1_Principle_of_Operation.md#4-the-direct-route-the-exchange-field): the exchange field
 - [Content_Addressed_Context_Routing.md](../joint_vtheta_arm/Content_Addressed_Context_Routing.md): Family A and its checks

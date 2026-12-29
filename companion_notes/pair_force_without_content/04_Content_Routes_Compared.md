@@ -237,7 +237,7 @@ So it has been shown to replace the exchange field, and perhaps the pair force. 
 | SR2-NP-NC | none, and no pair force | whether the pair force made up any of the gap (PF1, PF2) |
 | SR2-NP-NC-XF | the exchange field, in the empty pair slot | whether a conservative attention takes over the reading by content (XF1 to XF5) |
 | SR2-mix-NC, planned | the mixture pair force | how much of the content term's value a field over every earlier token supplies, with a fixed-size state |
-| an NC arm with the register path, planned | the register path | how much a route with memory and 32 slots recovers |
+| SR2-NP-NC-RC, set up | the register path | how much a route with memory, 32 slots and a decoding state of fixed size recovers ([07](07_Register_Path_Arm.md)) |
 
 In the terms of §4.3: if SR2-NC-PFK64 recovers little and SR2-NP-NC-XF recovers much, the missing pieces were the softmax read and the free value, not the number of sources. The first half is now read: SR2-NC-PFK64 recovers nothing by step 15,000, and its force with 64 sources is worth less to its model than the force with 16 ([02, §8.5](02_Top_K_64_Arm.md#85-the-readings-at-step-15000)). If SR2-NP-NC-XF recovers the perplexity while the wells stay soft, the field restored the content in the token's state but not in what the well bank sees, the distinction of [00](00_Context_Channels_Without_the_Content_Term.md#6-discussion), §6, "Where the content goes".
 

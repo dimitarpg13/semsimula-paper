@@ -11,6 +11,7 @@ What does the content term of the context channels buy, at what price, and does 
 | [04_Content_Routes_Compared.md](04_Content_Routes_Compared.md) | the routes to earlier tokens compared: routed pair force, conservative attention (the exchange field), register path, and the content-addressed channel; one form for the conservative routes, which contains which, what each has been measured to be worth, whether the register path stands in for the others |
 | [05_Against_the_Frozen_Tables_Arm.md](05_Against_the_Frozen_Tables_Arm.md) | SR2-NC's gap to SR2 beside the gap of the frozen-tables arm SR2-NP-AT to SR2-NP, read from the logs: the paired gap in nats, the same gap in training steps, the gap per trained parameter given up |
 | [06_SR2_NC_Results.md](06_SR2_NC_Results.md) | SR2-NC finished: settled 75.54 against SR2's 58.32; the gap over the run; PF3 hits, PF4 and PF5 miss; the copy test, the recall probe, the diagnostic cells (an idle second layer), the ablations |
+| [07_Register_Path_Arm.md](07_Register_Path_Arm.md) | SR2-NP-NC-RC, the read of the Fock registers switched on in SR2-NP-NC: the register path, with a decoding state of fixed size, in the content term's place; how it differs from the exchange field, the CPU build check, the readings, the calls RC1 to RC5 (confirmed 2026-12-29), card, time and order |
 
 ## Names
 
