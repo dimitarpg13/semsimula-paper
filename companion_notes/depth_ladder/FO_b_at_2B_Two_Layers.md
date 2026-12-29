@@ -2,7 +2,7 @@
 
 **What this note is.** The plan for FO-b-2B: SR2-2B, the two-layer conservative model with the pair force, trained as a true first-order gradient flow on 2.13B tokens. FO-b-2B was registered with the 2B series on 2026-10-22 as SR2-2B's twin ([Two_Billion_Token_Runs.md](Two_Billion_Token_Runs.md), §2) and did not run then. This note sets out why it runs now, what the 0.53B pair says, the calls, the cost and the checks done before launch. The same pair at 0.53B tokens is SR2 and FO-b-OWT ([First_vs_Second_Order_Series.md](First_vs_Second_Order_Series.md), §3). The two-layer wells run at the same budget is [PMX_K16_at_2B_Two_Layers.md](PMX_K16_at_2B_Two_Layers.md).
 
-**Status 2026-12-25: queued, not launched.** The author put FO-b-2B on the rented A100 80 GB after PMX-K16-2B and before SR2-mix-L8-2B (2026-12-25). The settings file, its dry run and the CPU build are done (§6). The registered calls TL3, TL5 and TL6 carry over as written. **The new calls FD1 and FD2 (§4) were proposed by the agent and confirmed by the author on 2026-12-25, as written, before launch; they are binding.**
+**Status 2026-12-28: training.** FO-b-2B was launched on the rented A100 80 GB on 2026-12-27, 17:22 UTC, after PMX-K16-2B, and is due to end on 2026-12-29; its calls are scored then. Its first-order twin with wells, FO-b-PMX-K16-2B, is scheduled ([FO_b_PMX_K16_at_2B_Two_Layers.md](FO_b_PMX_K16_at_2B_Two_Layers.md)). The author put FO-b-2B on the card after PMX-K16-2B and before SR2-mix-L8-2B (2026-12-25). The settings file, its dry run and the CPU build are done (§6). The registered calls TL3, TL5 and TL6 carry over as written. **The new calls FD1 and FD2 (§4) were proposed by the agent and confirmed by the author on 2026-12-25, as written, before launch; they are binding.**
 
 ---
 
@@ -42,14 +42,14 @@ Everything else is SR2-2B's:
 
 **A 0.53B result did not hold at 2B.** At eight layers the sixteen exact wells settled 0.0147 nats ahead of SR2-NP-L8 at 0.53B tokens. At 2.13B tokens they trailed SR2-NP-L8-2B by 0.0148 nats at the step-25,000 screen, while removing them cost 47% in perplexity ([L8_PMX_K16_NP_at_2B_and_4B.md](L8_PMX_K16_NP_at_2B_and_4B.md), §4). The first-order gap may change with tokens in the same way.
 
-**Three corners of one comparison at 2B.** The comparison crosses the order of the dynamics with the wells. At 0.53B tokens and two layers, with sixteen wells, all four runs exist. At 2.13B tokens SR2-2B has run and PMX-K16-2B is training as its twin with wells:
+**Three corners of one comparison at 2B.** The comparison crosses the order of the dynamics with the wells. At 0.53B tokens and two layers, with sixteen wells, all four runs exist. At 2.13B tokens SR2-2B and PMX-K16-2B, its twin with wells, have run:
 
 | | second order, no wells | first order, no wells | second order, 16 wells | first order, 16 wells |
 | --- | ---: | ---: | ---: | ---: |
 | 0.53B tokens | SR2: 58.32 | FO-b-OWT: 61.16 | PMX-K16: 54.24 | FO-b-PM16-PMX16: 53.73 |
-| 2.13B tokens | SR2-2B: 48.58 | FO-b-2B: this run | PMX-K16-2B: training | not planned |
+| 2.13B tokens | SR2-2B: 48.58 | FO-b-2B: this run | PMX-K16-2B: 43.34 | FO-b-PMX-K16-2B: scheduled |
 
-FO-b-2B gives the third corner at 2B. The fourth, the first-order wells model at 2B, would test the substitution of the wells for the velocity directly.
+FO-b-2B gives the third corner at 2B. The fourth, the first-order wells model at 2B, tests the substitution of the wells for the velocity directly; it was scheduled on 2026-12-28 as FO-b-PMX-K16-2B ([FO_b_PMX_K16_at_2B_Two_Layers.md](FO_b_PMX_K16_at_2B_Two_Layers.md)).
 
 **The calls were registered before any 2B run** (2026-10-22), and SR2-2B's half of them waits for this run (§4).
 
@@ -96,7 +96,7 @@ From the two runs' training logs (the `>>> EVAL` lines), with the same evaluatio
 | TL4 | the first-order arms' median direction cosine at layer 0 is at least 0.95 at every snapshot | 70% | FO-b-2B's half |
 
 - **TL6** reads the settled perplexities, the ladder's convention: it hits if FO-b-2B settles above 50.96, which is 1.049 times SR2-2B's 48.58.
-- **TL3, TL5 and TL4** were registered for two pairs: SR2-2B with FO-b-2B, and PMX-2B (64 wells) with FO-b-PMX-2B. The second pair is not planned. This run gives the first pair's half of each, reported as such; each call stays open for the second pair. PMX-K16-2B has 16 wells and is not PMX-2B, so it does not stand in for it.
+- **TL3, TL5 and TL4** were registered for two pairs: SR2-2B with FO-b-2B, and PMX-2B (64 wells) with FO-b-PMX-2B. The second pair is not planned. This run gives the first pair's half of each, reported as such; each call stays open for the second pair. PMX-K16-2B has 16 wells and is not PMX-2B, so it does not stand in for it; the pair with 16 wells has calls of its own ([FO_b_PMX_K16_at_2B_Two_Layers.md](FO_b_PMX_K16_at_2B_Two_Layers.md), §4).
 - **TL1 and TL2** take FO-b-2B as one of four arms. TL1 waits for `descent_readout.py` to support SR2; TL2 needs three of the four arms.
 
 **Proposed by the agent and confirmed by the author on 2026-12-25, before launch.** They ask where the gap opens, the question FF14 raised at eight layers. The end of the stable phase is the mean perplexity of the five evaluations at steps 82,500 to 84,500, and the decay gain is the drop in log-perplexity from it to the settled value (the convention of [Two_Billion_Token_Runs.md](Two_Billion_Token_Runs.md), §5).
