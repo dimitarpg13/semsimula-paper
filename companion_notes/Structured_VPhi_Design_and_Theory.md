@@ -21,7 +21,7 @@ Fock-PARFLM family — the analogue of
   training pipeline (Algorithm A).
 - [`PARF_Stage_1_5b_design.md`](./PARF_Stage_1_5b_design.md) — the gathered / sparse evaluation path.
 - [`On_Gumbel_softmax_sparsity_applied_to_V_phi.md`](./On_Gumbel_softmax_sparsity_applied_to_V_phi.md)
-  — top-$k$ Gumbel routing over pairs.
+  — top $k$ Gumbel routing over pairs.
 - [`training_instabilities/README.md`](./training_instabilities/README.md)
   — the $1/r$ gradient-explosion failure mode and the stability levers.
 - [`Continuous_Learning_in_Semantic_Simulation-based_models_vs_with_Transformer_models.md`](./Continuous_Learning_in_Semantic_Simulation-based_models_vs_with_Transformer_models.md)
@@ -75,7 +75,7 @@ The same three pressures that motivated structured $V_\theta$ apply, with one ex
    $-\nabla_{h_t} V_\phi$. Errors in a scalar are amplified in its gradient, so the *form* of $V_\phi$
    controls force quality and training stability disproportionately (Section 7).
 2. **Cost.** A dense unstructured pair MLP materialises an $O(T^2 \cdot d)$ feature tensor; the
-   structured form avoids it via squared-norm expansion and top-$k$ gathering (Sections 9, 11).
+   structured form avoids it via squared-norm expansion and top $k$ gathering (Sections 9, 11).
 3. **Interpretability.** A structured $V_\phi$ exposes a type-gate, a value-aligner sign, and a
    distance kernel as separate, inspectable channels; an MLP is a black box.
 4. **Continuous learning.** Only a *structured* $V_\phi$ is additively extensible with bounded
@@ -124,10 +124,10 @@ $$
 The induced pair force has the framework's central-force shape by construction:
 
 $$
--\nabla_{h_t} V_\phi \propto \frac{\Theta_\phi \, \Phi_\phi}{\lVert h_t - h_s \rVert^2} \, \hat r_{ts} + \text{(corrections from } \nabla_{h_t}\Theta_\phi, \, \nabla_{h_t}\Phi_\phi),
+-\nabla_{h_t} V_\phi \propto \frac{\Theta_\phi \Phi_\phi}{\lVert h_t - h_s \rVert^2} \hat{r}_{ts} + \text{(corrections from } \nabla_{h_t}\Theta_\phi, \nabla_{h_t}\Phi_\phi),
 $$
 
-with $\hat r_{ts}$ the unit vector from source to query. The leading term is gravity-like; the
+with $\hat{r}_{ts}$ the unit vector from source to query. The leading term is gravity-like; the
 corrections from the learned matchers are the trainable degrees of freedom.
 
 ---
@@ -158,7 +158,7 @@ is exactly the property that, lifted to a mixture, makes the relational channel 
 All variants share one I/O contract, so they are drop-in interchangeable via `v_phi_kind`:
 
 - `forward(h, h_src) -> (B, T, T)` — dense.
-- `forward_gathered(h, h_src_g) -> (B, T, k)` — sparse / top-$k$ gathered.
+- `forward_gathered(h, h_src_g) -> (B, T, k)` — sparse / top $k$ gathered.
 
 ### 5.1 `StructuralVPhi` — the base §5.1 form
 
@@ -168,11 +168,11 @@ tensor, cutting intermediate memory by roughly d/2.
 
 ### 5.2 `StructuralCompetitiveVPhi` — Lever 3 (the variant in production)
 
-This is the form the current Fock-PARFLM OpenWebText run uses (`v_phi_kind='structural_competitive'`).
-It replaces the unnormalised Gaussian gate with a **causal row-softmax** across past sources:
+This is the kind the Fock-PARFLM OpenWebText runs configure (`v_phi_kind='structural_competitive'`).
+In dense evaluation (`forward`) it replaces the unnormalised Gaussian gate with a **causal row-softmax** across past sources:
 
 $$
-\tilde\Phi_\phi(l_t, l_s) = \mathrm{scale}(t) \cdot \mathrm{softmax}_{s \lt t}\!\Big( -c \, \lVert l_t - l_s \rVert^2 / \tau \Big).
+\tilde\Phi_\phi(l_t, l_s) = \mathrm{scale}(t) \cdot \mathrm{softmax}_{s \lt t}\Big( -c \lVert l_t - l_s \rVert^2 / \tau \Big).
 $$
 
 Motivation (from the dense-cell diagnostic): the unnormalised gate **saturates near 1** in
@@ -181,6 +181,8 @@ high-dimensional type space — it provides no per-pair selectivity — and the 
 competitive, zero-sum selectivity (Σ_s w_ts = 1) into the structural form while preserving (i) the
 AR sign decomposition through Θ_φ ∈ [−1, 1] and (ii) the gravity-like 1/r kernel. The result is a
 "PARF-attention hybrid" that is still a single shared scalar U = V_θ + Σ V_φ under one Verlet step.
+
+**The row-softmax acts in dense evaluation only.** `StructuralCompetitiveVPhi` does not override `forward_gathered`. The gathered path of §9, which every run with `use_gathered_v_phi=True` takes (every OpenWebText run and every Gen 3 run), therefore evaluates the base class's plain Gaussian gate at the $k$ selected sources: no softmax is applied, the weights do not sum to one, and the competition between sources is the selection of the $k$ sources itself. The early TinyStories runs that leave the flag at its default evaluate the dense form. Checked on the classes with random weights: gathered against dense at the same pairs differs by a relative 0.78 for this kind and by $7 \times 10^{-8}$ for the plain structural kind ([`route_form_checks.py`](../notebooks/conservative_arch/scaleup/debug/route_form_checks.py), part C; [output](../notebooks/conservative_arch/scaleup/results/pair_force_without_content/route_form_checks_output.txt)).
 
 ### 5.3 `MultiHeadVPhi` — sum of independent structural heads
 
@@ -191,7 +193,7 @@ $$
 each head an independent instance of the configured kind, with its own W_l^(m), W_θ^(m), and
 sub-networks. A sum of scalar potentials is a scalar potential, so the induced force stays
 conservative (the per-pair Jacobian remains symmetric — Arm 1 of the conservativity diagnostic
-passes). The heads share the *single* top-$k$ routing of the parent layer, so interaction cost stays
+passes). The heads share the *single* top $k$ routing of the parent layer, so interaction cost stays
 O(T·k); only the per-pair scalar evaluation widens by H. The production run uses
 `v_phi_n_heads = 4`. `n_heads = 1` reproduces the single-head form exactly. **The heads are summed,
 not softmax-mixed** — this is the additive (unnormalised) regime in the spawnability taxonomy of
@@ -203,7 +205,7 @@ Section 13.
 bilinear, distance-gated term
 
 $$
-V_\phi(h_t, h_s) = -\sum_{m} g(r_{ts}) \, (U_m h_t) \cdot (W_m h_s), \qquad g(r) = \exp(-r^2 / 2\sigma^2),
+V_\phi(h_t, h_s) = -\sum_{m} g(r_{ts}) (U_m h_t) \cdot (W_m h_s), \qquad g(r) = \exp(-r^2 / 2\sigma^2),
 $$
 
 whose gradient writes the W-transformed *source content* into the query along a learned (non-radial)
@@ -269,7 +271,7 @@ the angle weights, the strength C) that can wiggle, versus the MLP's tens of tho
 | Translation-equivariant kinetic term | 1/sqrt(‖h_t − h_s‖² + ε²) | none — must be learned |
 | Bounded pair force | Θ_φ ∈ [−1, 1] via tanh, Φ_φ ∈ [0, 1] | none — unbounded |
 | Plummer-softened singularity | ε regulator | smooth by construction (good) |
-| Low-frequency only | ~13k params/head | ~164k params/head (more capacity) |
+| Low-frequency only | about 13k params/head | about 164k params/head (more capacity) |
 
 The MLP wins on raw capacity (by universal approximation it can in principle express the structural
 form); the structural variant wins on inductive bias, parameter economy, force smoothness, and
@@ -294,14 +296,14 @@ for the `baseline`, `multihead`, and `directional` configurations.
 
 ## 9. Sparse / gathered evaluation
 
-The dense form is O(T²) in pairs. The production path is **sparse**: a single Gumbel-softmax top-$k$
+The dense form is O(T²) in pairs. The production path is **sparse**: a single Gumbel-softmax top $k$
 routing (top_k = 8) selects, for each query, the k most relevant past sources, and `forward_gathered`
 evaluates $V_\phi$ only on those, with intermediates of shape (B, T, k, ·) rather than (B, T, T, ·).
-The gathered form is mathematically identical to `forward(h, h_src).gather(-1, idx)` but uses O(T·k)
+For the plain structural kind the gathered form is mathematically identical to `forward(h, h_src).gather(-1, idx)` but uses O(T·k)
 memory instead of O(T²) (equivalence proof in
-[`PARF_Stage_1_5b_design.md`](./PARF_Stage_1_5b_design.md)). This matters doubly for the MLP variant,
+[`PARF_Stage_1_5b_design.md`](./PARF_Stage_1_5b_design.md)). For the structural-competitive kind it is not identical: the gathered path evaluates the plain Gaussian gate, without the row-softmax (§5.2). This matters doubly for the MLP variant,
 whose dense (B, T, T, 3d) feature tensor is the binding memory cost; gathering sidesteps it. The
-top-$k$ truncation error is bounded by the §5.2 residual and, by construction, can be set below the
+top $k$ truncation error is bounded by the §5.2 residual and, by construction, can be set below the
 dissipation force — it is absorbed into the dissipation budget.
 
 ---
@@ -363,8 +365,8 @@ plain Unicode.
 Two readings, both important and both preliminary:
 
 1. **The binding constraint at prototype scale was the dense aggregation regime, not the per-pair
-   form.** Dense V_phi (structural or MLP) *hurt*; the top-$k$ sparse structural form (P5) closed the
-   gap to within seed noise. This is why production uses sparse top-$k$ structural-competitive.
+   form.** Dense V_phi (structural or MLP) *hurt*; the top $k$ sparse structural form (P5) closed the
+   gap to within seed noise. This is why production uses sparse top $k$ structural-competitive.
 2. **The MLP did substantially worse than structural in the dense regime** (297.2 vs. 207.6), but the
    comparison is confounded: the MLP was capacity-starved at h = 16 (it OOMs at h = 64), so this is
    not a clean capacity-matched test. It is suggestive of an active structural prior, not conclusive.
@@ -413,8 +415,8 @@ production run establishes only that the additive structural form trains stably.
 1. **Keep V_phi structured.** Even at PPL parity, only the structured form is cheaper (params,
    memory, wall-clock), more stable (bounded force, no high-curvature spikes), and — uniquely —
    compatible with relational continuous learning.
-2. **Use sparse top-$k$ structural-competitive** (the production default). The prototype ladder shows
-   the dense regime is the binding constraint; top-$k$ closes the gap.
+2. **Use sparse top $k$ structural-competitive** (the production default). The prototype ladder shows
+   the dense regime is the binding constraint; top $k$ closes the gap.
 3. **Keep the stability levers on**: `v_phi_eps ≥ 0.1`, `ln_before_distance=True`, and per-module
    V_phi clipping. They are what tamed the 1/r explosion.
 4. **Run φ_rel before any OQ-1 experiment.** If the relational channel carries little predictive
@@ -478,7 +480,7 @@ production configuration.
 - [`PARF_Stage_1_5b_design.md`](./PARF_Stage_1_5b_design.md) — gathered evaluation equivalence and
   memory analysis.
 - [`On_Gumbel_softmax_sparsity_applied_to_V_phi.md`](./On_Gumbel_softmax_sparsity_applied_to_V_phi.md),
-  [`Gumbel_sparsity_method.md`](./Gumbel_sparsity_method.md) — top-$k$ Gumbel routing.
+  [`Gumbel_sparsity_method.md`](./Gumbel_sparsity_method.md) — top $k$ Gumbel routing.
 - [`Fock_PARFLM_Conservativity_Diagnostic.md`](./Fock_PARFLM_Conservativity_Diagnostic.md) —
   conservativity of multi-head V_phi.
 - [`training_instabilities/README.md`](./training_instabilities/README.md)
@@ -534,7 +536,7 @@ $$
 | Kuramoto–Lohe | structural V_φ | role |
 |---|---|---|
 | sign of J_ij | Θ_φ in [−1, 1], the value-aligner | attractive or repulsive: the "AR" of PARF |
-| magnitude of J_ij | C · Φ̃_φ, the competitive row-softmax over past sources | which pairs couple, and how much; Σ_s w_ts = 1 as in an attention row |
+| magnitude of J_ij | C · Φ̃_φ: in dense evaluation the competitive row-softmax over past sources; under top-k routing the plain Gaussian gate at the selected sources (§5.2) | which pairs couple, and how much; in dense evaluation the weights of a row sum to one, as in an attention row |
 | ⟨x_i, x_j⟩, the cosine kernel | 1 / r_ts, the Plummer-softened inverse distance | the radial law; its gradient points along r̂_ts as the cosine's does on the sphere |
 | all j | s < t | causal, one-way: Karagodin et al.'s "sequential gradient flow" |
 
@@ -559,6 +561,6 @@ So the Lohe coupling is the structural form with Θ_φ fixed positive, Φ̃_φ u
 
 ---
 
-End of note. This is the canonical structured-$V_\phi$ reference; the one-body analogue is
+End of note. This is the canonical reference for the structured $V_\phi$; the one-body analogue is
 `Structured_VTheta_Design_and_Theory.md`, and the continuous-learning properties are developed in
 `Continuous_Learning_...md` §4.5.
