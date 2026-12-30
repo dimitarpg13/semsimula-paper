@@ -70,20 +70,25 @@ def fig_root_densities():
     ys = np.linspace(-0.2, 1.6, 300)
     X, Y = np.meshgrid(xs, ys)
     P = np.stack([X, Y], -1)
-    fig, (a, b) = plt.subplots(1, 2, figsize=(12, 4.6))
+    # drawn near the book's text width (6 in), so its type prints near 7 pt
+    fig, (a, b) = plt.subplots(1, 2, figsize=(10.0, 3.7), gridspec_kw={"width_ratios": [1.45, 1], "wspace": 0.22})
+    lab_at = {"tax": None, "kitten": (0.32, 1.2), "cat": (1.5, -0.2)}     # kitten and cat outside their rings
     for n, mu in EMB.items():
         phi = root_density(P, mu)
         a.contour(X, Y, phi, levels=np.array([0.25, 0.5, 0.75]) * phi.max(),
                   colors=COL[n], linewidths=1.4)
         a.plot(*mu, "o", color=COL[n])
-        a.annotate(n, mu, xytext=(8, 8 if n != "kitten" else 14), textcoords="offset points",
-                   color=COL[n], fontweight="bold")
+        if lab_at[n] is None:
+            a.annotate(n, mu, xytext=(8, 8), textcoords="offset points", color=COL[n], fontweight="bold", fontsize=10.5)
+        else:
+            a.annotate(n, mu, xytext=lab_at[n], textcoords="data", color=COL[n], fontweight="bold", fontsize=10.5,
+                       arrowprops=dict(arrowstyle="-", color=COL[n], lw=0.8, shrinkB=4))
     a.add_patch(plt.Circle(EMB["cat"], XSTAR, fill=False, ls="--", color=GREY))
-    a.annotate("inflection radius x*\nof cat's well", EMB["cat"] + np.array([XSTAR * 0.71, -XSTAR * 0.71]),
-               xytext=(14, -4), textcoords="offset points", color=GREY, fontsize=9,
+    a.annotate("inflection radius x*\nof cat's well", EMB["cat"] + np.array([-XSTAR * 0.71, -XSTAR * 0.71]),
+               xytext=(-0.92, -0.15), textcoords="data", color=GREY, fontsize=9.5, va="bottom",
                arrowprops=dict(arrowstyle="-", color=GREY, lw=0.8))
     a.set_aspect("equal"); a.set_xlim(-1.0, 1.9); a.set_ylim(-0.25, 1.6)
-    a.set_title("Root densities in semantic space (sigma = x*/2 = 0.25)")
+    a.set_title("Root densities in semantic space\n(sigma = x*/2 = 0.25)", fontsize=11)
     a.set_xlabel("x1"); a.set_ylabel("x2")
 
     d = np.linspace(0, 3.2 * XSTAR, 400)
@@ -93,26 +98,27 @@ def fig_root_densities():
            label="1 - V(d) / (m upsilon^2)  (identical)")
     b.plot(d / XSTAR, np.sqrt(2 * (1 - ov)), color=PURPLE, lw=2, label="overlap distance  ||phi_a - phi_b||")
     b.axhline(math.sqrt(2), color=GREY, lw=0.8, ls="--")
-    b.text(3.15, math.sqrt(2) + 0.03, "sqrt 2", color=GREY, ha="right", fontsize=9)
+    b.text(3.15, math.sqrt(2) + 0.03, "sqrt 2", color=GREY, ha="right", fontsize=9.5)
     b.axvline(1.0, color=GREY, lw=0.8, ls="--")
-    b.text(1.03, 1.0, "d = x*", color=GREY, fontsize=9)
+    b.text(1.04, 0.0, "d = x*", color=GREY, fontsize=9.5, va="bottom")
     for (p, q) in (("cat", "kitten"), ("kitten", "tax"), ("cat", "tax")):
         dd = np.linalg.norm(EMB[p] - EMB[q])
         o = math.exp(-KAPPA2 * dd ** 2)
         b.plot(dd / XSTAR, o, "o", color=BLUE)
         b.plot(dd / XSTAR, math.sqrt(2 * (1 - o)), "s", color=PURPLE)
-        off = {"kitten": (6, -14), "tax": ((-62, 8) if p == "kitten" else (6, 8))}[q]
-        b.annotate(f"{p}-{q}", (dd / XSTAR, o), xytext=off, textcoords="offset points", fontsize=8.5)
+        off = {"kitten": (4, 7), "tax": ((-40, 24) if p == "kitten" else (8, 18))}[q]
+        b.annotate(f"{p}-{q}", (dd / XSTAR, o), xytext=off, textcoords="offset points", fontsize=9.5,
+                   arrowprops=(None if q == "kitten" else dict(arrowstyle="-", color=GREY, lw=0.6)))
     b.set_xlabel("semantic distance d / x*"); b.set_ylim(-0.03, 1.55)
-    b.set_title("The well fixes the inner product")
-    b.legend(loc="center right", fontsize=8.5, frameon=False)
+    b.set_title("The well fixes the inner product", fontsize=11)
+    b.legend(loc="upper center", bbox_to_anchor=(0.5, -0.17), fontsize=9.5, frameon=False, ncol=1)
     save(fig, "sps_root_densities.png")
 
 
 # ---------------------------------------------------------------------------
 def fig_sum_vs_mixture():
     x = np.linspace(-2.2, 2.2, 1000)
-    fig, axes = plt.subplots(1, 2, figsize=(12, 4.2), sharey=True)
+    fig, axes = plt.subplots(1, 2, figsize=(10.0, 3.9), sharey=True)   # near the book's text width, type prints near 7 pt
     for ax, sep, title in ((axes[0], 4 * XSTAR, "Separated: d = 4 x*  (overlap 0.0003)"),
                            (axes[1], 0.6 * XSTAR, "Overlapping: d = 0.6 x*  (overlap 0.84)")):
         pa = root_density(x[:, None], np.array([-sep / 2])) ** 2
@@ -123,12 +129,12 @@ def fig_sum_vs_mixture():
         ax.fill_between(x, mix, summ, color=ORANGE, alpha=0.35, label="cross term phi_a phi_b")
         ax.plot(x, mix, color=BLUE, lw=2, label="50/50 mixture  (p_a + p_b)/2")
         ax.plot(x, summ, color=RED, lw=1.6, ls="--", label="((phi_a + phi_b)/sqrt2)^2")
-        ax.set_title(title)
+        ax.set_title(title, fontsize=11)
         ax.set_xlabel("x")
-        ax.text(0.02, 0.60, f"area under the sum\n= 1 + overlap = {1 + ov:.3f}", transform=ax.transAxes,
-                fontsize=9, va="top")
+        ax.text(0.02, 0.60, f"area under the sum\n= 1 + overlap\n= {1 + ov:.3f}", transform=ax.transAxes,
+                fontsize=9.5, va="top")
     axes[0].set_ylabel("density")
-    axes[0].legend(loc="upper left", fontsize=8.5, frameon=False)
+    axes[0].legend(loc="upper left", fontsize=9.5, frameon=False)
     save(fig, "sps_sum_vs_mixture.png")
 
 
@@ -276,7 +282,7 @@ def fig_lowdin():
     P = np.stack([X, Y], -1)
     phi = np.stack([root_density(P, m) for m in M])
     lt = np.einsum("vw,wxy->vxy", Gmh, phi)
-    fig, (a, b) = plt.subplots(1, 2, figsize=(13, 4.6), gridspec_kw={"wspace": 0.35})
+    fig, (a, b) = plt.subplots(1, 2, figsize=(9.4, 4.2), gridspec_kw={"wspace": 0.32, "width_ratios": [1.2, 1]})   # near the book's text width, type prints near 7 pt
     vmax = abs(lt[0]).max()
     im = a.contourf(X, Y, lt[0], levels=np.linspace(-vmax, vmax, 25), cmap="RdBu_r")
     a.contour(X, Y, lt[0], levels=[0], colors="k", linewidths=0.8)
@@ -284,8 +290,8 @@ def fig_lowdin():
         a.plot(*EMB[n], "o", color="k")
         a.annotate(n, EMB[n], xytext=(6, -12 if n == "cat" else 6), textcoords="offset points",
                    fontweight="bold")
-    a.set_aspect("equal"); fig.colorbar(im, ax=a, fraction=0.04)
-    a.set_title("Lowdin cat mode: pushed off kitten, negative beyond it")
+    a.set_aspect("equal"); fig.colorbar(im, ax=a, fraction=0.04, ticks=np.arange(-1.5, 1.51, 0.5))
+    a.set_title("Lowdin cat mode: pushed off kitten,\nnegative beyond it", fontsize=11)
     a.set_xlabel("x1"); a.set_ylabel("x2")
 
     c, k = EMB["cat"], EMB["kitten"]
@@ -302,12 +308,12 @@ def fig_lowdin():
     u_k = np.linalg.norm(k - c) / XSTAR
     for x0, nm, ha in ((0.0, "cat", "right"), (u_k, "kitten", "left")):
         b.axvline(x0, color=GREY, lw=0.7, ls="--")
-        b.text(x0 + (0.03 if ha == "left" else -0.03), -0.48, nm, ha=ha, fontsize=9, fontweight="bold")
+        b.text(x0 + (0.03 if ha == "left" else -0.03), -0.48, nm, ha=ha, fontsize=9.5, fontweight="bold")
     b.set_xlabel("distance along the cat -> kitten line / x*")
-    b.set_title("Cut along cat -> kitten")
+    b.set_title("Cut along cat -> kitten", fontsize=11)
     print(f"   cond(G) = {w.max() / w.min():.1f}; min of Lowdin cat (2-D) = {lt[0].min():.3f}, "
           f"max {lt[0].max():.3f}; at kitten {float(np.einsum('w,w->', Gmh[0], root_density(EMB['kitten'], M))):.3f}")
-    b.legend(fontsize=8.5, frameon=False, loc="upper right")
+    b.legend(fontsize=9.5, frameon=False, loc="upper center", bbox_to_anchor=(0.5, -0.16), ncol=2)
     save(fig, "sps_lowdin_modes.png")
 
 

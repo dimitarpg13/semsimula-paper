@@ -43,31 +43,30 @@ def save(fig, name):
 
 # 1. the single scale
 d = np.linspace(0, 3.2, 600)
-fig, axs = plt.subplots(1, 2, figsize=(13, 4.8))
+fig, axs = plt.subplots(1, 2, figsize=(9.4, 4.8))      # drawn near the book's text width (6 in), so its type prints near 7 pt
 ax = axs[0]
 ax.plot(d, 1 - bc(d), color=C[1], lw=2, label="normalised well potential")
 ax.plot(d, bc(d), color=C[0], lw=2, label="overlap of two calibrated modes")
 ax.plot(d, 2 * K2 * d * bc(d) / (2 * K2 * math.exp(-0.5)), color=C[2], lw=2, label="restoring force, scaled to its peak")
 ax.plot(d, bc(d) ** 4, color=C[4], lw=1.6, ls="--", label="density membership weight (overlap to the 4th)")
 ax.axvline(1, color=INK, lw=0.8, ls=":")
-ax.text(1.0, 1.035, "x*: force maximum, steepest overlap, overlap 0.607", fontsize=9, color=INK, ha="center", va="bottom", transform=ax.get_xaxis_transform())
+ax.text(1.0, 1.035, "x*: force maximum, steepest overlap, overlap 0.607", fontsize=9.5, color=INK, ha="center", va="bottom", transform=ax.get_xaxis_transform())
 ax.set_xlabel("centroid distance, in inflection radii"); ax.set_ylabel("value")
-ax.set_title("(a) one length, four curves", loc="left", pad=22); ax.legend(fontsize=8.5, frameon=False, loc="upper center", bbox_to_anchor=(0.5, -0.16), ncol=2); clean(ax)
+ax.set_title("(a) one length, four curves", loc="left", pad=22, fontsize=11); ax.legend(fontsize=9.5, frameon=False, loc="upper center", bbox_to_anchor=(0.5, -0.16), ncol=1); clean(ax)
 ax = axs[1]
 x = np.linspace(-3.2, 3.2, 600)
 ax.plot(x, 1 - bc(x), color=C[1], lw=2, label="well profile")
 dens = np.exp(-x ** 2 / (2 * 0.25)); ax.plot(x, dens, color=C[0], lw=2, label="calibrated mode density, width x*/2 (peak 1)")
 ax.plot(x, np.sqrt(dens), color=C[0], lw=1.4, ls="--", label="its root density (peak 1)")
-ax.fill_between(x, 0, dens, where=np.abs(x) <= 1, color=C[0], alpha=0.12)
+ax.fill_between(x, 0, dens, where=np.abs(x) <= 1, color=C[0], alpha=0.12, label="shaded: 95.4% of the mode lies inside x*")
 for s in (-1, 1):
     ax.axvline(s, color=INK, lw=0.8, ls=":")
-ax.text(-3.1, 0.45, "shaded: 95.4% of the\nmode lies inside x*", ha="left", fontsize=8.5, color=C[0])
 ax.set_xlabel("displacement from the centre, in inflection radii"); ax.set_ylabel("value")
-ax.set_title("(b) the mode sits inside the harmonic core (one direction)", loc="left", pad=22); ax.legend(fontsize=8.5, frameon=False, loc="upper center", bbox_to_anchor=(0.5, -0.16), ncol=2); clean(ax)
+ax.set_title("(b) the mode sits inside the harmonic core\n(one direction)", loc="left", pad=8, fontsize=11); ax.legend(fontsize=9.5, frameon=False, loc="upper center", bbox_to_anchor=(0.5, -0.16), ncol=1); clean(ax)
 save(fig, "ss_scale.png")
 
 # 2. units: one template, two width conventions; four conventions, one curve
-fig, axs = plt.subplots(1, 2, figsize=(13, 5.4))
+fig, axs = plt.subplots(1, 2, figsize=(9.4, 5.0))      # drawn near the book's text width (6 in), so its type prints near 7 pt
 ax = axs[0]
 rings = [(1.0, C[0], "-", "1 cloud width (geometry matcher)"), (2.0, INK, "-", "1 inflection radius = 2 cloud widths\n(well radius 1 in the well frame)"),
          (2 * math.sqrt(2 * math.log(2)), C[3], "--", "binding radius at threshold 0.5\n(1.18 x*)"), (math.sqrt(chi2.ppf(0.99, 2)), C[2], ":", "99% reach of the cloud in 2 dimensions\n(1.52 x*)")]
@@ -77,15 +76,15 @@ rng = np.random.default_rng(7); pts = rng.normal(0, 1, (300, 2)); ax.scatter(*pt
 ax.plot(0, 0, "o", color=INK, ms=5)
 ax.set_xlim(-3.8, 3.8); ax.set_ylim(-3.8, 3.8); ax.set_aspect("equal")
 ax.set_xlabel("cloud widths"); ax.set_ylabel("cloud widths")
-ax.set_title("(a) one template, two meanings of width", loc="left"); ax.legend(fontsize=8, frameon=False, loc="lower left", bbox_to_anchor=(1.0, 0.0)); clean(ax)
+ax.set_title("(a) one template, two meanings of width", loc="left", fontsize=11); ax.legend(fontsize=9.5, frameon=False, loc="upper center", bbox_to_anchor=(0.5, -0.15), ncol=1); clean(ax)
 ax = axs[1]
 d = np.linspace(0, 3, 400)
 ax.plot(d, 1 - (1 - np.exp(-K2 * d ** 2)), color=C[0], lw=5, alpha=0.35, label="book: one minus normalised V, kappa = 1/(x* root 2)")
 ax.plot(d, np.exp(-d ** 2 / 2), color=C[0], lw=1.6, label="code bank: exp(-q/2), precision 1/x* squared")
-ax.plot(d, np.exp(-(d ** 2) * 0.5), color=INK, lw=1.0, ls="--", label="deployment note: exp(-x Lambda x), Lambda = 1/(2 x* squared)")
-ax.plot(d, np.exp(-(2 * d) ** 2 / 2), color=C[4], lw=1.8, label="geometry matcher density at the same centres (overlap to the 4th)")
+ax.plot(d, np.exp(-(d ** 2) * 0.5), color=INK, lw=1.0, ls="--", label="deployment note: exp(-x Lambda x),\nLambda = 1/(2 x* squared)")
+ax.plot(d, np.exp(-(2 * d) ** 2 / 2), color=C[4], lw=1.8, label="geometry matcher density at the same centres\n(overlap to the 4th)")
 ax.set_xlabel("distance, in inflection radii"); ax.set_ylabel("value at distance")
-ax.set_title("(b) four conventions, calibrated: three coincide", loc="left"); ax.legend(fontsize=8, frameon=False, loc="upper center", bbox_to_anchor=(0.5, -0.14), ncol=1); clean(ax)
+ax.set_title("(b) four conventions, calibrated: three coincide", loc="left", fontsize=11); ax.legend(fontsize=9.5, frameon=False, loc="upper center", bbox_to_anchor=(0.5, -0.15), ncol=1); clean(ax)
 save(fig, "ss_units.png")
 
 # 3. dimension
