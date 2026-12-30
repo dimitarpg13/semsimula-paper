@@ -1374,7 +1374,7 @@ $$g_1^{\text{walk}} = \frac{1 - \alpha_j + \alpha_j^2}{1 + \alpha_j^2}, \qquad \
 
 **Values.** At $\alpha_j = 0.809$, the decay of the example in §8.3, the fixed gain is 0.191 and the fixed share kept is 0.809. The model's coefficients are:
 
-| position | decay to the power of the position plus one | gain | share kept | gain over the fixed gain |
+| position<br> $t$ | decay to the power of the position plus one<br> $\alpha_j^{t+1}$ | gain<br> $\lambda_t$ | share kept<br> $1 - \lambda_t$ | gain over the fixed gain<br> $\lambda_t / (1 - \alpha_j)$ |
 | -------: | ------: | ----: | ----: | ----: |
 | 0 | 0.809 | 1.000 | 0.000 | 5.24 |
 | 1 | 0.654 | 0.553 | 0.447 | 2.89 |
