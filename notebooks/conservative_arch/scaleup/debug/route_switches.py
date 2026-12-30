@@ -26,10 +26,13 @@ The records.
     layer at position i (the write keeps sigma of the register and replaces 1 - sigma with its readout), and
     alpha_k(i, j) the register's write weight on token j in its readout at position i: a softmax over j <= i of the
     write's own scores. It is this layer's write only: what a register carries from the layer before is not traced
-    back to tokens. The write's scores are captured where the write computes them, and the prefix softmax uses a
-    running maximum, so it matches the write's own cumulative softmax also where scores reach the cap.
+    back to tokens. The write's scores are captured where the write computes them. The write caps them (at 40)
+    before its cumulative softmax, so the record caps them at the same value, read from the write's own function:
+    tokens whose scores are above the cap share the weight equally. Trained models reach the cap (SR2-NP-NC-RC at
+    layer 1, in 3% of the register rows); freshly built ones do not.
 """
 import contextlib
+import inspect
 import sys
 
 import torch
@@ -81,9 +84,11 @@ class Routes:
             # the write's scores, captured where forward_prefix hands them to the cumulative softmax
             mod = sys.modules[type(self.cg).__module__]
             ro0 = mod._prefix_causal_creation_readout
+            cap0 = inspect.signature(ro0).parameters['clamp'].default
             def ro(scores, V, *a, **k):
                 if self.record is not None:
-                    self.record.setdefault(self.layer, {})['write'] = (scores.detach(), V.detach())
+                    cap = k.get('clamp', a[0] if a else cap0)                # the cap this call applies to the scores
+                    self.record.setdefault(self.layer, {})['write'] = (scores.detach(), V.detach(), float(cap))
                 return ro0(scores, V, *a, **k)
             self._patch(mod, '_prefix_causal_creation_readout', ro, module=True)
 
@@ -122,7 +127,8 @@ class Routes:
     @torch.no_grad()
     def write_alpha(self, layer):
         """alpha_k(i, j) for j <= i: (B, M, T_i, T_j), the write's prefix softmax at each position i"""
-        s, _ = self.record[layer]['write']                     # (B, M, T)
+        s, _, cap = self.record[layer]['write']                # (B, M, T)
+        s = s.float().clamp(max=cap)                           # as the write does before its softmax
         T = s.shape[-1]
         cm = torch.cummax(s, dim=-1).values                    # running maximum over j <= i
         e = (s.unsqueeze(2) - cm.unsqueeze(3)).clamp(max=0.0)  # (B, M, i, j)
@@ -172,8 +178,8 @@ class Routes:
                 out[f'field force from the recorded weights, layer {L}'] = float((own - ref).abs().max())
                 out[f'field weights on s >= t, layer {L}'] = float(torch.triu(a, diagonal=0).abs().max())
             if 'write' in rec:
-                s, V = rec['write']
-                own = torch.einsum('bmij,bjd->bimd', self.write_alpha(L), V)
+                s, V, _ = rec['write']
+                own = torch.einsum('bmij,bjd->bimd', self.write_alpha(L), V.float())
                 ro0 = next(orig[1] for _, n, _, orig in self._patches if n == '_prefix_causal_creation_readout')
                 ref = ro0(s, V)[0]                             # (B, T, M, d): the write's own readout
                 out[f'write readout from the recorded scores, layer {L}'] = float((own - ref).abs().max())

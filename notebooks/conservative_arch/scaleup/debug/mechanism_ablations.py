@@ -20,6 +20,8 @@ unmodified model, paired by sequence:
   field_off     the exchange field's force set to zero at every layer, for a model whose field is the attention
                 potential on its live gradient path (SR2-NP-NC-XF, 2026-12-29). That force is not part of the pair
                 potential, so vphi_off does not cut it: on such a model without a pair force vphi_off changes nothing
+  read_off      the register path's read (the reverse channel's force) set to zero at every layer, for a model with
+                a reverse channel (SR2-NP-NC-RC, 2026-12-30); the registers are still written and destroyed
   wells_swap    the Poisson-mode occupations from another sequence (as pm_content_swap.py)
   wells_off     no Poisson-mode wells
   content_swap  xi_swap and wells_swap together
@@ -123,6 +125,13 @@ if (_rf is not None and hasattr(_rf, 'force_live') and getattr(model.cfg, 'force
         return torch.zeros_like(h_in) if 'field_off' in ON else orig_fl(h_in, *a, **k)
     _rf.force_live = fl
     VARIANTS['field_off'] = ('field_off',)
+_rc = getattr(model, 'reverse_ch', None)        # 2026-12-30: the register path's read (SR2-NP-NC-RC); None without one
+if _rc is not None:
+    orig_rc = _rc.forward
+    def rcf(h, *a, **k):
+        return torch.zeros_like(h) if 'read_off' in ON else orig_rc(h, *a, **k)
+    _rc.forward = rcf
+    VARIANTS['read_off'] = ('read_off',)
 NO_PAIR = getattr(model, 'V_phi', None) is None
 if ONLY:
     VARIANTS = {v: VARIANTS[v] for v in ['base'] + [x for x in ONLY if x != 'base']}
