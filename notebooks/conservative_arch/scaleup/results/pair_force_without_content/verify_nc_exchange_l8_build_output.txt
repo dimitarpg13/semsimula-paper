@@ -1,0 +1,71 @@
+== SR2-NP-L8
+   tag xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_nophi_xilive_sr2_L8probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_lr0p0012_noattn
+   5b: [xi-content] ON  d_k=48  init_scale=0.02  -> compare settled vs 81.58
+   5b: NO PAIR POTENTIAL (PAIR_POTENTIAL='none') -- NOT A LADDER POINT
+   5b: multi-xi SPLM (run 10), 76,594,057 parameters.
+   L 8, step 1.0; params 76,594,057   eval loss 7.6101   train loss 7.6101   forward+backward 15.35 s (median of 3, CPU, 2 x 512)
+   saved for the backward, no layer recompute (2 x 512): 4.75 GiB; x 8 for 16 sequences: 38.0 GiB
+   layer 0 step: grad -> earlier tokens 1.8366e-01   -> own token 1.8888e+03
+   layer 1 step: grad -> earlier tokens 2.2534e-02   -> own token 5.5878e+01
+   layer 2 step: grad -> earlier tokens 2.2451e-02   -> own token 5.5553e+01
+   layer 3 step: grad -> earlier tokens 2.2758e-02   -> own token 5.5553e+01
+   layer 4 step: grad -> earlier tokens 2.2639e-02   -> own token 5.5553e+01
+   layer 5 step: grad -> earlier tokens 2.2784e-02   -> own token 5.5553e+01
+   layer 6 step: grad -> earlier tokens 2.3182e-02   -> own token 5.5553e+01
+   layer 7 step: grad -> earlier tokens 2.3562e-02   -> own token 5.5552e+01
+== SR2-NP-NC-L8
+   tag xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_nophi_xinc_xilive_sr2_L8probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_lr0p0012_noattn
+   5b: [xi-content] OFF  each context channel is a moving average with a learned
+   5b: decay; no query or key maps. Tag carries 'xinc'.
+   5b: NO PAIR POTENTIAL (PAIR_POTENTIAL='none') -- NOT A LADDER POINT
+   5b: multi-xi SPLM (run 10), 76,409,737 parameters.
+   5b: NO CONTENT TERM (XI_CONTENT_ROUTE=False) -- NOT A LADDER POINT
+   5b: Each context channel is a moving average with a learned decay;
+   5b: the query and key maps are absent:
+   5b: 76,409,737 parameters.
+   L 8, step 1.0; params 76,409,737   eval loss 7.6100   train loss 7.6100   forward+backward 14.73 s (median of 3, CPU, 2 x 512)
+   saved for the backward, no layer recompute (2 x 512): 4.72 GiB; x 8 for 16 sequences: 37.8 GiB
+   layer 0 step: grad -> earlier tokens 1.7319e-01   -> own token 1.8888e+03
+   layer 1 step: grad -> earlier tokens 2.3103e-02   -> own token 5.5874e+01
+   layer 2 step: grad -> earlier tokens 2.2390e-02   -> own token 5.5550e+01
+   layer 3 step: grad -> earlier tokens 2.2469e-02   -> own token 5.5549e+01
+   layer 4 step: grad -> earlier tokens 2.2519e-02   -> own token 5.5549e+01
+   layer 5 step: grad -> earlier tokens 2.2984e-02   -> own token 5.5548e+01
+   layer 6 step: grad -> earlier tokens 2.2941e-02   -> own token 5.5548e+01
+   layer 7 step: grad -> earlier tokens 2.3329e-02   -> own token 5.5547e+01
+== SR2-NP-NC-XF-L8
+   tag xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_nophi_xinc_rglive_xilive_rfqk_rfclip0p3_sr2_L8probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_lr0p0012_attnpot
+   5b: [xi-content] OFF  each context channel is a moving average with a learned
+   5b: decay; no query or key maps. Tag carries 'xinc'.
+   5b: NO PAIR POTENTIAL (PAIR_POTENTIAL='none') -- NOT A LADDER POINT
+   5b: multi-xi SPLM (run 10), 76,999,569 parameters.
+   5b: NO CONTENT TERM (XI_CONTENT_ROUTE=False) -- NOT A LADDER POINT
+   5b: Each context channel is a moving average with a learned decay;
+   5b: the query and key maps are absent:
+   5b: 76,999,569 parameters.
+   L 8, step 1.0; params 76,999,569   eval loss 7.6081   train loss 7.6081   forward+backward 15.18 s (median of 3, CPU, 2 x 512)
+   saved for the backward, no layer recompute (2 x 512): 5.17 GiB; x 8 for 16 sequences: 41.4 GiB
+   layer 0 step: grad -> earlier tokens 3.6943e+00   -> own token 1.8889e+03
+   layer 1 step: grad -> earlier tokens 1.1378e-01   -> own token 5.5873e+01
+   layer 2 step: grad -> earlier tokens 1.1323e-01   -> own token 5.5549e+01
+   layer 3 step: grad -> earlier tokens 1.1403e-01   -> own token 5.5548e+01
+   layer 4 step: grad -> earlier tokens 1.1499e-01   -> own token 5.5548e+01
+   layer 5 step: grad -> earlier tokens 1.1636e-01   -> own token 5.5547e+01
+   layer 6 step: grad -> earlier tokens 1.1832e-01   -> own token 5.5545e+01
+   layer 7 step: grad -> earlier tokens 1.2035e-01   -> own token 5.5544e+01
+   exchange field: XiRoutedConservativeAttention, heads 8, key and value width 48/48, route from h, qk_norm True, grad path live, gate scalar, lambda [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0]
+   readout zeroed: eval loss 7.6091 against 7.6081 (field on); max |d logit| 5.197e-01
+   force_live against -grad of the potential at frozen routing (2 x 64, random states): relative error 2.14e-07
+   eval mode, tokens from 256 on replaced: max |d logit| before 256 0.00e+00, from 256 on 2.20e+00
+   training mode, tokens from 256 on replaced: max |d logit| before 256 0.00e+00, from 256 on 2.20e+00
+   layer recompute on against off: train loss 7.608083 against 7.608083 (difference +0.0e+00); gradient, 21 tensors: norm of the difference over the norm 0.00e+00, largest per-tensor max difference over max 0.00e+00 (xi_module.raw_alpha); forward+backward with recompute 23.18 s
+
+tags: SR2-NP-L8       xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_nophi_xilive_sr2_L8probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_lr0p0012_noattn
+      SR2-NP-NC-L8    xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_nophi_xinc_xilive_sr2_L8probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_lr0p0012_noattn
+      SR2-NP-NC-XF-L8 xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_nophi_xinc_rglive_xilive_rfqk_rfclip0p3_sr2_L8probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_lr0p0012_attnpot
+parameters: SR2-NP-L8 76,594,057 (trained count 76,594,057); without the content term 76,409,737 (184,320 fewer); the arm 76,999,569 (589,832 more: the field)
+state entries only in the arm, against SR2-NP-NC-L8: ['relax_lambda', 'relax_field.logit_scale', 'relax_field.W_q.weight', 'relax_field.W_k.weight', 'relax_field.W_uq.weight', 'relax_field.W_v.weight']
+shared starting tensors that differ: 23 of 56 against SR2-NP-NC-L8; 23 of 56 against SR2-NP-L8 (['register_embed', 'V_theta.depth_code', 'V_theta.bank.banks.0.mu_proj.weight', 'V_theta.bank.banks.0.B_proj.weight', 'creation_gate_qkv.W_Q', 'creation_gate_qkv.W_K'] ...)
+eval loss at the starting weights: SR2-NP-L8 7.6101, SR2-NP-NC-L8 7.6100, the arm 7.6081 (the arm less SR2-NP-L8 -2.06e-03)
+forward+backward time: the arm over SR2-NP-L8 0.99, over SR2-NP-NC-L8 1.03; the arm with layer recompute over without 1.53
+saved for the backward, no layer recompute, 16 sequences: SR2-NP-L8 38.0 GiB, the arm 41.4 GiB (+3.36 GiB, ratio 1.088; per layer +0.448 GiB against SR2-NP-NC-L8)
