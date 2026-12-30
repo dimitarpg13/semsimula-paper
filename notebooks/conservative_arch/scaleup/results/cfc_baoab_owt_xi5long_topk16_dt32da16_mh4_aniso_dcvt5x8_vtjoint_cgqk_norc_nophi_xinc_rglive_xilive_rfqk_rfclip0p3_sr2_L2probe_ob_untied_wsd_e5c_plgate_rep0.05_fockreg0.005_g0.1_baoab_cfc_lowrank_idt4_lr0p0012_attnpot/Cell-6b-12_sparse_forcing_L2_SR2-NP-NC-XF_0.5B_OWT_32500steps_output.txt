@@ -1,0 +1,44 @@
+probing fock_cfc_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_nophi_xinc_rglive_xilive_rfqk_rfclip0p3_sr2_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_attnpot_best.pt
+   step 31000  ppl 56.71  missing 0  unexpected 0
+   L=2  dt=4  reverse-channel effective gate 0  (TF32 off for this cell)   (conservative-only arm: no reverse channel)
+   captured 16 layer steps from 8 batches, 16,384 tokens per layer
+
+GATE 0  replayed full step vs captured output: max |d| = 0.000e+00   PASS
+
+F1  per-token deflection R_tok = |h_full - h_arm| / |step|,  16,384 tokens per layer
+    step size |step|/|h_in| median per layer: l0: 7.62  l1: 0.70
+
+   arm: conservative + LN
+   layer    RMS(E1)    mean     q05     q25     q50     q75     q95   <0.25  0.25-.75   >0.75   bimod
+   0          0.000   0.000   0.000   0.000   0.000   0.000   0.000  100.0%      0.0%    0.0%     nan
+   1          0.000   0.000   0.000   0.000   0.000   0.000   0.000  100.0%      0.0%    0.0%     nan
+
+   arm: Vtheta geodesic + LN   [PRIMARY]
+   layer    RMS(E1)    mean     q05     q25     q50     q75     q95   <0.25  0.25-.75   >0.75   bimod
+   0          0.197   0.189   0.132   0.156   0.180   0.210   0.270   91.5%      8.3%    0.2%   0.431
+   1          0.941   0.939   0.852   0.919   0.951   0.973   0.994    0.2%      0.4%   99.5%   0.528
+
+   arm: bare Vtheta geodesic
+   layer    RMS(E1)    mean     q05     q25     q50     q75     q95   <0.25  0.25-.75   >0.75   bimod
+   0          0.869   0.868   0.819   0.854   0.873   0.889   0.912    0.0%      1.6%   98.4%   0.407
+   1          1.062   1.060   0.982   1.032   1.059   1.085   1.136    0.1%      0.1%   99.8%   0.065
+
+   correlates of R_tok, primary arm, layer 1  (Spearman rank correlation; binned means by quintile of the key)
+   key                     raw rho  partial rho   quintile means of R_tok
+   position in block        +0.221       +0.142   0.915  0.939  0.940  0.946  0.954
+   semantic mass m_b        -0.042       +0.113   0.953  0.927  0.936  0.938  0.941
+   next-token loss          +0.004       -0.058   0.938  0.941  0.939  0.938  0.938
+   step size |s|/|h|        +0.443    (control)   0.899  0.931  0.942  0.954  0.967
+   R_tok layer 1 vs layer 0 (same token)   rho = +0.047
+
+READING  (primary arm = 'Vtheta geodesic + LN', layer 1)
+   tokens with R < 0.25 (near-geodesic): 0.2%    R > 0.75 (strongly forced): 99.5%    IQR [0.92, 0.97]    bimodality 0.528
+   -> UNIFORM forcing: every token is substantially redirected; the geodesic is not the default motion for any sizeable class of tokens
+   NOTE: no reverse channel, so 'conservative + LN' equals the full step by
+         construction (R = 0, gate 0 restated). The primary arm is therefore
+         'Vtheta geodesic + LN', and the row above is V_phi's per-token contribution.
+
+   figure -> /content/drive/MyDrive/semsimula_fock_cfc_baoab_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_nophi_xinc_rglive_xilive_rfqk_rfclip0p3_sr2_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_attnpot/checkpoints/f1_forcing_per_token.png
+
+   live training state restored
+

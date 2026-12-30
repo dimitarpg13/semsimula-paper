@@ -1,0 +1,22 @@
+checkpoint: fock_cfc_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_nophi_xinc_rglive_xilive_rfqk_rfclip0p3_sr2_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_attnpot_best.pt  (OpenWebText validation tokens)
+   [base done]
+   [xi_swap done]
+   [xi_posmean done]
+   [vphi_off done]
+   [wells_swap done]
+   [wells_off done]
+   [content_swap done]
+   [xi_ctx_swap done]
+   [xi_ctx_posmean done]
+   [field_off done]
+MECHANISM ABLATIONS: tag  K = -  (rfqk_rfclip0p3_sr2, fock_cfc_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_nophi_xinc_rglive_xilive_rfqk_rfclip0p3_sr2_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_attnpot_best.pt; 4 x 4 x 512 tokens, batch seed 20261009)
+   base perplexity 59.84   xi channel alphas [0.271, 0.627, 0.845, 0.958, 0.995]
+   xi_swap       perplexity   3155.61   change +5173.19%  (per-sequence spread 46.41%, n = 16)
+   xi_posmean    perplexity    590.08   change  +886.06%  (per-sequence spread 33.99%, n = 16)
+   vphi_off      perplexity     59.84   change    +0.00%  (per-sequence spread 0.00%, n = 16)   [the model has no pair force: nothing is cut]
+   wells_swap    perplexity     59.84   change    +0.00%  (per-sequence spread 0.00%, n = 16)
+   wells_off     perplexity     59.84   change    +0.00%  (per-sequence spread 0.00%, n = 16)
+   content_swap  perplexity   3155.61   change +5173.19%  (per-sequence spread 46.41%, n = 16)
+   xi_ctx_swap   perplexity    131.92   change  +120.45%  (per-sequence spread 11.41%, n = 16)
+   xi_ctx_posmean perplexity     87.50   change   +46.21%  (per-sequence spread 7.50%, n = 16)
+   field_off     perplexity    130.58   change  +118.20%  (per-sequence spread 35.27%, n = 16)

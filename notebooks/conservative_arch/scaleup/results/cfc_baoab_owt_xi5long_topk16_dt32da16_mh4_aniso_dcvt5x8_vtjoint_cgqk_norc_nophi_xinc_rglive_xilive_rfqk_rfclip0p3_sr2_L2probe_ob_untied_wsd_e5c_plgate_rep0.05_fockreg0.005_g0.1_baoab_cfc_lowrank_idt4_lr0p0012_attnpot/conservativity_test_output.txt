@@ -1,0 +1,16 @@
+CONSERVATIVITY TEST on trained weights: cgqk_norc_nophi_xinc_rglive_xilive_rfqk_rfclip0p3_sr2_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_attnpot
+   train-mode vs eval force values at the captured states: max |d| = 0.000e+00  (identical)
+   per token at fixed context; 5 tokens per layer; worst token shown (median in brackets)
+   verdict from asym and loop; fd_asym is descriptive (float32 floor = the V_theta row)
+   layer term           asym (autograd)              fd_asym                 loop       |F|   verdict
+   0     V_theta    3.73e-07 (3.3e-07)  4.76e-03 (3.0e-03)  9.68e-08 (7.1e-08)     0.181   conservative
+   0     field      1.56e+00 (1.5e+00)  1.64e+00 (1.5e+00)  2.77e-02 (1.3e-02)     0.052   NOT conservative
+   0     total      1.55e+00 (1.2e+00)  1.54e+00 (1.2e+00)  4.96e-03 (2.3e-03)     0.192   NOT conservative
+   1     V_theta    3.43e-07 (2.5e-07)  1.08e-03 (3.4e-04)  1.78e-07 (8.7e-08)     0.218   conservative
+   1     field      1.59e+00 (1.3e+00)  1.61e+00 (1.3e+00)  5.07e-02 (2.8e-02)      1.34   NOT conservative
+   1     total      1.67e+00 (1.1e+00)  1.54e+00 (1.3e+00)  1.62e-02 (1.3e-02)      1.35   NOT conservative
+   0     field with its routing held: largest change of the force over 12 displacements of 0.02 |h_t| = 0.00e+00 of |F|  (equals the forward force at the captured state to 0.0e+00)
+   1     field with its routing held: largest change of the force over 12 displacements of 0.02 |h_t| = 0.00e+00 of |F|  (equals the forward force at the captured state to 0.0e+00)
+   field: the row above the lines is the force as the forward pass computes it, its routing weights following the token's state
+   SUMMARY: V_theta conservative; field NOT conservative; total NOT conservative
+   no pair force: no V_phi router term to measure
