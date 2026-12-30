@@ -141,7 +141,7 @@ $$
 
 Here $h_s$ is the state of token $s$ at the input of the layer, $W_j[t,s] = 0$ for $s \gt t$, and $Z_t$ is the total of the weights before normalisation, so that every row of $W_j$ sums to one. This is what the code computes (`causal_ema_weights` and `MultiChannelXi` in [`model_multixi.py`](../notebooks/conservative_arch/multixi/model_multixi.py)).
 
-The decay length $\tau_j = -1/\ln\alpha_j$, in tokens, is the distance over which the weight falls by the factor $e$. The decays are trained. With channels at different decay scales (e.g. decays of 0.0, 0.5, 0.9 and 0.99, where a decay of 0 gives the token's own state), the bank captures both short-range and long-range context.
+The decay length $\tau_j = -1/\ln\alpha_j$, in tokens, is the distance over which the weight falls by the factor $e$ ([Appendix A.0](#n-cm-decay-length) gives the definition, the lengths related to it and what it is used for). The decays are trained. With channels at different decay scales (e.g. decays of 0.0, 0.5, 0.9 and 0.99, where a decay of 0 gives the token's own state), the bank captures both short-range and long-range context.
 
 The channel is an exponential moving average (EMA). The same summary can be computed token by token, from the previous summary and the new state, by a first-order recursion whose gain, the weight it gives the new state, starts at 1 and settles at $1 - \alpha_j$. [Appendix A](#n-cm-ema-model) derives that recursion, sets it beside the textbook EMA with a fixed gain, which the code does not compute, and describes the implementation.
 
@@ -909,7 +909,7 @@ ways, the weights agree to `5.6e-17`.
 Since $\ln\alpha_j \lt 0$, the logit is a penalty linear in the distance. It
 is zero for the token itself and falls by $\lvert \ln\alpha_j \rvert$ for each
 step back, so each step back multiplies the weight by $\alpha_j$. With
-$\tau_j = -1/\ln\alpha_j$, the decay length in tokens (§3.2), the logit is
+$\tau_j = -1/\ln\alpha_j$, the decay length in tokens ([A.0](#n-cm-decay-length)), the logit is
 $-(t-s)/\tau_j$. At $\alpha_j = 0.809$, $\tau_j = 4.7$ tokens and
 $W_j[3,3] = 1/Z_3 = 0.334$, the value §8.3 quotes.
 
@@ -1273,9 +1273,64 @@ flowchart TB
 
 ## Appendix A. The multi-channel EMA context: model and implementation
 
-This appendix collects what the note says about the context channels of §3.2 as moving averages: the model the code computes, the textbook exponential moving average (EMA) it is compared with, the recursion that the model's weights solve, the meaning of that recursion's two coefficients, how long the two recursions differ, and the implementation. Until A.7 the channels have no content term: they are the channels of §3.2, which the content-addressed channels of §8 reduce to when their query map is zero.
+This appendix collects what the note says about the context channels of §3.2 as moving averages: the decay length, which says how far back a channel reads, the model the code computes, the textbook exponential moving average (EMA) it is compared with, the recursion that the model's weights solve, the meaning of that recursion's two coefficients, how long the two recursions differ, and the implementation. Until A.7 the channels have no content term: they are the channels of §3.2, which the content-addressed channels of §8 reduce to when their query map is zero.
 
-**Notation.** Positions are counted from 0. One channel $j$ is fixed, with a decay $\alpha_j$ strictly between 0 and 1, and $\xi_t$ stands for $\xi_t^{(j)}$. $h_s$ is the state of token $s$ at the input of the layer. The decay length is $\tau_j = -1/\ln\alpha_j$ tokens, so $\alpha_j^{n} = e^{-n/\tau_j}$.
+**Notation.** Positions are counted from 0. One channel $j$ is fixed, with a decay $\alpha_j$ strictly between 0 and 1, and $\xi_t$ stands for $\xi_t^{(j)}$. $h_s$ is the state of token $s$ at the input of the layer. $\tau_j$ is the channel's decay length, defined in A.0.
+
+<a name="n-cm-decay-length"></a>
+
+### A.0 The decay length
+
+**Definition.** The decay length of a channel with decay $\alpha_j$ is
+
+$$\tau_j = -\frac{1}{\ln\alpha_j} = \frac{1}{\ln(1/\alpha_j)},$$
+
+a positive number of tokens. It is the one value of $\tau$ for which $\alpha_j = e^{-1/\tau}$, so $n$ steps back multiply a weight by
+
+$$\alpha_j^{n} = e^{-n/\tau_j}.$$
+
+**What it measures.** Take one token $t$ and two of its sources, $s$ and $s - n$, the second $n$ tokens further back. In the weights of §3.2 the normalisation $Z_t$ is the same for both sources and cancels in their ratio:
+
+$$\frac{W_j[t,s-n]}{W_j[t,s]} = \alpha_j^{n} = e^{-n/\tau_j}.$$
+
+The decay length is therefore the distance in tokens over which the weight falls by the factor $e$, to 36.8% of its value. Because this is a statement about a ratio of weights and not about one weight, it holds exactly at every position and for every pair of sources, the first tokens of a sequence included. The decay length need not be a whole number. It grows with the decay, from 0 as $\alpha_j \to 0$ and without bound as $\alpha_j \to 1$, and the decay is recovered from it as $e^{-1/\tau_j}$.
+
+**Three other lengths.** Each is a different number for the same channel, and the names should not be exchanged.
+
+- **The half-life** is $\tau_j \ln 2$, which is 0.693 decay lengths: the distance over which the weight halves.
+- **The horizon** is $1/(1-\alpha_j)$: the value $Z_t$ grows toward (A.1) and the reciprocal of the fixed gain (A.2). An average of that many states with equal weights gives its newest state the weight the settled channel gives its own. The ladder notebook prints it at start-up as `horizons`.
+- **The mean lag** is $\alpha_j/(1-\alpha_j)$, the horizon less one: the average distance back of the states in the summary, taken with the settled weights.
+
+The horizon is the longer of the two main lengths, by between half a token and one token, and for a slow channel by half a token:
+
+$$\frac{1}{1-\alpha_j} = \tau_j + \frac{1}{2} + \frac{1}{12\tau_j} - \cdots$$
+
+A horizon of 100 tokens and a decay length of 99.5 tokens name the same channel.
+
+**Values,** in tokens, for the starting decays of the ladder models (A.5) and the decay 0.809 of the example in §8.3:
+
+| decay | decay length | half-life | horizon |
+| ----: | ----: | ----: | ----: |
+| 0.50 | 1.44 | 1.00 | 2.00 |
+| 0.75 | 3.48 | 2.41 | 4.00 |
+| 0.809 | 4.72 | 3.27 | 5.24 |
+| 0.95 | 19.50 | 13.51 | 20.00 |
+| 0.99 | 99.50 | 68.97 | 100.00 |
+| 0.995 | 199.50 | 138.28 | 200.00 |
+
+**From the stored parameter.** The code stores one number per channel, `raw_alpha`, and the decay is its sigmoid (A.6). Writing $a_j$ for the stored number,
+
+$$\tau_j = \frac{1}{\ln\left(1 + e^{-a_j}\right)}, \qquad \frac{1}{1-\alpha_j} = 1 + e^{a_j}.$$
+
+The horizon is exactly one more than the exponential of the stored number, and for a slow channel the decay length is close to that exponential plus one half. The code clamps the decay into the range from `1e-6` to `1 - 1e-6` before it takes the logarithm, so the decay lengths it can represent run from 0.07 to a million tokens.
+
+**What it is used for.**
+
+1. **Reach.** Once the channel has settled (A.5), the nearest $n$ states, the token's own included, hold the share $1 - e^{-n/\tau_j}$ of the weight: 63.2% within one decay length, 86.5% within two, 95.0% within three and 99.0% within 4.6. At a position $t$ where it has not settled, the share is that number divided by $1 - e^{-(t+1)/\tau_j}$, for $n$ up to $t + 1$.
+2. **Settling.** The gain of a channel is within 1% of its fixed gain after 4.6 decay lengths, whatever the decay (A.5).
+3. **Fit to the window.** A channel settles inside a window of $T$ tokens only if its decay length is below $T/4.62$, which is 111 tokens for a window of 512 (A.5). A channel much slower than the window is close to the plain mean of the states so far (A.1).
+4. **Comparing trained decays.** Decays near 1 are close as numbers and far apart as lengths: 0.990 and 0.995 differ by 0.005, and their decay lengths are 99.5 and 199.5 tokens. The derivative of $\tau_j$ with respect to $\alpha_j$ is $\tau_j^2/\alpha_j$, about 10,000 at a decay of 0.99, where a change of 0.001 in the decay moves the decay length by 11 tokens. Trained decays are best reported and compared as decay lengths.
+5. **The slope of the distance penalty.** Written as a softmax, the channel has the logit $-(t-s)/\tau_j$ (§8.2), so $1/\tau_j$ is the penalty in nats for each token of distance. With the content term of §8.3 the decay length keeps this meaning and loses the first three. The weights are then set by distance and content together: a source $n$ tokens further back has the same weight when its content logit is higher by $n/\tau_j$ (§8.2), and the reach and the settling rule no longer hold (A.7).
 
 ### A.1 The model: a normalised weighted average
 
@@ -1394,7 +1449,7 @@ the same factor that separates the two summaries (A.2). It is within a fraction 
 
 $$t + 1 \ge \tau_j \ln\frac{1+\varepsilon}{\varepsilon}.$$
 
-For $\varepsilon$ of 1% the logarithm is $\ln 101 = 4.62$. Measured in decay lengths the answer does not depend on the decay: the gain of any channel is within 1% of its fixed gain after 4.6 decay lengths. At $\alpha_j = 0.809$ the decay length is 4.72 tokens and the condition is $t + 1 \ge 21.8$. The gain is within 1% from position 21 on, about 4.5 decay lengths in: the ratio is 1.012 at position 20 and 1.0095 at position 21.
+For $\varepsilon$ of 1% the logarithm is $\ln 101 = 4.62$. Measured in decay lengths ([A.0](#n-cm-decay-length)) the answer does not depend on the decay: the gain of any channel is within 1% of its fixed gain after 4.6 decay lengths. At $\alpha_j = 0.809$ the decay length is 4.72 tokens and the condition is $t + 1 \ge 21.8$. The gain is within 1% from position 21 on, about 4.5 decay lengths in: the ratio is 1.012 at position 20 and 1.0095 at position 21.
 
 For a slow channel 4.6 decay lengths is a long way. The ladder models start from the decays below (`xi_alpha_inits` in [`train_fock.py`](../notebooks/conservative_arch/scaleup/train_fock.py)) and train on windows of 512 tokens:
 

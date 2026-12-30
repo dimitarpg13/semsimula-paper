@@ -2,7 +2,7 @@
 
 **What this note is.** The design of an eight-layer run of [SR2-NP-NC-XF](03_Conservative_Attention_Arm.md), the model whose only read of earlier tokens by content is the exchange field, a conservative attention, over context channels that are moving averages. At two layers that model settles level with SR2-NP, whose channels read by content. This arm asks whether that holds at depth: it is read against SR2-NP-L8, the eight-layer model with content-addressed channels, and against FF14, the transformer of the same depth, width and parameter count.
 
-**Status 2026-12-29.** Set up and checked on CPU, not run. The calls XL1 to XL6 and the rule for a run at 2B tokens (§5) were confirmed by the author on 2026-12-29, before the arm runs, and the name SR2-NP-NC-XF-L8 was kept. The two-layer arm has finished ([09](09_SR2_NP_NC_XF_Results.md)).
+**Status 2026-12-30.** Training since 2026-12-30 on an A100 80 GB, from scratch, with the settings of §8; no result yet. The arm was set up and checked on CPU on 2026-12-29. The calls XL1 to XL6 and the rule for a run at 2B tokens (§5) were confirmed by the author on 2026-12-29, before the arm runs, and the name SR2-NP-NC-XF-L8 was kept. The two-layer arm has finished ([09](09_SR2_NP_NC_XF_Results.md)).
 
 ## Contents
 
@@ -146,7 +146,7 @@ Proposed 2026-12-29 and confirmed by the author the same day, before the arm run
 - **A 40 GB card is slower** than the 80 GB card the 3.6 s was measured on, so 32 hours is a lower bound there, and the run would be resumed at least once.
 - **These are estimates** from another model's log and a CPU ratio. The first hundred steps of the run replace them.
 
-The arm is not scheduled.
+**At launch (2026-12-30, A100 80 GB).** The batch probe read 48.1 GB at 16 sequences and chose 16 by 2. At step 50 the training loss is 7.6179 against SR2-NP-L8's 7.6198, the peak is 47.4 GB, and the first 50 steps took 2.48 s each, start-up included. SR2-NP-L8's log gives the parts of its 2.41 s: 2.26 s per training step and about 72 s per evaluation with its checkpoint, every 500 steps.
 
 ## 9. Files
 
