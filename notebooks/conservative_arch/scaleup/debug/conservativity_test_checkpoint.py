@@ -25,6 +25,30 @@ F(x) is evaluated with row t of the captured state replaced by x:
 
   V_theta      the analytic V_theta force
   V_phi        f_phi with the PM1 wells switched off
+  field        the exchange field's force, for a model with the field and
+               no pair force (SR2-NP-NC-XF, 2026-12-29; options xinc xf)
+
+WHAT IS HELD (stated 2026-12-29, with the field). "Fixed context" holds the
+other tokens' states and the context channels xi. It does NOT hold what a
+force term recomputes from the token's own state inside the term: V_phi's
+router selection (the router term above) and the exchange field's routing
+weights. The field's force is sum_s alpha(t, s) W_uq' W_v h_s / sqrt(d_v),
+minus the gradient of its potential in h_t with alpha and the sources held;
+with alpha held it does not depend on h_t at all, so its whole Jacobian in
+h_t is the routing weights' dependence on the token's state. Two readings
+separate the cases:
+  - 'field' in the table: the force as the forward pass computes it, alpha
+    following x. Its asymmetry and loop work measure that dependence.
+  - a line under the table, 'field with its routing held': the force with
+    the routing input held at the captured states while x moves by RADIUS
+    of |h_t| in N_PROBES random directions; the largest relative change of
+    the force. Zero means: a gradient at fixed routing, as constructed.
+Option 'livectx' (same date) drops the hold on xi as well: xi is recomputed
+from the states with x in row t, as the forward pass does (xi_t includes
+s = t), so every row reads the force as a function of the token's own state
+with only the OTHER tokens' states held. It is the like-for-like reading
+across terms: none of them is held at its own context. Output files get the
+suffix _livectx.
   PM1          the Poisson-mode well force                    (if POISSON_MODES)
   total        V_theta + V_phi + PM1, the conservative force the step uses
   RC           the reverse channel at its captured registers  (if present)
@@ -90,7 +114,9 @@ gradient at fixed source selection. The difference IS the router term. Per
 layer: its norm as a share of the V_phi force and of the total conservative
 force on the token (the share of the step's force that is not a gradient).
 
-Usage: python3 conservativity_test_checkpoint.py OUT_DIR FOLDER RC VPHI XI [pm<K>] [pmclip<thr>] [router]
+Usage: python3 conservativity_test_checkpoint.py OUT_DIR FOLDER RC VPHI XI [pm<K>] [pmclip<thr>] [router] [livectx]
+  SR2-NP:       ... OUT semsimula_..._norc_nophi_xilive_sr2_L2probe_..._noattn False default live sr2 nophi
+  SR2-NP-NC-XF: ... OUT semsimula_..._norc_nophi_xinc_rglive_xilive_rfqk_rfclip0p3_sr2_L2probe_..._attnpot False default live sr2 nophi xinc xf
   F3.1: ... OUT semsimula_..._norc_vplive_xilive_L2probe_..._noattn False live live
   G2:   ... OUT semsimula_..._vplive_xilive_L2probe_..._noattn True live live
   PM1:  ... OUT semsimula_..._norc_vplive_xilive_pm64_L2probe_..._noattn False live live pm64
@@ -103,6 +129,7 @@ import numpy as np
 import torch
 
 T_SEQ, POSITIONS, N_PROBES, N_LOOPS, N_PTS, RADIUS = 256, (16, 64, 128, 200, 255), 12, 2, 48, 0.02
+LIVECTX = False      # option 'livectx': xi recomputed from the states with x in row t
 CONS, NOT = 1e-3, 0.1
 
 
@@ -136,7 +163,7 @@ def term_functions(model, h, xis, l, t, rc_in):
         if not pm_on and has_pm:
             model.poisson_mode_force = lambda h_, li_: torch.zeros_like(h_)
         try:
-            ft, fp = model._layer_forces(H, xis, l, split=True)
+            ft, fp = model._layer_forces(H, model.xi_module(H) if LIVECTX else xis, l, split=True)
         finally:
             model.__dict__.pop('poisson_mode_force', None)
         return ft[0, t], fp[0, t]
@@ -144,6 +171,10 @@ def term_functions(model, h, xis, l, t, rc_in):
     fns = {'V_theta': lambda x: forces(x)[0]}
     if getattr(model, 'V_phi', None) is not None:     # SR2-NP (2026-11-21) has no pair force to test
         fns['V_phi'] = lambda x: forces(x, pm_on=False)[1]
+    elif getattr(model, 'relax_field', None) is not None and not has_pm:
+        # SR2-NP-NC-XF (2026-12-29): no pair force, and the exchange field's potential is the only term of
+        # _pair_potential, so the second force of _layer_forces is the field's force alone
+        fns['field'] = lambda x: forces(x)[1]
     if has_pm:
         fns['PM1'] = lambda x: type(model).poisson_mode_force(model, replace_row(h, t, x), l)[0, t]
     fns['total'] = lambda x: sum(forces(x))
@@ -151,6 +182,28 @@ def term_functions(model, h, xis, l, t, rc_in):
         hn, r, act = rc_in
         fns['RC'] = lambda x: model.reverse_ch(replace_row(hn, t, x), r, act)[0, t]
     return fns
+
+
+def field_routing_held(model, h, l, t, gen):
+    """The exchange field's force on token t with its routing input held at the captured states h while the token's
+    own state moves. Returns (identity, change): the largest difference from the forward pass's force at the captured
+    state, and the largest change of the force over N_PROBES displacements of RADIUS |h_t|, both relative to |F|."""
+    mask = model._pair_mask_for(h.shape[1], h.device)
+    def held(x):
+        return (model._relax_gate(l) * model.relax_field.force_live(replace_row(h, t, x), h, mask))[0, t]
+    with torch.no_grad():
+        x0 = h[0, t]
+        f0 = held(x0)
+        at_layer(model, l)
+    with torch.enable_grad():
+        live = model._layer_forces(h.clone().requires_grad_(True), model.xi_module(h), l, split=True)[1][0, t].detach()
+    with torch.no_grad():
+        ident = float((f0 - live).norm() / (live.norm() + 1e-30))
+        change = 0.0
+        for _ in range(N_PROBES):
+            u = torch.randn(x0.shape, generator=gen, dtype=x0.dtype); u /= u.norm()
+            change = max(change, float((held(x0 + RADIUS * x0.norm() * u) - f0).norm() / (f0.norm() + 1e-30)))
+    return ident, change
 
 
 def asymmetry(F, x0, gen):
@@ -337,6 +390,11 @@ def run(model, val):
                     with torch.enable_grad():
                         fn = float(F(x0.clone().requires_grad_(True)).detach().norm())
                     rows.setdefault(name, []).append((a, lp, fn, fd))
+            if getattr(model, 'relax_field', None) is not None and hasattr(model.relax_field, 'force_live') \
+                    and getattr(model, 'V_phi', None) is None:
+                fh = [field_routing_held(model, h, l, t, gen) for t in POSITIONS]
+                res.setdefault('field_routing_held', {})[l] = dict(identity_worst=max(a for a, _ in fh),
+                                                                    change_worst=max(b for _, b in fh))
             res['layers'][l] = {n: dict(asym_worst=max(r[0] for r in v), asym_median=float(np.median([r[0] for r in v])),
                                         fd_worst=max(r[3] for r in v), fd_median=float(np.median([r[3] for r in v])),
                                         loop_worst=max(r[1] for r in v), loop_median=float(np.median([r[1] for r in v])),
@@ -352,7 +410,9 @@ def report(res, label):
     out = [f'CONSERVATIVITY TEST on trained weights: {label}',
            f'   train-mode vs eval force values at the captured states: max |d| = {res["eval_train_value_check"]:.3e}'
            + ('  (identical)' if res['eval_train_value_check'] == 0 else ''),
-           f'   per token at fixed context; {len(POSITIONS)} tokens per layer; worst token shown (median in brackets)',
+           (f'   per token, xi recomputed from the states (livectx): only the other tokens\' states are held; '
+            if LIVECTX else f'   per token at fixed context; ')
+           + f'{len(POSITIONS)} tokens per layer; worst token shown (median in brackets)',
            f'   verdict from asym and loop; fd_asym is descriptive (float32 floor = the V_theta row)',
            f'   {"layer":<6}{"term":<9}{"asym (autograd)":>21}{"fd_asym":>21}{"loop":>21}{"|F|":>10}   verdict']
     terms_all = {}
@@ -363,6 +423,13 @@ def report(res, label):
             out.append(f'   {l:<6}{n:<9}{r["asym_worst"]:>10.2e} ({r["asym_median"]:.1e}){r["fd_worst"]:>10.2e} ({r["fd_median"]:.1e})'
                        f'{r["loop_worst"]:>10.2e} ({r["loop_median"]:.1e})'
                        f'{r["force_norm_median"]:>10.3g}   {v}')
+    for l, r in sorted(res.get('field_routing_held', {}).items()):
+        out.append(f'   {l:<6}field with its routing held: largest change of the force over {N_PROBES} displacements of '
+                   f'{RADIUS:g} |h_t| = {r["change_worst"]:.2e} of |F|  (equals the forward force at the captured state to '
+                   f'{r["identity_worst"]:.1e})')
+    if res.get('field_routing_held'):
+        out.append('   field: the row above the lines is the force as the forward pass computes it, its routing weights '
+                   'following the token\'s state')
     out.append('   SUMMARY: ' + '; '.join(f'{n} {"conservative" if all(v == "conservative" for v in vs) else "NOT conservative" if any(v.startswith("NOT") for v in vs) else "unclear"}'
                                          for n, vs in terms_all.items()))
     return '\n'.join(out), terms_all
@@ -375,7 +442,9 @@ if __name__ == '__main__':
     import gradcheck_vphi_xi_paths as G
     from verify_vphi_xi_grad_path import build
     ROUTER = 'router' in sys.argv[6:]
-    for e in [a for a in sys.argv[6:] if a != 'router']:
+    LIVECTX = 'livectx' in sys.argv[6:]
+    BUILD_KW = {}
+    for e in [a for a in sys.argv[6:] if a not in ('router', 'livectx')]:
         if re.fullmatch(r'pm\d+', e):
             subs = (("POISSON_MODES        = 0", f"POISSON_MODES        = {int(e[2:])}"),)
         elif re.fullmatch(r'pmclip[\d.p]+', e):
@@ -393,6 +462,12 @@ if __name__ == '__main__':
         elif e == 'ln0ro':                    # SR2-NP-L8-LN0 (2026-12-10): projection after layer 0 only, LayerNorm before the head
             subs = (("LN_AFTER_STEP_LAYERS      = None", "LN_AFTER_STEP_LAYERS      = (0,)"),
                     ("LN_READOUT                = False", "LN_READOUT                = True"))
+        elif e == 'xinc':                     # SR2-NC, SR2-NP-NC, SR2-NP-NC-XF (2026-12-28): channels without the content term
+            subs = (('XI_CONTENT_ROUTE      = True', 'XI_CONTENT_ROUTE      = False'),)
+        elif e == 'xf':                       # SR2-NP-NC-XF (2026-12-29): the exchange field as an attention potential
+            BUILD_KW.update(mech='attention_potential', rg='live')          # with the live gradient path (build's own switches),
+            subs = (('RELAX_ATTN_QK_NORM          = False', 'RELAX_ATTN_QK_NORM          = True'),   # QK-normalised routing
+                    ('RELAX_FIELD_CLIP            = None', 'RELAX_FIELD_CLIP            = 0.3'))     # and its own clip group
         elif re.fullmatch(r'pmx\d+', e):      # PMX (2026-10-11): exact wells, M modes in the eigensolve
             subs = (("POISSON_WELLS_EXACT  = False", "POISSON_WELLS_EXACT  = True"),
                     ("POISSON_WELLS_EXACT_MODES = 16", f"POISSON_WELLS_EXACT_MODES = {int(e[3:])}"))
@@ -402,7 +477,7 @@ if __name__ == '__main__':
             assert G.cells['Cell 0:'].count(old) == 1, old
             G.cells['Cell 0:'] = G.cells['Cell 0:'].replace(old, new)
     torch.manual_seed(0)
-    model, tag, _ = build(RC, FOLDER, VP, XI)
+    model, tag, _ = build(RC, FOLDER, VP, XI, **BUILD_KW)
     label = tag[tag.find('cgqk'):]
     if ROUTER:
         rs = router_shares(model, np.load(G.VAL))
@@ -431,7 +506,7 @@ if __name__ == '__main__':
                     f'   (of V_phi: median {100*r["router_over_vphi_median"]:.2f}%, p95 {100*r["router_over_vphi_p95"]:.2f}%)')
     print(txt)
     OUT.mkdir(parents=True, exist_ok=True)
-    name = re.sub(r'[^A-Za-z0-9]+', '_', label)[:80]
+    name = re.sub(r'[^A-Za-z0-9]+', '_', label)[:80] + ('_livectx' if LIVECTX else '')
     (OUT / f'conservativity_{name}.json').write_text(json.dumps(res, indent=1, default=float))
     (OUT / f'conservativity_{name}_output.txt').write_text(txt + '\n')
     print(f'\nwrote {OUT}/conservativity_{name}.json and _output.txt')

@@ -17,6 +17,9 @@ unmodified model, paired by sequence:
                 because it replaces the token's identity, so it cannot compare how much two models keep in context
   xi_ctx_posmean  the context channels averaged over sequences at each position; the short channels kept
   vphi_off      the pair force f_phi = -grad V_phi set to zero: no token-token coupling
+  field_off     the exchange field's force set to zero at every layer, for a model whose field is the attention
+                potential on its live gradient path (SR2-NP-NC-XF, 2026-12-29). That force is not part of the pair
+                potential, so vphi_off does not cut it: on such a model without a pair force vphi_off changes nothing
   wells_swap    the Poisson-mode occupations from another sequence (as pm_content_swap.py)
   wells_off     no Poisson-mode wells
   content_swap  xi_swap and wells_swap together
@@ -112,6 +115,15 @@ if getattr(model.cfg, 'vphi_field', 'routed') != 'routed':   # 2026-12-20: the r
 VARIANTS = {'base': (), 'xi_swap': ('xi_swap',), 'xi_posmean': ('xi_posmean',), 'vphi_off': ('vphi_off',),
             'wells_swap': ('wells_swap',), 'wells_off': ('wells_off',), 'content_swap': ('xi_swap', 'wells_swap'),
             'xi_ctx_swap': ('xi_ctx_swap',), 'xi_ctx_posmean': ('xi_ctx_posmean',)}
+_rf = getattr(model, 'relax_field', None)       # 2026-12-29: the exchange field on its live path has its own force call
+if (_rf is not None and hasattr(_rf, 'force_live') and getattr(model.cfg, 'force_relaxation', 'none') == 'attention_potential'
+        and getattr(model.cfg, 'relax_grad_path', 'default') == 'live'):
+    orig_fl = _rf.force_live
+    def fl(h_in, *a, **k):
+        return torch.zeros_like(h_in) if 'field_off' in ON else orig_fl(h_in, *a, **k)
+    _rf.force_live = fl
+    VARIANTS['field_off'] = ('field_off',)
+NO_PAIR = getattr(model, 'V_phi', None) is None
 if ONLY:
     VARIANTS = {v: VARIANTS[v] for v in ['base'] + [x for x in ONLY if x != 'base']}
 nll = {}
@@ -132,4 +144,5 @@ print(f'   base perplexity {np.exp(nll["base"].mean()):.2f}   xi channel alphas 
 for v in list(VARIANTS)[1:]:
     d = nll[v] - nll['base']
     print(f'   {v:13s} perplexity {np.exp(nll[v].mean()):9.2f}   change {np.expm1(d.mean()) * 100:+8.2f}%  '
-          f'(per-sequence spread {d.std(ddof=1) * 100:.2f}%, n = {len(d)})')
+          f'(per-sequence spread {d.std(ddof=1) * 100:.2f}%, n = {len(d)})'
+          + ('   [the model has no pair force: nothing is cut]' if v == 'vphi_off' and NO_PAIR else ''))
