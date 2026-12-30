@@ -1347,6 +1347,27 @@ $$\sum_{s \le t} \alpha_j^{t-s} \lVert h_s - x \rVert^2,$$
 
 since setting the gradient in $x$ to zero gives $x = N_t / Z_t$. In recursive least squares $\alpha_j$ is called the forgetting factor, and $1/Z_t$ is the gain of that estimator when it fits a constant. The fixed gain $1 - \alpha_j$ is its limit at large $t$.
 
+**Which Kalman filter.** The recursion is the Kalman filter of one model, exactly. A constant vector $x$ is observed at each position as $h_t = x + v_t$, with noise $v_t$ of variance $r$ in each coordinate, and nothing is known about $x$ beforehand. Before each observation the filter divides its error variance $P$ by $\alpha_j$, which discounts what it has learned so far: a fading memory. One step is
+
+$$P_t^{-} = \frac{P_{t-1}}{\alpha_j}, \qquad g_t = \frac{P_t^{-}}{P_t^{-} + r}, \qquad P_t = (1 - g_t) P_t^{-},$$
+
+where $P_t^{-}$ is the variance before the observation at position $t$ and $g_t$ is the Kalman gain. The three relations give $g_t = P_t / r$ and
+
+$$\frac{r}{P_t} = \alpha_j \frac{r}{P_{t-1}} + 1,$$
+
+the recursion of $Z_t$ in A.3. With nothing known beforehand the ratio $r / P$ is zero before the first token, so it equals $Z_t$ at every position, and the Kalman gain $g_t$ is the model's gain $\lambda_t$.
+
+- **The gain is also the filter's uncertainty.** The error variance is $P_t = r \lambda_t$. In units of the noise variance it equals the gain: 1 at the first token, falling toward $1 - \alpha_j$.
+- **The channels are a bank of such filters,** one per forgetting factor.
+
+**It is not the filter of a random walk.** The usual model behind a moving average is a level that drifts: a random walk whose step has variance $q r$ at each position, observed in the same noise. Its filter adds $q r$ to the variance where the fading memory divides by $\alpha_j$. Its gain also starts at 1 and settles at a constant, which is $1 - \alpha_j$ when $q = (1 - \alpha_j)^2 / \alpha_j$. The fixed-gain EMA of A.2 is that filter at its steady state. In between, the two gains differ. At position 1, the second token, they are
+
+$$g_1^{\text{walk}} = \frac{1 - \alpha_j + \alpha_j^2}{1 + \alpha_j^2}, \qquad \lambda_1 = \frac{1}{1 + \alpha_j},$$
+
+0.600 against 0.667 at $\alpha_j = 0.5$.
+
+**What the reading does not say.** The decays are trained on the language-model loss, not derived from a noise model. The reading names the estimator a channel computes and says nothing about how the states are distributed. It holds only without the content term (A.7).
+
 **The gain is the token's own weight.** $\xi_{t-1}$ is built from $h_0, \ldots, h_{t-1}$ only, so $h_t$ enters $\xi_t$ only through the term $\lambda_t h_t$. Its weight in the average is therefore $\lambda_t$, which is $W_j[t,t] = 1/Z_t$.
 
 **One number depends on the position.** Both coefficients change with $t$, but they sum to one, so the share kept is fixed by the gain. As $\alpha_j^{t+1}$ goes to zero the gain falls from 1 toward $1 - \alpha_j$, and the share kept rises from 0 toward $\alpha_j$.

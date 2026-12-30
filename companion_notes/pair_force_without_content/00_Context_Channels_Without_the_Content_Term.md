@@ -7,10 +7,10 @@
 - SR2-NC is finished: settled 75.54, against SR2's 58.32; PF3 hits, PF4 and PF5 miss ([06_SR2_NC_Results.md](06_SR2_NC_Results.md), and §7 in short).
 - SR2-NC-PFK64 ran to step 15,000 and its stop rule stops it there: 2.27% behind SR2-NC on average over steps 10,000 to 15,000, so PK4 misses ([02, §8](02_Top_K_64_Arm.md#8-the-run-to-step-15000)). On the step-15,000 checkpoints PK1 hits at layer 0 and PK2 and PK3 miss: its router selects the right source 2.4 times as often as SR2-NC's, but the model leans less on its pair force at recall, and neither model copies ([02, §8.5](02_Top_K_64_Arm.md#85-the-readings-at-step-15000)).
 - SR2-NP-NC is set up and checked on CPU.
-- SR2-NP-NC-XF, a conservative attention in the pair slot, is set up and checked on CPU.
-- An arm with the mixture pair force and an arm with the register path are planned, not set up.
-- Every arm runs at 0.53B tokens of OpenWebText; none is planned at 2B tokens for now.
-- The calls PF1 to PF5, PK1 to PK4 and XF1 to XF5 were confirmed by the author before their arms ran.
+- SR2-NP-NC-XF, a conservative attention in the pair slot, is finished and published ([card](https://huggingface.co/dimitarpg13/semsimula-ladder-live-owt-d384-l2-attention-potential-rfqk-norc-nophi-xinc-sr2)): settled 58.78 against SR2-NP's 58.51, level within what one seed resolves. XF3 misses by 0.46%. XF4 hits: the field carries the recall, 1.58 nats per far recalled token, and the model copies a repeated random sequence better than SR2 and SR2-NP. XF1, XF2 and the first half of XF5 wait for SR2-NP-NC ([09_SR2_NP_NC_XF_Results.md](09_SR2_NP_NC_XF_Results.md)).
+- The register-path arm SR2-NP-NC-RC and the eight-layer arm SR2-NP-NC-XF-L8 are set up and checked on CPU ([07](07_Register_Path_Arm.md), [08](08_Conservative_Attention_at_Eight_Layers.md)). An arm with the mixture pair force is planned, not set up.
+- Every arm runs at 0.53B tokens of OpenWebText; the eight-layer arm alone goes on to 2B tokens, and only if its call XL1 hits.
+- The calls PF1 to PF5, PK1 to PK4, XF1 to XF5, RC1 to RC5 and XL1 to XL6 were confirmed by the author before their arms ran.
 
 ## Contents
 
@@ -88,11 +88,12 @@ The arms answer both on a Gen 3 recipe with Gen 1's channels, changing one mecha
 | Q2. Does the routed pair force take over the reading by content? | SR2-NC | SR2-NP-NC | PF2 to PF5 | no: PF3 hits, PF4 and PF5 miss; PF2 open |
 | Q3. Does the number of sources the router keeps limit that read? | SR2-NC-PFK64 | SR2-NC | PK1 to PK4 | stopped by its rule at step 15,000: 2.27% behind SR2-NC; PK1 hits at layer 0; PK2, PK3 and PK4 miss: the router selects more, the force makes less of it |
 | Q4. Does a smooth field over every earlier token, weighted by similarity, recover part of the content term's value? | SR2-mix-NC | SR2-NP-NC, SR2-mix | not written | planned |
-| Q5. Does a conservative attention in the pair slot take over the reading by content? | SR2-NP-NC-XF | SR2-NP-NC, SR2-NC | XF1 to XF5 | running since 2026-12-29 ([03](03_Conservative_Attention_Arm.md)) |
+| Q5. Does a conservative attention in the pair slot take over the reading by content? | SR2-NP-NC-XF | SR2-NP-NC, SR2-NC | XF1 to XF5 | finished: settled 58.78 against SR2-NP's 58.51, so XF3 misses by 0.46%; XF4 hits (the field carries the recall and three heads of layer 1 address the recalled token); it copies, at about 6.2 nats on the second copy against SR2-NP's 9.0; XF1, XF2 and the first half of XF5 wait for SR2-NP-NC ([09](09_SR2_NP_NC_XF_Results.md)) |
 | Q6. Does the register path take over? | SR2-NP-NC-RC: SR2-NP-NC with the reverse channel on | SR2-NP-NC, SR2-NP-NC-XF | RC1 to RC5 | set up; runs after SR2-NP-NC-XF ([07](07_Register_Path_Arm.md)) |
 | Q7. What does the content term cost? | the build checks and the decoding state | | | §4.4 |
+| Q8. Does the conservative attention hold its level against the content-addressed channels at eight layers? | SR2-NP-NC-XF-L8 | SR2-NP-L8, FF14 | XL1 to XL6 | set up ([08](08_Conservative_Attention_at_Eight_Layers.md)) |
 
-The arms form a **mechanism ladder**: each differs from its neighbour by one mechanism, at the same tokenizer, corpus, batches, width and token budget. Two layers, 32,500 steps of 32 sequences of 512 tokens (0.53B tokens), seed 0. Every arm of the series runs at this budget; none is planned at 2B tokens for now.
+The arms form a **mechanism ladder**: each differs from its neighbour by one mechanism, at the same tokenizer, corpus, batches, width and token budget. Two layers, 32,500 steps of 32 sequences of 512 tokens (0.53B tokens), seed 0; the arm of Q8 has eight layers. Every arm of the series runs at this token budget; the arm of Q8 alone goes on to 2B tokens, and only if its call XL1 hits.
 
 ```mermaid
 flowchart LR
@@ -283,6 +284,9 @@ SR2-NC is finished. Its results are in [06_SR2_NC_Results.md](06_SR2_NC_Results.
 - **The pair force does not take over the reading by content.** Switching it off costs 0.130 nats per token at far recall positions, against 0.029 in SR2 (PF3 hits), and its router selects the right earlier token about twice as often as SR2's. But the model cannot copy a repeated random sequence at all, and switching the pair force off does not change that (PF4 and PF5 miss).
 - **The second layer does almost nothing.** Run with the first layer alone, SR2-NC loses 0.025 nats, where SR2 loses 0.735. Its wells at layer 1 have no stiffness left: the median of $\omega \Delta t$, the angle a layer step turns along a well's direction, is 0.003 there, against 5.46 in SR2.
 - **Set beside the arm with frozen closed-form tables,** the gap is the same size at equal steps to step 26,500 and larger after: 0.259 against 0.237 nats settled, for 0.24% of the trained parameters against half of them ([05_Against_the_Frozen_Tables_Arm.md](05_Against_the_Frozen_Tables_Arm.md)).
+- **The exchange field over moving averages reaches SR2-NP's level.** SR2-NP-NC-XF settles at 58.78 against SR2-NP's 58.51, 0.0046 nats apart, after leading by up to 0.152 nats at step 6,500; SR2-NP closes the gap under the constant learning rate ([09](09_SR2_NP_NC_XF_Results.md)). Its wells stay soft, as SR2-NC's do.
+- **The exchange field takes over the reading by content.** Switching it off costs 1.58 nats per far recalled token, almost all of it at layer 1, where three heads give the recalled token's earlier occurrence their largest weight in 12 to 13% of the far pairs (XF4 hits). On the copy test the same heads point at the token to copy at 82 to 92% of the positions, and the second copy costs about 6.2 nats, against about 9.0 in SR2 and SR2-NP and 12.3 in SR2-NC. The second layer's step is the field's push: the wells make 5% of it ([09, §4 to §6](09_SR2_NP_NC_XF_Results.md#4-the-copy-test)).
+- **On the three tests of "conservative" the arm stands where SR2-NP does.** With the read held, each force is a gradient in the token's state. With the read following the token's own state, neither model's force is, and the departure is 0.7 to 2.8% of the work around a small loop in both ([09, §8](09_SR2_NP_NC_XF_Results.md#8-the-force-as-a-gradient-and-causality)).
 - **What is still open.** SR2-NC against SR2 measures the content term with the pair force present. How much of the gap the pair force makes up is PF1 and PF2, which need SR2-NP-NC.
 
 ## 8. Notes and files

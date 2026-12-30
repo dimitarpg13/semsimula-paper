@@ -2,7 +2,7 @@
 
 **What this note is.** The design of one arm of the series on context channels without the content term ([00_Context_Channels_Without_the_Content_Term.md](00_Context_Channels_Without_the_Content_Term.md)). It fills the pair slot of SR2-NP-NC, empty there, with a conservative attention, and asks whether a conservative force that reads by content can take over what the content term did.
 
-**Status 2026-12-29.** Running on an A100 40 GB since 2026-12-29. The calls XF1 to XF5 (§5) were confirmed by the author on 2026-12-28, before the arm ran, and the name SR2-NP-NC-XF was kept. The arm runs at 0.53B tokens of OpenWebText, like every arm of the series.
+**Status 2026-12-29.** Training is finished and the model is published ([card](https://huggingface.co/dimitarpg13/semsimula-ladder-live-owt-d384-l2-attention-potential-rfqk-norc-nophi-xinc-sr2)): the arm settles at 58.78 against SR2-NP's 58.51, so XF3 misses by 0.46%; XF4 hits; the second half of XF5 holds at every length; XF1, XF2 and the first half of XF5 wait for SR2-NP-NC ([09_SR2_NP_NC_XF_Results.md](09_SR2_NP_NC_XF_Results.md)). The calls XF1 to XF5 (§5) were confirmed by the author on 2026-12-28, before the arm ran, and the name SR2-NP-NC-XF was kept. The arm runs at 0.53B tokens of OpenWebText, like every arm of the series.
 
 ## Contents
 
@@ -122,11 +122,11 @@ Read together with SR2-NC-PFK64: a miss there and a hit here locate the routed p
 - **The start is not exact** (§3). The two arms differ in 11 starting tensors besides the field, so their gap carries some of the scatter between seeds, which is unmeasured on this ladder. The bars of XF1 to XF3 are set well above a few tenths of a percent.
 - **One seed**, as every arm of the ladder.
 - **The field writes into the token, not into the wells' input.** The arm tests a conservative attention force, not a conservative replacement of the content term's place in the model.
-- **0.53B tokens, two layers.** No arm of the series is planned at 2B tokens for now.
+- **0.53B tokens, two layers.** The same model at eight layers is designed in [08_Conservative_Attention_at_Eight_Layers.md](08_Conservative_Attention_at_Eight_Layers.md); that arm goes on to 2B tokens only if its call XL1 hits.
 
 ## 8. Card, time and order
 
-The CPU step is 1.07 times SR2-NP-NC's, with 0.9 GiB more saved for the backward at 16 sequences (11.2 GiB in all). SR2-NP ran at about 0.75 s per step on an A100 40 GB with no memory switch, so about 7 hours is expected on the same card. By the author's decision the arm runs first, then the register-path arm SR2-NP-NC-RC ([07](07_Register_Path_Arm.md)), then the twin SR2-NP-NC, which is also the twin of PF1 and PF2. The arms do not start from the same weights (§3), so the order does not change the comparison. XF1, XF2 and XF5 are scored once SR2-NP-NC has run; XF3 and XF4 need only this arm.
+The CPU step is 1.07 times SR2-NP-NC's, with 0.9 GiB more saved for the backward at 16 sequences (11.2 GiB in all). SR2-NP ran at about 0.75 s per step on an A100 40 GB with no memory switch, so about 7 hours is expected on the same card; the run took 6.9. By the author's decision the arm runs first, then the register-path arm SR2-NP-NC-RC ([07](07_Register_Path_Arm.md)), then the twin SR2-NP-NC, which is also the twin of PF1 and PF2. The arms do not start from the same weights (§3), so the order does not change the comparison. XF1, XF2 and XF5 are scored once SR2-NP-NC has run; XF3 and XF4 need only this arm.
 
 ## 9. Files
 
