@@ -1,0 +1,186 @@
+{
+ "model": "fock_cfc_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_nophi_xinc_xilive_sr2_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn_best.pt (built tag xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_nophi_xinc_xilive_sr2_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn)",
+ "folder": "semsimula_fock_cfc_baoab_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_nophi_xinc_xilive_sr2_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn",
+ "val": "~/Downloads/semsimula_splm_openwebtext/data/openwebtext_val_2M.npy",
+ "copies": 16,
+ "content_term": false,
+ "pair_force": false,
+ "variants": [
+  "model",
+  "readoff"
+ ],
+ "checks": [
+  "twin channels against causal_ema_weights: max |d| 3.58e-07",
+  "write readout from the recorded scores, layer 0: max |d| 3.22e-06",
+  "read force from the recorded weights, layer 0: max |d| 0.00e+00",
+  "register kernel on j > i, layer 0: max |d| 0.00e+00",
+  "register kernel row sums above 1, layer 0: max |d| 0.00e+00",
+  "write readout from the recorded scores, layer 1: max |d| 1.10e-05",
+  "read force from the recorded weights, layer 1: max |d| 0.00e+00",
+  "register kernel on j > i, layer 1: max |d| 0.00e+00",
+  "register kernel row sums above 1, layer 1: max |d| 0.00e+00",
+  "patched model with nothing cut against its own forward: max |d logit| 0.00e+00"
+ ],
+ "copy": {
+  "32": {
+   "model": {
+    "second": [
+     11.154540956020355,
+     0.1306638046203665
+    ],
+    "first": [
+     12.915710151195526,
+     0.11120126795637653
+    ]
+   },
+   "readoff": {
+    "second": [
+     12.920675337314606,
+     0.11269487078158241
+    ],
+    "first": [
+     13.098507046699524,
+     0.11829163266068635
+    ]
+   }
+  },
+  "64": {
+   "model": {
+    "second": [
+     11.26006531715393,
+     0.07798324089955133
+    ],
+    "first": [
+     12.608742713928223,
+     0.07247855258804585
+    ]
+   },
+   "readoff": {
+    "second": [
+     12.904361009597778,
+     0.049272271667422075
+    ],
+    "first": [
+     13.035284996032715,
+     0.05386112349453066
+    ]
+   }
+  },
+  "128": {
+   "model": {
+    "second": [
+     11.479403376579285,
+     0.06016310790391662
+    ],
+    "first": [
+     12.3726886510849,
+     0.04374563397691958
+    ]
+   },
+   "readoff": {
+    "second": [
+     12.870138585567474,
+     0.04189146239107147
+    ],
+    "first": [
+     13.002921342849731,
+     0.040961938147175976
+    ]
+   }
+  },
+  "192": {
+   "model": {
+    "second": [
+     11.721478939056396,
+     0.04223256137747508
+    ],
+    "first": [
+     12.367961823940277,
+     0.04526364951523788
+    ]
+   },
+   "readoff": {
+    "second": [
+     12.9369598031044,
+     0.041258885620300785
+    ],
+    "first": [
+     13.044949293136597,
+     0.044661270098607174
+    ]
+   }
+  }
+ },
+ "selection": {
+  "32": {},
+  "64": {},
+  "128": {},
+  "192": {}
+ },
+ "route_weights": {
+  "32": {
+   "register kernel/0": {
+    "largest": [
+     0.0,
+     0.0
+    ],
+    "chance": 0.002016785036351892
+   },
+   "register kernel/1": {
+    "largest": [
+     0.1532258064516129,
+     0.01275111959745314
+    ],
+    "chance": 0.002016785036351892
+   }
+  },
+  "64": {
+   "register kernel/0": {
+    "largest": [
+     0.0,
+     0.0
+    ],
+    "chance": 0.0020863310552187383
+   },
+   "register kernel/1": {
+    "largest": [
+     0.10317460317460317,
+     0.00901996143980546
+    ],
+    "chance": 0.0020863310552187383
+   }
+  },
+  "128": {
+   "register kernel/0": {
+    "largest": [
+     0.0,
+     0.0
+    ],
+    "chance": 0.0022472730291435332
+   },
+   "register kernel/1": {
+    "largest": [
+     0.054133858267716536,
+     0.003264394478696259
+    ],
+    "chance": 0.0022472730291435332
+   }
+  },
+  "192": {
+   "register kernel/0": {
+    "largest": [
+     0.0,
+     0.0
+    ],
+    "chance": 0.0024474610681816233
+   },
+   "register kernel/1": {
+    "largest": [
+     0.024214659685863876,
+     0.0015579032348479167
+    ],
+    "chance": 0.0024474610681816233
+   }
+  }
+ }
+}
