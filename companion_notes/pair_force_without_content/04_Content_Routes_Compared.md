@@ -2,7 +2,7 @@
 
 **What this note is.** A comparison of the routes by which a token of a conservative model can read earlier tokens by content: the routed pair force, the conservative attention (Alternative A of [Context_Mixing](../Context_Mixing_Mechanisms_in_the_Conservative_Framework.md#4-alternative-a-xi-routed-conservative-attention), the exchange field of the [Fock mechanism](../Fock_Mechanism_v2.1_Principle_of_Operation.md#4-the-direct-route-the-exchange-field)), the register path with its reverse channel, and, as the reference, the content-addressed context channel. It says what each computes, which contains which, and what each has been measured to be worth. Each arm of the series puts one of these routes where the content term was ([00](00_Context_Channels_Without_the_Content_Term.md#5-what-could-stand-in-for-the-content-term), §5).
 
-**Status 2026-12-28.** No new measurement: every number comes from the notes cited. The derivations of §2 and §4 are new.
+**Status 2026-12-30.** No new measurement: every number comes from the notes cited. The derivations of §2 and §4 are new. Two arms of the series have since run, SR2-NP-NC-XF and SR2-NP-NC-RC; their results enter §5 to §7.
 
 ---
 
@@ -198,6 +198,7 @@ Sources: [VF0](../depth_ladder/VF0_F31_Without_Pair_Force.md) §7.2, [Fock_Mecha
 3. **The field and the register path largely stand in for each other.** Alone they are worth 0.062 and 0.084 nats on F3.1, together 0.088: 0.058 nats of the field's 0.062 is work the register path would do. With plain dot-product routing (G3, 54.21) the field beside the register path cost 0.020 nats instead of adding 0.004.
 4. **The content term is the largest value measured on any base:** 0.259 nats, settled. It is measured with the pair force present and no registers or field.
 5. **The margins are small against the noise.** Settled values scatter by about ±1 in perplexity, about ±0.02 nats here, and the spread between training seeds is unmeasured. The register path's lead over the field on F3.1, 0.022 nats, is about one evaluation spread.
+6. **Without the content term the order of the two routes is the other way, by a margin four times that spread.** On the base SR2-NP-NC the field ends at 58.78 (SR2-NP-NC-XF) and the register path at 64.06 (SR2-NP-NC-RC): the field's value is 0.086 nats above the register path's. Neither value alone is in the table, since the base itself has not run ([09](09_SR2_NP_NC_XF_Results.md), [10](10_SR2_NP_NC_RC_Results.md)).
 
 **Reliance is larger than value for every route measured.** Switching a route off in a trained model costs 1.49 nats for the register path in G2, 1.32 for the field in XRB-F, 0.282 for the pair force in F3.1 and 1.8% in perplexity, about 0.018 nats, for the pair force in SR2 ([VF0](../depth_ladder/VF0_F31_Without_Pair_Force.md), §1; [Fock_Mechanism_v2.1](../Fock_Mechanism_v2.1_Principle_of_Operation.md#74-the-two-routes-compared-on-the-trained-models), §7.4). A model trained without a route finds others.
 
@@ -207,14 +208,14 @@ Sources: [VF0](../depth_ladder/VF0_F31_Without_Pair_Force.md) §7.2, [Fock_Mecha
 
 **What it has that the conservative routes lack.**
 
-- **Memory across layers.** A register written at one layer can be read at a later one; salience sets how long it is kept. Every other route is recomputed from the current states at each layer.
+- **Memory across layers.** A register written at one layer can be read at a later one; salience sets how long it is kept. Every other route is recomputed from the current states at each layer. A model of two layers does not use this: the first layer's write keeps the registers' starting vectors, so the registers are written once, at the second layer, and read there ([07, §4.1](07_Register_Path_Arm.md#41-the-read-off-switch-and-the-kernel)).
 - **A fixed-size state that can still select.** Decoding keeps 32 registers and their running sums. The mixture pair force also has a fixed-size state, but it cannot select one source; the content-addressed channel and the exchange field can, and keep every earlier state.
-- **Learned prototypes.** At the first layer the registers hold trained vectors, which the read looks up as a key-value memory.
+- **Learned prototypes.** At the first layer the registers hold trained vectors, which the read looks up as a key-value memory. In SR2-NP-NC-RC switching this lookup off costs 0.43 to 0.48 nats, the same at recall and control positions ([10, §5](10_SR2_NP_NC_RC_Results.md#5-recall-in-ordinary-text)).
 
 **What it lacks.**
 
 - **It is not part of the conservative step.** Its read is a displacement after the step (§3).
-- **At most 32 items at a time.** Its token-to-token kernel has rank at most 32. On a copy test with 32 to 192 random tokens it should weaken beyond about 32, where the field should not ([00](00_Context_Channels_Without_the_Content_Term.md#6-discussion), §6).
+- **At most 32 items at a time.** Its token-to-token kernel has rank at most 32. On a copy test with 32 to 192 random tokens it should weaken beyond about 32, where the field should not ([00](00_Context_Channels_Without_the_Content_Term.md#6-discussion), §6). In SR2-NP-NC-RC its kernel finds the token to copy at 15% of the positions with 32 random tokens and at 2.4% with 192; the field's best head finds it at 91 to 92% at every length ([10, §4](10_SR2_NP_NC_RC_Results.md#4-the-copy-test)).
 - **No landscape.** Its increment does not depend on the token's own state once the read and the registers are fixed.
 
 **What it has been shown to replace.**
@@ -223,10 +224,10 @@ Sources: [VF0](../depth_ladder/VF0_F31_Without_Pair_Force.md) §7.2, [Fock_Mecha
 | --- | --- | --- |
 | exchange field | yes, live (F3.1, G2, XRB-F, G3′) | they stand in for each other (§5); beside the field the register path gives up more than half of the copying to it |
 | routed pair force | not as value: the two-by-two of Gen 2 was never completed | an attribution only: the pair force's was −0.0035 in a four-layer live arm with the register path, against −0.291 in a two-layer live arm without it; substitutes, seen across a depth difference |
-| content term of the channels | no | the register-path arm of the series (Q6) would measure it |
+| content term of the channels | as two whole models, SR2-NP-NC-RC against SR2-NP; the twin without the register path has not run | it does not take the content term's place: 64.06 against 58.51, 0.091 nats behind, where the exchange field on the same base ends at 58.78 ([10](10_SR2_NP_NC_RC_Results.md)) |
 | the well bank and the integrator step | no | they are the base on which every route was measured |
 
-So it has been shown to replace the exchange field, and perhaps the pair force. Whether it can replace the content term is an open question of this series. It has never been tried in place of the well bank or the step.
+So it has been shown to replace the exchange field beside the content term, and perhaps the pair force. At two layers and 0.53B tokens it does not replace the content term, and the exchange field does better in that place by 0.086 nats. It has never been tried in place of the well bank or the step.
 
 ## 7. What the arms of the series add
 
@@ -237,7 +238,7 @@ So it has been shown to replace the exchange field, and perhaps the pair force. 
 | SR2-NP-NC | none, and no pair force | whether the pair force made up any of the gap (PF1, PF2) |
 | SR2-NP-NC-XF | the exchange field, in the empty pair slot | whether a conservative attention takes over the reading by content (XF1 to XF5): it settles at 58.78 against SR2-NP's 58.51, level within one seed, so XF3 misses by 0.46%; it carries the recall (XF4 hits) and copies better than the models with the content term; the share it recovers waits for SR2-NP-NC ([09](09_SR2_NP_NC_XF_Results.md)) |
 | SR2-mix-NC, planned | the mixture pair force | how much of the content term's value a field over every earlier token supplies, with a fixed-size state |
-| SR2-NP-NC-RC, set up | the register path | how much a route with memory, 32 slots and a decoding state of fixed size recovers ([07](07_Register_Path_Arm.md)) |
+| SR2-NP-NC-RC | the register path | how much a route with memory, 32 slots and a decoding state of fixed size recovers (RC1 to RC5): it settles at 64.06, 9.5% above SR2-NP (RC3 misses) and 0.086 nats above SR2-NP-NC-XF; it carries the recall (RC4 hits, its second half within half a standard error of its bar) and hardly copies; the share it recovers waits for SR2-NP-NC ([10](10_SR2_NP_NC_RC_Results.md)) |
 | SR2-NP-NC-XF-L8, set up | the exchange field, at eight layers | whether the field's level against the content-addressed channels holds at depth, read against SR2-NP-L8 and FF14 ([08](08_Conservative_Attention_at_Eight_Layers.md)) |
 
 In the terms of §4.3: if SR2-NC-PFK64 recovers little and SR2-NP-NC-XF recovers much, the missing pieces were the softmax read and the free value, not the number of sources. The first half is now read: SR2-NC-PFK64 recovers nothing by step 15,000, and its force with 64 sources is worth less to its model than the force with 16 ([02, §8.5](02_Top_K_64_Arm.md#85-the-readings-at-step-15000)). If SR2-NP-NC-XF recovers the perplexity while the wells stay soft, the field restored the content in the token's state but not in what the well bank sees, the distinction of [00](00_Context_Channels_Without_the_Content_Term.md#6-discussion), §6, "Where the content goes".
@@ -247,6 +248,7 @@ In the terms of §4.3: if SR2-NC-PFK64 recovers little and SR2-NP-NC-XF recovers
 - [00_Context_Channels_Without_the_Content_Term.md](00_Context_Channels_Without_the_Content_Term.md): the two kinds of channel, the candidates, the first readings of SR2-NC.
 - [01_Design_and_Calls.md](01_Design_and_Calls.md), §3 and §5: what the pair force reads and writes; the copy baselines.
 - [03_Conservative_Attention_Arm.md](03_Conservative_Attention_Arm.md): SR2-NP-NC-XF and why the exchange field, not the pair-slot module.
+- [09_SR2_NP_NC_XF_Results.md](09_SR2_NP_NC_XF_Results.md) and [10_SR2_NP_NC_RC_Results.md](10_SR2_NP_NC_RC_Results.md): the two routes trained on the base without the content term.
 - [Context_Mixing_Mechanisms_in_the_Conservative_Framework.md](../Context_Mixing_Mechanisms_in_the_Conservative_Framework.md), §4: Alternative A, its kernels and its conservativity proof.
 - [Fock_Mechanism_v2.1_Principle_of_Operation.md](../Fock_Mechanism_v2.1_Principle_of_Operation.md), §4 to §9: the exchange field, the registers, the reverse channel, the two routes compared.
 - [Ladder_Early_Arms_Results.md](../depth_ladder/Ladder_Early_Arms_Results.md), §8 and §9: the starved field, the gradient probe, the pair force against the registers in Gen 2.

@@ -279,6 +279,7 @@ Outputs: [`conservativity_test_output.txt`](../../notebooks/conservative_arch/sc
 - **SR2-NP is still gaining at the end.** It closes the gap under the constant learning rate, gains more from the decay, and its training loss is ahead by 0.006 nats and widening slowly when the run stops. Whether the order turns with more tokens is not something this run can say.
 - **The model is not leaner than SR2-NP.** Its decoding state grows with the context as SR2-NP's does ([03, §6](03_Conservative_Attention_Arm.md#6-what-the-outcomes-would-mean)), and its step is 4% slower.
 - **It is conservative in the sense SR2-NP is,** on each of the three tests (§8).
+- **Of the two routes tried in the content term's place, the field is the better.** The register path on the same base, SR2-NP-NC-RC, settles at 64.06, 0.086 nats above this arm. It carries the recall and hardly copies, and its read acts outside the conservative step ([10_SR2_NP_NC_RC_Results.md](10_SR2_NP_NC_RC_Results.md)).
 
 The same model at eight layers is designed in [08_Conservative_Attention_at_Eight_Layers.md](08_Conservative_Attention_at_Eight_Layers.md). There the question of this section's fourth item returns in another form: with eight layers the field's read can pass through later wells, and whether the model then uses them is read by the same cells.
 

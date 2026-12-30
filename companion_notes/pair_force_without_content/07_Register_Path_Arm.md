@@ -2,7 +2,7 @@
 
 **What this note is.** The design of one arm of the series on context channels without the content term ([00_Context_Channels_Without_the_Content_Term.md](00_Context_Channels_Without_the_Content_Term.md)): SR2-NP-NC with the read of its Fock registers switched on. It answers Q6 of [00, §3](00_Context_Channels_Without_the_Content_Term.md#3-the-questions-and-the-arms): does the register path take over the reading by content? It is the companion of [SR2-NP-NC-XF](03_Conservative_Attention_Arm.md), which puts the exchange field on the same base.
 
-**Status 2026-12-29.** Set up and checked on CPU, not run. The calls RC1 to RC5 (§5), the base SR2-NP-NC and the name SR2-NP-NC-RC were confirmed by the author on 2026-12-29, before the arm runs. By the author's decision the arm runs after SR2-NP-NC-XF and before SR2-NP-NC and the other arms of the series, at 0.53B tokens of OpenWebText, like every arm of the series.
+**Status 2026-12-30.** Run and read; the results are in [10_SR2_NP_NC_RC_Results.md](10_SR2_NP_NC_RC_Results.md). The arm settles at 64.06 against SR2-NP's 58.51, so RC3 misses, and 0.086 nats above SR2-NP-NC-XF. RC4 hits, its second half within half a standard error of its bar. RC1, RC2 and RC5 wait for SR2-NP-NC. The calls RC1 to RC5 (§5), the base SR2-NP-NC and the name SR2-NP-NC-RC were confirmed by the author on 2026-12-29, before the arm ran. It ran after SR2-NP-NC-XF, at 0.53B tokens of OpenWebText, like every arm of the series.
 
 ## Contents
 
@@ -104,6 +104,8 @@ Three properties of $A$ fix how R3 is read:
 - **It is zero at layer 0.** Every register enters layer 0 with salience 1, a constant of the build, so the layer-0 write keeps the registers' trained starting vectors and nothing a token writes there reaches the read. The destruction step lowers the salience and leaves the vectors as they are. With two layers, the kernel at layer 1 therefore holds everything the read receives from tokens, and the rest of each row is the weight on the trained starting vectors.
 - **It has a weight on the reading token itself.** The write at position $q$ includes token $q$, so $A(q, q)$ is not zero. R3 asks about earlier tokens: the largest weight is taken over the strictly earlier tokens $s \lt q$, the chance rate is $1/q$, and the share of the row on $q$ itself is reported beside it. The field's routing weights run over $s \lt q$ only, so the two routes are scored over the same sources.
 
+**The record follows the write's cap.** The write caps its scores at 40 before its softmax (`_prefix_causal_creation_readout` in [`model_fock_parf_v2.py`](../../notebooks/conservative_arch/parf/model_fock_parf_v2.py)), and the record applies the same cap before it forms $\alpha$. A freshly built model's scores stay below the cap, so the checks below do not exercise it. In the trained arm the scores of layer 1 reach it, in about 3% of the register rows of the windows examined; with the cap, the write's readout rebuilt from the record agrees with the model's to 1e-5 on the probes' windows ([10, §5](10_SR2_NP_NC_RC_Results.md#5-recall-in-ordinary-text)).
+
 **Checks.** [`verify_route_switches.py`](../../notebooks/conservative_arch/scaleup/debug/verify_route_switches.py) runs on freshly built models of this arm and of SR2-NP-NC-XF, with this arm's gates opened to $\tanh(0.5)$ ([output](../../notebooks/conservative_arch/scaleup/results/pair_force_without_content/verify_route_switches_output.txt)):
 
 | Check | Field (SR2-NP-NC-XF) | Read (SR2-NP-NC-RC) |
@@ -159,10 +161,13 @@ Read together with SR2-NP-NC-XF:
 
 The CPU step is 1.22 times SR2-NP-NC's, with 1.9 GiB more saved for the backward at 16 sequences (12.2 GiB in all). For SR2-NP-NC-XF the CPU ratio was 1.07 and the first steps on an A100 40 GB ran at about 1.05 times a comparable arm's, so the GPU ratio may be smaller than the CPU's. SR2-NP ran at about 0.75 s per step on an A100 40 GB with no memory switch, so about 0.85 to 0.9 s per step, or about 8 hours, is expected on the same card.
 
-The arm runs after SR2-NP-NC-XF and before SR2-NP-NC. Its twin is SR2-NP-NC, so RC1, RC2 and RC5 are scored once SR2-NP-NC has run; RC3 and RC4 need only this arm.
+The run took 6.9 hours at 0.76 s per step, with a peak of 18.5 GB ([10, §1](10_SR2_NP_NC_RC_Results.md#1-the-run)).
+
+The arm ran after SR2-NP-NC-XF and before SR2-NP-NC. Its twin is SR2-NP-NC, so RC1, RC2 and RC5 are scored once SR2-NP-NC has run; RC3 and RC4 need only this arm.
 
 ## 9. Files
 
+- Results: [10_SR2_NP_NC_RC_Results.md](10_SR2_NP_NC_RC_Results.md)
 - Settings: [`sr2_np_nc_rc.py`](../../notebooks/conservative_arch/scaleup/run_settings/sr2_np_nc_rc.py)
 - Build check: [`verify_nc_register_build.py`](../../notebooks/conservative_arch/scaleup/debug/verify_nc_register_build.py) and its [output](../../notebooks/conservative_arch/scaleup/results/pair_force_without_content/verify_nc_register_build_output.txt)
 - Probe switches and records: [`route_switches.py`](../../notebooks/conservative_arch/scaleup/debug/route_switches.py), used by [`recall_pathway_probe.py`](../../notebooks/conservative_arch/scaleup/debug/recall_pathway_probe.py) and [`copy_test_pair_force.py`](../../notebooks/conservative_arch/scaleup/debug/copy_test_pair_force.py); check [`verify_route_switches.py`](../../notebooks/conservative_arch/scaleup/debug/verify_route_switches.py) and its [output](../../notebooks/conservative_arch/scaleup/results/pair_force_without_content/verify_route_switches_output.txt)

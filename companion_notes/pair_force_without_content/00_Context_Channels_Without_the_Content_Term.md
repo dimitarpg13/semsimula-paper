@@ -2,13 +2,14 @@
 
 **What this note is.** The overview of a series of trained arms that remove the content term from the context channels of a Gen 3 model and ask what, if anything, takes its place. It sets out the terms, the problem, the questions, the two kinds of context channel in mathematical form, the mechanisms that could stand in for the content term, and the reasoning that chose the arms. Each arm's design, readings and calls are in its own note: [01_Design_and_Calls.md](01_Design_and_Calls.md) for the factorial of the content term and the pair force, [02_Top_K_64_Arm.md](02_Top_K_64_Arm.md) for the wider router, [03_Conservative_Attention_Arm.md](03_Conservative_Attention_Arm.md) for the conservative attention.
 
-**Status 2026-12-29.**
+**Status 2026-12-30.**
 
 - SR2-NC is finished: settled 75.54, against SR2's 58.32; PF3 hits, PF4 and PF5 miss ([06_SR2_NC_Results.md](06_SR2_NC_Results.md), and §7 in short).
 - SR2-NC-PFK64 ran to step 15,000 and its stop rule stops it there: 2.27% behind SR2-NC on average over steps 10,000 to 15,000, so PK4 misses ([02, §8](02_Top_K_64_Arm.md#8-the-run-to-step-15000)). On the step-15,000 checkpoints PK1 hits at layer 0 and PK2 and PK3 miss: its router selects the right source 2.4 times as often as SR2-NC's, but the model leans less on its pair force at recall, and neither model copies ([02, §8.5](02_Top_K_64_Arm.md#85-the-readings-at-step-15000)).
 - SR2-NP-NC is set up and checked on CPU.
 - SR2-NP-NC-XF, a conservative attention in the pair slot, is finished and published ([card](https://huggingface.co/dimitarpg13/semsimula-ladder-live-owt-d384-l2-attention-potential-rfqk-norc-nophi-xinc-sr2)): settled 58.78 against SR2-NP's 58.51, level within what one seed resolves. XF3 misses by 0.46%. XF4 hits: the field carries the recall, 1.58 nats per far recalled token, and the model copies a repeated random sequence better than SR2 and SR2-NP. XF1, XF2 and the first half of XF5 wait for SR2-NP-NC ([09_SR2_NP_NC_XF_Results.md](09_SR2_NP_NC_XF_Results.md)).
-- The register-path arm SR2-NP-NC-RC and the eight-layer arm SR2-NP-NC-XF-L8 are set up and checked on CPU ([07](07_Register_Path_Arm.md), [08](08_Conservative_Attention_at_Eight_Layers.md)). An arm with the mixture pair force is planned, not set up.
+- SR2-NP-NC-RC, the register path in the content term's place, is finished and published ([card](https://huggingface.co/dimitarpg13/semsimula-ladder-live-owt-d384-l2-none-nophi-xinc-sr2)): settled 64.06, 9.5% above SR2-NP's 58.51, so RC3 misses, and 0.086 nats above SR2-NP-NC-XF, the exchange field on the same base. RC4 hits, its second half within half a standard error of its bar: the read carries recall, 1.40 nats per far recalled token. The model hardly copies a repeated random sequence. RC1, RC2 and RC5 wait for SR2-NP-NC ([10_SR2_NP_NC_RC_Results.md](10_SR2_NP_NC_RC_Results.md)).
+- The eight-layer arm SR2-NP-NC-XF-L8 is set up and checked on CPU ([08](08_Conservative_Attention_at_Eight_Layers.md)). An arm with the mixture pair force is planned, not set up.
 - Every arm runs at 0.53B tokens of OpenWebText; the eight-layer arm alone goes on to 2B tokens, and only if its call XL1 hits.
 - The calls PF1 to PF5, PK1 to PK4, XF1 to XF5, RC1 to RC5 and XL1 to XL6 were confirmed by the author before their arms ran.
 
@@ -89,7 +90,7 @@ The arms answer both on a Gen 3 recipe with Gen 1's channels, changing one mecha
 | Q3. Does the number of sources the router keeps limit that read? | SR2-NC-PFK64 | SR2-NC | PK1 to PK4 | stopped by its rule at step 15,000: 2.27% behind SR2-NC; PK1 hits at layer 0; PK2, PK3 and PK4 miss: the router selects more, the force makes less of it |
 | Q4. Does a smooth field over every earlier token, weighted by similarity, recover part of the content term's value? | SR2-mix-NC | SR2-NP-NC, SR2-mix | not written | planned |
 | Q5. Does a conservative attention in the pair slot take over the reading by content? | SR2-NP-NC-XF | SR2-NP-NC, SR2-NC | XF1 to XF5 | finished: settled 58.78 against SR2-NP's 58.51, so XF3 misses by 0.46%; XF4 hits (the field carries the recall and three heads of layer 1 address the recalled token); it copies, at about 6.2 nats on the second copy against SR2-NP's 9.0; XF1, XF2 and the first half of XF5 wait for SR2-NP-NC ([09](09_SR2_NP_NC_XF_Results.md)) |
-| Q6. Does the register path take over? | SR2-NP-NC-RC: SR2-NP-NC with the reverse channel on | SR2-NP-NC, SR2-NP-NC-XF | RC1 to RC5 | set up; runs after SR2-NP-NC-XF ([07](07_Register_Path_Arm.md)) |
+| Q6. Does the register path take over? | SR2-NP-NC-RC: SR2-NP-NC with the reverse channel on | SR2-NP-NC, SR2-NP-NC-XF | RC1 to RC5 | finished: settled 64.06 against SR2-NP's 58.51, so RC3 misses, and 0.086 nats above SR2-NP-NC-XF; RC4 hits, its second half within half a standard error of its bar; it hardly copies, at 11.2 to 11.7 nats on the second copy; RC1, RC2 and RC5 wait for SR2-NP-NC ([10](10_SR2_NP_NC_RC_Results.md)) |
 | Q7. What does the content term cost? | the build checks and the decoding state | | | §4.4 |
 | Q8. Does the conservative attention hold its level against the content-addressed channels at eight layers? | SR2-NP-NC-XF-L8 | SR2-NP-L8, FF14 | XL1 to XL6 | set up ([08](08_Conservative_Attention_at_Eight_Layers.md)) |
 
@@ -104,8 +105,8 @@ flowchart LR
     NPNC["SR2-NP-NC<br/>moving averages, no pair force<br/>set up"]
     K64["SR2-NC-PFK64<br/>moving averages, routed pair force k = 64<br/>stopped at step 15,000, 2.27% behind SR2-NC"]
     MIXNC["SR2-mix-NC<br/>moving averages, mixture pair force<br/>planned"]
-    XF["SR2-NP-NC-XF<br/>moving averages, conservative attention<br/>set up"]
-    FOCK["NC arm with the register path<br/>planned"]
+    XF["SR2-NP-NC-XF<br/>moving averages, conservative attention<br/>settled 58.78"]
+    RC["SR2-NP-NC-RC<br/>moving averages, the register path<br/>settled 64.06"]
     SR2 -- "pair force off" --> NP
     SR2 -- "routed to mixture" --> MIX
     SR2 -- "content term off" --> NC
@@ -113,7 +114,7 @@ flowchart LR
     MIX -- "content term off" --> MIXNC
     NC -- "16 to 64 sources" --> K64
     NPNC -- "conservative attention in the pair slot" --> XF
-    NC -.-> FOCK
+    NPNC -- "the register read on" --> RC
 ```
 
 **Figure 1.** The arms. A solid arrow changes one mechanism. The dashed arrow marks arms whose base is not yet fixed.
@@ -262,9 +263,9 @@ Holding the weights fixed is what frees the value. A potential whose softmax is 
 
 **Why the mixture answers a different question.** In an NC model the mixture would be the only read of the past that depends on content. It weighs every earlier token by similarity, softly, through a running sum of fixed size, rather like linear attention. Its narrow terms, the only ones that could come near a selection, are the ones its random features carry badly, and training switched them off on both recipes it was trained on. So it is not expected to copy. What it measures is how much of the content term's value is a smooth landscape that a field over every earlier token can supply.
 
-**Why the register path and the exchange field are a different kind of test.** Both have the read and the separate write, so they can take over the reading by content almost by construction. With the content term on, at two layers on F3.1's recipe, the exchange field alone is worth 6.0% and the register path alone 8.0%, about twenty times the pair force's 0.3% in SR2 ([Fock_Mechanism_v2.1, §7.4](../Fock_Mechanism_v2.1_Principle_of_Operation.md#74-the-two-routes-compared-on-the-trained-models)). Arms with them would measure how much of the content term's value each route recovers, not whether. Two details make them informative:
+**Why the register path and the exchange field are a different kind of test.** Both have the read and the separate write, so they can take over the reading by content almost by construction. With the content term on, at two layers on F3.1's recipe, the exchange field alone is worth 6.0% and the register path alone 8.0%, about twenty times the pair force's 0.3% in SR2 ([Fock_Mechanism_v2.1, §7.4](../Fock_Mechanism_v2.1_Principle_of_Operation.md#74-the-two-routes-compared-on-the-trained-models)). The arms with them, SR2-NP-NC-XF and SR2-NP-NC-RC, measure how much of the content term's value each route recovers, not whether. Two details make them informative:
 
-- **The register path has 32 slots.** On the copy test with 32, 64, 128 and 192 random tokens, the exchange field should copy at every length and the register path should weaken beyond about 32.
+- **The register path has 32 slots.** On the copy test with 32, 64, 128 and 192 random tokens, the exchange field should copy at every length and the register path should weaken beyond about 32. Both arms have since run. The field's best head finds the token to copy at 91 to 92% of the positions at every length. The register path's kernel finds it at 15% of the positions with 32 random tokens and at 2.4% with 192, and its copy is weak at every length ([10, §4](10_SR2_NP_NC_RC_Results.md#4-the-copy-test)).
 - **The exchange field is a conservative attention.** An NC model with it in the pair slot reads the past by content only through an attention force, and its well bank gets moving-average context. It asks whether a conservative force can carry the reading by content that the content term gave the channels.
 
 **Where the content goes.** The content term chooses what the well bank sees, at every layer. The registers' routes put content into the token's state instead, and the well bank sees it only through the moving averages of the next layer. At two layers, the first layer's wells then see only the moving averages. A route could recover the perplexity without restoring what the content term gave the wells, and how stiff the wells become tells the two apart (§7).
@@ -287,7 +288,10 @@ SR2-NC is finished. Its results are in [06_SR2_NC_Results.md](06_SR2_NC_Results.
 - **The exchange field over moving averages reaches SR2-NP's level.** SR2-NP-NC-XF settles at 58.78 against SR2-NP's 58.51, 0.0046 nats apart, after leading by up to 0.152 nats at step 6,500; SR2-NP closes the gap under the constant learning rate ([09](09_SR2_NP_NC_XF_Results.md)). Its wells stay soft, as SR2-NC's do.
 - **The exchange field takes over the reading by content.** Switching it off costs 1.58 nats per far recalled token, almost all of it at layer 1, where three heads give the recalled token's earlier occurrence their largest weight in 12 to 13% of the far pairs (XF4 hits). On the copy test the same heads point at the token to copy at 82 to 92% of the positions, and the second copy costs about 6.2 nats, against about 9.0 in SR2 and SR2-NP and 12.3 in SR2-NC. The second layer's step is the field's push: the wells make 5% of it ([09, §4 to §6](09_SR2_NP_NC_XF_Results.md#4-the-copy-test)).
 - **On the three tests of "conservative" the arm stands where SR2-NP does.** With the read held, each force is a gradient in the token's state. With the read following the token's own state, neither model's force is, and the departure is 0.7 to 2.8% of the work around a small loop in both ([09, §8](09_SR2_NP_NC_XF_Results.md#8-the-force-as-a-gradient-and-causality)).
-- **What is still open.** SR2-NC against SR2 measures the content term with the pair force present. How much of the gap the pair force makes up is PF1 and PF2, which need SR2-NP-NC.
+- **The register path over moving averages does not reach SR2-NP's level.** SR2-NP-NC-RC settles at 64.06, 0.091 nats above SR2-NP (9.5%) and 0.086 nats above SR2-NP-NC-XF, which has the exchange field on the same base. It leads SR2-NP by up to 0.035 nats until step 10,000 and falls behind under the constant learning rate. It is behind the field from the step at which its read is fully open ([10](10_SR2_NP_NC_RC_Results.md)).
+- **The register path reads by content, weakly.** Switching the read off costs 1.40 nats per far recalled token, and its kernel at layer 1 gives the recalled token's earlier occurrence the largest weight in 10.4% of the far pairs (RC4 hits, its second half within half a standard error of its bar). On the copy test the kernel finds the token to copy at 15% of the positions with 32 random tokens and at 2.4% with 192, and the second copy costs 11.2 to 11.7 nats, against about 6.2 with the field ([10, §4 and §5](10_SR2_NP_NC_RC_Results.md#4-the-copy-test)).
+- **The read is outside the conservative step, and it makes the second layer's step.** Its increment is added after the integrator step and is not a gradient. At layer 0 it reads only the registers' trained starting vectors: a learned map of the token's own state, which costs 0.43 to 0.48 nats when switched off, at every kind of position ([10, §5, §6 and §8](10_SR2_NP_NC_RC_Results.md#5-recall-in-ordinary-text)).
+- **What is still open.** SR2-NC against SR2 measures the content term with the pair force present. How much of the gap the pair force makes up is PF1 and PF2, which need SR2-NP-NC. The same arm is the base of both routes: XF1, XF2, the first half of XF5, RC1, RC2 and RC5 wait for it.
 
 ## 8. Notes and files
 
@@ -297,8 +301,12 @@ SR2-NC is finished. Its results are in [06_SR2_NC_Results.md](06_SR2_NC_Results.
 - [04_Content_Routes_Compared.md](04_Content_Routes_Compared.md): the routes to earlier tokens compared: which contains which, and what each has been measured to be worth
 - [05_Against_the_Frozen_Tables_Arm.md](05_Against_the_Frozen_Tables_Arm.md): SR2-NC's gap beside the frozen-tables arm's, in nats, in training steps and per trained parameter
 - [06_SR2_NC_Results.md](06_SR2_NC_Results.md): SR2-NC's results: the gap over the run, the calls scored, the copy test, the recall probe, the diagnostic cells, the ablations
+- [07_Register_Path_Arm.md](07_Register_Path_Arm.md): SR2-NP-NC-RC, the register path in the content term's place; the CPU build check; the read-off switch and the kernel; the calls RC1 to RC5
+- [08_Conservative_Attention_at_Eight_Layers.md](08_Conservative_Attention_at_Eight_Layers.md): SR2-NP-NC-XF-L8; the CPU build check; the calls XL1 to XL6 and the rule for a 2B run
+- [09_SR2_NP_NC_XF_Results.md](09_SR2_NP_NC_XF_Results.md): SR2-NP-NC-XF's results: the gap over the run, the calls scored, the copy test, the recall probe, the two layers, the three tests of "conservative"
+- [10_SR2_NP_NC_RC_Results.md](10_SR2_NP_NC_RC_Results.md): SR2-NP-NC-RC's results: the gaps over the run, the calls scored, the copy test, the recall probe, the two layers, the read against the test of a gradient
 - [Context_Mixing_Mechanisms_in_the_Conservative_Framework.md](../Context_Mixing_Mechanisms_in_the_Conservative_Framework.md), §3.2 and §8: the two kinds of channel as first defined, with the derivations used in §4
 - [Fock_Mechanism_v2.1_Principle_of_Operation.md](../Fock_Mechanism_v2.1_Principle_of_Operation.md): the particle registers' routes
 - [The_Mixture_Pair_Force_Arm.md](../mean_field/The_Mixture_Pair_Force_Arm.md): the mixture pair force
 - [`channel_weights_at_recall.py`](../../notebooks/conservative_arch/scaleup/debug/channel_weights_at_recall.py) and [`_make_context_channels_figs.py`](../figures/_make_context_channels_figs.py): the readout and the figure of §4.5
-- Settings: [`sr2_nc.py`](../../notebooks/conservative_arch/scaleup/run_settings/sr2_nc.py), [`sr2_np_nc.py`](../../notebooks/conservative_arch/scaleup/run_settings/sr2_np_nc.py), [`sr2_nc_pfk64.py`](../../notebooks/conservative_arch/scaleup/run_settings/sr2_nc_pfk64.py), [`sr2_np_nc_xf.py`](../../notebooks/conservative_arch/scaleup/run_settings/sr2_np_nc_xf.py); results in [`results/pair_force_without_content/`](../../notebooks/conservative_arch/scaleup/results/pair_force_without_content/)
+- Settings: [`sr2_nc.py`](../../notebooks/conservative_arch/scaleup/run_settings/sr2_nc.py), [`sr2_np_nc.py`](../../notebooks/conservative_arch/scaleup/run_settings/sr2_np_nc.py), [`sr2_nc_pfk64.py`](../../notebooks/conservative_arch/scaleup/run_settings/sr2_nc_pfk64.py), [`sr2_np_nc_xf.py`](../../notebooks/conservative_arch/scaleup/run_settings/sr2_np_nc_xf.py), [`sr2_np_nc_rc.py`](../../notebooks/conservative_arch/scaleup/run_settings/sr2_np_nc_rc.py); results in [`results/pair_force_without_content/`](../../notebooks/conservative_arch/scaleup/results/pair_force_without_content/)

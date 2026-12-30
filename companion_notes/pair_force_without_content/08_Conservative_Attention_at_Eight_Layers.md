@@ -40,6 +40,8 @@ Equivalently, it is the two-layer arm with `LADDER_L = 8`: eight layers at step 
 
 So at two layers and 0.53B tokens a conservative attention over moving averages reaches the level of the content-addressed channels, after learning faster for most of the run. One seed.
 
+**The other route on the same base.** With the register path in the field's place, SR2-NP-NC-RC settles at 64.06: 0.086 nats above the arm and 9.5% above SR2-NP, with a read that acts outside the conservative step ([10](10_SR2_NP_NC_RC_Results.md)). Of the two routes, the field is the one taken to eight layers.
+
 The best checkpoint shows how ([09, §4 to §6](09_SR2_NP_NC_XF_Results.md#4-the-copy-test)): the field carries the recall and the copy, and it does so at the last layer, where the wells make 5% of the step. At two layers the field's read therefore never passes through a later well bank. At eight layers it can, which is what R6 and the diagnostic cells will read.
 
 **What depth could change.** Three things differ between two and eight layers, and they do not point the same way.

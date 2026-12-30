@@ -126,7 +126,7 @@ Read together with SR2-NC-PFK64: a miss there and a hit here locate the routed p
 
 ## 8. Card, time and order
 
-The CPU step is 1.07 times SR2-NP-NC's, with 0.9 GiB more saved for the backward at 16 sequences (11.2 GiB in all). SR2-NP ran at about 0.75 s per step on an A100 40 GB with no memory switch, so about 7 hours is expected on the same card; the run took 6.9. By the author's decision the arm runs first, then the register-path arm SR2-NP-NC-RC ([07](07_Register_Path_Arm.md)), then the twin SR2-NP-NC, which is also the twin of PF1 and PF2. The arms do not start from the same weights (§3), so the order does not change the comparison. XF1, XF2 and XF5 are scored once SR2-NP-NC has run; XF3 and XF4 need only this arm.
+The CPU step is 1.07 times SR2-NP-NC's, with 0.9 GiB more saved for the backward at 16 sequences (11.2 GiB in all). SR2-NP ran at about 0.75 s per step on an A100 40 GB with no memory switch, so about 7 hours is expected on the same card; the run took 6.9. By the author's decision the arm ran first, then the register-path arm SR2-NP-NC-RC ([07](07_Register_Path_Arm.md); its results are in [10](10_SR2_NP_NC_RC_Results.md)). The twin SR2-NP-NC, which is also the twin of PF1 and PF2, has not run. The arms do not start from the same weights (§3), so the order does not change the comparison. XF1, XF2 and XF5 are scored once SR2-NP-NC has run; XF3 and XF4 need only this arm.
 
 ## 9. Files
 
