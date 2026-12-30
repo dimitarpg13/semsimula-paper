@@ -57,7 +57,7 @@ The AI system contributed substantively in the following areas:
 
 - First drafts of multiple paper sections, subsequently reviewed and revised
   by the author
-- Notation consistency enforcement across the 238-page manuscript
+- Notation consistency enforcement across the manuscript
 - Literature-contextualized discussion and related-work positioning
 - Companion notes and background manuscripts in this repository
 
@@ -68,12 +68,7 @@ The AI system contributed substantively in the following areas:
   Modeling in Direct Dynamical Simulation)
 - GitHub-ready markdown formatting and rendering fixes
 - Repository organisation and metadata (CITATION.bib, README structure)
-
-### Publication Strategy
-
-- Structural advice on venue selection (TMLR carve-out strategy)
-- Paper decomposition planning for focused submissions
-- Zenodo/SSRN publication workflow guidance
+- Guidance on the workflow for depositing versions on Zenodo and SSRN
 
 ---
 
@@ -113,14 +108,4 @@ used are acknowledged as collaborative research tools, not as co-authors.
 
 ---
 
-## Transparency
-
-The collaborative workflow is documented in the project's development
-repository, including session transcripts. This level of openness is intended
-to allow the community to assess both the nature and the extent of AI
-involvement, and to serve as a reference point for evolving norms around
-AI-assisted research.
-
----
-
-*This disclosure was last updated on December 27, 2026.*
+*This disclosure was last updated on December 29, 2026.*
