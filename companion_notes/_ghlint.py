@@ -282,14 +282,15 @@ def lint(path):
 
         # Rglue: what may touch an inline $ (cheatsheet §35, probed through GitHub's Markdown API 2026-12-27).
         # An opening $ opens only after whitespace, the start of the line, `(`, a code span's closing backtick,
-        # bold `**` or a table pipe; a quote, bracket, dash, comma, colon, `~`, `=` and the like before it leave
+        # bold `**`, a table pipe or an HTML `<br>` tag (probed 2026-12-30); a quote, bracket, dash, comma, colon,
+        # `~`, `=`, a literal `>` and the like before it leave
         # the span as source. A closing $ may not be followed by a letter, a digit or `_`.
         table_row = stripped.startswith('|')
         for s, e, b in spans:
             before = l[s-1] if s > 0 else ' '
             after = l[e] if e < len(l) else ' '
             open_ok = (before.isspace() or before in '(`' or (before == '*' and l[s-2:s] == '**')
-                       or (before == '|' and table_row))
+                       or (before == '|' and table_row) or l[:s].endswith('<br>'))
             if not open_ok or re.match(r'[A-Za-z0-9_]', after):
                 hits.append((i, 'Rglue', 'inline $ glued to an adjacent character: open after a space or (', l))
     return hits

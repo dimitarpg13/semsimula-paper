@@ -61,17 +61,20 @@ I(s_0; s_\ell) \le \dim M \cdot \log_2(L_M/\epsilon) - \frac{\ell \cdot \gamma}{
 
 ---
 
-## 3. `$\sim$100%` and similar in table cells — use plain Unicode
+## 3. `$\sim$100%` and similar in table cells — the digit after the closing `$` breaks it, not the table
 
-Inline math inside `| ... |` table cells is often not parsed. The `$...$` delimiters are swallowed.
+Observed first in a table: `$\sim$100%` in a cell printed as source, dollar signs included. Probed through the Markdown API on 2026-12-30, the failure is §35's, not the table's. A digit straight after the closing `$` leaves the span as source in a paragraph too, and with a space after the `$` the span renders in a cell too:
 
-| Do not use | Use instead |
-| ---------- | ----------- |
-| `$\sim$100%` | `~100%` |
-| `$\approx$50` | `~50` or `≈50` |
-| `$\le$` | `≤` (copy-paste the Unicode character) |
+| Source | In a paragraph | In a table cell |
+| ------ | -------------- | --------------- |
+| `$\sim$100%` | source | source |
+| `$\sim$ 100%` | math | math |
+| `$\approx$50` | source | source |
+| `$\approx$ 50` | math | math |
 
-**Rule:** for simple symbols inside table cells, use the plain Unicode character or ASCII approximation. Reserve `$...$` in table cells for expressions that have no plain-text equivalent and are short enough not to confuse the parser.
+The same probe rendered every short span tried in a cell: `$\le$`, `$K$`, `$\lambda_t / (1 - \alpha_j)$`, two spans in one cell (`$\alpha_j^{t+1}$ and $\lambda_t$`), and a symbol under a header word, `gain<br>$\lambda_t$`. A table row is one source line, so §5's underscore count and §12's pairing run across all the cells of a row.
+
+**Rule:** in a cell, as in a paragraph, put a space or punctuation after the closing `$` (`$\sim$ 100%`), or use plain text (`~100%`). Keep cells to short symbols; a long formula reads better in display math outside the table. `_ghlint.py` reports every span in a cell as **R3**, a prompt to check the row against §5, §12, §34 and §35, and the glued digit as **Rglue**.
 
 ---
 
@@ -778,7 +781,7 @@ the affinity between the key of token $t'$ and ...
 
 Observed 2026-12-27 in `Multi-Head_Attention_in_Transformer_Block.md`: `the "$-\infty$" is realized` printed as source, quotes and dollar signs included. Probed through the Markdown API, one character at a time:
 
-- **Before an opening `$`** only whitespace, the start of the line, `(`, the closing backtick of a code span, bold `**` and a table pipe let the span open. Every other character tried leaves it as source: a letter, a digit, `-`, `—`, `"`, `'`, `“`, `[`, `{`, `/`, a single `*`, `_`, `:`, `,`, `.`, `=`, `<`, `>`, `|` outside a table, `!`, `?`, `+`, `~`, `≈`, `&`, `%`, `#`, `@`. So `top-$k$`, `"$x$"`, `[$x$](#a)`, `—$x$—` and `~$x$` all fail, and so does italic `*$x$*` (§4).
+- **Before an opening `$`** only whitespace, the start of the line, `(`, the closing backtick of a code span, bold `**`, a table pipe and an HTML `<br>` tag (probed 2026-12-30: `gain<br>$\lambda_t$` renders) let the span open. Every other character tried leaves it as source: a letter, a digit, `-`, `—`, `"`, `'`, `“`, `[`, `{`, `/`, a single `*`, `_`, `:`, `,`, `.`, `=`, `<`, `>`, `|` outside a table, `!`, `?`, `+`, `~`, `≈`, `&`, `%`, `#`, `@`. So `top-$k$`, `"$x$"`, `[$x$](#a)`, `—$x$—` and `~$x$` all fail, and so does italic `*$x$*` (§4).
 - **After a closing `$`** whitespace and punctuation are fine, including `)`, `]`, `}`, `"`, `'`, `-`, `:`, `/`, `*`, `?`, `%` and `|`, except as in §34. A letter, a digit or `_` straight after it leaves the span as source: `$\sim 124$M`, `$x$_1`.
 
 ```markdown
@@ -1221,7 +1224,7 @@ failure inside that span, not a delimiter-pairing problem.
 | `\;` in math | renders as `;` | remove it |
 | `\,` in math | renders as `,` | remove it |
 | `\operatorname{foo}` | pink error block | use `\text{foo}`, `\mathrm{foo}(...)`, or physics notation |
-| `$\sim$` in table cell | shows raw `$\sim$` | use `~` |
+| `$\sim$100%`, a digit right after the closing `$`, in a cell or a paragraph | shows raw `$\sim$100%` | add a space, `$\sim$ 100%`, or write `~100%` (§3, §35) |
 | Italic block or inline `*clause*` + math | math renders as raw literal text | remove `*...*`; use plain text or bold for emphasis |
 | Many `_` in one `$...$` | subscripts disappear | break into shorter expressions |
 | Lone `*` in math (e.g. `R^{*}`), reused later in the doc | "Extra close brace or missing open brace"; fallback text shows `_` where `*` was | use `\ast` (or `\star`) instead of a literal `*` |
@@ -1247,7 +1250,7 @@ failure inside that span, not a delimiter-pairing problem.
 | tab or control character from a non-raw script string (`\t` in `\times`, `\f` in `\frac`) | "32 imes 32", missing commands | write Markdown through raw strings; no tab or control character outside code fences (§32) |
 | `$$...$$` display indented under a list item | renders as small inline math, or as source with an italic run when it holds two `}_` | take it out of the list: bold-lead paragraphs, displays at top level (§33) |
 | the same mark on both sides of a closing `$`, e.g. `($O(T^2)$)`, `$t'$'s` | the span prints as source, dollar signs included | rephrase so the mark is not repeated; code goes in a code span (§34) |
-| an opening `$` after anything but a space, `(`, a backtick, `**` or a table pipe, e.g. `"$x$"`, `top-$k$`; a letter, digit or `_` after a closing `$`, e.g. `$\sim 124$M` | the span prints as source | open after a space or `(`; units in words outside math (§35) |
+| an opening `$` after anything but a space, `(`, a backtick, `**`, a table pipe or `<br>`, e.g. `"$x$"`, `top-$k$`; a letter, digit or `_` after a closing `$`, e.g. `$\sim 124$M` | the span prints as source | open after a space or `(`; units in words outside math (§35) |
 
 ### Mermaid (Part II)
 
