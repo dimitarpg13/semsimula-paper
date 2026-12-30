@@ -1,0 +1,50 @@
+probing fock_cfc_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_nophi_xinc_xilive_sr2_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn_best.pt
+  step 31000  ppl 62.58  missing 0
+  trained: L=2  dt=4  T=L*dt=8
+
+  eval: 12 fixed batches x 4 x 512 = 24,576 tok
+
+GATE 0  unpatched 65.0652   patched(N=L, hold) 65.0652   |d loss| 0.00e+00
+        PASS -- the patched loop is a faithful copy
+
+GATE 1  carried    65.07   reset    71.17   +6.11
+        reset = gradient descent on V_theta at lr dt^2/2m.
+        A large positive delta is what inertia buys, measured
+        on the trained weights with no retraining.
+
+GATE 2  AXIS 1 -- more hops, dt fixed, T grows   policy='cycle'
+    N       dt        T   val_loss      ppl    d ppl
+    1    4.000    4.000     5.1744   176.70  +111.63
+    2    4.000    8.000     4.1754    65.07    +0.00  <- trained
+    3    4.000   12.000     4.7105   111.10   +46.04
+    4    4.000   16.000     6.4640   641.60  +576.53
+    6    4.000   24.000     8.1155  3345.94 +3280.87
+    8    4.000   32.000     8.2975  4013.87 +3948.80
+
+GATE 3  AXIS 2 -- refinement, T fixed  <<< THE FRAMEWORK TEST   policy='hold'
+    N       dt        T   val_loss      ppl    d ppl
+    1    8.000    8.000     6.2863   537.16  +472.09
+    2    4.000    8.000     4.1754    65.07    +0.00  <- trained
+    3    2.667    8.000     4.6954   109.44   +44.37
+    4    2.000    8.000     5.1322   169.39  +104.32
+    6    1.333    8.000     5.7022   299.52  +234.46
+    8    1.000    8.000     5.9912   399.89  +334.82
+
+    N_i -> N_j   |d ppl|  successive change
+        1 -> 2   472.090
+        2 -> 3    44.373
+        3 -> 4    59.951
+        4 -> 6   130.135
+        6 -> 8   100.365
+
+  shrinking toward 0     -> FLOW. Refinement invariance
+                            holds; the SS18 geodesic
+                            residual is a property of a
+                            curve, and depth becomes an
+                            inference-time knob.
+  monotone improvement   -> the trained dt was TOO COARSE.
+  grows away from N=L    -> MAPS. Re-scope every geodesic
+                            claim to the trained dt.
+
+  live training state restored
+

@@ -1,0 +1,19 @@
+Probe target -> fock_cfc_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_nophi_xinc_xilive_sr2_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn_best.pt  step 31000  PPL 62.58
+GPU free 34.3 / 42.4 GB before probe
+========================================================================
+Fock v2.1 STRUCTURAL HEALTH
+========================================================================
+     layer  active_fra  reg_cos_si  create_ent  create_alp  rev_entrop   rev_scale  qforce_rat  destroy_me
+     0.000       1.000       0.085       2.387       0.356       1.646      -0.011       0.860       0.780
+     1.000       1.000       0.110       2.025       0.459       2.168      -0.023       1.760       0.502
+------------------------------------------------------------------------
+summary: {'active_frac': 1.0, 'salience_mean': 0.156, 'salience_std': 0.119, 'reg_cos_sim': 0.098, 'destroy_mean': 0.641, 'qforce_ratio': 1.31, 'rev_scale': -0.017, 'create_alpha_max': 0.408, 'create_entropy': 2.206, 'rev_entropy': 1.907, 'rev_alpha_max': 0.438}
+  * reverse force DOMINATES token update (qforce_ratio=1.31): the exchange force is large vs the conservative step -> watch for instability / tighten gate
+  * destruction AGGRESSIVE (destroy_mean=0.64): registers are annihilated fast, shortening cross-layer memory -> lower destruction or raise salience decay lambda for longer-lived memory
+
+========================================================================
+arm                         loss       ppl      dPPL
+full model                4.1036     60.56     +0.00
+  - reverse channel       5.0318    153.20    +92.64
+  - registers (all)       5.0318    153.20    +92.64
+

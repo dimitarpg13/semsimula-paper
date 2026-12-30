@@ -1,0 +1,41 @@
+probing fock_cfc_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_nophi_xinc_xilive_sr2_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn_best.pt
+   step 31000  ppl 62.58  missing 0  unexpected 0
+   L=2  dt=4  tanh(gate) per layer [-0.0112, -0.0228]  warm 1.000  effective gate 0.02282
+
+GATE 0  replayed step vs captured output at lambda=1: max |d| = 0.000e+00   PASS
+
+E5  reverse-channel slider, 8x4x512 tokens per point
+    lambda      PPL  R_geo l0  R_geo l1  |dphi| l0  |dphi| l1  phi% l0  phi% l1     coh
+/tmp/ipykernel_533/2632175002.py:134: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:820.)
+  loss += float(model(x, y)[1])
+     1.000    64.76    0.4710    1.0381  0.000e+00  0.000e+00    0.00%    0.00%  -0.411
+     0.900    65.43    0.4363    1.0319  0.000e+00  0.000e+00    0.00%    0.00%  -0.367
+     0.800    67.24    0.3991    1.0224  0.000e+00  0.000e+00    0.00%    0.00%  -0.323
+     0.700    70.21    0.3593    1.0085  0.000e+00  0.000e+00    0.00%    0.00%  -0.280
+     0.600    74.46    0.3167    0.9885  0.000e+00  0.000e+00    0.00%    0.00%  -0.237
+     0.500    80.29    0.2712    0.9599  0.000e+00  0.000e+00    0.00%    0.00%  -0.194
+     0.400    88.15    0.2228    0.9176  0.000e+00  0.000e+00    0.00%    0.00%  -0.151
+     0.300    98.73    0.1713    0.8510  0.000e+00  0.000e+00    0.00%    0.00%  -0.106
+     0.200   113.05    0.1170    0.7341  0.000e+00  0.000e+00    0.00%    0.00%  -0.058
+     0.100   132.94    0.0598    0.4959  0.000e+00  0.000e+00    0.00%    0.00%  -0.009
+     0.050   145.78    0.0302    0.2865  0.000e+00  0.000e+00    0.00%    0.00%   0.014
+     0.000   160.77    0.0000    0.0000  0.000e+00  0.000e+00    0.00%    0.00%   0.029
+   step RMS per token at lambda=1: l0: 18.501  l1: 16.496
+
+READING
+   PPL(1) = 64.76   PPL(0) = 160.77   ratio 2.48x   <- the price of the pure damped geodesic
+   lambda* = 0.80   (smallest lambda within 5% of PPL(1))   -- the reverse channel is redundant down to 0.80
+   R_geo at lambda=1: [0.471, 1.038]  ->  at lambda=0: [0.0, 0.0]  (0 by construction)
+   V_phi per layer: |dphi| over the sweep relative to lambda=1, max / min:  l0: 0.00x / 0.00x  l1: 0.00x / 0.00x
+   V_phi DIRECT contribution at lambda=0 (no reverse channel), |dphi| / |step|:  l0: 0.00%  l1: 0.00%
+   <- V_phi does not recover: its absolute contribution never rises above 2x its lambda=1 value in any layer. Where it changes, it changes because the reverse channel READS h_new and so modulates V_phi's effect; the lambda=0 row is V_phi's own force. Recovery is a training question; the from-scratch control comes first
+   reverse-channel increment RMS / state RMS, pre-LN, at lambda=1 (model capture qforce_ratio):  l0: 0.855  l1: 1.747   (>1 means the increment overwrites the direction rather than nudging it)
+   coherence: -0.411 at lambda=1  ->  +0.029 at lambda=0
+/tmp/ipykernel_533/2632175002.py:261: UserWarning: Data has no positive values, and therefore cannot be log-scaled.
+  ax[2].set_yscale('log'); ax[2].set_xlabel('lambda'); ax[2].set_ylabel('RMS |dphi| per token'); ax[2].set_title('does V_phi stir?'); ax[2].legend()
+
+   figure -> /content/drive/MyDrive/semsimula_fock_cfc_baoab_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_nophi_xinc_xilive_sr2_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn/checkpoints/e5_reverse_channel_slider.png
+
+   live training state restored (weights, gate parameter, warmup buffer)
+
