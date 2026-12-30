@@ -29,7 +29,9 @@ Checks at launch.
   - Step 50: ntp near SR2-NP-NC's (SR2-NP's 7.6010 until SR2-NP-NC has run). The read is nearly shut for the first
     hundred steps (its gate starts at zero and the warmup factor is at most 0.025 until step 100), so a
     difference above 0.02 at step 50 means something else differs: stop for a decision.
-  - The training log's reverse-channel gate (rev_scale) moves off zero once the warmup is under way.
+  - The reverse-channel gate (rev_scale) is not on the console's step line: Cell 7 reads it from the Fock capture
+    (and warns if it is below 1e-3), and Cell 6b-8 prints the trained gate and warmup factor first. During the
+    run, the paired gap to SR2-NP over the warmup (steps 500 to 4,000) is the sign that the read opens.
 
 Card and time. The build check measured the CPU step at 1.22 times SR2-NP-NC's and 1.9 GiB more saved for the
 backward at 16 sequences (12.2 GiB in all). SR2-NP ran on an A100 40 GB at about 0.75 s per step: about 0.85 to
