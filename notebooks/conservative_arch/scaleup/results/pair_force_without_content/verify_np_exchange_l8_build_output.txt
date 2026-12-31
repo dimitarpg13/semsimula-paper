@@ -1,0 +1,14 @@
+== SR2-NP-XF-L8
+   tag xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_nophi_rglive_xilive_rfqk_rfclip0p3_sr2_L8probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_lr0p0012_attnpot
+   5b: [xi-content] ON  d_k=48  init_scale=0.02  -> compare settled vs 81.58
+   5b: NO PAIR POTENTIAL (PAIR_POTENTIAL='none') -- NOT A LADDER POINT
+   5b: multi-xi SPLM (run 10), 77,183,889 parameters.
+   L 8, step 1.0; params 77,183,889 (SR2-NP-L8 76,594,057 + the field 589,832)
+   eval loss 7.6092   train loss 7.6092   forward+backward 13.45 s (median of 3, CPU, 2 x 512)
+   saved for the backward, no layer recompute (2 x 512): 5.20 GiB; x 8 for 16 sequences: 41.6 GiB
+   channels: content term on (W_q (240, 384), max |W_q| 0.0e+00 at the start)
+   exchange field: XiRoutedConservativeAttention, heads 8, key and value width 48/48, route from h, qk_norm True, grad path live, gate scalar, lambda [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0]
+   readout zeroed: eval loss 7.6100 against 7.6092 (field on); max |d logit| 5.357e-01
+   eval mode, tokens from 256 on replaced: max |d logit| before 256 0.00e+00, from 256 on 2.19e+00
+   training mode, tokens from 256 on replaced: max |d logit| before 256 0.00e+00, from 256 on 2.19e+00
+   layer recompute on against off: train loss 7.609249 against 7.609249 (difference +0.0e+00); gradient, 23 tensors: norm of the difference over the norm 0.00e+00; forward+backward with recompute 22.71 s (1.69 of without)
