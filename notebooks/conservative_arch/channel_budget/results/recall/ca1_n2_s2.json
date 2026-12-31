@@ -1,0 +1,57 @@
+{
+ "arm": "ca1",
+ "content": true,
+ "channels": 1,
+ "n": 2,
+ "seed": 2,
+ "steps": 3000,
+ "batch": 128,
+ "lr": 0.001,
+ "share_recovered": 0.9902472496032715,
+ "share_recovered_by_distance": [
+  0.9904285073280334,
+  0.9900645017623901
+ ],
+ "weight_on_wanted_best_channel": 0.4764227569103241,
+ "weight_on_wanted_by_distance": [
+  0.47752144932746887,
+  0.47531482577323914
+ ],
+ "decay_lengths": [
+  122.57974654912418
+ ],
+ "budget_by_distance_at_trained_decays": [
+  0.5040788867845951,
+  0.4959211132154052
+ ],
+ "bound_moving_average": 0.5,
+ "parameters": 433777,
+ "largest_difference_from_module_forward": 3.5762786865234375e-07,
+ "curve": [
+  [
+   500,
+   0.6923222839832306
+  ],
+  [
+   1000,
+   0.9425344467163086
+  ],
+  [
+   1500,
+   0.9772561676800251
+  ],
+  [
+   2000,
+   0.9861773168668151
+  ],
+  [
+   2500,
+   0.9899468151852489
+  ],
+  [
+   3000,
+   0.9919525971636176
+  ]
+ ],
+ "seconds": 42.652098655700684
+}
