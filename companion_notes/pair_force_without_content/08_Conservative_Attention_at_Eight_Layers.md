@@ -81,7 +81,7 @@ From [`verify_nc_exchange_l8_build.py`](../../notebooks/conservative_arch/scaleu
 - **It is causal, in evaluation and in training mode.** Replacing the tokens from position 256 on leaves the logits before 256 unchanged (largest change 0) and moves the later ones (2.2).
 - **The live path works at every layer.** The gradient of a layer step into earlier tokens is 20 times SR2-NP-L8's at layer 0 and 5 times at each of layers 1 to 7.
 - **Layer recompute changes nothing.** With `LAYER_CHECKPOINT = True` the training loss and the gradient of every parameter tensor that receives one (21 tensors) equal those without it exactly, at 1.53 times the CPU time. No model with the field had been run with the recompute, and a 40 GB card needs it (§8).
-- **The start is not SR2-NP-L8's.** The field's random draws come first in the seed's stream, so 23 of the 56 tensors the two models share start with different values, and the starting losses differ by 0.002. At two layers it was 11 of 32. The two models still see the same batches in the same order and the same evaluation batches at the same steps.
+- **The start is not SR2-NP-L8's.** Built at one generator seed, the field's random draws come first in the seed's stream, so 23 of the 56 tensors the two models share start with different values, and the starting losses differ by 0.002. At two layers it was 11 of 32. The trained runs share no starting weights at all: the notebook builds the model before it seeds the generator, so each run starts from its own random draw. The two models still see the same batches in the same order and the same evaluation batches at the same steps.
 
 ## 4. The readings
 
@@ -126,7 +126,7 @@ Proposed 2026-12-29 and confirmed by the author the same day, before the arm run
 ## 7. Caveats
 
 - **One seed**, as every arm of the ladder, and the gap between the two models at two layers is below what one seed resolves.
-- **The start is not SR2-NP-L8's.** The field's random draws come first in the seed's stream (§3), so the two models start from different weights and see the same batches.
+- **The start is not SR2-NP-L8's.** The two models start from different weights, as any two runs of the notebook do (§3), and see the same batches.
 - **SR2-NP gained on the arm through the two-layer run.** If that continues past 0.53B tokens, a tie at 0.53B would turn into a lead for the content-addressed channels with more tokens. This arm does not test that; the 2B run would.
 - **No model with the field has been trained at eight layers.** The checks of §3 are at the starting weights.
 - **The decoding state grows with the context in both models**, as at two layers ([03, §6](03_Conservative_Attention_Arm.md#6-what-the-outcomes-would-mean)): the arm is a second route, not a leaner one.

@@ -73,7 +73,7 @@ From [`verify_nc_exchange_build.py`](../../notebooks/conservative_arch/scaleup/d
 - **Its force is the gradient of its potential at fixed routing.** The live force against minus the autograd gradient of the potential, with the routing and the sources held fixed, on random states: relative error 2.1e-7.
 - **It is causal.** Replacing the tokens from position 256 on leaves the logits before 256 unchanged (largest change 0) and moves the later ones (2.1).
 - **The live path works.** The gradient of a layer step into earlier tokens is larger with the field than without it, at both layers.
-- **The start is not the twin's.** The field's random draws come first in the seed's stream, so 11 of the 32 tensors the two arms share start with different values (the register embeddings, parts of the well bank, the creation gate's maps). The starting losses differ by 7.9e-4. XRB-F stood in the same relation to F3.1. The arms still see the same batches in the same order and the same evaluation batches at the same steps.
+- **The start is not the twin's.** Built at one generator seed, the field's random draws come first in the seed's stream, so 11 of the 32 tensors the two arms share start with different values (the register embeddings, parts of the well bank, the creation gate's maps). The starting losses differ by 7.9e-4. XRB-F stood in the same relation to F3.1. The trained runs share no starting weights at all: the notebook builds the model before it seeds the generator, so each run starts from its own random draw. The arms still see the same batches in the same order and the same evaluation batches at the same steps.
 
 ## 4. The readings
 

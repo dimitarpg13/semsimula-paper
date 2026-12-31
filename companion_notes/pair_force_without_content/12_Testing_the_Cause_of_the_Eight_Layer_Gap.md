@@ -2,7 +2,7 @@
 
 **What this note is.** A plan. At two layers a model with moving-average context channels and the exchange field is level with the model whose channels read by content. At eight layers it falls behind. This note states the explanations of that gap in a form that readings and trained arms can tell apart, lists the readings on the two trained models, designs the arms, and proposes calls.
 
-**Status 2026-12-31.** SR2-NP-NC-XF-L8 is at step 19,500 of 32,500; every number on it here is from its training log so far, and none is a settled level. The arms of §6 are set up and checked on CPU; none has run. The calls of §9 and the names of the new arms are proposed and await the author's confirmation. The arm of §7 has no code yet.
+**Status 2026-12-31.** SR2-NP-NC-XF-L8 is at step 19,500 of 32,500; every number on it here is from its training log so far, and none is a settled level. The arms of §6 are set up and checked on CPU; none has run. The author confirmed the calls of §9 and the names of the new arms on 2026-12-31, before any of them ran. The arm of §7 has no code yet.
 
 **Summary.** Six more layers are worth 0.18 nats to SR2-NP and 0.02 nats to SR2-NP-NC-XF at the same training steps (§2). The explanations differ in what they say of two models that have not been trained: the eight-layer model with moving-average channels and no field, and the eight-layer model with both the content term and the field. Those two arms need no new code and decide between the explanations (§6). A third arm, which hands the field's read to the well bank, tests the mechanism and runs only if the first two call for it (§7).
 
@@ -16,7 +16,7 @@
 6. [Step 2: the content term and the field, each on and off](#6-step-2-the-content-term-and-the-field-each-on-and-off)
 7. [Step 3: the field's read handed to the well bank](#7-step-3-the-fields-read-handed-to-the-well-bank)
 8. [Step 4: the slowest decay held](#8-step-4-the-slowest-decay-held)
-9. [Proposed calls](#9-proposed-calls)
+9. [The calls](#9-the-calls)
 10. [Order, card and time](#10-order-card-and-time)
 11. [Caveats](#11-caveats)
 12. [Files](#12-files)
@@ -194,9 +194,9 @@ Its calls are proposed when its form is fixed, before it runs.
 
 A control for explanation C. SR2-NP-NC-XF-L8 with the decay of its slowest channel held at its starting value of 0.995, the other four learned, run to step 10,000, where the gap to SR2-NP-L8 is already 0.10 nats. It is paired with SR2-NP-NC-XF-L8 by step. It needs a switch that holds chosen decays. It has the lowest priority: [11](11_The_Budget_of_a_Moving_Average_Bank.md) says a decay moves budget and adds none.
 
-## 9. Proposed calls
+## 9. The calls
 
-Proposed 2026-12-31, before the arms run; none is confirmed. Each with the probability given when it was proposed. The settled perplexity is the mean of the last three evaluations.
+Proposed and confirmed by the author on 2026-12-31, before the arms run. Each with the probability given when it was proposed. The settled perplexity is the mean of the last three evaluations.
 
 | call | statement | probability |
 | --- | --- | ---: |
@@ -230,7 +230,7 @@ Proposed 2026-12-31, before the arms run; none is confirmed. Each with the proba
 
 - **One seed** for every model, trained and planned.
 - **The eight-layer field model has not settled.** The gap and its gain from depth are read during the stable phase of the schedule. At two layers the decay phase brought the field model 0.159 nats against 0.182 for SR2-NP, so the gap is more likely to widen than to close.
-- **The starts differ.** The field's random draws come first in the seed's stream, so models with and without the field start from different weights; all see the same batches.
+- **The starts differ.** The notebook builds each model before it seeds the generator, so no two runs start from the same weights, with or without the field; all see the same batches.
 - **The square has one seed in each corner,** so an interaction below about 0.03 nats is not resolved.
 - **Step 3 changes the parameter count,** by the well bank's maps from the sixth input. Its reading is against a 0.13-nat gap, not a matched-parameter comparison.
 - **Explanation A is stated for these models.** That a well bank fed moving averages has little to do after the first layer is a reading of SR2-NC's second layer and of the field model's gain from depth, not a result of [11](11_The_Budget_of_a_Moving_Average_Bank.md).

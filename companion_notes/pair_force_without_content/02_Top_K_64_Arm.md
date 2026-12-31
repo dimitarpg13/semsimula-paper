@@ -20,7 +20,7 @@ The series this arm belongs to, its terms and the two kinds of context channel a
 
 SR2-NC-PFK64 is SR2-NC with one more change: the pair force's router keeps the 64 highest-scoring earlier tokens of each token instead of 16 (`TOP_K = 64`). SR2-NC is SR2 with no content term in the context channels ([01_Design_and_Calls.md](01_Design_and_Calls.md), §2), so the routed pair force is its only read of earlier tokens addressed by content.
 
-The number of sources kept is not the shape of any parameter. The arm has SR2-NC's 76,387,790 parameters and, with the same seed, starts from SR2-NC's starting weights exactly. The two arms see the same batches. They differ only in how many earlier tokens each token's pair force sums over: up to 64 instead of up to 16, and fewer for the first tokens of a window.
+The number of sources kept is not the shape of any parameter. The arm has SR2-NC's 76,387,790 parameters, and a build at one generator seed gives SR2-NC's starting weights exactly: the change adds no random draw of its own. The trained runs do not start from the same weights, since the notebook builds the model before it seeds the generator and each run starts from its own random draw. The two arms see the same batches. They differ only in how many earlier tokens each token's pair force sums over: up to 64 instead of up to 16, and fewer for the first tokens of a window.
 
 ## 2. Why it runs
 
@@ -43,7 +43,7 @@ It cannot help with a limit on the other side. The pair force writes along the l
 | memory saved for the backward, micro-batch 16, pair-force checkpoint on | 10.3 GiB | 10.3 GiB |
 | the same, checkpoint off | 26.9 GiB | 54.6 GiB |
 
-- **Starting weights:** identical, tensor by tensor.
+- **Starting weights:** identical, tensor by tensor, when the two are built at one generator seed.
 - **Loss on the same batch, same weights:** higher by $6.4 \times 10^{-5}$ in the new arm.
 - **Gradient into earlier tokens:** above zero at both layers, as in SR2-NC.
 
