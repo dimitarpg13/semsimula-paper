@@ -131,6 +131,7 @@ Any row is a result at 0.53B tokens for one seed, and the comparison with the co
 
 ## 9. The partner at 2.13B tokens
 
+<a name="n-ff14-2b-vs"></a>
 **FF14-2B-VS** would be [FF14-2B](../../EXPERIMENTS.md#ff14-2b) (settled 37.22) with the same change: 130,000 steps, the step count drawn from 8, 12 and 16 from the first step. It is the like-for-like partner of [SR2-NP-L8-2B-VS](../../EXPERIMENTS.md#sr2-np-l8-2b-vs): the same tokens, steps, schedule and draw, each read against its own model trained at eight steps (37.22 and 38.90). FF14-2B took 15.6 hours on an A100 80 GB, so this run would take about 23 hours.
 
 Its calls are proposed after FF14-VS is read. It is worth running whichever row of §8 FF14-VS lands in, since the comparison at 2.13B tokens is the one that stands beside the conservative arm's result.

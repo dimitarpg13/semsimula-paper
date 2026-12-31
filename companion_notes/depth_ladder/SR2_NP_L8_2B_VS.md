@@ -2,7 +2,7 @@
 
 **What this note is.** The design of one arm: the eight-layer conservative core trained on 2.13B tokens with the number of layer steps drawn anew at every optimizer step, from the first step to the last. It is the variable-step arm of the flow-retention test ([Conservative_Parity_at_2B_Plan.md](Conservative_Parity_at_2B_Plan.md), §4.3). The branch probe trained this way for 9,500 steps of an already trained trunk ([The_Variable_Step_Branch_Probe.md](The_Variable_Step_Branch_Probe.md)); this arm asks what a whole run of it gives.
 
-**Status 2026-12-31.** Set up, not launched. The author chose this arm as the next run on 2026-12-31. The settings file passes the dry run of the ladder notebook's Cell 0 and its tag matches. The calls VD1 to VD6 (§5) are proposed and await the author's confirmation; the name SR2-NP-L8-2B-VS is a proposal.
+**Status 2026-12-31.** Set up, not launched. The author chose this arm as the next run on 2026-12-31. The settings file passes the dry run of the ladder notebook's Cell 0 and its tag matches. The author confirmed the name SR2-NP-L8-2B-VS and the calls VD1 to VD6 (§5) on 2026-12-31, before the launch.
 
 ## Contents
 
@@ -10,7 +10,7 @@
 2. [Why this arm](#2-why-this-arm)
 3. [What it is read against](#3-what-it-is-read-against)
 4. [The readings](#4-the-readings)
-5. [Proposed calls](#5-proposed-calls)
+5. [The calls](#5-the-calls)
 6. [What the outcomes would mean](#6-what-the-outcomes-would-mean)
 7. [Card, time and cost](#7-card-time-and-cost)
 8. [Checks](#8-checks)
@@ -23,7 +23,7 @@
 
 - **The step count is drawn at every optimizer step.** $N$ is drawn uniformly from 8, 12 and 16, and the model walks $N$ steps of length $T/N$ over the same time. Step $j$ uses trained layer $\min(\lfloor 8j/N \rfloor, 7)$: at $N = 16$ each layer is applied twice at half the step, at $N = 12$ the layers alternate between one and two applications. The evaluations run at $N = 8$.
 
-No parameter is added: 76,594,057, the trunk's count. The draw of $N$ has its own random generator, so the arm starts from the trunk's weights, sees the trunk's batches in the trunk's order and is evaluated on the same batches at the same steps. The two compare paired by step at $N = 8$.
+No parameter is added: 76,594,057, the trunk's count. The draw of $N$ has its own random generator, so the arm sees the trunk's batches in the trunk's order and is evaluated on the same batches at the same steps. The two compare by step at $N = 8$ on the same data. They do not start from the same weights: the notebook builds the model before it seeds PyTorch, so every run of the ladder starts from its own random weights (§9).
 
 **The settings.** The trunk's Cell 0 with `VARIABLE_STEP_COUNTS = (8, 12, 16)`, `LAYER_CHECKPOINT = True` (§7) and `RUN_TAG_NOTE = 'fs'`. Settings: [`sr2_np_l8_2b_vs.py`](../../notebooks/conservative_arch/scaleup/run_settings/sr2_np_l8_2b_vs.py).
 
@@ -58,9 +58,9 @@ The definitions are those of the probe ([The_Variable_Step_Branch_Probe.md](The_
 - **FL5.** The smallest cosine between successive layers' displacements is at least 0.70 and the median map change of layers 1 to 6 at most 0.45.
 - **The best step count.** The perplexity on Gate 3's batches at 8, 12 and 16 steps. The probe is best at 12.
 
-## 5. Proposed calls
+## 5. The calls
 
-Proposed 2026-12-31, before the arm runs; none is confirmed. Each with the probability given when it was proposed.
+Proposed and confirmed by the author on 2026-12-31, before the arm runs. Each with the probability given when it was proposed.
 
 | call | statement | probability |
 | --- | --- | ---: |
@@ -84,6 +84,7 @@ Proposed 2026-12-31, before the arm runs; none is confirmed. Each with the proba
 
 - **Memory.** A step at $N = 16$ holds twice the activations of a step at $N = 8$, about 86 GB at 16 sequences, so the run needs `LAYER_CHECKPOINT = True` on an 80 GB card: each layer's forward is recomputed in the backward pass, with the same arithmetic. The batch stays 16 by 2.
 - **Time.** The probe measured 5.69 s per step this way on an A100 80 GB, evaluations and refinement probes included. At that rate 130,000 steps take about 205 hours, eight and a half days. The trunk took 2.4 s per step without the recompute.
+- **The series step, not used.** The arm keeps the trunk's layer step, the per-token eigensolve. The series step of [SR2-NP-L8-R3](../../EXPERIMENTS.md#sr2-np-l8-r3) would make it cheaper: on the A100 the whole forward and backward pass takes 0.775 s with it against 0.950 s ([route3_design/06](../productization/route3_design/06_Verification_and_Cost.md)), which would bring the run to about 167 hours if the ratio holds with the recompute and at 12 and 16 steps, a combination that has not been run. It would also change a second thing between this arm and its two references, which both used the eigensolve: at 0.53B tokens the model trained with the series step has layers closer to their flows and refines with less loss, the quantities VD2 to VD6 read, and no model trained with the series step exists at 2.13B tokens to read it against. Decided 2026-12-31.
 - **A lever, not used.** The recompute is needed only at $N = 16$. Switching it on for those steps alone would bring the mean step to about 4.3 s and the run to about 155 hours. It needs a switch in the training loop and a check that a step at $N = 12$, about 66 GB, fits beside the rest on the card.
 
 ## 8. Checks
@@ -95,6 +96,7 @@ Proposed 2026-12-31, before the arm runs; none is confirmed. Each with the proba
 ## 9. Caveats
 
 - **One seed,** as the trunk.
+- **The starting weights are not the trunk's.** `SEED` fixes the order of the batches and the training draws. The model is built in Cell 5, before Cell 6 seeds PyTorch, and PyTorch seeds its default generator at random in each new process, so the starting weights of every ladder run are a fresh draw. The cost at eight steps (VD1) therefore includes the spread between two starts on the same batches, which has not been measured for this model.
 - **The evaluations are at eight steps.** If the arm's best step count is 12, as the probe's, its settled perplexity at eight steps understates it; the reading at 12 steps on Gate 3's batches is reported beside it.
 - **The time is one measurement** on another card's session. The first hundred steps replace it.
 - **The model keeps its LayerNorm.** The plain eight-layer model without it settles 1.7% above SR2-NP-L8 at 0.53B tokens ([depth_knob_theory](depth_knob_theory/README.md)); this arm is the trunk's architecture, so that it pairs with the trunk and the probe.
