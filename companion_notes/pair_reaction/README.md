@@ -1,0 +1,9 @@
+# The Pair Force With Its Reaction
+
+The trained models apply the pair force one way: a token feels the earlier tokens, and they feel nothing back. The pair force of the semantic simulation framework is mutual. These notes test what the reaction is worth for prediction, on short sequences where every prefix can be settled as its own particle system, and what the mutual law gives at the level of structures.
+
+| note | what it holds |
+| --- | --- |
+| [01_The_Mutual_Pair_Force_Test.md](01_The_Mutual_Pair_Force_Test.md) | the design: the one-way and the mutual law defined, why a mutual force must be read from one system per prefix and what that costs, when Newton's third law holds exactly, forces between structures under each law, how a mutual pair force relates to attention, five arms on Dyck-2 and TinyStories at about 32 tokens, the harness and its 37 checks, the calls PR1 to PR7 (proposed 2026-12-31, not yet confirmed) |
+
+Code: `notebooks/conservative_arch/pair_reaction/`.
