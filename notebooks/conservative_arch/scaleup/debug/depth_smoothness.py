@@ -3,10 +3,15 @@
 companion_notes/transformer/Depth_Smoothness_GPT2_vs_Conservative.md. The conservative side (SR2-NP-L8) is read by
 template_depth_test.py (flowonly=1 mapchange=1) and refinement_flow_confirmation.py (kind owt).
 
-    python3 depth_smoothness.py OUTDIR {ff14|gpt2small} [threads=6] [nbatch=12]
+    python3 depth_smoothness.py OUTDIR {ff14|gpt2small} [threads=6] [nbatch=12] [ckpt=PATH name=LABEL] [val=PATH]
 
   ff14       the parameter-matched GPT-2 (semsimula_matched_gpt2_L8_h6_untied_ff5376, best checkpoint), built by the matched
              GPT-2 notebook's own model class (its Cells 0 and 3) with the checkpoint's config
+  ckpt=      (with ff14; 2026-12-31) another checkpoint of the matched GPT-2 notebook, read the same way: FF14-2B's, or one
+             of a model trained at several step counts (FF14-VS). name= labels the output files
+             (depth_smoothness_LABEL.json); it is required with ckpt=, so that FF14's own files are not overwritten.
+             The checkpoint is loaded with weights_only=True.
+  val=       the validation file (default: the ladder's file in its usual folder under ~/Downloads)
   gpt2small  OpenAI's GPT-2 small from the Hugging Face cache (12 layers, d = 768), for reference: no calls
 
 Block l is pre-LN: h <- h + A_l(h), then h <- h + F_l(h), with A_l the attention sub-block and F_l the feed-forward
@@ -39,7 +44,12 @@ OPTS = dict(a.split('=', 1) for a in sys.argv[3:] if '=' in a)
 torch.set_num_threads(int(OPTS.get('threads', 6))); torch.manual_seed(0)
 N_BATCH = int(OPTS.get('nbatch', 12)); BATCH, BLOCK = 4, 512
 FACTORS = (1, 1.5, 2, 3, 4, 6, 8)
-VAL = Path.home() / 'Downloads/semsimula_fock_gamma_sweep_aniso_gaussian_fockreg_d384/data/openwebtext_val_2M.npy'
+VAL = Path(OPTS['val']).expanduser() if 'val' in OPTS else (
+    Path.home() / 'Downloads/semsimula_fock_gamma_sweep_aniso_gaussian_fockreg_d384/data/openwebtext_val_2M.npy')
+CKPT = Path(OPTS['ckpt']).expanduser() if 'ckpt' in OPTS else None
+assert CKPT is None or (WHICH == 'ff14' and OPTS.get('name', '').replace('_', '').replace('-', '').isalnum()), \
+    'ckpt= goes with ff14 and needs name=LABEL (letters, digits, - and _)'
+NAME = OPTS['name'] if CKPT is not None else WHICH
 DBG = Path(__file__).resolve().parent
 sys.path.insert(0, str(DBG.parents[1]))
 from data_module import get_batch
@@ -54,8 +64,8 @@ def build():
         import contextlib, io
         nb = DBG.parent / 'colab_matched_gpt2_baseline_openwebtext.ipynb'
         cells = [''.join(c['source']) for c in json.load(open(nb))['cells']]
-        ck = torch.load(Path.home() / 'Downloads/semsimula_matched_gpt2_L8_h6_untied_ff5376/checkpoints/gpt2_baseline_best.pt',
-                        map_location='cpu', weights_only=False)
+        ck = torch.load(CKPT or Path.home() / 'Downloads/semsimula_matched_gpt2_L8_h6_untied_ff5376/checkpoints/gpt2_baseline_best.pt',
+                        map_location='cpu', weights_only=True)
         g = {}
         with contextlib.redirect_stdout(io.StringIO()):
             exec('import math, torch, torch.nn as nn, torch.nn.functional as F, numpy as np', g)
@@ -64,7 +74,8 @@ def build():
         m = g['GPT2'](vocab_size=c['vocab_size'], d=c['d'], n_layers=c['n_layers'], n_heads=c['n_heads'], d_ff=c['d_ff'],
                       max_len=c['max_len'], dropout=0.0, tie_embeddings=c['tie_embeddings'])
         m.load_state_dict(ck['model_state_dict']); m.eval()
-        what = f"FF14 gpt2_baseline_best.pt (step {ck['step']}, val {ck['val_ppl']:.3f}, config {c})"
+        what = (f"{NAME if CKPT is not None else 'FF14'} {CKPT.name if CKPT is not None else 'gpt2_baseline_best.pt'} "
+                f"(step {ck['step']}, val {ck['val_ppl']:.3f}, config {c})")
         blocks = list(m.blocks)
 
         def embed(x):
@@ -160,7 +171,7 @@ with torch.no_grad():
     say(f'CHECK  hand-run blocks = the model\'s per-block states: {e_st};  walk at N = L = the model\'s logits: '
         f'piecewise {e_lo[False]}, interpolated {e_lo[True]}')
     if not ok:
-        Path(OUT / f'depth_smoothness_{WHICH}_output.txt').write_text('\n'.join(lines) + '\nCHECKS FAILED\n')
+        Path(OUT / f'depth_smoothness_{NAME}_output.txt').write_text('\n'.join(lines) + '\nCHECKS FAILED\n')
         sys.exit('checks failed')
 
     # ---- 1-3: path, flow gap, map change on the ordinary text ----
@@ -227,6 +238,6 @@ with torch.no_grad():
 
 out = dict(model=WHAT, L=L, cos_succ=cos_succ, rel_step=rel_step, flow_gap=flow, mapchange=mapch, weight_ratio=wratio,
            gate3={k: {str(n): v for n, v in d.items()} for k, d in gate3.items()}, seconds=time.time() - t0)
-(OUT / f'depth_smoothness_{WHICH}.json').write_text(json.dumps(out, indent=1))
-(OUT / f'depth_smoothness_{WHICH}_output.txt').write_text('\n'.join(lines) + '\n')
-print(f'\nwrote {OUT}/depth_smoothness_{WHICH}_output.txt  ({time.time() - t0:.0f}s)')
+(OUT / f'depth_smoothness_{NAME}.json').write_text(json.dumps(out, indent=1))
+(OUT / f'depth_smoothness_{NAME}_output.txt').write_text('\n'.join(lines) + '\n')
+print(f'\nwrote {OUT}/depth_smoothness_{NAME}_output.txt  ({time.time() - t0:.0f}s)')
