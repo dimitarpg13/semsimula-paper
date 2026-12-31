@@ -1,6 +1,6 @@
 # Depth Smoothness: The Matched GPT-2 Against SR2-NP-L8
 
-**Status 2026-12-01: measured (§6). DSM1 to DSM4 and DSM6 hit; DSM5 misses on its bound: SR2-NP-L8's [per-layer flow](../depth_ladder/The_Per_Layer_Flow_Test.md#n-per-layer-flow) converges, to 0.200 nats above the trained model where the call allowed 0.15. GPT-2 small, a fully trained reference measured without calls, shows the same picture as FF14 (§6.6).**
+**Status 2026-12-01: measured (§6). DSM1 to DSM4 and DSM6 hit; DSM5 misses on its bound: SR2-NP-L8's [per-layer flow](../depth_ladder/The_Per_Layer_Flow_Test.md#n-per-layer-flow) converges, to 0.200 nats above the trained model where the call allowed 0.15. GPT-2 small, a fully trained reference measured without calls, shows the same picture as FF14 (§6.6). FF14-2B, the same transformer at 2.13B tokens, read on 2026-12-31 without calls, shows it again (§6.7).**
 
 ## 1. The question
 
@@ -183,3 +183,31 @@ GPT-2 small (12 layers, $d = 768$, trained by OpenAI on WebText) was measured th
 **The stack of block flows is again no language model.** GPT-2 small reads perplexity 22.8 on the perplexity set. Its piecewise walk costs 4.03, 4.38, 4.48, 4.55 and 4.56 nats at two, three, four, six and eight steps per layer. That walk nearly settles: it changes by 0.064 and then 0.012 nats, just outside the criterion's 0.02 and 0.01. It settles at a perplexity near 2,170. The interpolated walk heads to the same place, at 4.53 nats at eight steps per layer and still changing by 0.058.
 
 A fully trained, twelve-layer transformer therefore shows what the matched eight-layer one shows. Its blocks each define a flow, the trained blocks lie a quarter to two thirds of a step from those flows, and together the flows do not make a language model.
+
+### 6.7 FF14 at 2.13B tokens
+
+[FF14-2B](../../EXPERIMENTS.md#ff14-2b), the same transformer trained on 2.13B tokens, was measured the same way on 2026-12-31: its best checkpoint (step 130,000), the token sets of §2, and the same checks, which passed exactly. No calls were set for it. It is the transformer's reading beside [SR2-NP-L8-2B](../../EXPERIMENTS.md#sr2-np-l8-2b), the conservative model at the same tokens, whose best checkpoint (step 126,500) was read in [Eight_Layers_at_Two_Billion_Tokens.md](../depth_ladder/Eight_Layers_at_Two_Billion_Tokens.md), §4. The command is `debug/depth_smoothness.py results/depth_smoothness ff14 ckpt=CHECKPOINT name=ff14_2b`, and the outputs are `depth_smoothness_ff14_2b.json` and `depth_smoothness_ff14_2b_output.txt` in `scaleup/results/depth_smoothness/`.
+
+Readings from layer 1 on, as in §6.6:
+
+| Reading | FF14, 0.53B | FF14-2B | SR2-NP-L8, 0.53B | SR2-NP-L8-2B |
+| --- | --- | --- | --- | --- |
+| cosine of successive displacements | 0.12 to 0.35 | −0.03 to 0.17 | 0.79 to 0.96 | smallest 0.56 |
+| median flow gap of the trained step | 0.373 | 0.405 | 0.092 | 0.111 |
+| median map change | 1.26 | 1.50 | 0.30 | 0.30 |
+
+Penalty in nats against the trained step count, at each number of steps per trained layer. FF14-2B's trained perplexity on the perplexity set is 36.17 (37.20 on the run's own evaluation). A dash marks a point that was not read.
+
+| Walk | 1.5 steps | 2 steps | 3 steps | 4 steps | 6 steps | 8 steps |
+| --- | --- | --- | --- | --- | --- | --- |
+| FF14-2B, weights held per block | 1.729 | 3.116 | 3.973 | 4.346 | 4.492 | 4.555 |
+| FF14-2B, blocks interpolated | 1.513 | 3.573 | 4.240 | 4.429 | 4.622 | 4.681 |
+| SR2-NP-L8-2B, as trained | 0.44 | 0.97 | 2.60 | — | — | — |
+| SR2-NP-L8-2B, per-layer flow | — | — | — | — | — | 1.421 |
+
+- **Four times the training tokens did not bring the transformer nearer to a flow.** The piecewise walk costs 3.12 nats at two steps per layer, against 2.73 at 0.53B, and 4.56 at eight, against 5.03: a perplexity of 3,440 beside the trained 36.17. It changes by 0.146 nats from four to six steps per layer and by 0.063 from six to eight, against the criterion's 0.02 and 0.01.
+- **The interpolated walk now ends near the piecewise one.** It stands at 4.68 nats at eight steps per layer and still changes by 0.059, where at 0.53B it stood at 7.85.
+- **The path turns as much as before, or more.** The cosine of successive displacements is −0.03 to 0.17 from layer 1 on, and −0.10 between blocks 0 and 1. From block 1 on the trained block steps lie 38% to 60% of a step from the flows they sample (82% at block 0). The weight-matrix ratios between successive blocks are 1.28 to 2.82, and 1.28 to 1.57 for the feed-forward input matrices.
+- **Beside the conservative model at the same tokens the margin is narrower than at 0.53B.** As trained, SR2-NP-L8-2B's whole-stack penalties are 0.44, 0.97 and 2.60 nats at 1.5, 2 and 3 steps per layer. FF14-2B's are 3.9, 3.2 and 1.5 times those; at 0.53B the ratios were 7.5, 4.2 and 3.0. The stack of SR2-NP-L8-2B's per-layer flows lies 1.42 nats from the trained model (layer 0 alone on its flow costs 1.28), against 4.56 for the stack of FF14-2B's block flows; at 0.53B the two figures were 0.20 and 5.03.
+- **Most of the narrowing is on the conservative side.** Its distance from the stack of its flows grew from 0.20 to 1.42 nats, in layer 0, while the transformer's moved by half a nat. A branch of SR2-NP-L8-2B trained at 8, 12 and 16 steps brought that distance from 1.41 to 0.46 nats ([The_Variable_Step_Branch_Probe.md](../depth_ladder/The_Variable_Step_Branch_Probe.md), §4); no transformer trained that way has been read ([Variable_Step_Transformer_Contrast.md](../depth_ladder/Variable_Step_Transformer_Contrast.md)).
+- **The scope is as narrow as in §6.5.** There is one seed and one checkpoint per model, the two best checkpoints lie at different steps, and the two runs start from different random weights.
