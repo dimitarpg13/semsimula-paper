@@ -50,9 +50,9 @@ Everything else is SR2-2B's:
 | | second order, no wells | first order, no wells | second order, 16 wells | first order, 16 wells |
 | --- | ---: | ---: | ---: | ---: |
 | 0.53B tokens | SR2: 58.32 | FO-b-OWT: 61.16 | PMX-K16: 54.24 | FO-b-PM16-PMX16: 53.73 |
-| 2.13B tokens | SR2-2B: 48.58 | FO-b-2B: 49.84 | PMX-K16-2B: 43.34 | FO-b-PMX-K16-2B: running since 2026-12-29 |
+| 2.13B tokens | SR2-2B: 48.58 | FO-b-2B: 49.84 | PMX-K16-2B: 43.34 | FO-b-PMX-K16-2B: 45.73 |
 
-FO-b-2B gives the third corner at 2B. The fourth, the first-order wells model at 2B, tests the substitution of the wells for the velocity directly; it was launched on 2026-12-29 as FO-b-PMX-K16-2B ([FO_b_PMX_K16_at_2B_Two_Layers.md](FO_b_PMX_K16_at_2B_Two_Layers.md)).
+FO-b-2B gives the third corner at 2B. The fourth, the first-order wells model at 2B, tests the substitution of the wells for the velocity directly; it ran as FO-b-PMX-K16-2B and settled at 45.73, 5.5% above PMX-K16-2B ([FO_b_PMX_K16_at_2B_Two_Layers.md](FO_b_PMX_K16_at_2B_Two_Layers.md), §8).
 
 **The calls were registered before any 2B run** (2026-10-22), and SR2-2B's half of them waits for this run (§4).
 
@@ -245,7 +245,7 @@ These cells read the best checkpoint only. TL3 and TL4 read the nine snapshots a
 
 **What changed with the tokens is the decay.** The gap at the end of the stable phase is the same at both budgets. At 0.53B tokens the decay added 0.019 nats to it; at 2.13B tokens it took 0.003 away. So at 2.13B tokens all of the settled gap is there before the decay (FD1 hits, FD2 misses). The second-order model's larger gain in the decay, which the series took for a pattern, did not carry to the larger budget.
 
-**Three corners at 2.13B tokens.** Without wells the second-order model leads by 0.026 nats; the sixteen wells lead the second-order model without them by 0.114 nats. The fourth corner, FO-b-PMX-K16-2B, gives the interaction: the order gap without wells minus the order gap with them, 0.057 nats at 0.53B tokens ([FO_b_PMX_K16_at_2B_Two_Layers.md](FO_b_PMX_K16_at_2B_Two_Layers.md), §7).
+**Three corners at 2.13B tokens.** Without wells the second-order model leads by 0.026 nats; the sixteen wells lead the second-order model without them by 0.114 nats. The fourth corner, FO-b-PMX-K16-2B, gives the interaction, the order gap without wells minus the order gap with them: 0.057 nats at 0.53B tokens and −0.028 nats at 2.13B tokens, where the first-order model with wells settles 0.054 nats behind its twin ([FO_b_PMX_K16_at_2B_Two_Layers.md](FO_b_PMX_K16_at_2B_Two_Layers.md), §8 and §10). That note also sets this run's early crossing (finding 1 of §8) beside the same kind of episode in the pair with wells, near step 47,000.
 
 **The learning-rate caveat of §3 stands.** Both runs use the learning rate tuned for the second-order arms, and the first-order model's stall repeats here: it sets no new best evaluation from step 8,500 to step 13,500. The check at a lower learning rate has not run.
 

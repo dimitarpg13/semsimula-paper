@@ -131,7 +131,7 @@ Pre-registered 2026-10-22, after FO-b-PMX and before any further run. The block 
 | MS2 | dose: pairs at K = 16 and K = 256 | the gap falls monotonically with K and is within the seed spread from K = 64 | 60% | scored once K = 256 is in; K = 256 not run; sub-calls at K = 16 and K = 2 scored (sections 9, 10) |
 | MS2′ | the mechanism along the dose ([Cell 6b-15](Ladder_Notebook_Diagnostic_Cells.md#n-cell-6b-15)) | attractive wells rise with K in first order only | 55% | no verdict recorded |
 | MS3 | SR3-crit on PMX | within 2% of PMX | 55% | no result filed |
-| MS4 | the 2B pair with wells | first order stays within the seed spread of PMX at 2B | 50% | open; SR2-2B ran first instead (section 13); the pair with 16 wells, PMX-K16-2B and FO-b-PMX-K16-2B, has calls of its own ([FO_b_PMX_K16_at_2B_Two_Layers.md](FO_b_PMX_K16_at_2B_Two_Layers.md)) |
+| MS4 | the 2B pair with wells | first order stays within the seed spread of PMX at 2B | 50% | open; SR2-2B ran first instead (section 13); the pair with 16 wells, PMX-K16-2B and FO-b-PMX-K16-2B, has calls of its own, and there first order settles 5.5% behind, outside a seed spread of 2% ([FO_b_PMX_K16_at_2B_Two_Layers.md](FO_b_PMX_K16_at_2B_Two_Layers.md), §9) |
 | MS5 | a code corpus, four runs | a gap without wells on code, none with them | 45% | see `Code_Set_First_vs_Second_Order.md` |
 | MS6 | depth: PMX and FO-b-PMX at L = 4 | first order stays within the seed spread | 45% | no result filed |
 | MS7 | FO-b-G3′ against G3′ (a memory read by a channel, not felt as a force) | first order matches G3′ within 2% | 55% | no result filed |
@@ -281,7 +281,7 @@ TL7 to TL10 (the number of modes in use and whether the wells start to remember 
 
 - The seed spread (MS1). Every tie in this note, and the 2.3% TinyStories gap, is read against an unmeasured spread.
 - The top of the dose ($K = 256$), and so MS2 itself. MS2′, MS3, MS6 and MS7 have no filed result.
-- The 2B pairs (MS4, TL1 to TL10). SR2-2B and FO-b-2B have run: without wells the first-order gap is 2.6% at 2.13B tokens, against 4.9% at 0.53B ([FO_b_at_2B_Two_Layers.md](FO_b_at_2B_Two_Layers.md)). The snapshot readings on FO-b-2B are not done, and the pair with 64 wells has not run. With 16 wells, PMX-K16-2B has run and FO-b-PMX-K16-2B is running since 2026-12-29 ([FO_b_PMX_K16_at_2B_Two_Layers.md](FO_b_PMX_K16_at_2B_Two_Layers.md)).
+- The 2B pairs (MS4, TL1 to TL10). SR2-2B and FO-b-2B have run: without wells the first-order gap is 2.6% at 2.13B tokens, against 4.9% at 0.53B ([FO_b_at_2B_Two_Layers.md](FO_b_at_2B_Two_Layers.md)). The snapshot readings on FO-b-2B are not done, and the pair with 64 wells has not run. With 16 wells both have run: FO-b-PMX-K16-2B settles at 45.73, 5.5% above PMX-K16-2B's 43.34, so at 2.13B tokens the first-order gap is larger with wells (0.054 nats) than without (0.026). The pair is level for 45,000 steps, longer than a 0.53B run, and the deficit opens in one episode at the peak rate; the level results of section 8 were read on runs shorter than that ([FO_b_PMX_K16_at_2B_Two_Layers.md](FO_b_PMX_K16_at_2B_Two_Layers.md), §8 and §10).
 - FO-OWT (FO-a on OpenWebText, for FB3) and the lower-learning-rate check of FO-b-OWT.
 - The revised wording of the memory-substitution hypothesis (future note §7, book §17h), which the protocol leaves to the author.
 - The code set (MS5): see [Code_Set_First_vs_Second_Order.md](Code_Set_First_vs_Second_Order.md). The direct probes of the memory reading: see [Second_Order_Memory_Probes.md](Second_Order_Memory_Probes.md).

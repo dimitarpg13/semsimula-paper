@@ -1,8 +1,8 @@
 # FO-b-PMX-K16 at 2B Tokens: the First-Order Twin of PMX-K16-2B
 
-**What this note is.** The plan for FO-b-PMX-K16-2B: PMX-K16-2B, the two-layer conservative model with the pair force and sixteen exact Poisson-mode wells, trained as a true first-order gradient flow on 2.13B tokens. It sets out why the arm runs, what the runs so far say, the calls, the cost and the checks done before launch. The same pair at 0.53B tokens is PMX-K16 and FO-b-PMX-K16, the protocol's FO-b-PM16-PMX16 ([First_vs_Second_Order_Series.md](First_vs_Second_Order_Series.md), §9). The second-order twin at 2.13B tokens is PMX-K16-2B ([PMX_K16_at_2B_Two_Layers.md](PMX_K16_at_2B_Two_Layers.md)); the first-order model without wells at that budget is FO-b-2B ([FO_b_at_2B_Two_Layers.md](FO_b_at_2B_Two_Layers.md)).
+**What this note is.** The plan for FO-b-PMX-K16-2B, and its result (§8 to §10): PMX-K16-2B, the two-layer conservative model with the pair force and sixteen exact Poisson-mode wells, trained as a true first-order gradient flow on 2.13B tokens. It sets out why the arm runs, what the runs so far say, the calls, the cost and the checks done before launch. The same pair at 0.53B tokens is PMX-K16 and FO-b-PMX-K16, the protocol's FO-b-PM16-PMX16 ([First_vs_Second_Order_Series.md](First_vs_Second_Order_Series.md), §9). The second-order twin at 2.13B tokens is PMX-K16-2B ([PMX_K16_at_2B_Two_Layers.md](PMX_K16_at_2B_Two_Layers.md)); the first-order model without wells at that budget is FO-b-2B ([FO_b_at_2B_Two_Layers.md](FO_b_at_2B_Two_Layers.md)).
 
-**Status 2026-12-29: running.** Launched on 2026-12-29 on the rented A100 80 GB (§5), from scratch, at commit `1dbf1a14`; it should end on 2026-12-31. Its first logged step retraces PMX-K16-2B: a training loss of 7.6341 at step 50 against 7.6344, at the same learning rate, with a batch of 16 by 2 and 76,578,318 parameters. The author scheduled the run on 2026-12-28. The settings file, its dry run and the CPU build are done (§6). **The calls FK1 to FK6 (§4) were proposed by the agent and confirmed by the author on 2026-12-28, as written, before launch; they are binding.**
+**Status 2026-12-31: finished.** FO-b-PMX-K16-2B settles at 45.73, 5.5% above PMX-K16-2B's 43.34 (0.054 nats). FK1 to FK5 miss and FK6 hits (§9). With sixteen wells the first-order model is further behind its second-order twin than without wells (0.054 nats against 0.026), so the substitution of the wells for the velocity seen at 0.53B tokens does not hold at 2.13B tokens. The two models are level for 45,000 steps; the whole deficit opens between steps 45,500 and 49,500, at the peak learning rate, and the model without wells shows the same kind of episode near step 9,500 (§8, §10). The run was launched on 2026-12-29 on the rented A100 80 GB (§5), from scratch, at commit `1dbf1a14`. **The calls FK1 to FK6 (§4) were proposed by the agent and confirmed by the author on 2026-12-28, as written, before launch; they are binding.** The diagnostic cells on the best checkpoint are read (§8): the first-order model is a pair of maps too, its wells do less of the step than PMX-K16-2B's, and the LayerNorm projection does more.
 
 ---
 
@@ -15,6 +15,9 @@
 5. [Cost and queue](#5-cost-and-queue)
 6. [Before launch](#6-before-launch)
 7. [How the outcomes read](#7-how-the-outcomes-read)
+8. [The result](#8-the-result)
+9. [The calls scored](#9-the-calls-scored)
+10. [Reading](#10-reading)
 
 ---
 
@@ -43,7 +46,7 @@ Everything else is PMX-K16-2B's:
 | | second order, no wells | first order, no wells | second order, 16 wells | first order, 16 wells |
 | --- | ---: | ---: | ---: | ---: |
 | 0.53B tokens | SR2: 58.32 | FO-b-OWT: 61.16 | PMX-K16: 54.24 | FO-b-PMX-K16: 53.73 |
-| 2.13B tokens | SR2-2B: 48.59 | FO-b-2B: 49.84 | PMX-K16-2B: 43.34 | FO-b-PMX-K16-2B: this run |
+| 2.13B tokens | SR2-2B: 48.59 | FO-b-2B: 49.84 | PMX-K16-2B: 43.34 | FO-b-PMX-K16-2B: 45.73 (§8) |
 
 **The first-order question is decided with wells.** At 0.53B tokens the second-order core without wells settles 4.9% below its first-order twin. With wells the first-order twins are level or slightly ahead: by 1.1% at 64 wells, 0.9% at 16 and 1.6% at 2. The series reads this as memory substitution: a second-order step reads two past states and a first-order step one, and where the wells carry at least that memory the advantage of the velocity disappears ([First_vs_Second_Order_Series.md](First_vs_Second_Order_Series.md), §8). The claim was registered for 2.13B tokens on 2026-10-22 as the call MS4, for the pair with 64 wells, and no pair with wells has run at that budget. FO-b-2B tested only the half of the claim without wells: it settled 2.6% above SR2-2B, against 4.9% at 0.53B tokens ([FO_b_at_2B_Two_Layers.md](FO_b_at_2B_Two_Layers.md), §8).
 
@@ -203,3 +206,125 @@ The settled gap $G$ of §3.3, against its 0.53B value of $-0.009$ nats:
 With one seed, a value within about 1% of a boundary is read as a tie between the two neighbouring rows.
 
 **With FO-b-2B, the four corners give an interaction.** The order gap without wells, FO-b-2B against SR2-2B, minus the order gap with wells, this run against PMX-K16-2B, is what the wells are worth to first order beyond what they are worth to second. At 0.53B tokens it is 0.057 nats (0.048 plus 0.009). At 2.13B tokens its first term is 0.026 nats. A value near that at 2.13B tokens says the substitution holds with the tokens; a value near zero says the wells help both orders alike and the first-order deficit is theirs to keep. FK4 and FK5 then say whether the pair's gap is made before the decay or in it, and FK6 whether the wells steady first-order training as they steady second-order training.
+
+## 8. The result
+
+**The run.** One session of 46.2 hours on the rented A100 80 GB, at 1.280 s per step with the evaluations. The batch is 16 by 2, as in PMX-K16-2B; the peak memory is 35.3 GB. The training loss at step 50 is 7.6341, against PMX-K16-2B's 7.6344. No watchdog trigger and no skipped step. The gradient norm before clipping is above the clip of 1.0 at 88 of the 2,600 logged steps (3.4%, largest 2.52 at step 84,900). All nine snapshots were saved. The 13 causal probes pass, the leak monitor is clean at its 26 audits, steps 5,000 to 130,000, and the 13 leak probes on the trained model, one every 10,000 steps, moved no logit at an earlier position. The log is [filed with the run](../../notebooks/conservative_arch/scaleup/results/cfc_baoab_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_vplive_xilive_pm16_pmx16_sr2_fob_st130000_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn/L2_FO-b-PMX-K16_2B_OWT_130Ksteps_output.txt); every number of this section is printed by `scaleup/debug/score_fo_b_pmx_k16_2b.py`, whose [output](../../notebooks/conservative_arch/scaleup/results/cfc_baoab_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_vplive_xilive_pm16_pmx16_sr2_fob_st130000_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn/calls_and_four_corners_2b_output.txt) is beside it.
+
+**The in-training stiffness monitor recorded nothing,** as on FO-b-2B: its hook sits on the second-order substep, which the first-order step does not call.
+
+**The settled level.** The conventions are §4's.
+
+| reading | PMX-K16-2B | FO-b-PMX-K16-2B | first order minus second (nats) |
+| --- | ---: | ---: | ---: |
+| end of the stable phase | 52.23 | 55.60 | +0.063 |
+| settled perplexity | 43.34 | 45.73 | +0.054 |
+| decay gain (nats) | 0.186 | 0.196 | |
+| best evaluation, at step 126,500 in both | 42.27 | 44.70 | +0.056 |
+| last evaluation | 43.02 | 45.32 | +0.052 |
+
+FO-b-PMX-K16-2B's last three evaluations are 45.54, 46.32 and 45.32. Its settled ratio to PMX-K16-2B is 1.055.
+
+**The four corners at 2.13B tokens.** Settled perplexities, with the 0.53B values of §2 for comparison:
+
+| quantity (nats) | 0.53B tokens | 2.13B tokens |
+| --- | ---: | ---: |
+| first order minus second, without wells | +0.048 | +0.026 |
+| first order minus second, with 16 wells | −0.009 | +0.054 |
+| the first less the second: what the wells are worth to first order beyond second | +0.057 | −0.028 |
+| the wells' gain in second order | 0.073 | 0.114 |
+| the wells' gain in first order | 0.130 | 0.086 |
+
+At the end of the stable phase the interaction is −0.034 nats (0.029 without wells, 0.063 with them).
+
+**The gap over the run.** The two runs of a pair see the same batches and are evaluated on the same windows at the same 260 steps. The gap is the first-order model's validation loss minus the second-order model's, mean over each window, positive when first order is behind. The window of steps 33,000 to 50,000 of §3.2 is split at the episode described below.
+
+| steps | phase | gap with 16 wells (nats) | gap without wells (nats) |
+| --- | --- | ---: | ---: |
+| 500 to 5,000 | warmup | −0.006 | −0.029 |
+| 5,500 to 10,000 | warmup, then peak | −0.014 | −0.054 |
+| 10,500 to 20,000 | peak | −0.004 | +0.052 |
+| 20,500 to 32,500 | peak | −0.001 | +0.040 |
+| 33,000 to 45,000 | peak | +0.001 | +0.035 |
+| 45,500 to 49,500 | peak | +0.049 | +0.034 |
+| 50,000 to 65,000 | peak | +0.069 | +0.027 |
+| 65,500 to 82,000 | peak | +0.061 | +0.031 |
+| 82,500 to 84,500 | end of the peak | +0.063 | +0.029 |
+| 85,000 to 95,000 | decay | +0.058 | +0.020 |
+| 95,500 to 105,000 | decay | +0.057 | +0.011 |
+| 105,500 to 116,000 | decay | +0.055 | +0.017 |
+| 116,500 to 130,000 | decay | +0.055 | +0.023 |
+
+By tenths of the decay, from step 84,500 to step 130,000, the gap with wells is 0.060, 0.057, 0.057, 0.057, 0.055, 0.055, 0.055, 0.056, 0.055 and 0.055 nats.
+
+![First order against second order at 2.13B tokens: the gap over the run](../figures/first_order_2b/fo2b_order_gap.png)
+
+*Each line is one first-order model's validation loss less its second-order twin's, at every evaluation, in hundredths of a nat per token. Blue: with sixteen wells. Amber: without wells. The shaded bands are the warmup and the decay; the dashed line marks the length of the 0.53B-token runs. Figure script: `companion_notes/figures/_make_first_order_2b_figs.py`.*
+
+1. **For 45,000 steps the pair with wells is level, with first order slightly ahead at first.** The first-order model is ahead at 44 of the 50 evaluations to step 25,000, by at most 0.020 nats (step 6,000), and from step 33,000 to step 45,000 the gap stays between −0.004 and +0.009 nats. This is the 0.53B pair's picture, weaker: there the first-order model led by 0.010 to 0.016 nats over steps 4,000 to 19,000.
+2. **The whole deficit opens in one episode, between steps 45,500 and 49,500, at the peak learning rate.** On the same batches the first-order model's training loss rises from 4.049 (the mean over steps 45,000 to 45,500) to 4.111 (steps 49,500 to 50,000), while PMX-K16-2B's falls from 4.042 to 4.032. The training gap goes from 0.006 to 0.080 nats, and the validation gap from 0.009 at step 45,500 to 0.078 at step 49,500. The gradient norm rises with the loss: its median over 500 steps is 0.41 to 0.46 before the episode and 0.55 to 0.86 inside it, and its largest value there is 1.39.
+3. **After the episode the two models train alike, and the first-order model wins back about a third.** The gap is largest at step 51,000, 0.081 nats. It is 0.069 nats over steps 50,000 to 65,000, 0.061 to 0.063 to the end of the stable phase, and 0.058 falling to 0.055 through the decay. The gradient norm does not return to its earlier level: its median is 0.57 to 0.62 from step 50,000 to step 116,000, against 0.37 to 0.42 from step 10,500 to the episode, and against PMX-K16-2B's 0.39 to 0.41 from step 50,000 on.
+4. **The decay favours first order slightly.** Its decay gain is 0.196 nats against PMX-K16-2B's 0.186, so the gap at the end of the stable phase, 0.063 nats, settles at 0.054.
+5. **The training loss says the same as the validation loss.** In every window the training gap is within 0.002 nats of the validation gap. The deficit is a difference of fit, not of generalisation.
+6. **The pair without wells has the same kind of episode, earlier and sharper.** FO-b-2B leads SR2-2B by 0.09 to 0.10 nats in training loss over steps 7,500 to 9,000 and is 0.045 to 0.055 nats behind over steps 9,500 to 10,500. Its training loss rises from 4.487 (steps 8,500 to 9,000) to 4.578 (steps 9,500 to 10,000) while SR2-2B's falls from 4.575 to 4.533, and the median of its gradient norm goes from 0.56 to 0.66 before to 0.97 to 1.09 inside, with a largest value of 1.63. That is a swing of 0.14 nats in about 1,000 steps, against 0.075 nats in about 4,000 steps with wells.
+
+**The diagnostic cells.** The notebook's cells 6b-7, 6b-9, 6b-13, 6b-15 and 7, with Cell 8's curve, on the best checkpoint (step 126,500, perplexity 44.70), on 2026-12-31 on the same A100, with no training, in 4 minutes: PMX-K16-2B's list, so the twins are read by the same cells ([PMX_K16_at_2B_Two_Layers.md](PMX_K16_at_2B_Two_Layers.md), §9; the cells are described in [Ladder_Notebook_Diagnostic_Cells.md](Ladder_Notebook_Diagnostic_Cells.md)). Every cell loaded the checkpoint with no missing or unexpected keys, and Gate 0 and the replayed layer steps of 6b-9 agree exactly. The [output](../../notebooks/conservative_arch/scaleup/results/cfc_baoab_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_vplive_xilive_pm16_pmx16_sr2_fob_st130000_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn/L2_FO-b-PMX-K16_2B_OWT_diagnostics_output.txt) is filed with the run.
+
+| reading | PMX-K16-2B | FO-b-PMX-K16-2B |
+| --- | ---: | ---: |
+| velocity reset between the layers, change in perplexity (cell 6b-7) | +3,234% | 0, it has no velocity |
+| the first layer alone, loss above the model's, nats (cell 6b-7) | 3.201 | 3.211 |
+| one more layer step than trained, nats (cell 6b-7) | 1.732 | 0.010 |
+| the whole stack in 3 steps over the same time, nats (cell 6b-7) | 3.138 | 2.123 |
+| the whole stack in 4 steps over the same time, nats (cell 6b-7) | 4.173 | 3.347 |
+| the whole stack in 8 steps over the same time, nats (cell 6b-7) | 4.254 | 3.691 |
+| deflection from the geodesic of the first potential alone, layer 0 and layer 1 (cell 6b-9) | 0.46 and 2.13 | 0.51 and 1.48 |
+| deflection left to the LayerNorm projection, layer 0 and layer 1 (cell 6b-9) | 0.26 and 0.35 | 1.06 and 0.80 |
+| the wells' force over the rest of the conservative force, layer 0 and layer 1 (cell 6b-15) | 0.86 and 4.48 | 0.61 and 1.38 |
+| median norm of the token states, layer 0 and layer 1 (cell 6b-15) | 7.1 and 30.3 | 9.0 and 15.1 |
+| half-life of a well's occupation in tokens, median and 95th percentile (cell 6b-15) | 3.9 and 11.4 | 4.1 and 37.6 |
+| median curvature of a well times the width (cell 6b-15) | 0.24 | 0.29 |
+| median distance of a well's centre from the origin (cell 6b-15) | 7.3 | 7.0 |
+
+The first potential is $V_{\theta}$. A deflection is the distance between two versions of a layer step over the length of the step.
+
+1. **The first-order model with wells is a pair of maps too.** Walked in three steps over the same depth time, the trained stack loses 2.12 nats, against 3.14 for PMX-K16-2B and 0.51 for FO-b-2B, the first-order model without wells. Each layer step walked as two halves loses 3.35 nats. A third step at the trained step size costs it 0.010 nats, where it costs PMX-K16-2B 1.73: with no velocity to carry on, a further step moves the prediction little.
+2. **The wells do less of the first-order step.** At layer 1 the wells' force is 1.38 times the rest of the conservative force, against 4.48 in PMX-K16-2B, and the token states there are half as long (15.1 against 30.3). Adding the wells to the geodesic of $V_{\theta}$ lowers the step's deflection by 0.19 on average over the two layers (it raises it at layer 0 and lowers it at layer 1), where in PMX-K16-2B it lowers it by 0.99. This agrees with the four corners: the wells are worth 0.086 nats to first order and 0.114 to second.
+3. **The LayerNorm projection does more of it.** With every conservative force in, the step before the projection is 1.06 step lengths from the step taken at layer 0 and 0.80 at layer 1, against 0.26 and 0.35 in PMX-K16-2B. Adding the pair force to the geodesic changes the deflection by 0.13 in the first-order model and by 0.003 in PMX-K16-2B. At 0.53B tokens the first-order twin leaned on the pair force about twice as hard, by removal cost ([First_vs_Second_Order_Series.md](First_vs_Second_Order_Series.md), §9); the removal cost was not read here.
+4. **Which wells carry the force differs.** Sorting the sixteen wells by the half-life of their occupation, the quarter with the shortest carries 28.7% of the wells' force at layer 0 and the quarter with the longest 11.4%; in PMX-K16-2B the shares are 14.3% and 33.2%. At layer 1 they are 21.7% and 5.8% against 19.9% and 25.4%. So the model without a velocity leans on its short-memory wells, not on the long-memory ones. A quarter is four wells, so this is a small sample.
+5. **The stiffness readings are not like for like.** In second order cell 6b-13 reads the stiffest direction of each token at each layer (32,768 readings): the median of $\omega \Delta t$ is 3.14 at layer 0 and 4.04 at layer 1, and the largest values are 5.00 and 7.44. In first order it reads every retained direction from the relaxation substep (1,048,576 readings, 32 for each token and layer): the median is 0 at both layers, the 95th percentile 1.63 and 3.18, the largest value 5.22 and 10.04, and 2.9% and 11.4% of the readings are above 2. The share of readings that relax fully within a layer step is 1.65% and 8.52% (FO-b-2B: 7.50% and 10.60%). The largest values at layer 1, 10.04 against 7.44, point the same way as the 0.53B pair, where layer 1 was stiffer in first order. The first-order reading is the stiffness of each retained mode with the wells' spring added; whether the second-order reading holds the same spring was not checked, so this is an indication only, and the medians say nothing about the pair.
+6. **The wells are in order.** None of the four faults cell 6b-15 tests is indicated (step size, weight decay, placement and width, occupation scale), no well is dead, and every token reaches a well at both layers.
+7. **The registers do nothing, as designed.** Removing the register bank changes nothing (43.93 with and without, on cell 7's batches). The leak checks at the end of training are clean: no logit at an earlier position moves, and the last-position perplexity, 25.89, is no higher than the mid-window 26.75 on the probe's targets.
+
+## 9. The calls scored
+
+| call | threshold | result | verdict |
+| --- | --- | --- | --- |
+| FK1 | settled 44.21 or below | 45.73 | MISS |
+| FK2 | settled below 43.34 | 45.73 | MISS |
+| FK3 | settled below 42.49 | 45.73 | MISS |
+| FK4 | end of the stable phase below 52.23 | 55.60 | MISS |
+| FK5 | decay gain below 0.1865 nats | 0.1955 | MISS |
+| FK6 | median gradient norm over steps 65,500 to 84,500 below 0.60 | 0.590 | HIT |
+
+Five of the six miss, among them FK1, which was called at 85%. All three forecasts of §3.3 had first order ahead; it is behind by 0.054 nats. FK6 hits by 0.01: the wells keep the first-order gradient well below FO-b-2B's 0.90, and after the episode it stays about one and a half times PMX-K16-2B's 0.41. FK5 misses in first order's favour.
+
+The registered calls MS4, TL3 to TL5 and TL7 to TL10 name the pair with 64 wells and stay open as registered (§4).
+
+## 10. Reading
+
+**As scored, the substitution does not hold at 2.13B tokens.** By §7's table the outcome is "first order behind": with sixteen wells the model without a velocity settles 5.5% above its twin, outside the 2% that stands in for the seed spread. The interaction of §7 is not near the 0.53B value and not near zero; it has the opposite sign. At 2.13B tokens the wells are worth 0.114 nats to the second-order model and 0.086 to the first-order one, where at 0.53B tokens they were worth 0.073 and 0.130. PMX-K16-2B, at 43.34, stays the best two-layer conservative model at this budget.
+
+**The deficit is one event, not a steady cost.** Having no velocity costs the model with wells nothing measurable for 45,000 steps. It then loses 0.075 nats in about 4,000 steps, during which its training loss rises while its twin's falls, and it does not win the loss back. The first-order model without wells does the same near step 9,500. So in both pairs the settled gap is what is left of one episode at the peak learning rate. With wells the episode comes about 36,000 steps later and is half as large.
+
+**This qualifies the 0.53B verdict.** The 0.53B runs end at step 32,500 and leave the peak rate at step 21,125. The pair with sixteen wells shows no episode within that length at either budget, and the pair without wells crosses near step 10,000 at both. The finding of the series that first-order twins with wells are level or ahead ([First_vs_Second_Order_Series.md](First_vs_Second_Order_Series.md), §8) was therefore read on runs shorter than the delay seen here. Whether the 0.53B models with 2, 16 or 64 wells would show the episode with more steps at the peak rate is not known: in this comparison the number of steps and the time spent at the peak rate grow together, and the 2.13B schedule also warms up for longer.
+
+**What is not established.**
+
+- **The cause of the episode.** No logged quantity jumps before it: the channel decays, the stiffness reading of the low-rank modes and the regularisers change slowly through it in both runs. One candidate follows from the step of §1. The first-order step integrates the retained quadratic exactly and gives every other force one explicit gradient step of fixed size, $\Delta t^{2}/2m$. Such a step is stable only while the curvature of those forces along the state stays under a bound set by that size, and training at the peak rate sharpens the landscape. A layer that oversteps would raise the loss and the gradient norm together, as seen. The second-order step treats the same forces with a velocity and damping and has a different bound. On this reading the wells delay the episode because they move curvature into the part that is integrated exactly, and a first-order model at eight layers, where the step size is sixteen times smaller, would not show it. None of this is tested.
+- **Chance.** Each pair is one seed. Two first-order runs out of two show an episode, at different steps, which makes chance less likely as the whole account; it does not fix the step at which an episode comes.
+
+**Tests that would decide, none run.**
+
+- **On the snapshots, without a GPU.** The snapshots at steps 32,500, 48,500 and 65,000 lie before, at the end of and after the episode with wells; those of FO-b-2B at steps 6,500 and 16,500 lie on either side of its episode. Two readings on each: the largest curvature of the forces outside the quadratic along the state, against the bound of the step; and the deflection left to the LayerNorm projection (cell 6b-9), which at the best checkpoint is four times PMX-K16-2B's at layer 0 and more than twice at layer 1 (§8). If the episode is a step that oversteps and is pulled back by the projection, both readings rise between the snapshots on either side of it. Walking each layer step as two halves is not a usable reading: on the best checkpoint it costs 3.35 nats, because the trained stack is fitted to its step.
+- **One short rerun.** Steps 45,000 to 52,000 of this arm from the full checkpoint the run saved at step 45,000, if it is kept, once with the batches in another order and once with the peak rate lowered. An episode that returns at the same step under another batch order belongs to the model; one that goes away at the lower rate belongs to the step size or the optimiser.
