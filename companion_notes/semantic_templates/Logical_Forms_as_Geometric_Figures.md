@@ -173,7 +173,7 @@ $N$ is affirmed minus negated. In $V$, valid minus invalid, a negation effect th
 | SR2-NP | second order, no pair force | 0.53B | 58.51 |
 | FO-b-PMX-K16-NP | first order, 16 Poisson-mode wells, no pair force | 0.53B | 53.39 |
 | SR2 | second order, pair force | 0.53B | 58.32 |
-| SR2-2B | second order, pair force | 2.13B | 48.58 |
+| SR2-2B | second order, pair force | 2.13B | 48.59 |
 
 - **The frozen-figure reading**, the core of the analysis (`debug/logic_analysis.py`):
 
