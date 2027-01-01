@@ -20,7 +20,7 @@ Statement 3 is the symmetry and statement 4 the conserved quantity: this is Noet
 - **The law of force is not involved.** Under the one-way law there is one force per pair, so there is nothing to balance, whatever the potential. Under the mutual law the balance holds or fails with the potential.
 - **Masses.** With one mass for all tokens, as in the test models, opposite forces give opposite accelerations. With a mass per token, as in the large models, the forces still balance and the conserved quantity is the mass-weighted sum of the velocities.
 
-**Proposition 9 (central forces).** Let $V$ be difference-only, $V(x, y) = v(x - y)$, in a space of dimension at least two. The force between two tokens lies along the line that joins them, at all states, exactly when $V$ is radial.
+**Proposition 9 (central forces).** Let $V$ be difference-only, $V(x, y) = v(x - y)$ with $v$ continuously differentiable, in a space of dimension at least two. The force between two tokens lies along the line that joins them, at all states, exactly when $V$ is radial.
 
 *Proof.* The action is $- \nabla v(r)$ at $r = x - y$. It is parallel to $r$ everywhere exactly when $v$ has no derivative along any direction tangent to the sphere through $r$, that is, when $v$ is constant on every sphere about the origin. ∎
 
@@ -44,7 +44,7 @@ What the restriction removes is stated exactly by Proposition 8: the pair energy
 | bilinear kernel with held softmax weights (the exchange field) | no | no | no | a learned map of the source, weighted by a softmax: attention's write |
 | log-sum-exp of a bilinear form | no | no | no | the softmax-weighted keys: the write is tied to the match |
 
-[Part 5](05_The_Pair_Force_and_Attention.md) takes up the last three rows.
+[Part 5](05_The_Pair_Force_and_Attention.md) takes up the last three rows. The exchange field is the name, in the trained models of the repository, of a force with attention's form; part 5 defines it.
 
 ## 3.3 The dot-product kernel is a Gaussian of the difference with charges
 
@@ -56,11 +56,11 @@ $$
 
 *Proof.* Expand $(x - y)^{\top} A (x - y) = x^{\top} A x + y^{\top} A y - 2 x^{\top} A y$. ∎
 
-The kernel of attention, an exponential of a bilinear form, is therefore a Gaussian of the difference of the two states in the metric $A$, multiplied by a "charge" of each state. Three consequences.
+So the exponential of a symmetric bilinear form is a function of the difference of the two states multiplied by a "charge" of each state. For a positive semi-definite $A$ and a positive $\beta$ that function is a Gaussian in the metric $A$. The kernel of attention has this form when the product of its query and key maps is symmetric. In general that product also has an antisymmetric part, and then no factorisation of this kind exists: the logarithm of a product $q_1(x) q_2(y) f(x - y)$ has a symmetric matrix of mixed second derivatives in $x$ and $y$, and the logarithm of the kernel has $\beta A$. Three consequences, for a symmetric form.
 
 - **In flat space the charges break the third law.** The gradient of a token's own charge is a force on that token that no force on its partner balances. A system under the mutual law with this kernel pushes itself as a whole.
-- **Where all states have the same norm in the metric, the kernel is difference-only.** With $A$ the identity and the states on one sphere, which is where the projection puts them (Definition 3), the charge is the same constant for every token, and the kernel is a Gaussian of the distance: a radial potential.
-- **On the sphere, attention's write with tied value is a pull toward the source.** The force of the dot-product kernel on the reader is a weight times the source's state. Its component along the sphere equals that of a Gaussian well centred on the source.
+- **Where all states have the same norm in the metric, the kernel takes the values of a difference-only kernel.** With $A$ the identity and the states on one sphere, which is where the projection puts the states after the first step (Definition 3), the charge is the same constant for every token, and the kernel takes the values of a Gaussian of the distance. This is a statement about values on that set. It does not carry Proposition 8 over to the forces: in flat space the gradient of the kernel still has the part that the charge contributes, along the token's own state, and the two forces of a pair do not sum to zero.
+- **On the sphere, attention's write with tied value is a pull toward the source.** The force of the dot-product kernel on the reader is a weight times the source's state. Its component along the sphere equals that of a Gaussian well centred on the source. Under the mutual law the two tokens of a pair are then pulled toward each other along the great circle between them, with equal strength. The two pulls lie in different tangent planes and do not cancel as vectors: their sum is a multiple of $x + y$.
 
 ![Computed from the formulas: the force of one source on a probe token for a function of the distance, a function of the difference in a learned metric, and the dot-product kernel; right: with both tokens on one circle the dot-product kernel and a Gaussian of the distance push alike](../../figures/pair_reaction/pr_kernel_fields.png)
 
@@ -86,7 +86,7 @@ Under the mutual law with a difference-only potential the pair forces cancel in 
 
 *Proof.* Average the step of Definition 2 over the tokens; apply Proposition 8. ∎
 
-**A consequence for the context.** The context of the predicting token is the mean of the states of its prefix (Definition 4): it *is* the centre of the prefix system. So under the mutual law with a difference-only potential, the pair forces never push the predicting token's context directly. They rearrange the states around a centre they cannot move. The pair force then reaches the prediction through the predicting token's own actions, through the single-particle forces evaluated at the rearranged states, and through the projection. Under the one-way law the actions do move the centre. This is one concrete way in which the exact third law constrains a model that must also predict, and it bears on the calls that compare the two forms of the potential ([part 7](07_Experimental_Programme.md)).
+**A consequence for the context.** The context of the predicting token is the mean of the states of its prefix (Definition 4): it *is* the centre of the prefix system. So under the mutual law with a difference-only potential, the pair forces do not push the predicting token's context before the projection. They rearrange the states around a centre they cannot move. The pair force then reaches the prediction through the predicting token's own actions, through the single-particle forces evaluated at the rearranged states, and through the projection. The projection acts on each token apart, so it lets the pair forces move the centre a little. Measured over one step from projected states, the pair forces move the centre by 0.8% of what they move a token in PR-MU-D at its starting weights, and by 13% in the random model of the checks, whose states are less uniform in norm; in PR-MU, whose potential is not difference-only, by 54%. Under the one-way law the actions do move the centre. This is one concrete way in which the exact third law constrains a model that must also predict, and it bears on the calls that compare the two forms of the potential ([part 7](07_Experimental_Programme.md)).
 
 ![Toy simulation: three tokens in a plane under the one-way law, the mutual law with a difference-only potential and the mutual law with a potential that is not difference-only; right: the displacement of the centre of the three tokens against the step](../../figures/pair_reaction/pr_three_tokens_toy.png)
 

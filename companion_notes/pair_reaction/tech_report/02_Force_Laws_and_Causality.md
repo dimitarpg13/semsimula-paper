@@ -13,23 +13,23 @@ This part asks what each force law of Definition 10 implies for next-token predi
 - one pass over the sequence is a causal predictor;
 - the states of every prefix system are the states of the full system, $h_{t \mid p}^{(\ell)} = h_t^{(\ell)}$ for all $t \le p$, so a state computed once serves every later prediction.
 
-*Proof.* By induction on the layer. The embeddings depend on the token's own identity and position. Suppose the states after layer $\ell$ satisfy the claim. The context $\xi_t$ is a mean over $s \le t$. The single-particle force reads $\xi_t$ and $h_t$. The one-way pair force on token $t$ reads $h_t$ and the sources $h_s$ with $s \lt t$. The step and the projection act on one token at a time. So $h_t^{(\ell + 1)}$ depends on tokens up to $t$ only. The second consequence follows because a prefix system runs the same recursion on the same inputs. ∎
+*Proof.* By induction on the layer. The embeddings depend on the token's own identity and position. The step is of second order: the state after layer $\ell + 1$ is computed from the states after layers $\ell$ and $\ell - 1$. Suppose both satisfy the claim. The context $\xi_t$ is a mean over $s \le t$. The single-particle force reads $\xi_t$ and $h_t$. The one-way pair force on token $t$ reads $h_t$ and the sources $h_s$ with $s \lt t$. The step and the projection act on one token at a time. So $h_t^{(\ell + 1)}$ depends on tokens up to $t$ only. The second consequence follows because a prefix system runs the same recursion on the same inputs. ∎
 
 The harness confirms it to rounding: for the one-way laws, settling each prefix apart returns the logits of the one pass within $7 \times 10^{-15}$ and its loss gradient within $5 \times 10^{-14}$ (K4).
 
 ## 2.2 A force from later tokens is not causal in one pass
 
-**Proposition 2 (one pass, mutual or two-sided law).** Under the mutual law or the two-sided law, one pass over the full sequence is not a causal predictor, unless the pair potential exerts no force on a source, or respectively on a reader from a later token.
+**Proposition 2 (one pass, mutual or two-sided law).** Under the mutual law or the two-sided law, one pass over the full sequence is not a causal predictor in general. The exception is a potential under which the force a later token exerts does not depend on that token's state: a potential with vanishing mixed derivative, $V(x, y) = a(x) + b(y)$, in which the tokens do not interact.
 
-*Proof.* After the first step, the state of token $t$ contains the term $\kappa r_{t \leftarrow u}$ for every later token $u$ under the mutual law, and $- \kappa \partial_1 V(h_t, h_u)$ under the two-sided law. Each depends on the embedding of $x_u$. The prediction read from $h_t^{(L)}$ therefore depends on tokens after $t$, among them the token it predicts. ∎
+*Proof.* After the first step, the state of token $t$ contains the term $\kappa r_{t \leftarrow u}$ for every later token $u$ under the mutual law, and $- \kappa \partial_1 V(h_t, h_u)$ under the two-sided law. Unless the mixed derivative of $V$ vanishes identically, each of these terms depends on the state of token $u$, and so on the embedding of $x_u$. The prediction read from $h_t^{(L)}$ then depends, in general, on tokens after $t$, among them the token it predicts. For $V(x, y) = a(x) + b(y)$ the terms depend on how many tokens follow and not on which. ∎
 
 On random weights, changing the tokens after a position changes the one-pass logits at and before that position by 0.24 under the mutual law (K7). A model trained this way would learn to read its own targets. A variant that applies the reaction in training and drops it at inference would train one predictor and deploy another; the book notes that variant and sets it aside for this reason (§20.4, property iii).
 
 ## 2.3 Settling every prefix apart
 
-**Proposition 3 (every prefix settled apart).** For any force law, the predictor that reads position $p$ from the prefix system of length $p$ is causal. Under the mutual and two-sided laws the states of a token differ from one prefix system to the next: in general $h_{t \mid p}^{(\ell)} \ne h_{t \mid p'}^{(\ell)}$ for $p \ne p'$, $t \lt \min(p, p')$ and $\ell \ge 1$.
+**Proposition 3 (every prefix settled apart).** For any force law, the predictor that reads position $p$ from the prefix system of length $p$ is causal. Under the mutual and two-sided laws the states of a token differ from one prefix system to the next: in general $h_{t \mid p}^{(\ell)} \ne h_{t \mid p'}^{(\ell)}$ for $p \ne p'$, $t \le \min(p, p')$ and $\ell \ge 1$.
 
-*Proof.* The prefix system of length $p$ contains no token after $p$, so nothing it computes can depend on one. The second statement holds because token $t$ receives a force from each later token of its system, and the two systems differ in which later tokens exist. ∎
+*Proof.* The prefix system of length $p$ contains no token after $p$, so nothing it computes can depend on one. The second statement holds because token $t$ receives a force from each later token of its system, and the two systems differ in which later tokens exist. This includes the last token of the shorter system, which feels nothing from later tokens there and is revised in the longer one. ∎
 
 Changing later tokens changes no per-prefix logit, by exactly 0, in every arm (K7). The price is the second statement: **no state can be kept from one prediction to the next.** A model under these laws has no counterpart of the cache that lets a one-way model add a token at the cost of one row of pairs.
 
@@ -66,26 +66,31 @@ The two middle lines belong to a truncated law defined in [part 6](06_Modelling_
 
 So the reaction acts on a prediction only indirectly, and only from the second layer on: it changes what the predicting token finds when it reads the earlier tokens again. The harness gives exactly 0 with one layer and at the first position, and differences from $4 \times 10^{-3}$ upward elsewhere (K8 and the left panel below).
 
-**Proposition 6 (order of the effect).** Let every layer's pair energy carry the same scale $s$, and compare the mutual and the one-way predictions at a fixed position as $s \to 0$.
+**Proposition 6 (order of the effect).** Let the potentials be smooth, let every layer's pair energy carry the same scale, $s_\ell = \sigma$, and compare the mutual and the one-way predictions at a fixed position as $\sigma \to 0$.
 
-1. If the single-particle force depends on the context, the two predictions differ at first order in $s$.
-2. If it does not, they differ at second order.
+1. If the single-particle force does not depend on the context, the two predictions differ at second order: by a term of size $\sigma^{2}$.
+2. If it does, they differ at first order in general, with a coefficient proportional to the mixed derivative of $V_\theta$ in context and state.
 
-*Derivation.* After one step the earlier tokens of the prefix differ between the two laws by $\kappa s R_t$, where $R_t$ is the total reaction on token $t$ at unit scale: a change of first order in $s$. At the second step the predicting token reads the earlier tokens in two ways.
+*Proof.* Work in the prefix system of the predicting token $p$, and write $\delta_t$ for the difference between the states of token $t$ under the two laws, after a given layer.
 
-- Through its **context**, a mean of the states of the prefix. The context changes at first order, and the single-particle force changes with it, by the mixed derivative of $V_\theta$ in context and state times the change of the context. This term is of first order in $s$, with a coefficient set by how strongly the single-particle force depends on the context.
-- Through its **own pair force**, the actions of the earlier tokens. Each action already carries one factor $s$, and the change of its source carries another. This term is of second order.
+(a) *Every token differs at first order at most.* The two recursions are the same smooth map except for the reaction, which adds $\kappa \sigma R_t$ to token $t$, with $R_t$ the total reaction on it at unit scale. Differences already present pass through smooth maps, the forces, the step and the projection, and stay of first order. So $\delta_t$ is of size $\sigma$ for every token and layer.
 
-Later layers repeat the two routes. ∎
+(b) *Without the context, the predicting token differs at second order.* By induction on the layer. After the first layer the difference is zero (Proposition 5). The predicting token feels no reaction, so its update differs between the two laws only through the arguments of its own forces. Its single-particle force reads its own state, and changes by a multiple of $\delta_p$: of second order by the hypothesis. Its pair force is $\sigma$ times a sum of actions, each a smooth function of its state and of one source; the sum changes by a multiple of the $\delta$ of the predicting token and of the sources, of first order by (a), and the factor $\sigma$ makes the change of second order. So $\delta_p$ stays of second order, and the prediction is a smooth function of the last state of token $p$.
 
-![Computed on random weights: the largest change of a logit between the mutual and the one-way law, by position and depth, and by the scale on the pair energy with the context read and with it cut](../../figures/pair_reaction/pr_reaction_enters.png)
+(c) *With the context, a first-order term appears.* The single-particle force of the predicting token now also reads its context, the mean of the states of the prefix. The context differs between the laws by the mean of the $\delta_t$, of first order by (a), and the force differs by its derivative in the context times that change. This adds to $\delta_p$ a term of first order, which does not vanish in general. ∎
 
-The right panel is the check. With the context read, the difference between the two laws grows in proportion to the scale: fitted slope 1.000 over the four smallest scales. With the context cut, the slope is 1.99. The effect of the one-way pair force itself, against a model with no pair force, has slope 1.000. In this random model the linear regime ends near a scale of $10^{-4}$; beyond it the three curves saturate together.
+In words, the reaction reaches the predicting token by two routes. Through its **context**: first order in the scale, with a coefficient set by how strongly the single-particle force depends on the context. Through its **own pair force**: second order, one factor from the scale of the action and one from the change of its source.
+
+![Computed, no training: the largest change of a logit between the mutual and the one-way law, by position and depth in a random model, and by the scale on the pair energy with the context read and with it cut, in the random model and in the Dyck arms at their starting weights](../../figures/pair_reaction/pr_reaction_enters.png)
+
+The figure is the check, in two models. The middle panel is the random model of the checks. With the context read, the difference between the two laws grows in proportion to the scale: fitted slope 1.000 over the four smallest scales. With the context cut, the slope is 1.99. The effect of the one-way pair force itself, against a model with no pair force, has slope 1.000. The right panel is the Dyck arms at the weights they start from, on two sequences: slopes 0.97 and 2.00.
+
+**The orders are statements about small scales, and the two routes cross.** A first-order term with a small coefficient is overtaken by a second-order term with a large one. In the random model the two curves meet near a scale of $10^{-2}$ and coincide above it. In the Dyck arms they cross near 0.05. At the starting scale of the arms, 0.049, the two laws differ by $1.45 \times 10^{-7}$ with the context read and by $1.00 \times 10^{-7}$ with it cut; at a scale of 0.5, by $1.13 \times 10^{-5}$ and $1.08 \times 10^{-5}$. So at the scale the arms start from the two routes are of one size, and if training makes the pair force larger, the route through the pair force itself is the larger one.
 
 Three consequences for the design of a test follow.
 
-- **The reaction reaches a prediction mostly through whatever else reads the earlier states.** In the test models that is the context mean. In the large models it would be the content-addressed context channels. A model whose only read of earlier tokens is the pair force gets the reaction at second order only.
-- **At the starting weights the two laws are almost the same model.** At the starting weights of the Dyck arms, where the scale is 0.049, the logits of the mutual and the one-way arm differ by at most $1.6 \times 10^{-7}$, against $1.8 \times 10^{-3}$ between the one-way arm and the arm with no pair force. Any difference at the end of training is one that training grew.
+- **Which route carries the reaction depends on the size of the pair force.** Where the pair force is weak, the reaction reaches a prediction mostly through whatever else reads the earlier states: in the test models the context mean, in the large models the context channels, which read the earlier tokens by content. Where it is strong, the reaction arrives mostly through the predicting token's own pair force. The Dyck arms start at the crossing of the two.
+- **At the starting weights the two laws are almost the same model.** At the starting weights of the Dyck arms, where the scale is 0.049, the logits of the mutual and the one-way arm differ by at most $1.6 \times 10^{-7}$ on the four sequences measured, against $1.8 \times 10^{-3}$ between the one-way arm and the arm with no pair force. Any difference at the end of training is one that training grew.
 - **A model needs at least two layers** for the mutual law to matter, and a mutual law confined to the last layer is the one-way law for prediction (Proposition 5).
 
 ## 2.6 The training path is a separate switch

@@ -45,17 +45,31 @@ Suppose instead that the pair term is an energy of the states alone, with nothin
 
 The second potential is the log-sum-exp energy of modern Hopfield networks ([00_Context_Channels_Without_the_Content_Term.md](../../pair_force_without_content/00_Context_Channels_Without_the_Content_Term.md), §6). In both cases the force moves the reader in the one direction that raises its match with the sources it already matches. A value map that differs from the match is not available: what such a force writes is fixed by what it matches. **A free value map is possible only because the weights are held.** That is why the exchange field, and not a pair energy of the states alone, reproduces attention.
 
+The two examples are the general case. Let the write to the reader be $\sum_s c_{ts} M h_s$ with the softmax weights of §5.1, and let the force differentiate the weights. The Jacobian of the write in the reader's state is
+
+$$
+J = \beta M C A^{\top} , \qquad C = \sum_{s \lt t} c_{ts} (h_s - \bar{h}) (h_s - \bar{h})^{\top} , \qquad \bar{h} = \sum_{s \lt t} c_{ts} h_s ,
+$$
+
+the covariance of the sources under the weights, between the value map and the transposed match. A force that is the gradient of an energy has a symmetric Jacobian, and $M C A^{\top}$ is symmetric for every set of sources exactly when $M$ is a multiple of $A$ (for $A$ of rank at least two): for a covariance of rank one along a direction $v$ the condition says that $M v$ is parallel to $A v$, and a linear map that sends every vector parallel to its image under $A$ is a multiple of $A$. With the weights held the write does not depend on the reader's state, its Jacobian is zero, and $M$ is free.
+
 ## 5.3 The mutual law for these kernels
 
 ### The case of exact equivalence
 
-Take the pair-additive exponential kernel of Proposition 17 with $A$ symmetric, and apply the mutual law, so that every token interacts with every other. This is the system studied by Geshkovski, Letrouit, Polyanskiy and Rigollet (2023): self-attention as interacting particles on a sphere. With the value map tied to $Q^{\top} K$ and $Q^{\top} K$ symmetric, self-attention without the softmax's normalisation is the gradient flow of the pair energy that sums that kernel over all pairs. Softmax self-attention is a gradient flow of the same energy in a metric rescaled token by token. Their main observation is that the tokens cluster.
+Take the pair-additive exponential kernel of Proposition 17 with $A$ symmetric, and apply the mutual law, so that every token interacts with every other. The action on a token from a pair in which it reads and the reaction on it from a pair in which it is read then have one form, and the force on token $i$ is
 
-Proposition 10 says why that case is special and why it clusters. For symmetric $A$ the dot-product kernel is a Gaussian of the difference of the two states times a charge of each; on a sphere, with $A$ the identity, the charges are constant, the kernel is radial, and its force along the sphere is a pull toward the source. So:
+$$
+F_i^{\text{pair}} = \sum_{j \ne i} e^{\beta h_i^{\top} A h_j} A h_j ,
+$$
 
-> A mutual pair force with a symmetric dot-product kernel and tied value, on states of equal norm, **is** an attention: bidirectional and unnormalised. Up to the component that the projection onto the sphere removes, it is a central attraction with equal and opposite forces, and what it does is draw tokens together.
+unnormalised attention over all the other tokens with the value map equal to $A$. This holds at all states and needs no condition on their norms. It is the system studied by Geshkovski, Letrouit, Polyanskiy and Rigollet (2023): self-attention as interacting particles on a sphere. With the value map tied to $Q^{\top} K$ and $Q^{\top} K$ symmetric, self-attention without the softmax's normalisation is the gradient flow of the pair energy that sums that kernel over all pairs. Softmax self-attention is a gradient flow of the same energy in a metric rescaled token by token. Their main observation is that the tokens cluster.
 
-In that case the statement examined is exactly true.
+Proposition 10 says what kind of force it is and why it clusters. For symmetric $A$ the dot-product kernel is a function of the difference of the two states times a charge of each. If $A$ is moreover a positive multiple of the identity and the states have one norm, the charges are constant, the kernel takes the values of a Gaussian of the distance, and its force along the sphere is a pull toward the source. So:
+
+> With a symmetric $A$, the mutual pair force of the exponential dot-product kernel **is** an attention, at all states: bidirectional, unnormalised, with the value tied to the match. If $A$ is a positive multiple of the identity and the states have one norm, its component along the sphere pulls each token of a pair toward the other along the great circle between them, with the same strength; what it does is draw tokens together.
+
+In that case the statement examined is exactly true. The two pulls of a pair lie in different tangent planes and do not cancel as vectors, so this is not the third law of Proposition 8 (§3.3).
 
 ### Outside that case, the reaction is not another token's read
 
@@ -73,11 +87,11 @@ $$
 
 The two differ in the weight and in the map. The reaction is weighted by how much $t$ attends to $s$ and uses the transposed value map. The encoder's read is weighted by how much $s$ attends to $t$ and uses the value map itself.
 
-**Proposition 18 (an encoder is the two-sided law).** Attention without a causal mask is the two-sided law of Definition 10 applied to the potential of Proposition 16: every token is the reader of every pair it belongs to, and nothing reacts. It is the mutual law only where the two-sided and the mutual law coincide, which by Proposition 7 requires an exchange-symmetric, pair-additive potential.
+**Proposition 18 (an encoder is the two-sided law).** Attention without a causal mask is the two-sided law of Definition 10 applied to the potential of Proposition 16, with the softmax taken over every other token of the system: every token is the reader of every pair it belongs to, and nothing reacts. It is the mutual law only where the reaction of each read equals the other token's read, which by the comparison above requires $c_{ts} M^{\top} = c_{st} M$ at all states: symmetric weights and a symmetric value map.
 
 *Proof.* Without the mask, the write to token $i$ is the sum of its reads of every other token, each the action of a pair in which $i$ stands in the first slot. That is the two-sided law. ∎
 
-A softmax normalised per reader, with a free value map, is neither exchange-symmetric nor pair-additive. So the encoder that ENTP runs on every prefix (Ewer, Chae, Zeng, Kim and Lee, 2024) is the two-sided law, not the mutual law. It revises earlier tokens by later ones, as the mutual law does, and it has no joint energy and no balance of forces ([part 4](04_Energy_Momentum_and_Structures.md)). ENTP reports that on OpenWebText the encoder "slightly outperforms" the decoder: a lowest validation loss of 4.650 against 4.705, one value per model, and that small decoders fail on a counting task the encoder learns.
+A softmax normalised per reader does not give symmetric weights, and a free value map is not symmetric. So the encoder that ENTP runs on every prefix (Ewer, Chae, Zeng, Kim and Lee, 2024) is the two-sided law, not the mutual law. It revises earlier tokens by later ones, as the mutual law does, and it has no joint energy and no balance of forces ([part 4](04_Energy_Momentum_and_Structures.md)). ENTP reports that on OpenWebText the encoder "slightly outperforms" the decoder: a lowest validation loss of 4.650 against 4.705, one value per model, and that small decoders fail on a counting task the encoder learns.
 
 ## 5.4 The three choices at a glance
 
@@ -113,10 +127,10 @@ flowchart TD
 | a pair force with the right kernel is an attention | true: a bilinear kernel with held softmax weights, under the one-way law, is causal attention's write | Proposition 16; the exchange field |
 | it has to be mutual to be an attention | false: a decoder's attention moves the reader and not the token attended to; it is the one-way law, the causal reduction | Definition 10 |
 | the mutual law gives the attention of an encoder | false in general: an encoder is the two-sided law; the reaction of a read is not the other token's read | Proposition 18 |
-| a mutual pair force can be exactly an attention | true in one case: symmetric dot-product kernel, tied value, equal norms; the force is a central attraction and the tokens cluster | Propositions 10 and 17; Geshkovski et al. |
+| a mutual pair force can be exactly an attention | true for a symmetric dot-product kernel with tied value, at all states; with the identity as the form and states of one norm, the force along the sphere is a mutual attraction and the tokens cluster | Propositions 10 and 17; Geshkovski et al. |
 | the usefulness comes with the mutuality | not shown: the measured usefulness comes with the kernel and its held weights, under the one-way law; whether a reaction adds to an attention-shaped read has not been measured here | §5.1; [part 7](07_Experimental_Programme.md) |
 
-**What a pair energy cannot do, and what it can.** A force that is the gradient of an energy of the states writes what it matches (Proposition 17), and a force that also obeys the third law acts along the difference of the two states (Proposition 8). Such a force can bind tokens into clusters or structures and hold them apart. It cannot carry a chosen feature of one token into a chosen place in another, which is what a free value map does. The two properties that make attention a good read, competition among the sources and a free write, are bought by holding the weights, and holding is what the framework's symmetric force does not do. The trade is the one of §4.6: the read serves prediction, the balance serves simulation.
+**What a pair energy cannot do, and what it can.** A force that is the gradient of an energy of the states writes what it matches (Proposition 17). A force that also obeys the third law is a function of the difference of the two states (Proposition 8), and acts along that difference only if the potential is radial (Proposition 9). Such a force reads only how the two tokens differ, it writes the opposite into the source, and its read and its write are tied by the symmetry of the potential's second derivative. It can bind tokens into clusters or structures and hold them apart. It cannot read a feature of the source alone and place it in the reader, which is what a free value map does. Of the two properties that make attention a good read, the free write is bought by holding the weights, and the competition among the sources by giving up pair-additivity: the log-sum-exp energy of Proposition 17 competes with nothing held but the sources. The framework's symmetric force holds nothing and is pair-additive. The trade is the one of §4.6: the read serves prediction, the balance serves simulation.
 
 **What remains open and testable.** Whether a reaction, or a two-sided read, adds to an attention-shaped kernel at the scale of this test. [Part 6](06_Modelling_Options.md) defines the arms and [part 7](07_Experimental_Programme.md) the calls.
 

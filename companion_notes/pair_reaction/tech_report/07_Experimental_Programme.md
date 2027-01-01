@@ -36,7 +36,7 @@ Each task is written up before the next starts.
 
 The design is set out in full in [01_The_Mutual_Pair_Force_Test.md](../01_The_Mutual_Pair_Force_Test.md), §4 to §8. In brief:
 
-- **Arms.** The five built arms of §6.5. Width 64; eight layers on Dyck (102,557 parameters) and four on TinyStories (3,318,617, of which 3,216,448 are the embedding table).
+- **Arms.** The five built arms of §6.5. Width 64; eight layers on Dyck (102,557 parameters) and four on TinyStories (3,318,617, of which 3,216,448 are the embedding table). The two difference-only arms train 128 fewer: 102,429 and 3,318,489.
 - **Dyck-2.** Strings of 8 to 30 brackets over two bracket pairs, depth up to 12. The measure is the top accuracy at memory positions of a deep test set: at a closing bracket that leaves the stack non-empty, the closing bracket the model prefers is the one that closes the top of the stack. The deep test has 18,738 such positions, and a predictor that sees only how many brackets of each kind came before reaches 0.774.
 - **TinyStories.** Windows of 32 tokens. The measure is the mean cross-entropy on 2,048 fixed validation windows.
 - **Training.** 4,000 steps of AdamW; a step is 64 sequences with 4 sampled target positions each, the same in every arm of a seed. The learning rate of each arm is picked on seed 0 from a grid of three.
@@ -73,12 +73,13 @@ The reasons are in §8 of the design note. They are unchanged by this report, wi
 | --- | --- | --- |
 | PR8 | on Dyck, revision without reaction helps: PR-TS is at least 0.02 above PR-OW | 35% |
 | PR9 | on TinyStories, the two laws that revise earlier tokens are alike for prediction: PR-TS and PR-MU are within 0.02 nats of each other | 70% |
+| PR14 | on Dyck, the same: PR-TS and PR-MU are within 0.02 of each other in accuracy | 60% |
 
-**Reasons.** PR8 stands on the same ground as PR2: the task favours any law under which a closing bracket can mark the bracket it closes, and the force is the same restricted one. PR9 follows from PR4 and PR5: if both laws land near the one-way arm, they land near each other.
+**Reasons.** PR8 stands on the same ground as PR2: the task favours any law under which a closing bracket can mark the bracket it closes, and the force is the same restricted one. PR9 and PR14 are judgements of their own, in line with PR2, PR4, PR5 and PR8: the likeliest outcome on either task is that both laws land near the one-way arm, and then near each other. Two arms that are each within the margin of a third can still lie further apart than the margin, and on Dyck either law may gain alone, so PR14 is put lower. PR14 is numbered last because it was added after the calls of stage C; it is scored with stage B.
 
 ## 7.5 Stage C: the attention-shaped kernel under three laws
 
-**What is added.** The potential K3 of §6.3 as a second pair potential of the harness, and the three laws applied to it.
+**What is added.** The potential V3 of §6.3 as a second pair potential of the harness, and the three laws applied to it.
 
 **Checks to add before any run.**
 
@@ -110,16 +111,16 @@ The four analyses of §6.6, on the trained models of stages A to C. They are des
 
 Parts 2 to 4 constrain what the runs can show. Four points are worth having in mind when they are read.
 
-- **The arms start as nearly one model.** At the starting weights of the Dyck arms the mutual and one-way logits differ by at most $1.6 \times 10^{-7}$ (§2.5). A difference at the end is one that training grew, which needs the learned scale of the pair energy to grow first. The force report says whether it did. **A null result with a pair energy that stayed near its starting scale is a statement about training, not about the law.**
-- **The reaction reaches a prediction through the context** (Proposition 6). The context of the test models is one uniform mean, which dilutes the change of any one earlier token by the length of the prefix. This weakens the mutual arms' route and favours a null on Q1. It is the reason stage E lists a stronger context.
-- **Under the exact third law the pair force cannot move the predicting token's context** (Proposition 11). PR-MU-D therefore has one route to the prediction fewer than PR-MU. This supports reading PR3 below PR2, as proposed, and it is a reason PR7 could miss that the design note does not give.
+- **The arms start as nearly one model.** At the starting weights of the Dyck arms the mutual and one-way logits differ by at most $1.6 \times 10^{-7}$ (§2.5). A difference at the end is one that training grew, which needs the pair force to grow first. It can grow through the learned scale of the pair energy or through the weights of the potential: at the starting weights the agreement score has a mean size of $10^{-5}$ in the first layer and $4 \times 10^{-4}$ in the later ones, so the force can grow by orders of magnitude at an unchanged scale. The force report gives the size of the action and of the reaction against the single-particle force, and says whether it did. **A null result with a pair force that stayed near its starting size is a statement about training, not about the law.**
+- **The reaction reaches a prediction by two routes, of one size at the start** (Proposition 6 and the right panel of its figure). The first is the context, at first order in the pair scale; the context of the test models is one uniform mean, which dilutes the change of any one earlier token by the length of the prefix. The second is the predicting token's own pair force, at second order. At the scale the Dyck arms start from the two are equal, and the second is the larger as soon as the pair force grows. So the analysis does not settle Q1 in advance: neither route is strong at the start, and which one training uses is for the runs to show. Stage E lists a stronger context because it would enlarge the first route.
+- **Under the exact third law the pair forces barely move the predicting token's context.** Before the projection they cannot move the centre of a system at all (Proposition 11). The projection acts on each token apart and lets a little through: at the starting weights of PR-MU-D the pair forces move the centre by 0.8% of what they move a token, against 54% in PR-MU (13% in the random model of the checks, where the states are less uniform in norm). PR-MU-D therefore has almost no direct route to the context, where PR-MU has one. This supports reading PR3 below PR2, as proposed, and it is a reason PR7 could miss that the design note does not give.
 - **One layer is not enough, and the last layer's reaction is unread** (Proposition 5). Of the four layers of the TinyStories arms, the reaction of three can matter.
 
 ## 7.8 Scoring
 
 **A difference.** Two arms of a seed share starting weights, sequences and target positions, so differences are taken seed by seed. A call is scored on the mean of the three paired differences, and the standard error, the standard deviation of the three differences divided by $\sqrt{3}$, is reported beside it. If the mean lies within two standard errors of the call's threshold, the call is reported as unresolved and two more seeds are run.
 
-**Several calls.** Thirteen calls are proposed, most with a probability below one half. They are scored one by one against thresholds fixed here; no call is re-read after the fact with another threshold.
+**Several calls.** Fourteen calls are proposed, seven of them with a probability below one half. They are scored one by one against thresholds fixed here; no call is re-read after the fact with another threshold.
 
 **What was seen before the calls.** Timing runs of 8 to 12 steps per arm with a training loss printed, and an end-to-end run of the queue at 6 steps per job. No outcome is read from them. The numerical work of this report used random weights only.
 
@@ -128,7 +129,7 @@ Parts 2 to 4 constrain what the runs can show. Four points are worth having in m
 ```mermaid
 flowchart TD
     A["Stage A<br>does a mutual arm beat its one way twin by the margin"]
-    B["Did the scale of the pair energy grow in training"]
+    B["Did the pair force grow in training"]
     C["Null about training<br>longer runs or a larger starting scale before any conclusion"]
     D["The reaction does not make the structural pair force a useful read<br>the reading redundant stands"]
     E["Stage B<br>does the two sided arm do as well"]
@@ -150,17 +151,17 @@ flowchart TD
     H -->|no| J
 ```
 
-**For the conservative core.** If Q1 is answered no, with a pair energy that training did use, the omission of the pair force from the conservative core loses its last open objection: the force is not a half-built mechanism whose other half would have mattered. If Q1 is answered yes on language, the next step is the same switch in a small model of the Gen 3 class beside content-addressed channels, then a short-context run on a GPU; no model that keeps its states between tokens can carry the gain, so a truncated law (F5 or F6) would have to carry it.
+**For the conservative core.** The conservative core is the line of models of the repository built only from forces that are gradients of an explicit potential; its current members omit the pair force. If Q1 is answered no, with a pair force that training did use, that omission loses its last open objection: the force is not a half-built mechanism whose other half would have mattered. If Q1 is answered yes on language, the next step is the same switch in a small model of the Gen 3 class beside content-addressed channels, then a short-context run on a GPU; no model that keeps its states between tokens can carry the gain, so a truncated law (F5 or F6) would have to carry it.
 
 **For simulation.** Q3 and Q5 say whether one trained model can serve both uses at short context. If the exact third law costs a predictor little (PR7 hits) and the trained symmetric force binds what the grammar binds, then PR-MU-D is a trained model whose forces between structures are true interactions, and the particle-level simulation of §4.6 can be run on it. If the third law costs a predictor much, the two uses want two models: the one-way law for prediction and the symmetric law for simulation, each trained for its purpose. Either way the mutual law keeps its place as the law of simulation; that place rests on Propositions 12 to 14, not on any call.
 
 ## 7.10 Limits
 
 - **Small and short.** Width 64, about 32 tokens, 4,000 steps with 256 targets each. A null result does not exclude a gain at long context, which the cost puts out of reach for the mutual law.
-- **A weak context,** one uniform mean. It favours the pair force under any law as a read, and weakens the route of the reaction (§7.7).
+- **A weak context,** one uniform mean. It favours the pair force under any law as a read, and weakens the first of the reaction's two routes (§7.7).
 - **Two pair potentials,** the structural form without routing and, if stage C runs, one head of the attention form. The large models add a top-16 router, more heads and a value-transport term.
 - **Prefix systems.** The mutual and two-sided arms are trained and scored on prefix systems. No gain measured on them carries to a model that decodes with kept states.
-- **Sampled targets.** Every arm trains on four target positions per sequence, a fifth of the targets, so that the mutual arms are affordable.
+- **Sampled targets.** Every arm trains on four target positions per sequence, about a fifth of the targets on Dyck (a string has 20 on average) and an eighth on TinyStories, so that the mutual arms are affordable.
 - **Learning rates are picked on seed 0** from a grid of three.
 
 ## 7.11 Order proposed

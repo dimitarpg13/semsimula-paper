@@ -82,17 +82,17 @@ In the language of state estimation, the one-way law filters, each state using t
 
 **F6. Mutual law in the last layers only.** Layers 1 to $L - k$ run under the one-way law, once for the whole sequence; the last $k$ layers run under the mutual law with every prefix settled apart. By Proposition 5 a single mutual layer at the end changes no prediction, so $k \ge 2$. Cost per sequence $(L - k)$ one-way layers plus $k$ mutual ones. *Not built. Conditional, as F5.*
 
-**F7. Mutual force on the whole sequence in training, one-way law at inference.** Set aside. It is not a causal predictor in training (Proposition 2; a leak of 0.24 on random weights), and it trains one model and runs another. The harness refuses the setting.
+**F7. Mutual force on the whole sequence in training, one-way law at inference.** Set aside. It is not a causal predictor in training (Proposition 2; a leak of 0.24 on random weights), and it trains one model and runs another. The training script does not offer it: a mutual arm is always trained and scored through the pass that settles every prefix apart. The model class can run the whole-sequence pass, which is how the leak was measured (K7).
 
 **F8. Mutual law on one given configuration.** No prediction is read. One system of $T$ tokens is settled under the mutual law, and its forces, energies and structure forces are read out. Cost as a one-way pass (§2.4). This is the use of §4.6, the particle-level simulation. *Available now through the read-outs of the harness; no trained model of it exists until an arm of F3 is trained.*
 
 ## 6.3 The pair potentials as options
 
-**K1. Structural, as built.** The potential of the trained models (Definition 7), 1,042 parameters in the test models. Under the mutual law it has a joint energy and no balance of forces. Arms PR-OW, PR-MU. *Built.*
+**V1. Structural, as built.** The potential of the trained models (Definition 7), 1,042 parameters in the test models. Under the mutual law it has a joint energy and no balance of forces. Arms PR-OW, PR-MU. *Built.*
 
-**K2. Structural, difference-only.** Two blocks of the agreement score held at zero, 914 trainable parameters. The third law holds exactly under the mutual law. Arms PR-OW-D, PR-MU-D. *Built.*
+**V2. Structural, difference-only.** Two blocks of the agreement score held at zero, 914 trainable parameters. The third law holds exactly under the mutual law. Arms PR-OW-D, PR-MU-D. *Built.*
 
-**K3. Attention-shaped.** One head of the exchange field's form (Proposition 16): a softmax over the sources of the match between a query map of the reader and a key map of the source, held by the force, and a bilinear kernel through a value map. Sizes are to be fixed at build time so that the parameter count is close to K1's; with query, key and value widths of 8 it is 2,049. Three laws apply to it:
+**V3. Attention-shaped.** One head of the exchange field's form (Proposition 16): a softmax over the sources of the match between a query map of the reader and a key map of the source, held by the force, and a bilinear kernel through a value map. Its size is set to that of V1: a query map, a key map and a value map in two factors, each of 64 by 4, and a temperature, 1,025 parameters against 1,042. Widths of 8 would give 2,049, twice V1, and are not proposed, so that a comparison with V1 is a comparison of kernels at equal size. Three laws apply to it:
 
 - one-way: single-head causal attention's write as a force, without the self term;
 - two-sided: the softmax runs over every other token of the prefix, the pair-force form of an encoder;
@@ -100,13 +100,13 @@ In the language of state estimation, the one-way law filters, each state using t
 
 *Proposed. Not built.*
 
-**K4. Others of part 3, not proposed.** A function of the distance alone would give the third law in its strong form with almost no learned structure; it is useful as an analytic reference and is what the toy figures use. The log-sum-exp energy ties the write to the match (Proposition 17) and under the one-way law is a weaker read than K3 by construction.
+**V4. Others of part 3, not proposed.** A function of the distance alone would give the third law in its strong form with almost no learned structure; it is useful as an analytic reference and is what the toy figures use. The log-sum-exp energy ties the write to the match (Proposition 17) and under the one-way law is a weaker read than V3 by construction.
 
 ## 6.4 Holding the context or not
 
-In every option above the context is held (Definition 4). The alternative is to let the force differentiate it: a token then also feels, from each later token of its prefix, the gradient of that token's single-particle potential through the context mean. The whole model then has one energy per prefix, and the work of the contexts in Proposition 13 disappears from the balance.
+In every option above the context is held (Definition 4). The alternative is to let the force differentiate it: a token then also feels, through the context mean, the gradient of the single-particle potential of every token whose context contains it: its own, and that of each later token of its prefix. Under the mutual law the whole model then has one energy per prefix, and the work of the contexts in Proposition 13 disappears from the balance.
 
-This variant is not proposed now, for two reasons. It is a second reaction, through another channel, and would confound the reading of the first. And it changes the single-particle force that every arm shares. It is recorded because Proposition 6 points at it: the context is the route by which a reaction reaches a prediction at first order.
+This variant is not proposed now, for two reasons. It is a second reaction, through another channel, and would confound the reading of the first. And it changes the single-particle force that every arm shares. It is recorded because Proposition 6 points at it: the context is the route by which a reaction reaches a prediction at first order, the larger route while the pair force is weak.
 
 ## 6.5 The arms
 
