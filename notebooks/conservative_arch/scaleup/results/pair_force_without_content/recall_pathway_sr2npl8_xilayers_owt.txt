@@ -1,0 +1,18 @@
+Recall pathway probe: semsimula_fock_cfc_baoab_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_nophi_xilive_sr2_L8probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_lr0p0012_noattn
+model fock_cfc_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_nophi_xilive_sr2_L8probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_lr0p0012_noattn_best.pt (built tag xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_nophi_xilive_sr2_L8probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_lr0p0012_noattn)
+16 fresh validation windows x 512 (openwebtext_val_2M.npy; offset half a spacing); first order False; tokens over 8 occurrences per window excluded; positions: {'near': 317, 'far': 1507, 'control': 4198}
+change of the per-token loss (nats) at the class, mean over windows (se over windows)
+
+       cut         near recall          far recall             control       all positions  far / control
+      base    +0.0000 (0.0000)    +0.0000 (0.0000)    +0.0000 (0.0000)    +0.0000 (0.0000)            nan
+      xi@0    +0.1235 (0.0341)    -0.0005 (0.0010)    +0.0069 (0.0033)    +0.0081 (0.0020)          -0.08
+      xi@1    +0.0016 (0.0032)    -0.0006 (0.0009)    +0.0002 (0.0001)    +0.0001 (0.0002)          -3.52
+      xi@2    +0.0547 (0.0095)    +0.0313 (0.0038)    +0.0002 (0.0002)    +0.0084 (0.0009)         139.79
+      xi@3    +0.0318 (0.0139)    +0.0163 (0.0041)    +0.0001 (0.0002)    +0.0050 (0.0011)         118.74
+      xi@4    +0.0849 (0.0140)    +0.0621 (0.0089)    +0.0003 (0.0002)    +0.0162 (0.0026)         199.84
+      xi@5    +0.1706 (0.0173)    +0.1189 (0.0108)    +0.0001 (0.0001)    +0.0296 (0.0029)         952.03
+      xi@6    +0.0968 (0.0144)    +0.0589 (0.0042)    +0.0000 (0.0000)    +0.0146 (0.0010)       15792.07
+      xi@7    +0.0160 (0.0024)    +0.0061 (0.0007)    +0.0000 (0.0000)    +0.0017 (0.0002)            nan
+
+loss of the unmodified model at the class (nats), mean over windows (se over windows)
+ base loss     2.7772 (0.1683)     2.9273 (0.1095)     5.3954 (0.1221)     3.8308 (0.1087)

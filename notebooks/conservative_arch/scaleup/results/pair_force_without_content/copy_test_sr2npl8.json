@@ -1,0 +1,118 @@
+{
+ "model": "fock_cfc_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_nophi_xilive_sr2_L8probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_lr0p0012_noattn_best.pt (built tag xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_nophi_xilive_sr2_L8probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_lr0p0012_noattn)",
+ "folder": "semsimula_fock_cfc_baoab_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_nophi_xilive_sr2_L8probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_lr0p0012_noattn",
+ "val": "~/Downloads/semsimula_splm_openwebtext/data/openwebtext_val_2M.npy",
+ "copies": 16,
+ "content_term": true,
+ "pair_force": false,
+ "variants": [
+  "model",
+  "twin"
+ ],
+ "checks": [
+  "twin channels against causal_ema_weights: max |d| 4.77e-07",
+  "patched model with nothing cut against its own forward: max |d logit| 0.00e+00"
+ ],
+ "copy": {
+  "32": {
+   "model": {
+    "second": [
+     5.613719463348389,
+     0.260218926511196
+    ],
+    "first": [
+     12.899441838264465,
+     0.07283355080261071
+    ]
+   },
+   "twin": {
+    "second": [
+     11.821482241153717,
+     0.08756114066261601
+    ],
+    "first": [
+     12.232297122478485,
+     0.07874672511162192
+    ]
+   }
+  },
+  "64": {
+   "model": {
+    "second": [
+     5.465019315481186,
+     0.14816671416820285
+    ],
+    "first": [
+     12.561859846115112,
+     0.04900246877785564
+    ]
+   },
+   "twin": {
+    "second": [
+     11.695078194141388,
+     0.029313759866041015
+    ],
+    "first": [
+     12.05761867761612,
+     0.02796633300070108
+    ]
+   }
+  },
+  "128": {
+   "model": {
+    "second": [
+     5.187716454267502,
+     0.09561908619239051
+    ],
+    "first": [
+     12.334443151950836,
+     0.03398823645868091
+    ]
+   },
+   "twin": {
+    "second": [
+     11.606181383132935,
+     0.037265806181665855
+    ],
+    "first": [
+     11.934642255306244,
+     0.03753657736729361
+    ]
+   }
+  },
+  "192": {
+   "model": {
+    "second": [
+     5.811979591846466,
+     0.08714236269314463
+    ],
+    "first": [
+     12.35059541463852,
+     0.04844594675523359
+    ]
+   },
+   "twin": {
+    "second": [
+     11.649698674678802,
+     0.03959360513334314
+    ],
+    "first": [
+     11.938700675964355,
+     0.0435993302651347
+    ]
+   }
+  }
+ },
+ "selection": {
+  "32": {},
+  "64": {},
+  "128": {},
+  "192": {}
+ },
+ "route_weights": {
+  "32": {},
+  "64": {},
+  "128": {},
+  "192": {}
+ }
+}

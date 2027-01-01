@@ -3,7 +3,7 @@
 token is recalled (2026-11-17, protocol p-bank-memory-conjecture: the recall pathway probe, LR2 and LR3).
 
     python3 recall_pathway_probe.py OUT FOLDER [ckpt=<file>] [windows=16] [threads=8] [val=<tokens.npy>]
-                                    [name=<stem>] [maxfreq=8] [check=1] [arms=phioff_layers]
+                                    [name=<stem>] [maxfreq=8] [check=1] [arms=phioff_layers|phioff_deep|xi_layers]
 
 Recall pairs, per window: a position q whose target last occurred at an earlier input position p, at distance
 q + 1 - p in a band (near 1-16, far 17-256); tokens occurring more than `maxfreq` times in the window are excluded.
@@ -22,6 +22,8 @@ one layer, applied to every recall pair at once:
     layer 0 only, and in every layer but layer 0 (the deep layers jointly).
   - fieldoff, readoff (2026-12-29, SR2-NP-NC-XF and SR2-NP-NC-RC, reading R2): the exchange field's force, or the
     register path's read, zero at every layer and at one layer at a time (route_switches.py).
+With arms=xi_layers (2026-12-31, for models of more than two layers) only the xi cut is made, at one layer at a
+time for each layer of the model: at which layers the wells are handed the recalled token.
 For a model with a pair force the base pass also records the top-k sources the pair force selects at each layer,
 and reads how often the earlier occurrence p is among q's selected sources, against the chance rate k / (sources
 q can select). For a model with the exchange field or the register read the base pass also records their weights
@@ -29,7 +31,9 @@ q can select). For a model with the exchange field or the register read the base
 register path's kernel; for each recall pair, whether p gets the largest weight of all tokens s < q, the weight on
 p renormalised over s < q, against the chance rate 1 / q, and the kernel's share on q itself.
 Readings: the change of the per-token loss (nats) at near and far recall positions, at control positions and over
-all positions, averaged within each window and then over windows, with the standard error over windows. The windows are evenly
+all positions, averaged within each window and then over windows, with the standard error over windows. The loss
+of the unmodified model at each class is reported the same way (2026-12-31), so that two models read on the same
+windows can be compared class by class. The windows are evenly
 spaced over the validation set and offset by half a spacing, so they are not the windows of the earlier probes.
 Writes OUT/recall_pathway_<stem>.txt and .json.
 """
@@ -161,6 +165,9 @@ elif OPTS.get('arms') == 'phioff_deep':           # the deep layers jointly: off
     ARMS = [('base', set(), None), ('phioff', {'phioff'}, None), ('phioff@0', {'phioff'}, 0), ('phioff@1+', {'phioff'}, 'deep')]
 if getattr(m, 'V_phi', None) is None:              # SR2-NP (2026-11-21): no pair force, so only the xi cuts
     ARMS = [a for a in ARMS if a[0] in ('base', 'vel@1', 'xi@1')] + [('xi@0', {'xi'}, 0)]
+XI_ONLY = OPTS.get('arms') == 'xi_layers'          # 2026-12-31: the xi cut at every layer of the model, and nothing else
+if XI_ONLY:
+    ARMS = [('base', set(), None)] + [(f'xi@{l_}', {'xi'}, l_) for l_ in range(m.cfg.L)]
 CLS = ('near', 'far', 'control', 'all')
 per = {a: {c: [] for c in CLS} for a, _, _ in ARMS}
 from collections import defaultdict
@@ -170,7 +177,7 @@ from route_switches import Routes, pair_rates
 RT = Routes(m)
 ROUTE = {'fieldoff': 'field', 'readoff': 'read'}
 for _key, _route in ROUTE.items():
-    if getattr(RT, _route) is not None:
+    if getattr(RT, _route) is not None and not XI_ONLY:
         ARMS += [(_key, {_key}, None)] + [(f'{_key}@{l_}', {_key}, l_) for l_ in range(m.cfg.L)]
 HAS_ROUTES = RT.field is not None or RT.read is not None
 per.update({a: {c: [] for c in CLS} for a, _, _ in ARMS if a not in per})
@@ -195,6 +202,7 @@ def route_rates(cl, B):
                         rsel[(name, Ls)][c].append((float(np.mean(hit)), float(np.mean(wp)), float(np.mean(ch)),
                                                     float(np.mean(sf))))
 n_cls = {c: 0 for c in ('near', 'far', 'control')}
+base_abs = {c: [] for c in CLS}                   # the unmodified model's loss at each class, per window
 checks = []
 for i in range(0, W, 4):
     xb, yb = X[i:i + 4], Y[i:i + 4]; B = len(xb)
@@ -266,6 +274,11 @@ for i in range(0, W, 4):
                 qs = [q for q, _ in cl[b][c]]
                 per[a][c].append(float(d_[b, qs].mean()) if qs else float('nan'))
             per[a]['all'].append(float(d_[b].mean()))
+    for b in range(B):
+        for c in ('near', 'far', 'control'):
+            qs = [q for q, _ in cl[b][c]]
+            base_abs[c].append(float(ce['base'][b, qs].mean()) if qs else float('nan'))
+        base_abs['all'].append(float(ce['base'][b].mean()))
     st.update(cut=set(), cut_layer=None, REM=None, record=None)
     print(f'windows {i + 4}/{W}', flush=True)
 
@@ -285,6 +298,15 @@ for a, _, _ in ARMS:
     ratio = r['far'][0] / r['control'][0] if r['control'][0] != 0 else float('nan')
     lines.append(f'{a:>10}  {r["near"][0]:+9.4f} ({r["near"][1]:.4f})  {r["far"][0]:+9.4f} ({r["far"][1]:.4f})  '
                  f'{r["control"][0]:+9.4f} ({r["control"][1]:.4f})  {r["all"][0]:+9.4f} ({r["all"][1]:.4f})  {ratio:13.2f}')
+res['base_loss'] = {}
+for c in CLS:
+    x_ = np.array(base_abs[c]); x_ = x_[np.isfinite(x_)]
+    res['base_loss'][c] = [float(x_.mean()), float(x_.std(ddof=1) / np.sqrt(len(x_))) if len(x_) > 1 else float('nan')]
+res['base_loss']['per_window'] = base_abs
+_bl = res['base_loss']
+lines += ['', 'loss of the unmodified model at the class (nats), mean over windows (se over windows)',
+          f'{"base loss":>10}  {_bl["near"][0]:9.4f} ({_bl["near"][1]:.4f})  {_bl["far"][0]:9.4f} ({_bl["far"][1]:.4f})  '
+          f'{_bl["control"][0]:9.4f} ({_bl["control"][1]:.4f})  {_bl["all"][0]:9.4f} ({_bl["all"][1]:.4f})']
 if any(sel[L][c] for L in sel for c in sel[L]):
     lines += ['', 'the pair force\'s top-k sources: how often the earlier occurrence p is among q\'s selected sources '
               '(mean over windows, se), against the chance rate k / (sources q can select)']

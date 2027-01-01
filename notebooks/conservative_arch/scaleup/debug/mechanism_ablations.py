@@ -2,7 +2,7 @@
 """Where does a model keep what its velocity would carry? Inference ablations of the content paths (2026-10-23).
 
     python3 mechanism_ablations.py OUT_DIR {pmx|fob-pmx|tag} [batches=4] [threads=16] [ckpt=<file>] [folder=<run folder>]
-                                   [variants=base,xi_ctx_swap,...]
+                                   [variants=base,xi_ctx_swap,...] [ctx=2,3,4]
 
 Registered with the FO-b K = 16 twin (protocol §5.13, "what replaces the velocity", M1-M4), before its result. Best
 checkpoint, inference only; each variant changes one path and the perplexity on the same tokens is compared with the
@@ -11,10 +11,16 @@ unmodified model, paired by sequence:
   xi_swap       the context channels xi (all five, wherever the model reads them: V_theta's wells, the CfC
                 linearisation) taken from another sequence in the batch: same positions, other content
   xi_posmean    xi averaged over the batch's sequences at each position: no content
-  xi_ctx_swap   only the three CONTEXT channels of xi (channels 2-4, trained alpha ~0.88-0.997) from another
-                sequence; the two short channels (alpha ~0.3-0.5), which mostly carry the current token itself
-                (xi includes s = t), are kept. Added 2026-10-23: the full xi_swap costs ~10,000% in every model
-                because it replaces the token's identity, so it cannot compare how much two models keep in context
+  xi_ctx_swap   only the CONTEXT channels of xi (those with a trained alpha above 0.8) from another sequence; the
+                short channels (alpha below 0.8), which mostly carry the current token itself (xi includes s = t),
+                are kept. Added 2026-10-23: the full xi_swap costs ~10,000% in every model because it replaces the
+                token's identity, so it cannot compare how much two models keep in context. At 0.53B tokens the
+                context channels are channels 2-4 (alpha ~0.88-0.997) and the short ones channels 0-1 (~0.3-0.5).
+                At 2.13B tokens channel 0 ends at alpha 0.84-0.86 (PMX-K16-2B, FO-b-PMX-K16-2B), so the split is
+                taken from the trained alphas, not from the position (2026-12-31), and is printed with the result.
+                ctx=2,3,4 names the context channels instead: on those two models channel 0 still carries the
+                token (swapping channels 0, 2, 3, 4 costs nearly as much as swapping all five), so the reading that
+                compares with 0.53B tokens is the one on channels 2-4
   xi_ctx_posmean  the context channels averaged over sequences at each position; the short channels kept
   vphi_off      the pair force f_phi = -grad V_phi set to zero: no token-token coupling
   field_off     the exchange field's force set to zero at every layer, for a model whose field is the attention
@@ -41,6 +47,7 @@ THREADS = int(next((a[8:] for a in sys.argv[3:] if a.startswith('threads=')), 16
 CKPT = next((a[5:] for a in sys.argv[3:] if a.startswith('ckpt=')), None)
 FOLDER_ARG = next((a[7:] for a in sys.argv[3:] if a.startswith('folder=')), None)
 ONLY = next((a[9:].split(',') for a in sys.argv[3:] if a.startswith('variants=')), None)
+CTX_ARG = next(([int(x) for x in a[4:].split(',')] for a in sys.argv[3:] if a.startswith('ctx=')), None)
 assert KIND in ('pmx', 'fob-pmx', 'tag')        # 2026-11-26: 'tag' = any run rebuilt from its folder's tag (VF0, F3.1); needs folder=
 assert KIND != 'tag' or FOLDER_ARG, "KIND 'tag' needs folder="
 sys.argv = [sys.argv[0], str(OUT / 'harness')]
@@ -74,9 +81,14 @@ batches = [g['get_batch'](g['val_ids'], 4, 512, rng) for _ in range(NB_)]
 ON = set()
 
 alphas = [float(a) for a in model.xi_module.alpha.detach()]
-CTX = 2
-# short channels first; 2026-11-10: 0.8, not 0.7 -- on code the 4-token channel trains to alpha 0.70-0.72
-assert len(alphas) == 5 and max(alphas[:CTX]) < 0.8 < min(alphas[CTX:]), alphas
+# 2026-11-10: 0.8, not 0.7 -- on code the 4-token channel trains to alpha 0.70-0.72
+# 2026-12-31: the split by the trained alpha, not by position (see the docstring); the same split as before
+# wherever the short channels are the first two
+CTX_IDX = sorted(CTX_ARG) if CTX_ARG else [i for i, a in enumerate(alphas) if a > 0.8]
+SHORT_IDX = [i for i in range(len(alphas)) if i not in CTX_IDX]
+assert len(alphas) == 5 and CTX_IDX and SHORT_IDX, alphas
+IS_CTX = torch.zeros(len(alphas), dtype=torch.bool); IS_CTX[CTX_IDX] = True
+IS_CTX = IS_CTX.view(1, 1, -1, 1)
 orig_xi = model.xi_module.forward
 def xi_fwd(*a, **k):
     xis = orig_xi(*a, **k)
@@ -84,10 +96,10 @@ def xi_fwd(*a, **k):
         xis = xis.roll(1, dims=0)
     elif 'xi_posmean' in ON:
         xis = xis.mean(0, keepdim=True).expand_as(xis)
-    elif 'xi_ctx_swap' in ON:                      # xis: (B, T, channels, d); channels ordered by alpha
-        xis = torch.cat([xis[:, :, :CTX], xis[:, :, CTX:].roll(1, dims=0)], dim=2)
+    elif 'xi_ctx_swap' in ON:                      # xis: (B, T, channels, d)
+        xis = torch.where(IS_CTX, xis.roll(1, dims=0), xis)
     elif 'xi_ctx_posmean' in ON:
-        xis = torch.cat([xis[:, :, :CTX], xis[:, :, CTX:].mean(0, keepdim=True).expand_as(xis[:, :, CTX:])], dim=2)
+        xis = torch.where(IS_CTX, xis.mean(0, keepdim=True).expand_as(xis), xis)
     return xis
 model.xi_module.forward = xi_fwd
 
@@ -150,6 +162,8 @@ ON.clear()
 print(f'MECHANISM ABLATIONS: {KIND}  K = {_k if KIND != "tag" else "-"}  ({FOLDER.split("xilive_")[1].split("_L2probe")[0] or FOLDER}, '
       f'{CKPT or "best checkpoint"}; {NB_} x 4 x 512 tokens, batch seed 20261009)')
 print(f'   base perplexity {np.exp(nll["base"].mean()):.2f}   xi channel alphas {[round(a, 3) for a in alphas]}')
+print(f'   context channels ({"given by ctx=" if CTX_ARG else "alpha above 0.8"}, swapped by xi_ctx_*): {CTX_IDX}   '
+      f'channels kept: {SHORT_IDX}')
 for v in list(VARIANTS)[1:]:
     d = nll[v] - nll['base']
     print(f'   {v:13s} perplexity {np.exp(nll[v].mean()):9.2f}   change {np.expm1(d.mean()) * 100:+8.2f}%  '
