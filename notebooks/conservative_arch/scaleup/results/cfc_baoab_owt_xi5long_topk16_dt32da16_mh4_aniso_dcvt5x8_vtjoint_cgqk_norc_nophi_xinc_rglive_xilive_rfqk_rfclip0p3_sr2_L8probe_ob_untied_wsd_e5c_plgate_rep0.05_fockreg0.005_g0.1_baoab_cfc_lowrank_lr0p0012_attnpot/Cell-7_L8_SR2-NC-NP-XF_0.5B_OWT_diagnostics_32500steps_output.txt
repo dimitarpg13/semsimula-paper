@@ -1,0 +1,24 @@
+Probe target -> fock_cfc_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_nophi_xinc_rglive_xilive_rfqk_rfclip0p3_sr2_L8probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_lr0p0012_attnpot_best.pt  step 31000  PPL 53.30
+GPU free 31.6 / 42.4 GB before probe
+========================================================================
+Fock v2.1 STRUCTURAL HEALTH
+========================================================================
+     layer  active_fra  reg_cos_si  create_ent  create_alp  rev_entrop   rev_scale  qforce_rat  destroy_me
+     0.000       1.000       0.000       0.269       0.878        None       0.000       0.000       0.055
+     1.000       1.000      -0.000       0.180       0.924        None       0.000       0.000       0.062
+     2.000       1.000      -0.000       0.045       0.982        None       0.000       0.000       0.000
+     3.000       1.000      -0.000       0.030       0.991        None       0.000       0.000       0.000
+     4.000       1.000      -0.000       0.061       0.977        None       0.000       0.000       0.000
+     5.000       1.000      -0.000       0.084       0.968        None       0.000       0.000       0.000
+     6.000       1.000      -0.000       0.134       0.934        None       0.000       0.000       0.000
+     7.000       1.000      -0.000       0.227       0.830        None       0.000       0.000       0.500
+------------------------------------------------------------------------
+summary: {'active_frac': 1.0, 'salience_mean': 0.882, 'salience_std': 0.128, 'reg_cos_sim': -0.0, 'destroy_mean': 0.077, 'qforce_ratio': 0.0, 'rev_scale': 0.0, 'create_alpha_max': 0.935, 'create_entropy': 0.129}
+  * creation attention near-DEGENERATE (entropy=0.13, 2% of max): each register locks to ~1 token -> temperature may have collapsed; raise tau_create floor
+  * reverse channel effectively OFF (|scale|=0.0e+00): the non-conservative force is not being used -> either it has no headroom here, or warmup is still ramping / gate init needs help
+
+========================================================================
+arm                         loss       ppl      dPPL
+full model                3.9419     51.52     +0.00
+  - registers (all)       3.9419     51.52     +0.00
+

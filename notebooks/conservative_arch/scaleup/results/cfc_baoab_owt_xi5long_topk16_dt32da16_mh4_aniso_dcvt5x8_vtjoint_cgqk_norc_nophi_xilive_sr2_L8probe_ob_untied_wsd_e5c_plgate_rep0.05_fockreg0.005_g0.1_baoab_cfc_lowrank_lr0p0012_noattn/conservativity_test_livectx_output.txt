@@ -1,0 +1,23 @@
+CONSERVATIVITY TEST on trained weights: cgqk_norc_nophi_xilive_sr2_L8probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_lr0p0012_noattn
+   train-mode vs eval force values at the captured states: max |d| = 0.000e+00  (identical)
+   per token, xi recomputed from the states (livectx): only the other tokens' states are held; 5 tokens per layer; worst token shown (median in brackets)
+   verdict from asym and loop; fd_asym is descriptive (float32 floor = the V_theta row)
+   layer term           asym (autograd)              fd_asym                 loop       |F|   verdict
+   0     V_theta    1.65e+00 (1.5e+00)  1.51e+00 (1.2e+00)  6.70e-03 (3.2e-03)     0.202   NOT conservative
+   0     total      1.56e+00 (1.2e+00)  1.65e+00 (1.4e+00)  2.06e-02 (4.1e-03)     0.202   NOT conservative
+   1     V_theta    1.73e+00 (1.5e+00)  1.50e+00 (1.1e+00)  1.36e-01 (1.3e-01)    0.0462   NOT conservative
+   1     total      1.44e+00 (1.2e+00)  1.64e+00 (1.5e+00)  6.62e-02 (1.8e-02)    0.0462   NOT conservative
+   2     V_theta    1.47e+00 (1.3e+00)  1.57e+00 (1.5e+00)  8.78e-02 (3.0e-02)    0.0386   NOT conservative
+   2     total      1.51e+00 (1.3e+00)  1.47e+00 (1.4e+00)  1.02e-01 (5.1e-02)    0.0386   NOT conservative
+   3     V_theta    1.69e+00 (1.2e+00)  1.42e+00 (9.7e-01)  5.07e-02 (3.3e-02)    0.0697   NOT conservative
+   3     total      1.50e+00 (1.1e+00)  1.54e+00 (1.3e+00)  6.96e-02 (4.6e-02)    0.0697   NOT conservative
+   4     V_theta    1.41e+00 (1.2e+00)  1.60e+00 (1.4e+00)  1.11e-01 (5.2e-02)    0.0809   NOT conservative
+   4     total      1.58e+00 (1.4e+00)  1.40e+00 (1.3e+00)  1.58e-01 (9.2e-02)    0.0809   NOT conservative
+   5     V_theta    1.58e+00 (1.2e+00)  1.68e+00 (1.5e+00)  8.62e-02 (2.2e-02)     0.108   NOT conservative
+   5     total      1.72e+00 (1.4e+00)  1.32e+00 (1.2e+00)  2.76e-01 (4.2e-02)     0.108   NOT conservative
+   6     V_theta    1.67e+00 (1.5e+00)  1.78e+00 (1.4e+00)  4.70e-02 (4.0e-02)    0.0734   NOT conservative
+   6     total      1.64e+00 (1.6e+00)  1.63e+00 (1.4e+00)  6.64e-02 (5.3e-02)    0.0734   NOT conservative
+   7     V_theta    1.57e+00 (1.4e+00)  1.57e+00 (1.4e+00)  1.63e-01 (3.6e-02)   0.00964   NOT conservative
+   7     total      1.61e+00 (1.5e+00)  1.71e+00 (1.4e+00)  9.18e-02 (4.4e-02)   0.00964   NOT conservative
+   SUMMARY: V_theta NOT conservative; total NOT conservative
+   no pair force: no V_phi router term to measure
