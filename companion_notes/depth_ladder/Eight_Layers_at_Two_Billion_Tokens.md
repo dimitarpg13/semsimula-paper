@@ -46,7 +46,7 @@
 - **Against G2B the order reverses with tokens.** At 0.53B SR2-NP-L8 was 1.9% above W2; at 2.13B it is 8.9% below G2B. Its log-perplexity fell by 0.236 nats between the budgets, GPT-2's by 0.125.
 - **The size qualification.** G2B has 33.7M parameters, SR2-NP-L8 76.6M. A model with 2.3 times the parameters is expected to gain more from data whatever its architecture, so the reversal alone does not separate architecture from size. FF14 has SR2-NP-L8's width, depth and parameter count, and separates them: trained at 2.13B it settles at 37.22, and SR2-NP-L8-2B is 1.045 times it. FF14 gained 0.169 nats from the tokens, more than GPT-2 and less than SR2-NP-L8, so part of the reversal against G2B is the size (plan §4.3).
 - **The decay.** Before the learning-rate decay, over the five evaluations at steps 82,500 to 84,500, SR2-NP-L8-2B's mean perplexity is 47.75, against 61.69 for G2B over the same steps: 23% below it. The decay gain, that mean's log-perplexity less the settled value ([Two_Billion_Token_Runs.md](Two_Billion_Token_Runs.md), §5), is 0.205 nats for SR2-NP-L8-2B and 0.368 for G2B. At 0.53B the same pattern held against FF14: SR2-NP-L8 was 7 to 10% below it before the decay, and the decay gave FF14 0.381 nats against SR2-NP-L8's 0.184 ([FF14_Parameter_Matched_GPT2.md](FF14_Parameter_Matched_GPT2.md), §6).
-- **Against the two-layer core.** SR2-2B, the two-layer conservative core at the same budget, settled at 48.58. Eight layers take 2.13B tokens to 0.80 times that.
+- **Against the two-layer core.** SR2-2B, the two-layer conservative core at the same budget, settled at 48.59. Eight layers take 2.13B tokens to 0.80 times that.
 
 ## 3. The calls
 

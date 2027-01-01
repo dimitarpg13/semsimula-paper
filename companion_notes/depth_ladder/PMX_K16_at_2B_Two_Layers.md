@@ -29,7 +29,7 @@ PMX-K16-2B is SR2-2B with the wells of PMX-K16 added and nothing else changed. E
 - 130,000 steps of 32 sequences of 512 tokens, with warmup to step 6,500, the peak learning rate to step 84,500 and decay to the floor at step 130,000;
 - seed 0, the ladder's 2B-token pool, the batch sampler and the evaluation batches, so that the two runs are evaluated on the same windows at the same steps.
 
-At 0.53B tokens the same model settled at 54.24, 7.0% below SR2's 58.32. SR2-2B settled at 48.58.
+At 0.53B tokens the same model settled at 54.24, 7.0% below SR2's 58.32. SR2-2B settled at 48.59.
 
 **Why the pair force stays in.** SR2-2B, the only two-layer model trained on 2.13B tokens, has it. With the pair force in, the wells are the one difference between the arm and its reference. Without it, the gap at 2.13B would mix the wells with the pair force's removal. At 0.53B tokens the pair force left the wells' gain unchanged: 7.0% with it (PMX-K16 against SR2) and 7.35% without (PMX-K16-NP against SR2-NP). So the arm can be set against the eight-layer arm, which has no pair force.
 
@@ -42,7 +42,7 @@ Two things can take a mechanism's gain: depth, and training itself. At two layer
 - **If the two-layer gap holds at 2.13B,** more tokens do not take the wells' gain, and the loss at eight layers is depth's.
 - **If it shrinks,** the tokens take part of it as well, and the eight-layer loss is the two together.
 
-The run is for the substitution chart of the competing mechanisms, not for the parity plan: a two-layer model at 2.13B tokens lies far from FF14-2B (SR2-2B is 48.58 against 37.22).
+The run is for the substitution chart of the competing mechanisms, not for the parity plan: a two-layer model at 2.13B tokens lies far from FF14-2B (SR2-2B is 48.59 against 37.22).
 
 ## 3. What the 0.53B runs say
 

@@ -39,7 +39,7 @@ The 2B-token budget is SR2-2B's: 130,000 steps of 32 sequences of 512 tokens, 2.
 
 | model | settled at 0.5B | settled at 2B | change |
 | --- | ---: | ---: | ---: |
-| SR2 (2 layers) | 58.32 | 48.58 | −16.7% |
+| SR2 (2 layers) | 58.32 | 48.59 | −16.7% |
 | GPT-2 (8 layers, width 384) | 48.37 | 42.69 | −11.7% |
 
 Three ways to carry L8 from 0.5B to 2B:
@@ -163,7 +163,7 @@ Each model gets the same branches, with the same decay fraction. For GPT-2-2B, t
 
 **These two runs gate the next book release** (decided 2026-12-01): the book is not released again until they have run and been scored. The calls for the fixed-step arm, FL1 to FL5, close this section; the variable-step arm's are proposed before it launches: VD1 to VD6 of [SR2_NP_L8_2B_VS.md](SR2_NP_L8_2B_VS.md), the arm's design note. Until the test is scored the book prints this qualification in red wherever it states the smooth-flow claim (abstract, Summary of Results, introduction, §2, §9.9, §24, conclusion).
 
-**What decides a 4B run (the author, 2026-12-02).** SR2-NP-L8 at 4B tokens runs only if the 2B trunk both keeps its near-flow layers and settles with a good perplexity, around 43. In terms of the calls (the author, 2026-12-04): the 4B run goes ahead if FL1, FL2 and CP1 all hit, that is, every layer from 1 on is close to its own flow, the stack of those flows converges, and SR2-NP-L8-2B settles at most 1.02 times GPT-2-2B's 42.69, at most 43.54. FL3 to FL5 are reported and do not decide it. At two layers the step from 0.5B to 2B took SR2 from 58.32 to 48.58 (−16.7%); the same relative gain would take SR2-NP-L8 from 49.27 to about 41. A 4B run at 260,000 steps takes about 175 hours on an A100 80 GB (8 sessions) and about 290 on a G4.
+**What decides a 4B run (the author, 2026-12-02).** SR2-NP-L8 at 4B tokens runs only if the 2B trunk both keeps its near-flow layers and settles with a good perplexity, around 43. In terms of the calls (the author, 2026-12-04): the 4B run goes ahead if FL1, FL2 and CP1 all hit, that is, every layer from 1 on is close to its own flow, the stack of those flows converges, and SR2-NP-L8-2B settles at most 1.02 times GPT-2-2B's 42.69, at most 43.54. FL3 to FL5 are reported and do not decide it. At two layers the step from 0.5B to 2B took SR2 from 58.32 to 48.59 (−16.7%); the same relative gain would take SR2-NP-L8 from 49.27 to about 41. A 4B run at 260,000 steps takes about 175 hours on an A100 80 GB (8 sessions) and about 290 on a G4.
 
 **The outcome and the decision (2026-12-09).** On SR2-NP-L8-2B's best checkpoint CP1 and FL2 hit and FL1 misses, so the condition above is not met. FL1 misses on layers 1 to 7: layer 7's gap (0.725 against 0.40) and the fitted orders of layers 1, 2 and 4 (0.9 to 1.2 against 1.5). Layer 0, which carries most of the whole-stack penalty, is outside FL1. The author decided to run the 4B arm anyway, expecting training at several step sizes to bring the layers to their flows. Its training is chosen after the two branch probes are read (§4.4, §4.5). A scheme on layer 0 alone addresses the whole-stack penalty but not FL1; FL1 needs layers 1 to 7 trained at several step sizes too, either by §4.4's variable step counts or by the targeted switch on every layer at $k \in \lbrace 1, 2 \rbrace$ (the draw matched to the criteria, [Near_Flow_Criteria.md](Near_Flow_Criteria.md), §4.6). The flow-gap bound on this checkpoint ([The_Flow_Gap_Bound.md](The_Flow_Gap_Bound.md), §6 and §7) qualifies the second route. Layer 7's remainder is still past the explicit kick's stability limit at half the step, and the gaps of layers 1, 2 and 4 fall slowly at half the step and fast at a quarter, so those layers need a draw that reaches four substeps, at 7/3 evaluations per step against 3/2.
 
@@ -421,7 +421,7 @@ CP1 to CP10 proposed 2026-11-28 and 2026-11-29. **CP1 to CP3, CP5 and CP6 were c
 - **Colab sessions.** A session is capped at 24 h, of which about 23.5 h train after the autosave and the resume. On 80 GB cards the run takes 4 sessions (three full, one of about 16 h); on 40 GB cards 6. The card is not chosen, so a mix lands in between: 4 to 6 sessions, or 4 to 6 days of GPU time with nothing else running.
 - **Against GPT-2.** GPT-2 at width 384 runs 0.30 seconds per step (2B tokens in 10.75 h), so the conservative model costs about eight times as much per step. FF14's times are estimates from its size: per token it does about 1.7 times W2's matrix work (37.8M block and 19.3M output parameters, against 14.2M and 19.3M).
 
-**What is already known at these budgets.** SR2-NP-L8 at 0.5B tokens (49.27) is already close to SR2-2B, two layers at 2.13B tokens (48.58). GPT-2 at 2B settled at 42.69.
+**What is already known at these budgets.** SR2-NP-L8 at 0.5B tokens (49.27) is already close to SR2-2B, two layers at 2.13B tokens (48.59). GPT-2 at 2B settled at 42.69.
 
 **Both L8 trunks with their branches** come to about 254 GPU hours, about 11 days on 80 GB cards with nothing else running; the two trunks alone about 174 hours.
 
@@ -464,7 +464,7 @@ The plan is about the language model, but the same checkpoint would serve the te
 
 Not shown so far; the evidence points the other way, and it can be tested on the CPU before any GPU time is spent.
 
-- **At two layers, more tokens did not improve the readings.** SR2 went from 58.32 at 0.5B tokens to 48.58 at 2B, 17% in perplexity, yet the logic figures and the geometry matcher showed SR2-2B no better than SR2. That is the basis of the decision of 2026-11-25.
+- **At two layers, more tokens did not improve the readings.** SR2 went from 58.32 at 0.5B tokens to 48.59 at 2B, 17% in perplexity, yet the logic figures and the geometry matcher showed SR2-2B no better than SR2. That is the basis of the decision of 2026-11-25.
 - **What has helped so far looks like depth, not tokens.** In task B the only hits came from the deeper models at 0.5B tokens: GPT-2 W2 after layer 7 (0.896) and L4 after layer 3 (0.625); the two-layer models stayed at chance ([Task_B_Results.md](../semantic_templates/Task_B_Results.md)).
 - **SR2-NP-L8 at 0.5B has not been read yet.** DL1 to DL5 and GA3 ([Depth_and_Architecture_Battery.md](../semantic_templates/Depth_and_Architecture_Battery.md)) say whether depth helps the readings at all on this recipe. If it does not, 2B tokens are unlikely to rescue it.
 

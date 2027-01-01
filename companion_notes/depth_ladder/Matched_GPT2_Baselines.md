@@ -215,7 +215,7 @@ At the end of the stable phase the Fock arms lead or are level ($L = 4$ is 5% ah
 - **G2B.3 misses: the decay is worth more after a longer constant phase.** The constant phase flattens slowly (4.8% from step 32,500 to 84,500) and nearly all the final gain comes in the decay. At a fixed peak, the noise the constant rate holds above the floor does not shrink with time.
 - **For Epic 3:** the Fock arms' 2B runs are compared against 42.69, and their constant-phase curves against this one at equal tokens.
 
-**First use (protocol §5.13, `p-sr2-2b-result`, filed 2026-11-15).** SR2-2B, the no-wells core at 2.13B tokens, settles at 48.58 against G2B's 42.69. Its ratio to the matched GPT-2 goes from 1.206 at 0.53B tokens to 1.138. At the end of the stable phase SR2-2B is 3.3% ahead (59.81 against 61.84); the decay turns that into 13.8% behind.
+**First use (protocol §5.13, `p-sr2-2b-result`, filed 2026-11-15).** SR2-2B, the no-wells core at 2.13B tokens, settles at 48.59 against G2B's 42.69. Its ratio to the matched GPT-2 goes from 1.206 at 0.53B tokens to 1.138. At the end of the stable phase SR2-2B is 3.3% ahead (59.81 against 61.84); the decay turns that into 13.8% behind.
 
 ## 8. Other matched GPT-2 runs, for orientation
 

@@ -96,7 +96,7 @@ Thresholds are on the F3.1 readings above, at $N = 3$ against the trained $N = 2
 
 So SR2's layer step is a coarse sample of a convergent per-layer flow, 0.104 nats from the trained step. The standard refinement, which recomputes the context and projects at every substep, still fails. This became the inference mode `substeps_per_layer`.
 
-**At four times the data** ([protocol, `p-sr2-2b-result`](https://github.com/dimitarpg13/semsimula-paper/blob/0e3e3f22199a5595d86c15c39a27319746b55ae2/companion_notes/Depth_Ladder_and_Matched_Baseline_Protocol.md#p-sr2-2b-result), 2026-11-15). RT3 predicted that SR2 trained on 2.13B tokens would read Gate 3 at $N = 3$ at or below 0.30 nats. **MISS:** 0.772 nats (0.405 at 0.53B). Its per-layer flow converges by the letter, but to 0.920 nats (0.104 at 0.53B). Settled PPL fell from 58.32 to 48.58.
+**At four times the data** ([protocol, `p-sr2-2b-result`](https://github.com/dimitarpg13/semsimula-paper/blob/0e3e3f22199a5595d86c15c39a27319746b55ae2/companion_notes/Depth_Ladder_and_Matched_Baseline_Protocol.md#p-sr2-2b-result), 2026-11-15). RT3 predicted that SR2 trained on 2.13B tokens would read Gate 3 at $N = 3$ at or below 0.30 nats. **MISS:** 0.772 nats (0.405 at 0.53B). Its per-layer flow converges by the letter, but to 0.920 nats (0.104 at 0.53B). Settled PPL fell from 58.32 to 48.59.
 
 ## 4. SR3: critical damping of the stiff modes (SR3-crit)
 

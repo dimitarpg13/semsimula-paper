@@ -2,7 +2,7 @@
 
 **What this note is.** The plan for FO-b-2B and its result: SR2-2B, the two-layer conservative model with the pair force, trained as a true first-order gradient flow on 2.13B tokens. FO-b-2B was registered with the 2B series on 2026-10-22 as SR2-2B's twin ([Two_Billion_Token_Runs.md](Two_Billion_Token_Runs.md), §2) and did not run then. This note sets out why it ran, what the 0.53B pair says, the calls, the cost and the checks done before launch (§1 to §7), and then the result and the calls scored (§8 to §10). The same pair at 0.53B tokens is SR2 and FO-b-OWT ([First_vs_Second_Order_Series.md](First_vs_Second_Order_Series.md), §3). The two-layer wells run at the same budget is [PMX_K16_at_2B_Two_Layers.md](PMX_K16_at_2B_Two_Layers.md).
 
-**Status 2026-12-28: finished.** FO-b-2B settles at 49.84, 2.6% above SR2-2B's 48.58 (0.026 nats), against 4.9% for the same pair at 0.53B tokens. TL6 misses, FD1 hits, FD2 misses, and the SR2 pair's half of TL5 misses (§9). TL3 and TL4 need the flow readings on the snapshots and are not scored. It ran on the rented A100 80 GB from 2026-12-27, 17:22 UTC, in one session of 34.8 hours. The best checkpoint, the nine snapshots, the logs and the code are on the Hub ([model card](https://huggingface.co/dimitarpg13/semsimula-ladder-live-owt-d384-l2-none-norc-sr2-fob-2b)). Its first-order twin with wells, FO-b-PMX-K16-2B, has been running since 2026-12-29 ([FO_b_PMX_K16_at_2B_Two_Layers.md](FO_b_PMX_K16_at_2B_Two_Layers.md)). The registered calls TL3, TL5 and TL6 carried over as written. **The calls FD1 and FD2 (§4) were proposed by the agent and confirmed by the author on 2026-12-25, as written, before launch; they are binding.**
+**Status 2026-12-28: finished.** FO-b-2B settles at 49.84, 2.6% above SR2-2B's 48.59 (0.025 nats), against 4.9% for the same pair at 0.53B tokens. TL6 misses, FD1 hits, FD2 misses, and the SR2 pair's half of TL5 misses (§9). TL3 and TL4 need the flow readings on the snapshots and are not scored. It ran on the rented A100 80 GB from 2026-12-27, 17:22 UTC, in one session of 34.8 hours. The best checkpoint, the nine snapshots, the logs and the code are on the Hub ([model card](https://huggingface.co/dimitarpg13/semsimula-ladder-live-owt-d384-l2-none-norc-sr2-fob-2b)). Its first-order twin with wells, FO-b-PMX-K16-2B, has been running since 2026-12-29 ([FO_b_PMX_K16_at_2B_Two_Layers.md](FO_b_PMX_K16_at_2B_Two_Layers.md)). The registered calls TL3, TL5 and TL6 carried over as written. **The calls FD1 and FD2 (§4) were proposed by the agent and confirmed by the author on 2026-12-25, as written, before launch; they are binding.**
 
 ---
 
@@ -50,7 +50,7 @@ Everything else is SR2-2B's:
 | | second order, no wells | first order, no wells | second order, 16 wells | first order, 16 wells |
 | --- | ---: | ---: | ---: | ---: |
 | 0.53B tokens | SR2: 58.32 | FO-b-OWT: 61.16 | PMX-K16: 54.24 | FO-b-PM16-PMX16: 53.73 |
-| 2.13B tokens | SR2-2B: 48.58 | FO-b-2B: 49.84 | PMX-K16-2B: 43.34 | FO-b-PMX-K16-2B: 45.73 |
+| 2.13B tokens | SR2-2B: 48.59 | FO-b-2B: 49.84 | PMX-K16-2B: 43.34 | FO-b-PMX-K16-2B: 45.73 |
 
 FO-b-2B gives the third corner at 2B. The fourth, the first-order wells model at 2B, tests the substitution of the wells for the velocity directly; it ran as FO-b-PMX-K16-2B and settled at 45.73, 5.5% above PMX-K16-2B ([FO_b_PMX_K16_at_2B_Two_Layers.md](FO_b_PMX_K16_at_2B_Two_Layers.md), §8).
 
@@ -83,7 +83,7 @@ From the two runs' training logs (the `>>> EVAL` lines), with the same evaluatio
 
 - **The first-order model learns faster at first, then falls behind.** It leads to step 8,000, by up to 0.047 nats, and is behind at every evaluation from step 11,000 on.
 - **Most of the gap is there before the decay.** At the end of the stable phase the first-order model is 0.029 nats behind (a ratio of 1.029). The decay adds 0.019 nats, because the second-order model gains more in it (0.193 against 0.174), to a settled gap of 0.048 nats (1.049). Against the GPT-2 baselines the conservative models' gap opens entirely in the decay ([Eight_Layers_at_Four_Billion_Tokens.md](Eight_Layers_at_Four_Billion_Tokens.md), §2); here three fifths of it opens before.
-- **At 2B tokens SR2-2B's references** are 60.54 at the end of its stable phase (steps 82,500 to 84,500), 48.58 settled, and a decay gain of 0.220 nats.
+- **At 2B tokens SR2-2B's references** are 60.54 at the end of its stable phase (steps 82,500 to 84,500), 48.59 settled, and a decay gain of 0.220 nats.
 
 **The learning-rate caveat.** FO-b-OWT ran with the hyperparameters tuned for the second-order arms. Its stall after step 8,000 reads as an optimisation difficulty, so part of the 0.53B gap may be a mismatch of the learning rate ([First_vs_Second_Order_Series.md](First_vs_Second_Order_Series.md), §5). A run at a learning rate of $8 \times 10^{-4}$ was proposed as a check and has not run. FO-b-2B keeps SR2-2B's learning rate, as the registered calls assume; the check could run beside it at 0.53B tokens, in about 10 hours on a Colab A100. The author has not decided on it.
 
@@ -98,7 +98,7 @@ From the two runs' training logs (the `>>> EVAL` lines), with the same evaluatio
 | TL5 | in both pairs the second-order arm gains more than its first-order twin from step 84,500 to 130,000 | 65% | the SR2 pair's half |
 | TL4 | the first-order arms' median direction cosine at layer 0 is at least 0.95 at every snapshot | 70% | FO-b-2B's half |
 
-- **TL6** reads the settled perplexities, the ladder's convention: it hits if FO-b-2B settles above 50.96, which is 1.049 times SR2-2B's 48.58.
+- **TL6** reads the settled perplexities, the ladder's convention: it hits if FO-b-2B settles above 50.97, which is 1.049 times SR2-2B's 48.59.
 - **TL3, TL5 and TL4** were registered for two pairs: SR2-2B with FO-b-2B, and PMX-2B (64 wells) with FO-b-PMX-2B. The second pair is not planned. This run gives the first pair's half of each, reported as such; each call stays open for the second pair. PMX-K16-2B has 16 wells and is not PMX-2B, so it does not stand in for it; the pair with 16 wells has calls of its own ([FO_b_PMX_K16_at_2B_Two_Layers.md](FO_b_PMX_K16_at_2B_Two_Layers.md), §4).
 - **TL1 and TL2** take FO-b-2B as one of four arms. TL1 waits for `descent_readout.py` to support SR2; TL2 needs three of the four arms.
 
@@ -156,7 +156,7 @@ With one seed, a ratio within about 0.01 of a boundary is read as a tie between 
 | reading | SR2-2B | FO-b-2B | first order minus second (nats) |
 | --- | ---: | ---: | ---: |
 | end of the stable phase | 60.54 | 62.31 | +0.029 |
-| settled perplexity | 48.58 | 49.84 | +0.026 |
+| settled perplexity | 48.59 | 49.84 | +0.025 |
 | decay gain (nats) | 0.220 | 0.223 | |
 | best evaluation, at step 126,500 in both | 47.56 | 48.87 | +0.027 |
 | last evaluation | 48.21 | 49.52 | +0.027 |
@@ -185,7 +185,7 @@ By tenths of the decay, from step 84,500 to step 130,000, the gap is 0.023, 0.02
 1. **The first-order model again learns faster at first and then falls behind.** It leads at all 18 evaluations to step 9,000, by up to 0.104 nats at step 8,000, and is behind at all 242 evaluations from step 9,500 on. At 0.53B tokens the crossing was at step 11,000.
 2. **Before the decay nothing changed with the tokens.** At the end of the stable phase the first-order model is 0.029 nats behind, the same 0.029 as the 0.53B pair at the end of its stable phase.
 3. **The decay does not widen the gap.** At 0.53B tokens the decay took the gap from 0.029 to 0.048 nats. Here the gap first falls, to 0.009 nats over the fourth tenth of the decay, and then rises through every later tenth, to 0.025 nats in the last. It settles 0.003 nats below its level at the end of the stable phase.
-4. **The settled gap is about half the 0.53B gap:** 0.026 nats against 0.048, a ratio of 1.026 against 1.049.
+4. **The settled gap is about half the 0.53B gap:** 0.025 nats against 0.048, a ratio of 1.026 against 1.049.
 5. **The training loss says the same.** On the same batches, FO-b-2B's training loss is above SR2-2B's by 0.030 nats over steps 82,500 to 84,500, by 0.010 over steps 95,500 to 105,000 and by 0.025 over the last 4,500 steps. The gap is a difference of fit, not of generalisation.
 6. **The gap falls where SR2-2B's gradient is largest.** The median gradient norm before clipping, with the share of the logged steps above the clip:
 
@@ -226,7 +226,7 @@ These cells read the best checkpoint only. TL3 and TL4 read the nine snapshots a
 
 | call | prediction | measured | outcome |
 | --- | --- | --- | --- |
-| TL6 | SR2-2B is more than 4.9% better than FO-b-2B at the end: FO-b-2B settles above 50.96 | 49.84, 2.6% above SR2-2B | **MISS** |
+| TL6 | SR2-2B is more than 4.9% better than FO-b-2B at the end: FO-b-2B settles above 50.97 | 49.84, 2.6% above SR2-2B | **MISS** |
 | FD1 | FO-b-2B's mean perplexity over steps 82,500 to 84,500 is above SR2-2B's 60.54 | 62.31 | **HIT** |
 | FD2 | SR2-2B's decay gain, 0.220 nats, exceeds FO-b-2B's | 0.223 | **MISS** |
 | TL5, the SR2 pair's half | the second-order arm gains more than its first-order twin from step 84,500 to 130,000 | 0.220 against 0.223 | **MISS** |
@@ -241,11 +241,11 @@ These cells read the best checkpoint only. TL3 and TL4 read the nine snapshots a
 
 **The outcome sits between two rows of §7.** A settled ratio of 1.026 is within 0.01 of the boundary between "the gap narrows" and "the gap closes", so by §7's rule it is read as either. The first-order model is behind at every evaluation after step 9,000, so within this pair of runs the gap is not noise. Whether 2.6% exceeds the spread between training seeds is not known: no arm of the ladder has been trained on more than one seed.
 
-**The velocity is worth less with more tokens, not more.** TL6's registered sentence was that the core gap grows with training. It halved: 0.048 nats at 0.53B tokens, 0.026 at 2.13B.
+**The velocity is worth less with more tokens, not more.** TL6's registered sentence was that the core gap grows with training. It halved: 0.048 nats at 0.53B tokens, 0.025 at 2.13B.
 
 **What changed with the tokens is the decay.** The gap at the end of the stable phase is the same at both budgets. At 0.53B tokens the decay added 0.019 nats to it; at 2.13B tokens it took 0.003 away. So at 2.13B tokens all of the settled gap is there before the decay (FD1 hits, FD2 misses). The second-order model's larger gain in the decay, which the series took for a pattern, did not carry to the larger budget.
 
-**Three corners at 2.13B tokens.** Without wells the second-order model leads by 0.026 nats; the sixteen wells lead the second-order model without them by 0.114 nats. The fourth corner, FO-b-PMX-K16-2B, gives the interaction, the order gap without wells minus the order gap with them: 0.057 nats at 0.53B tokens and −0.028 nats at 2.13B tokens, where the first-order model with wells settles 0.054 nats behind its twin ([FO_b_PMX_K16_at_2B_Two_Layers.md](FO_b_PMX_K16_at_2B_Two_Layers.md), §8 and §10). That note also sets this run's early crossing (finding 1 of §8) beside the same kind of episode in the pair with wells, near step 47,000.
+**Three corners at 2.13B tokens.** Without wells the second-order model leads by 0.025 nats; the sixteen wells lead the second-order model without them by 0.114 nats. The fourth corner, FO-b-PMX-K16-2B, gives the interaction, the order gap without wells minus the order gap with them: 0.057 nats at 0.53B tokens and −0.028 nats at 2.13B tokens, where the first-order model with wells settles 0.054 nats behind its twin ([FO_b_PMX_K16_at_2B_Two_Layers.md](FO_b_PMX_K16_at_2B_Two_Layers.md), §8 and §10). That note also sets this run's early crossing (finding 1 of §8) beside the same kind of episode in the pair with wells, near step 47,000.
 
 **The learning-rate caveat of §3 stands.** Both runs use the learning rate tuned for the second-order arms, and the first-order model's stall repeats here: it sets no new best evaluation from step 8,500 to step 13,500. The check at a lower learning rate has not run.
 
