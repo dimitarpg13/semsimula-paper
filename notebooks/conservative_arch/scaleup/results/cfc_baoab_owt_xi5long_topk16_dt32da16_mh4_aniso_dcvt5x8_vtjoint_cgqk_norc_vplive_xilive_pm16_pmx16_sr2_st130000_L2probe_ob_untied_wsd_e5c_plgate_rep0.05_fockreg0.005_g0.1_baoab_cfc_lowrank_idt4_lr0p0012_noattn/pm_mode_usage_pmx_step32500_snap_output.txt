@@ -1,0 +1,17 @@
+POISSON-MODE USAGE: pmx  K = 16  (pm16_pmx16_sr2_st130000, fock_cfc_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_vplive_xilive_pm16_pmx16_sr2_st130000_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn_step32500_snap.pt; 2 x 4 x 512 tokens, batch seed 20261009)
+LAYER 0
+   N_eff  10.7 of 16   N_80  7   per-token N_eff median 10.6 (p10 10.6, p90 10.8)
+   token specificity: total-variation distance of a token's mix from the average mix, median 0.007 (p90 0.026; 0 = every token feels the same mix, 1 = disjoint)
+   overlap E_v across tokens: coefficient of variation, median over modes 0.008; exponent kappa^2 |h - mu|^2 median 0.36 (p10 0.08, p90 1.47)
+   top-5 modes carry 67%; top-16 carry 100%
+   attractive depths 25% of modes, 6% of the force
+   position only (leave one sequence out): the wells' force explained R^2 0.9997, median cosine 1.0000; the occupations explained R^2 0.9999
+   half-lives of the N_80 modes: median 7.9 tokens (range 4.8-25.0); all modes median 6.8
+LAYER 1
+   N_eff  11.9 of 16   N_80  9   per-token N_eff median 11.9 (p10 11.9, p90 12.0)
+   token specificity: total-variation distance of a token's mix from the average mix, median 0.006 (p90 0.013; 0 = every token feels the same mix, 1 = disjoint)
+   overlap E_v across tokens: coefficient of variation, median over modes 0.019; exponent kappa^2 |h - mu|^2 median 1.18 (p10 0.32, p90 3.74)
+   top-5 modes carry 57%; top-16 carry 100%
+   attractive depths 81% of modes, 98% of the force
+   position only (leave one sequence out): the wells' force explained R^2 0.9997, median cosine 1.0000; the occupations explained R^2 0.9987
+   half-lives of the N_80 modes: median 5.9 tokens (range 4.0-25.0); all modes median 6.8

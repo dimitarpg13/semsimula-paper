@@ -1,0 +1,5 @@
+POISSON-MODE CONTENT SWAP: pmx  K = 16  (fock_cfc_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_vplive_xilive_pm16_pmx16_sr2_st130000_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn_step126500_best.pt; 4 x 4 x 512 tokens, batch seed 20261009)
+   base perplexity 45.93
+   swap     perplexity    45.97   change   +0.08%  (per-sequence spread 0.15%, n = 16)   another sequence's occupations (same positions, other content)
+   posmean  perplexity    45.95   change   +0.04%  (per-sequence spread 0.09%, n = 16)   occupations averaged over sequences at each position (position only)
+   off      perplexity  1703.71   change +3609.27%  (per-sequence spread 36.53%, n = 16)   no wells (occupations zero)

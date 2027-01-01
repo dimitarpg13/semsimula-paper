@@ -1,0 +1,5 @@
+V_THETA STIFFEST-MODE OMEGA*DT: pmx  K = 16  (one definition for both orders; Cell 6b-13 batches, seed 20260928, 8 x 4 x 512 tokens; dt = 4; fock_cfc_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_vplive_xilive_pm16_pmx16_sr2_st130000_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn_step32500_snap.pt)
+    layer      p05      p50      p95      max  over 2.0
+        0    2.384    3.047    4.071    5.553    99.90%
+        1    2.758    4.108    5.490    7.884    99.53%
+      ALL    2.452    3.481    5.195    7.884    99.71%   (32,768 readings)
