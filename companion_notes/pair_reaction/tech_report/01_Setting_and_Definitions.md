@@ -1,0 +1,179 @@
+# Part 1. Setting and Definitions
+
+[Report front page](README.md) · next: [Part 2. Force laws and causality](02_Force_Laws_and_Causality.md)
+
+This part fixes the objects and the words the report uses. Every later part cites these definitions by number. Nothing here is a result.
+
+## 1.1 The system
+
+**Definition 1 (states and layers).** A sequence of tokens $x_1, \dots, x_T$ is carried by states $h_1, \dots, h_T$, vectors of width $d$. The state of token $t$ after layer $\ell$ is $h_t^{(\ell)}$, for $\ell = 0, \dots, L$. The states $h_t^{(0)}$ are the embeddings: the token embedding of $x_t$ plus a learned position vector. The prediction of token $x_{t+1}$ is read from $h_t^{(L)}$ by a linear read-out.
+
+**Definition 2 (the step).** A layer is one step of a damped second-order integrator. With $F_t$ the force on token $t$, $m$ the mass, $\gamma$ the damping and $\Delta$ the step length,
+
+$$
+h_t^{(\ell + 1)} = h_t^{(\ell)} + \frac{h_t^{(\ell)} - h_t^{(\ell - 1)}}{1 + \gamma \Delta} + \kappa F_t^{(\ell)} , \qquad \kappa = \frac{\Delta^{2}}{m (1 + \gamma \Delta)} .
+$$
+
+At the first layer the middle term is zero: the tokens start at rest. In the test models $m$ and $\gamma$ are single learned positive numbers, the same for every token and layer. The step is a discretisation of the equation of motion
+
+$$
+m \ddot{h}_t = F_t - m \gamma \dot{h}_t ,
+$$
+
+which the report uses whenever a statement is cleaner in continuous time. Each such statement says so.
+
+**Definition 3 (the projection).** After the step, each state passes through a LayerNorm without learned gain: its mean over the $d$ coordinates is removed and it is rescaled to unit variance. Every projected state therefore lies in the hyperplane of zero mean, on a sphere of radius $\sqrt{d}$ up to the constant $10^{-5}$ that the LayerNorm adds to the variance before it divides. At the starting weights of the Dyck arms the states after the first step have norms between 0.990 and 0.996 of $\sqrt{d}$, and later ones 1.000. The embeddings, from which the first step starts, are not projected. The projection acts on one token at a time and is not a force of the model.
+
+## 1.2 The two potentials
+
+**Definition 4 (context and single-particle force).** The context of token $t$ is the mean of the states up to and including its own,
+
+$$
+\xi_t = \frac{1}{t} \sum_{s \le t} h_s .
+$$
+
+Every token feels the single-particle force
+
+$$
+G_t = - \nabla_{h} V_\theta(\xi_t, h) \Big|_{h = h_t} ,
+$$
+
+minus the gradient of a learned scalar $V_\theta$ in the token's own state, taken with the context held (Definition 5). $V_\theta$ is one small network, shared by all tokens and layers.
+
+**Definition 5 (held quantity).** A quantity computed from the states is *held* by a force when the force treats it as a constant: the force is a partial gradient in which the held quantity does not move. Three quantities can be held in these models:
+
+- the **context** $\xi_t$ of the single-particle force;
+- the **sources** of a pair force, the states of the other tokens of the pairs;
+- the **weights** of a pair force, when it has weights that are themselves computed from the states (Definition 7).
+
+Holding is a statement about the forward computation. It decides which force acts.
+
+**Definition 6 (trained path).** A held quantity is *trained* when the loss gradient flows through it during training, and *detached* when it does not. This is a statement about the backward computation only. It changes no forward value.
+
+The two definitions are independent, which gives three cases for any quantity a force could depend on:
+
+| case | does the force differentiate it | does the loss gradient reach it | where it occurs |
+| --- | --- | --- | --- |
+| held and detached | no | no | the small pair-force model as shipped (sources and context) |
+| held and trained | no | yes | the large models; every one-way arm of this report |
+| not held | yes | yes | the sources under the mutual law |
+
+**Definition 7 (pair potential).** A pair potential is a scalar function $V(x, y)$ of two states. In a pair of tokens $s \lt t$ the later token stands in the first slot and the earlier token in the second, and the pair has the energy
+
+$$
+e_{ts} = V(h_t, h_s) .
+$$
+
+The later token is the *reader* of the pair and the earlier token its *source*. More generally a pair term can carry a weight, $e_{ts} = - c_{ts} \phi(h_t, h_s)$, with a weight $c_{ts}$ computed from the states and a kernel $\phi$. The weight is the read: which sources count and how much. The kernel is the write: what a source does to the reader. [04_Content_Routes_Compared.md](../../pair_force_without_content/04_Content_Routes_Compared.md) sets out the routes of the trained models in this form.
+
+**The structural pair potential as built.** The test models carry the structural potential of `notebooks/conservative_arch/parf/model_parf.py`, with all weights equal to one:
+
+$$
+V_\phi(x, y) = - \frac{\Theta(W_\theta x, W_\theta y) \Phi(W_l (x - y))}{\sqrt{\lVert x - y \rVert^{2} + \varepsilon^{2}}} .
+$$
+
+Its parts:
+
+- $W_l$ maps a state to a type vector of width 8, and $W_\theta$ maps it to a value vector of width 4. Both maps are linear.
+- $\Phi$ is a Gaussian gate on the squared distance $u$ between the two type vectors, $\Phi = e^{- \rho(u) u}$, with a positive rate $\rho(u)$ given by a small network of $u$.
+- $\Theta$ is a bounded agreement score of the two value vectors $a$ and $b$: the hyperbolic tangent of a network with one hidden layer of width 16, whose first layer is the sum of three linear blocks,
+
+$$
+\Theta(a, b) = \tanh \left( \omega^{\top} g \left( W_q a + W_s b + W_d (a - b) + b_1 \right) + b_2 \right) ,
+$$
+
+  with $g$ the GELU nonlinearity, $\omega$ the output weights and $b_1$, $b_2$ the two biases.
+- The denominator is the distance between the two states, softened by $\varepsilon = 0.01$.
+
+Each layer multiplies its pair energies by a learned positive scale $s_\ell$, started at 0.049, as the large models do. In what follows $V_\phi$ at layer $\ell$ includes that scale.
+
+## 1.3 Action, reaction and force laws
+
+**Definition 8 (action and reaction).** Write $\partial_1 V$ and $\partial_2 V$ for the gradients of $V$ in its first and in its second slot. A pair of tokens $s \lt t$ defines two forces:
+
+$$
+a_{t \leftarrow s} = - \partial_1 V(h_t, h_s) , \qquad r_{s \leftarrow t} = - \partial_2 V(h_t, h_s) .
+$$
+
+The **action** $a_{t \leftarrow s}$ is the force on the reader due to the source. The **reaction** $r_{s \leftarrow t}$ is the force on the source due to the reader. They are the two partial gradients of one pair energy.
+
+**Definition 9 (prefix system).** The prefix system of length $p$ is the system of the tokens $x_1, \dots, x_p$ alone, carried through all $L$ layers. Its states are written $h_{t \mid p}^{(\ell)}$, the state of token $t$ after layer $\ell$ in the system that ends at token $p$. To *settle* a prefix is to run its system. The joint pair energy of a prefix at given states is
+
+$$
+E_p = \sum_{s \lt t \le p} V(h_t, h_s) .
+$$
+
+**Definition 10 (force law).** A force law is a rule that assigns to each token of a system the pair force it feels, in addition to its single-particle force. Four laws are considered. In a system of $p$ tokens, for token $i$:
+
+**L0, no pair force.**
+
+$$
+F_i = G_i .
+$$
+
+**L1, the one-way law.** Each token feels the actions of the pairs in which it is the reader:
+
+$$
+F_i = G_i + \sum_{s \lt i} a_{i \leftarrow s} .
+$$
+
+The sources are held. This is the *causal reduction* of the book (§20.4), the law of every trained model of the repository.
+
+**L2, the two-sided law.** Each token reads every other token of the system, earlier and later, and nothing reacts:
+
+$$
+F_i = G_i - \sum_{s \ne i, s \le p} \partial_1 V(h_i, h_s) .
+$$
+
+The sources are held. This is the law of an encoder without a causal mask, written for a pair force.
+
+**L3, the mutual law.** Each token feels minus the gradient of the joint pair energy of the system:
+
+$$
+F_i = G_i - \nabla_{h_i} E_p = G_i + \sum_{s \lt i} a_{i \leftarrow s} + \sum_{i \lt t \le p} r_{i \leftarrow t} .
+$$
+
+The first sum is the one-way force. The second is the reaction of every later token of the system. The sources are not held. The mutual law has no parameter of its own: the reaction is fixed by the potential.
+
+In all four laws the context is held, as Definition 4 states. Part 6 lists the variant in which it is not.
+
+**Definition 11 (predictor; causal).** A predictor assigns to every position $p$ of a sequence a distribution over the next token. It is *causal* when, for every $p$, that distribution is a function of $x_1, \dots, x_p$ alone. Two ways of reading predictions from a model are used:
+
+- **one pass:** the system of all $T$ tokens is run once, and position $p$ is read from $h_p^{(L)}$;
+- **every prefix settled apart:** for each $p$ the prefix system of length $p$ is run, and position $p$ is read from $h_{p \mid p}^{(L)}$.
+
+## 1.4 Classes of pair potential
+
+**Definition 12 (classes).** A pair potential $V(x, y)$ is
+
+- **difference-only** when it depends on its two arguments through their difference alone: $V(x, y) = v(x - y)$ for some function $v$;
+- **radial** when it depends on them through their distance alone: $V(x, y) = f(\lVert x - y \rVert)$;
+- **exchange-symmetric** when $V(x, y) = V(y, x)$: the energy of a pair does not depend on which token is the reader.
+
+A radial potential is difference-only and exchange-symmetric. A difference-only potential is exchange-symmetric exactly when $v$ is even. A pair term is **pair-additive** when the energy of a system is a sum of terms each depending on two states only; a term whose weights are a softmax over the sources is not, because each weight depends on all the sources at once.
+
+The structural potential as built is none of the three: $\Theta$ reads the two value vectors one by one. Its **difference-only form** holds the blocks $W_q$ and $W_s$ of $\Theta$ at zero, which leaves a function of $W_\theta (x - y)$. That form is difference-only. It is neither radial nor, in general, exchange-symmetric.
+
+## 1.5 Structures
+
+**Definition 13 (structure; structure force).** A structure is a set $A$ of tokens of a system. Write $f_{i \leftarrow j}$ for the pair force that token $j$ exerts on token $i$ under the law in use: an action if $j \lt i$; if $j \gt i$, a reaction under the mutual law, the read $- \partial_1 V(h_i, h_j)$ under the two-sided law, and zero under the one-way law. The force of a structure $B$ on a disjoint structure $A$ is
+
+$$
+F_{A \leftarrow B} = \sum_{i \in A} \sum_{j \in B} f_{i \leftarrow j} ,
+$$
+
+and the internal force of $A$ is the same sum with $B = A$ and $j \ne i$. The book (§7) defines the force between two semantic structures in exactly this way, as the sum of the pair forces between their constituents, and calls it the structure-level attractive or repulsive force, SARF. The same section splits the pair forces on a constituent into an internal part, which binds its structure, and an external part, which contributes to the SARF.
+
+## 1.6 Three scopes of "conservative"
+
+**Definition 14.** The word is used at three scopes, and the laws differ in which they satisfy.
+
+- **Per token.** The force on a token is the gradient, in that token's own state, of a scalar in which everything else is held. Every law above satisfies this, by construction.
+- **Per pair.** The two forces of a pair are equal and opposite, so the pair forces add nothing to the total momentum. This is Newton's third law.
+- **Per system.** The pair forces on all the tokens of a system are the gradient of one scalar function of all their states, a joint pair energy. The scope concerns the pair forces: the single-particle force is the gradient of a scalar of one token at a held context, under every law (§6.4 of part 6 takes up a context that is not held).
+
+The classical pair force of the semantic simulation framework (book §6) is symmetric: it satisfies all three. The causal reduction keeps the first and gives up the other two. The book records the loss of the second, the conservation of the total momentum, as the cost of causality (§20.4, property ii); part 4 shows the loss of the third. Parts 3 and 4 work out which law and which class of potential restore which scope.
+
+---
+
+[Report front page](README.md) · next: [Part 2. Force laws and causality](02_Force_Laws_and_Causality.md)

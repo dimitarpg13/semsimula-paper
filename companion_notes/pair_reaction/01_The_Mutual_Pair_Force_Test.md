@@ -2,7 +2,9 @@
 
 **What this is.** The design of a CPU test. The trained models apply the pair force one way: a token feels the earlier tokens, and the earlier tokens feel nothing back. The pair force of the semantic simulation framework is mutual: both tokens of a pair feel it, equal and opposite. The test trains one small model under both laws, on the same data from the same starting weights, and measures what the reaction is worth for next-token prediction. It also builds the form in which Newton's third law holds exactly, and checks what that form gives at the level of structures.
 
-**Status 2026-12-31: harness built and checked; calls proposed, not yet confirmed; no scored run has been made.** All 37 checks of §7 pass. The only training so far is timing runs of 8 to 12 steps, from which no outcome is read.
+**Status 2026-12-31: harness built and checked; arm names confirmed; calls proposed, not yet confirmed; no scored run has been made.** All 37 checks of §7 pass. The only training so far is timing runs of 8 to 12 steps, from which no outcome is read.
+
+The analysis of §3 is given in full, with proofs, a further force law that lies between the one-way and the mutual one (the two-sided law), the energy balance, and the later stages of the programme, in the [technical report](tech_report/README.md).
 
 ## Contents
 
@@ -122,7 +124,7 @@ The reaction is an indirect effect on prediction. It changes what the reader fin
 
 The two forces of a pair sum to $- (\partial_1 + \partial_2) w_{ts}$. They are equal and opposite at all states exactly when $(\partial_1 + \partial_2) V_\phi = 0$ everywhere, that is, when $V_\phi$ is difference-only.
 
-The potential as built is not. The gate $\Phi$ and the distance read the difference of the two states, but $\Theta$ reads the two value vectors one by one. Under the mutual law its two forces are action and reaction of one energy, yet not opposite: on random weights the pair forces of a prefix sum to 0.80 of the sum of their magnitudes.
+The potential as built is not. The gate $\Phi$ and the distance read the difference of the two states, but $\Theta$ reads the two value vectors one by one. Under the mutual law its two forces are action and reaction of one energy, yet not opposite: in the random model of the checks the pair forces of a prefix sum to 0.80 of the sum of their magnitudes. The figure depends on the draw of the weights: over five random models it runs from 0.01 to 0.92, with mean 0.45 (technical report, part 3).
 
 The first layer of the network inside $\Theta$ has three weight blocks, one for $\theta_t$, one for $\theta_s$ and one for $\theta_t - \theta_s$. Holding the first two at zero leaves a function of the difference. The potential is then difference-only, and the mutual law satisfies the third law exactly: the two forces of every pair cancel, and the pair forces of a prefix sum to zero (K10).
 
@@ -155,6 +157,8 @@ Under the mutual law an earlier token's state is revised by what follows it, wit
 
 Transformers have been trained the same way. ENTP (Ewer, Chae, Zeng, Kim and Lee, 2024) runs an encoder without a causal mask on every prefix. It reports that small decoders fail on a counting task the encoder learns, and that on OpenWebText the encoder "slightly outperforms" the decoder: a lowest validation loss of 4.650 against 4.705, one value per model. The cost is cubic in the sequence length, as in §3.2.
 
+An encoder is not the mutual law. Each of its tokens reads all the others, and no read has a reaction: what token $s$ receives from token $t$ is its own read of $t$, not the gradient of the energy of $t$'s read. The technical report calls this the two-sided law (part 2). ENTP is therefore evidence that revision by later tokens helps, and says nothing about the reaction itself.
+
 That result is for attention, which reads by content. The pair force here is a radial force with a type gate. Whether its reaction is worth as much is what the test measures.
 
 ### 3.7 The mutual pair force and attention
@@ -177,7 +181,7 @@ For the mutual law the correspondence is a known result. Geshkovski, Letrouit, P
 
 So a mutual pair force with that kernel is an attention, of a particular kind. It differs from the attention of a language model in three ways.
 
-- **Direction.** A decoder's attention is one-way: the token attended to is not moved. In the terms of §2 it is an action without a reaction, the causal reduction. The mutual law corresponds to an encoder run on every prefix (§3.6).
+- **Direction.** A decoder's attention is one-way: the token attended to is not moved. In the terms of §2 it is an action without a reaction, the causal reduction. An encoder run on every prefix (§3.6) removes the direction by letting every token read every other, with no reaction to any read. That is the two-sided law; it coincides with the mutual law only when the pair energy is symmetric in its two tokens, as in the result above (technical report, part 5).
 - **A tied write.** What a force from a pair energy writes is fixed by what it matches. Attention's value map is free, so it can match on one feature and copy another.
 - **The third law.** A kernel of a dot product is not difference-only. A difference-only kernel, such as a Gaussian of $W (h_t - h_s)$, gives a force along the line between the two tokens in a learned metric: the query and key maps are equal, and the write is a displacement toward the source or away from it. Such a force draws tokens into clusters or holds them apart. It can bind tokens into structures. It cannot carry a chosen feature of one token into a chosen place in another.
 
