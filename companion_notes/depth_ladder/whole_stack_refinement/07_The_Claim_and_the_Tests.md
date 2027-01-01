@@ -24,8 +24,8 @@ The first sentence is a property reached by training, at a measured cost. It is 
 | test | standing | what it decides |
 | --- | --- | --- |
 | the transformer as trained, walked at 12 to 64 steps | measured: 2.12, 2.73 and 4.37 nats at 12, 16 and 24 steps at 0.53B tokens (2026-12-01); 1.73, 3.12 and 3.97 at 2.13B (2026-12-31) | S2 of part 1, for the transformer |
-| [SR2-NP-L8-2B-VS](../../../EXPERIMENTS.md#sr2-np-l8-2b-vs): the conservative core trained at 8, 12 and 16 steps from the first step, 2.13B tokens | set up, calls VD1 to VD6 confirmed | S3 for a whole run, and its cost at eight steps |
-| [FF14-VS](../../../EXPERIMENTS.md#ff14-vs): the matched transformer trained the same way, 0.53B tokens | set up, its code checked on a CPU; calls TV1 to TV3 confirmed | S4, at 0.53B tokens |
+| [SR2-NP-L8-2B-VS](../../../EXPERIMENTS.md#sr2-np-l8-2b-vs): the conservative core trained at 8, 12 and 16 steps from the first step, 2.13B tokens | running since 2026-12-31; calls VD1 to VD7 confirmed | S3 for a whole run, and its cost at eight steps |
+| [FF14-VS](../../../EXPERIMENTS.md#ff14-vs): the matched transformer trained the same way, 0.53B tokens | running since 2027-01-01; calls TV1 to TV4 confirmed | S4, at 0.53B tokens |
 | [FF14-2B-VS](../../../EXPERIMENTS.md#ff14-2b-vs): the same at 2.13B tokens | set up; its calls follow FF14-VS | S4, on the tokens of the conservative arm |
 | the state readings on both models trained at several counts: each step's distance from its flow, the order of convergence, the turning of the path, the change of the layer map | the tools exist for both families | which of the two routes of part 4, §4.4, each model took |
 | the energy residual against the per-token penalty | not built | whether the potential works as a diagnostic, part 5, §5.4 |

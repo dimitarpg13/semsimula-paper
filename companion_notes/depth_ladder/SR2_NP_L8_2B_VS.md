@@ -2,7 +2,7 @@
 
 **What this note is.** The design of one arm: the eight-layer conservative core trained on 2.13B tokens with the number of layer steps drawn anew at every optimizer step, from the first step to the last. It is the variable-step arm of the flow-retention test ([Conservative_Parity_at_2B_Plan.md](Conservative_Parity_at_2B_Plan.md), §4.3). The branch probe trained this way for 9,500 steps of an already trained trunk ([The_Variable_Step_Branch_Probe.md](The_Variable_Step_Branch_Probe.md)); this arm asks what a whole run of it gives.
 
-**Status 2026-12-31.** Set up, not launched. The author chose this arm as the next run on 2026-12-31. The settings file passes the dry run of the ladder notebook's Cell 0 and its tag matches. The author confirmed the name SR2-NP-L8-2B-VS and the calls VD1 to VD6 (§5) on 2026-12-31, before the launch.
+**Status 2027-01-01.** Running since 2026-12-31; at step 12,000 of 130,000 on 2027-01-01, at 4.65 s per step. Nothing is scored yet. The author confirmed the name SR2-NP-L8-2B-VS and the calls VD1 to VD6 (§5) on 2026-12-31, before the launch, and the call VD7 on 2027-01-01, with the run at step 12,000.
 
 ## Contents
 
@@ -60,7 +60,7 @@ The definitions are those of the probe ([The_Variable_Step_Branch_Probe.md](The_
 
 ## 5. The calls
 
-Proposed and confirmed by the author on 2026-12-31, before the arm runs. Each with the probability given when it was proposed.
+VD1 to VD6 were proposed and confirmed by the author on 2026-12-31, before the arm ran; VD7 on 2027-01-01, with the run at step 12,000 (the paragraph after the table's reasons). Each with the probability given when it was proposed.
 
 | call | statement | probability |
 | --- | --- | ---: |
@@ -70,8 +70,11 @@ Proposed and confirmed by the author on 2026-12-31, before the arm runs. Each wi
 | VD4 | its whole-stack per-layer flow stays near: the penalty at eight substeps is at most 0.50 nats, against the trunk's 1.42 | 55% |
 | VD5 | FL1 holds | 40% |
 | VD6 | FL5 holds | 60% |
+| VD7 | it refines at twice its largest trained count: Gate 3's penalty at N = 32 is at most 0.10 nats | 65% |
 
 **Why these numbers.** VD1 carries over the probe's 0.025 nats and the code run's 0.020; a whole run has more steps in which the cost can grow, and a decay phase in which it can shrink. VD2 and VD3 held on the probe after 9,500 steps (−0.027, −0.014 and 0.085) and on the code run. VD4 is the probe's 0.461 with a margin for a whole run; the trunk's penalty was already 1.406 at step 84,500 and changed little after it (1.421 on the best checkpoint), so most of the distance is made before the decay phase, where this arm trains at several step counts throughout. VD5 missed on the probe by one layer's order (1.35 against 1.5) and by the median gap (0.162 against 0.15); a run that never leaves the flow should do better than a repair, but the trunk also missed it at layers the probe did not move much. VD6 held on the probe (0.714 and 0.230).
+
+**The call at 32 steps.** VD7 was set after six of the run's probe lines had been read, and it is a call on the best checkpoint, expected near the end of the run, about 118,000 steps later. The penalty at 32 steps on those lines, at training steps 2,000 to 12,000, was 0.035, 0.042, 0.057, 0.056, 0.045 and 0.048 nats, and at 24 steps 0.030, 0.030, 0.042, 0.030, 0.020 and 0.019. The refinement from 24 to 32 steps cost less than the one from 16 to 24 on every line, by a ratio of 0.45 to 0.82, where a walk converging at first order gives one half. Against the call: 91% of the run is ahead, that ratio rose over the six lines, and the trunk's layers left their flows between 0.53B and 2.13B tokens. The branch probe, which started from the trunk's weights, read 0.476 nats at 32 steps when it stopped, still falling. The call's partner for the transformer is TV4, and the two arms' lines are set side by side in [Variable_Step_Transformer_Contrast.md](Variable_Step_Transformer_Contrast.md), §7.
 
 ## 6. What the outcomes would mean
 

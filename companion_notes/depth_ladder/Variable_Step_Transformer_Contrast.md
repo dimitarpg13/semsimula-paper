@@ -2,7 +2,7 @@
 
 **What this note is.** The design of a contrast. The eight-layer conservative core, trained at step counts drawn from 8, 12 and 16, can be run at more and smaller steps over the same depth time at almost no loss ([The_Variable_Step_Branch_Probe.md](The_Variable_Step_Branch_Probe.md); the whole-run arm is [SR2_NP_L8_2B_VS.md](SR2_NP_L8_2B_VS.md)). This note asks whether that belongs to the conservative core or to the way it was trained: it defines the same refinement for the matched transformer FF14, gives the reading of FF14 as trained, designs a transformer arm trained the same way, and sets its calls. The mathematics of the question, the earlier work and what conservativity could add are in [whole_stack_refinement/](whole_stack_refinement/README.md).
 
-**Status 2026-12-31.** The code is written and its checks pass on a CPU (§11); the arm has not run. The author confirmed the names FF14-VS and FF14-2B-VS and the calls of §7 on 2026-12-31. TV0, the reading of FF14 as trained, was proposed before an existing measurement of 2026-12-01 was found; it is reported as a known result (§4) and is not scored as a call.
+**Status 2027-01-01.** FF14-VS is running: launched on 2027-01-01, at step 6,000 of 32,500 when the last call was set, and nothing is scored yet. The author confirmed the names FF14-VS and FF14-2B-VS and the calls TV0 to TV3 of §7 on 2026-12-31, and the call TV4 on 2027-01-01, during the run. TV0, the reading of FF14 as trained, was proposed before an existing measurement of 2026-12-01 was found; it is reported as a known result (§4) and is not scored as a call.
 
 ## Contents
 
@@ -94,7 +94,7 @@ The value at 12 steps is the stored loss of that run less the trained loss (`res
 
 The draw of $N$ has its own random generator, seeded as the ladder notebook seeds its own, so the arm is evaluated on FF14's batches and draws the sequence of step counts that the conservative arm draws. The two compare by step at eight steps. Two things are not shared with FF14 (§10): the starting weights, and possibly the training batches. The scheme is the one the conservative arms use: the same three counts, the same uniform draw, the same hold rule, the same evaluation count.
 
-**Time.** FF14 trained at 0.43 s per step on an A100 80 GB. A mean of 12 block applications in place of 8 gives about 0.6 s per step, about 6 hours with the refinement readings along the run. This is an estimate; the first hundred steps replace it. A step at $N = 16$ holds twice the block activations of FF14's, and FF14's training memory was not logged, so the card's peak is read at the launch.
+**Time.** FF14 trained at 0.43 s per step on an A100 80 GB. A mean of 12 block applications in place of 8 gives about 0.6 s per step, about 6 hours with the refinement readings along the run. This is an estimate; the first hundred steps replace it. A step at $N = 16$ holds twice the block activations of FF14's, and FF14's training memory was not logged, so the card's peak is read at the launch. Measured at the launch on an A100 40 GB: 0.59 s per step over the first 6,000 steps, evaluations and probes included, and a peak of 29.1 GB allocated for 32 sequences at 16 steps.
 
 ## 6. The readings
 
@@ -105,7 +105,7 @@ The draw of $N$ has its own random generator, seeded as the ladder notebook seed
 
 ## 7. The calls
 
-Proposed and confirmed by the author on 2026-12-31, before the code was written. Each with the probability given when it was proposed. TV0 is kept in the table for the record and is not scored: its reading existed before it was proposed (§4), and both of its conditions hold there, 2.12 nats against 0.28 at 12 steps and 2.73 against 0.65 at 16.
+TV0 to TV3 were proposed and confirmed by the author on 2026-12-31, before the code was written; TV4 on 2027-01-01, with the run at step 6,000 (the paragraph on the call at 32 steps, below). Each with the probability given when it was proposed. TV0 is kept in the table for the record and is not scored: its reading existed before it was proposed (§4), and both of its conditions hold there, 2.12 nats against 0.28 at 12 steps and 2.73 against 0.65 at 16.
 
 | call | statement | probability |
 | --- | --- | ---: |
@@ -113,8 +113,35 @@ Proposed and confirmed by the author on 2026-12-31, before the code was written.
 | TV1 | the cost at eight steps is small: FF14-VS settles within 0.03 nats of FF14, at or below 45.41 | 40% |
 | TV2 | it refines inside its trained counts: the penalty is at most 0.05 nats at both 12 and 16 steps | 80% |
 | TV3 | it refines beyond them: the penalty at 24 steps is at most 0.20 nats | 45% |
+| TV4 | it does not hold at twice its largest trained count: the penalty at 32 steps is above 0.20 nats | 60% |
 
 **Why these numbers.** TV0: a transformer layer's update is not small beside the state it is added to, and halving it and applying it twice changes the order in which attention and feed-forward act; against it, the conservative core trained at eight steps is itself 0.65 nats off at 16. TV1 uses the bar of the conservative arm's call VD1; the conservative models paid 0.020 and 0.025 nats, and a transformer has to make three scalings of every branch serve one set of weights. TV2: the loss at 12 and 16 steps is trained directly, as it is for the conservative arm, where the same call was given 85%. TV3 is the test of a flow: 24 steps is a count the model never saw. The work of §3 on residual networks says small or varied training steps produce a valid flow; the three step lengths here are coarse, 1, two thirds and one half. The conservative arm's call at the same bar, VD3, was given 75%.
+
+**The call at 32 steps.** TV4 was set after three of the run's probe lines had been read, and it is a call on the best checkpoint, expected near the end of the run, 26,500 steps later. Its partner for the conservative arm is VD7: at most 0.10 nats at 32 steps on that arm's best checkpoint ([SR2_NP_L8_2B_VS.md](SR2_NP_L8_2B_VS.md), §5). What had been read when the two were set, penalties in nats on the same probe tokens, each run against its own walk at 8 steps:
+
+| training step | 2,000 | 4,000 | 6,000 | 8,000 | 10,000 | 12,000 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| FF14-VS at 24 steps | 0.028 | 0.016 | 0.019 | | | |
+| SR2-NP-L8-2B-VS at 24 steps | 0.030 | 0.030 | 0.042 | 0.030 | 0.020 | 0.019 |
+| FF14-VS at 32 steps | 0.072 | 0.086 | 0.134 | | | |
+| SR2-NP-L8-2B-VS at 32 steps | 0.035 | 0.042 | 0.057 | 0.056 | 0.045 | 0.048 |
+
+The two runs are on schedules of different lengths (32,500 and 130,000 steps), so equal steps are not equal states of training. Where both read a perplexity of 83 on the probe tokens at 8 steps, FF14-VS at step 6,000 and the conservative arm at step 10,000, the penalties are:
+
+| steps | 12 | 16 | 24 | 32 |
+| --- | ---: | ---: | ---: | ---: |
+| FF14-VS, step 6,000 | −0.020 | −0.022 | 0.019 | 0.134 |
+| SR2-NP-L8-2B-VS, step 10,000 | −0.027 | −0.014 | 0.020 | 0.045 |
+
+At 12, 16 and 24 steps the two families agree. At 32 steps the transformer's penalty rose with training and the conservative arm's did not.
+
+**Why 32 steps is read as a test of convergence.** Write $\Delta_N$ for the penalty at $N$ steps and $h = 8/N$ for the step length. If the walk converges at first order, the loss at step length $h$ is the loss of the limit plus a term proportional to $h$, so the cost of a refinement is proportional to the change of $h$. From 16 to 24 steps $h$ falls by $1/6$, and from 24 to 32 by $1/12$, which gives
+
+$$\rho = \frac{\Delta_{32} - \Delta_{24}}{\Delta_{24} - \Delta_{16}} = \frac{1}{2}.$$
+
+A ratio below 1 says each refinement costs less than the one before; a ratio above 1 says the walk moves away faster the finer it is cut. On the lines above $\rho$ is 0.45, 0.54, 0.59, 0.79, 0.76 and 0.82 for the conservative arm and 1.27, 1.88 and 2.76 for the transformer.
+
+**What limits this.** Three lines for the transformer and six for the conservative arm, one run of each; 24,576 probe tokens, with the step counts compared on the same tokens; early in both runs, 18% of the transformer's and 9% of the conservative arm's; and the conservative arm's $\rho$ rose over its six lines, though it stayed under 1. The probabilities are 60% for TV4 and 65% for VD7 for these reasons.
 
 ## 8. What the outcomes would mean
 
@@ -127,12 +154,14 @@ Proposed and confirmed by the author on 2026-12-31, before the code was written.
 
 The reading of §4 stands beside every row: trained at one step count, the transformer is three to eight times further from its own finer walks than the conservative core at 0.53B tokens, and 1.5 to four times at 2.13B.
 
+**TV4 and VD7 beside the rows.** If both hit, the transformer trained this way refines to 1.5 times its largest trained count and not to twice it, and the conservative core refines at both: the families then differ in how far past the trained counts the walk stays a refinement, not in whether they refine. If TV4 misses, the transformer's refinement reaches as far as it was read. If VD7 misses, the conservative arm's does not hold within 0.10 nats at twice its largest trained count over a whole run.
+
 Any row is a result at 0.53B tokens for one seed, and the comparison with the conservative core at these tokens is indirect (§10). The partner of §9 makes it direct.
 
 ## 9. The partner at 2.13B tokens
 
 <a name="n-ff14-2b-vs"></a>
-**FF14-2B-VS** would be [FF14-2B](../../EXPERIMENTS.md#ff14-2b) (settled 37.22) with the same change: 130,000 steps, the step count drawn from 8, 12 and 16 from the first step. It is the like-for-like partner of [SR2-NP-L8-2B-VS](../../EXPERIMENTS.md#sr2-np-l8-2b-vs): the same tokens, steps, schedule and draw, each read against its own model trained at eight steps (37.22 and 38.90). FF14-2B took 15.6 hours on an A100 80 GB, so this run would take about 23 hours.
+**FF14-2B-VS** would be [FF14-2B](../../EXPERIMENTS.md#ff14-2b) (settled 37.22) with the same change: 130,000 steps, the step count drawn from 8, 12 and 16 from the first step. It is the like-for-like partner of [SR2-NP-L8-2B-VS](../../EXPERIMENTS.md#sr2-np-l8-2b-vs): the same tokens, steps, schedule and draw, each read against its own model trained at eight steps (37.22 and 38.90). FF14-2B took 15.6 hours on an A100 80 GB, so this run would take about 23 hours by that ratio; at FF14-VS's measured 0.59 s per step, 130,000 steps take about 21.5 hours, with the same peak of 29.1 GB.
 
 Its calls are proposed after FF14-VS is read. It is worth running whichever row of §8 FF14-VS lands in, since the comparison at 2.13B tokens is the one that stands beside the conservative arm's result.
 
