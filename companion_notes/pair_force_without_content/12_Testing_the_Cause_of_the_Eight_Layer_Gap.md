@@ -2,7 +2,7 @@
 
 **What this note is.** A plan. At two layers a model with moving-average context channels and the exchange field is level with the model whose channels read by content. At eight layers it falls behind. This note states the explanations of that gap in a form that readings and trained arms can tell apart, lists the readings on the two trained models, designs the arms, and proposes calls.
 
-**Status 2026-12-31.** SR2-NP-NC-XF-L8 is at step 19,500 of 32,500; every number on it here is from its training log so far, and none is a settled level. The arms of §6 are set up and checked on CPU; none has run. The author confirmed the calls of §9 and the names of the new arms on 2026-12-31, before any of them ran. The arm of §7 has no code yet.
+**Status 2026-12-31.** SR2-NP-NC-XF-L8 has finished: it settles at 55.13 against SR2-NP-L8's 49.27, 0.112 nats apart ([13](13_SR2_NP_NC_XF_L8_Results.md)). §2 states the problem as it stood at step 19,500 of that run, from its training log; the settled figures are in 13. The readings of §5 are taken, except the content term off at one layer of SR2-NP-L8, and are in 13, §4 to §7. The arms of §6 are set up and checked on CPU; none has run. The author confirmed the calls of §9 and the names of the new arms on 2026-12-31, before any of them ran. The arm of §7 has no code yet.
 
 **Summary.** Six more layers are worth 0.18 nats to SR2-NP and 0.02 nats to SR2-NP-NC-XF at the same training steps (§2). The explanations differ in what they say of two models that have not been trained: the eight-layer model with moving-average channels and no field, and the eight-layer model with both the content term and the field. Those two arms need no new code and decide between the explanations (§6). A third arm, which hands the field's read to the well bank, tests the mechanism and runs only if the first two call for it (§7).
 
@@ -40,7 +40,7 @@ The models:
 | [SR2-NC](06_SR2_NC_Results.md) | 2 | moving averages | no, with the routed pair force | settled 75.54 |
 | SR2-NP-NC | 2 | moving averages | no | designed in [01](01_Design_and_Calls.md), not trained |
 | [SR2-NP-L8](../../EXPERIMENTS.md#sr2-np-l8) | 8 | content-addressed | no | settled 49.27 |
-| [SR2-NP-NC-XF-L8](08_Conservative_Attention_at_Eight_Layers.md) | 8 | moving averages | yes | training, step 19,500 of 32,500 |
+| [SR2-NP-NC-XF-L8](08_Conservative_Attention_at_Eight_Layers.md) | 8 | moving averages | yes | settled 55.13 ([13](13_SR2_NP_NC_XF_L8_Results.md)) |
 | SR2-NP-NC-L8 | 8 | moving averages | no | set up here, not trained |
 | SR2-NP-XF-L8 | 8 | content-addressed | yes | set up here, not trained |
 
@@ -65,7 +65,7 @@ Means over the evaluations of three stretches of the run, in nats:
 | 15,000 to 19,500 | +0.123 | −0.035 | 0.177 | +0.020 |
 
 1. **At two layers the field model leads for most of the run and ends level.** At eight layers it never leads after step 1,500, and the gap has grown at every stretch.
-2. **The field model gains almost nothing from depth.** Over steps 15,000 to 19,500 six more layers are worth 0.177 nats to SR2-NP and 0.020 to SR2-NP-NC-XF. Until step 10,000 the eight-layer field model is behind its own two-layer version. At the settled level SR2-NP's gain is 0.172 nats (58.51 to 49.27).
+2. **The field model gains almost nothing from depth.** Over steps 15,000 to 19,500 six more layers are worth 0.177 nats to SR2-NP and 0.020 to SR2-NP-NC-XF. Until step 10,000 the eight-layer field model is behind its own two-layer version. At the settled level SR2-NP's gain is 0.172 nats (58.51 to 49.27) and the field model's 0.064 (58.78 to 55.13).
 3. **The gap is the missing gain.** At step 19,500 the gap at eight layers, 0.132 nats, is the two-layer gap of −0.023 nats plus the difference between the two gains from depth: 0.178 for SR2-NP and 0.023 for the field model.
 
 So the question is not only why one eight-layer model is behind another. It is why depth pays for the model whose well banks are handed content-addressed summaries and not for the model whose well banks are handed moving averages, with a field beside them.
@@ -109,7 +109,7 @@ What each says of the two models that have not been trained:
 
 ## 5. Step 1: readings on the two trained models
 
-No training. Each reading is taken on the best checkpoint of SR2-NP-NC-XF-L8 when its run ends, and on SR2-NP-L8's where it has not been taken.
+No training. Each reading is taken on the best checkpoint of SR2-NP-NC-XF-L8, and on SR2-NP-L8's where it had not been taken. All but one are taken and are in [13](13_SR2_NP_NC_XF_L8_Results.md); the content term off at one layer of SR2-NP-L8 needs a switch that is not written. They show a field that is used at every layer with no layer taken over, a gap that is as large at control positions as at recall positions, and channels that hand SR2-NP-L8's wells the recalled token at layers 2 to 6 where the field model's do at none ([13, §9](13_SR2_NP_NC_XF_L8_Results.md#9-reading)).
 
 | reading | tool | what it shows |
 | --- | --- | --- |
@@ -134,7 +134,7 @@ No call is made on these readings.
 
 | | no field | exchange field |
 | --- | --- | --- |
-| **moving-average channels** | SR2-NP-NC-L8, to train | SR2-NP-NC-XF-L8, training |
+| **moving-average channels** | SR2-NP-NC-L8, to train | SR2-NP-NC-XF-L8, 55.13 |
 | **content-addressed channels** | SR2-NP-L8, 49.27 | SR2-NP-XF-L8, to train |
 
 Write $\ell$ for the log of a model's settled perplexity. The square gives four differences, each between twins:
@@ -229,7 +229,7 @@ Proposed and confirmed by the author on 2026-12-31, before the arms run. Each wi
 ## 11. Caveats
 
 - **One seed** for every model, trained and planned.
-- **The eight-layer field model has not settled.** The gap and its gain from depth are read during the stable phase of the schedule. At two layers the decay phase brought the field model 0.159 nats against 0.182 for SR2-NP, so the gap is more likely to widen than to close.
+- **§2 reads the gap during the stable phase of the schedule.** The run has since settled: the gap is 0.112 nats and the field model's gain from depth 0.064 nats against SR2-NP's 0.172 ([13, §2](13_SR2_NP_NC_XF_L8_Results.md#2-value-the-settled-level-and-the-gap-over-the-run)). The decay phase narrowed the gap, from 0.136 nats at its first evaluation to 0.112.
 - **The starts differ.** The notebook builds each model before it seeds the generator, so no two runs start from the same weights, with or without the field; all see the same batches.
 - **The square has one seed in each corner,** so an interaction below about 0.03 nats is not resolved.
 - **Step 3 changes the parameter count,** by the well bank's maps from the sixth input. Its reading is against a 0.13-nat gap, not a matched-parameter comparison.
@@ -241,4 +241,4 @@ Proposed and confirmed by the author on 2026-12-31, before the arms run. Each wi
 - Build check of SR2-NP-XF-L8: [`verify_np_exchange_l8_build.py`](../../notebooks/conservative_arch/scaleup/debug/verify_np_exchange_l8_build.py) and its [output](../../notebooks/conservative_arch/scaleup/results/pair_force_without_content/verify_np_exchange_l8_build_output.txt); of the other three eight-layer models: [`verify_nc_exchange_l8_build.py`](../../notebooks/conservative_arch/scaleup/debug/verify_nc_exchange_l8_build.py) and its [output](../../notebooks/conservative_arch/scaleup/results/pair_force_without_content/verify_nc_exchange_l8_build_output.txt)
 - The field's code: [`parf/model_xi_attention.py`](../../notebooks/conservative_arch/parf/model_xi_attention.py); the layer step that adds its force: [`parf/model_parf_multixi.py`](../../notebooks/conservative_arch/parf/model_parf_multixi.py)
 - The eight-layer arm and its calls: [08](08_Conservative_Attention_at_Eight_Layers.md); the two-layer results: [09](09_SR2_NP_NC_XF_Results.md); the budget of a bank: [11](11_The_Budget_of_a_Moving_Average_Bank.md)
-- Training logs: SR2-NP-L8's and the two-layer models' are in their results folders under [`scaleup/results/`](../../notebooks/conservative_arch/scaleup/results/); SR2-NP-NC-XF-L8's joins them when the run ends
+- Training logs: those of SR2-NP-L8, SR2-NP-NC-XF-L8 and the two-layer models are in their results folders under [`scaleup/results/`](../../notebooks/conservative_arch/scaleup/results/)

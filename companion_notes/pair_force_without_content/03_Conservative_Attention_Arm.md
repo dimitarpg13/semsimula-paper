@@ -122,7 +122,7 @@ Read together with SR2-NC-PFK64: a miss there and a hit here locate the routed p
 - **The start is not exact** (§3). The two arms differ in 11 starting tensors besides the field, so their gap carries some of the scatter between seeds, which is unmeasured on this ladder. The bars of XF1 to XF3 are set well above a few tenths of a percent.
 - **One seed**, as every arm of the ladder.
 - **The field writes into the token, not into the wells' input.** The arm tests a conservative attention force, not a conservative replacement of the content term's place in the model.
-- **0.53B tokens, two layers.** The same model at eight layers is designed in [08_Conservative_Attention_at_Eight_Layers.md](08_Conservative_Attention_at_Eight_Layers.md); that arm goes on to 2B tokens only if its call XL1 hits.
+- **0.53B tokens, two layers.** The same model at eight layers is designed in [08_Conservative_Attention_at_Eight_Layers.md](08_Conservative_Attention_at_Eight_Layers.md), and its results are in [13_SR2_NP_NC_XF_L8_Results.md](13_SR2_NP_NC_XF_L8_Results.md): it settles 11.9% above SR2-NP-L8, its call XL1 misses, and by the rule set with that call it is not trained at 2B tokens.
 
 ## 8. Card, time and order
 

@@ -246,7 +246,7 @@ def fig_reaction_enters(routes):
         ax.text(pos[-1] + 0.25, by_L[L][-1], f"{L} layers", color=INK, fontsize=10, va="center")
     ax.set_yscale("log"); ax.set_xlim(0.5, T + 2.2); ax.set_xticks(pos)
     ax.set_xlabel("position of the predicting token"); ax.set_ylabel("largest change of a logit, mutual against one-way")
-    ax.set_title("By position and depth", loc="left")
+    ax.set_title("By position and depth:\nrandom model", loc="left")
     ax.text(0.40, 0.05, "exactly 0 at position 1 at every depth,\nand at every position with one layer", transform=ax.transAxes,
             fontsize=9.5, color=MUTED, va="bottom")
     style(ax)
@@ -257,22 +257,22 @@ def fig_reaction_enters(routes):
     ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.17), ncol=1, frameon=False, fontsize=9.5)
     ax.set_xscale("log"); ax.set_yscale("log")
     ax.set_xlabel("scale on each layer's pair energy"); ax.set_ylabel("largest change of a logit")
-    ax.set_title("By the scale of the pair energy: random model, four layers", loc="left")
+    ax.set_title("By the scale of the pair energy:\nrandom model, four layers", loc="left")
     style(ax)
     ax = axes[2]                                   # the same two routes on the Dyck arms, at the weights they start from
     sc, rd, ct = routes["scales"], routes["read"], routes["cut"]
     ax.plot(sc, rd, color=ORANGE, lw=2.0, marker="o", ms=4.5)
     ax.plot(sc, ct, color=BLUE, lw=2.0, marker="o", ms=4.5)
-    ax.text(sc[0] * 1.5, rd[0] * 2.2, "context read", color=INK, fontsize=10, va="bottom")
+    ax.text(sc[0], rd[0] * 40, "context read", color=INK, fontsize=10, va="bottom")
     ax.text(sc[1] * 1.6, ct[1] * 0.55, "context cut", color=INK, fontsize=10, va="top")
     ax.axvline(sc[3], color=MUTED, lw=1.0, ls=(0, (1, 2)))
     ax.text(sc[3] * 0.85, ct[0] * 1.2, "starting scale\nof the arms, 0.049", color=MUTED, fontsize=9.5, ha="right", va="bottom")
     ax.set_xscale("log"); ax.set_yscale("log")
     ax.set_xlabel("scale on each layer's pair energy"); ax.set_ylabel("largest change of a logit")
-    ax.set_title("The Dyck arms at their starting weights, eight layers", loc="left")
+    ax.set_title("By the scale of the pair energy:\nDyck arms at their starting weights, eight layers", loc="left")
     style(ax)
     fig.suptitle("Computed, no training: where the reaction reaches a prediction, mutual law against one-way law", x=0.02,
-                 ha="left", fontsize=12.5, fontweight="bold")
+                 y=1.04, ha="left", fontsize=12.5, fontweight="bold")
     save(fig, "pr_reaction_enters.png")
     return dict(by_L={L: v.tolist() for L, v in by_L.items()}, cs=cs, live=live, cut=cut, own=own,
                 slopes=(s_live, s_cut, s_own))

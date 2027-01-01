@@ -2,7 +2,7 @@
 
 **What this note is.** The design of an eight-layer run of [SR2-NP-NC-XF](03_Conservative_Attention_Arm.md), the model whose only read of earlier tokens by content is the exchange field, a conservative attention, over context channels that are moving averages. At two layers that model settles level with SR2-NP, whose channels read by content. This arm asks whether that holds at depth: it is read against SR2-NP-L8, the eight-layer model with content-addressed channels, and against FF14, the transformer of the same depth, width and parameter count.
 
-**Status 2026-12-30.** Training since 2026-12-30 on an A100 80 GB, from scratch, with the settings of §8; no result yet. The arm was set up and checked on CPU on 2026-12-29. The calls XL1 to XL6 and the rule for a run at 2B tokens (§5) were confirmed by the author on 2026-12-29, before the arm runs, and the name SR2-NP-NC-XF-L8 was kept. The two-layer arm has finished ([09](09_SR2_NP_NC_XF_Results.md)).
+**Status 2026-12-31.** Trained on 2026-12-30 and 2026-12-31 with the settings of §8; the results are in [13](13_SR2_NP_NC_XF_L8_Results.md). The arm settles at 55.13 against SR2-NP-L8's 49.27: XL1 to XL4 miss, XL5 and XL6 hit, and by the rule of §5 the run at 2B tokens is not made. The arm was set up and checked on CPU on 2026-12-29. The calls XL1 to XL6 and the rule for a run at 2B tokens (§5) were confirmed by the author on 2026-12-29, before the arm ran, and the name SR2-NP-NC-XF-L8 was kept. The two-layer arm has finished ([09](09_SR2_NP_NC_XF_Results.md)).
 
 ## Contents
 

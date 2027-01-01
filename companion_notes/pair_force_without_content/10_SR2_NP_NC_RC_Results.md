@@ -286,7 +286,7 @@ Outputs: [`conservativity_test_output.txt`](../../notebooks/conservative_arch/sc
 - **It is the one model of the series with a part outside the conservative step, and that part makes its second layer's step.** The integrator step is a step under a potential; the read's increment, added after it, is not a gradient (§6, §8).
 - **Both arms without the content term lead SR2-NP early.** The field leads by up to 0.152 nats and the register path by up to 0.035, and SR2-NP catches the second by step 10,500 and the first only at the end of the run.
 
-The model taken to eight layers is the one with the field ([08_Conservative_Attention_at_Eight_Layers.md](08_Conservative_Attention_at_Eight_Layers.md)).
+The model taken to eight layers is the one with the field ([08_Conservative_Attention_at_Eight_Layers.md](08_Conservative_Attention_at_Eight_Layers.md)); there it settles 0.112 nats above SR2-NP-L8 ([13_SR2_NP_NC_XF_L8_Results.md](13_SR2_NP_NC_XF_L8_Results.md)).
 
 ## 10. Still to read
 
