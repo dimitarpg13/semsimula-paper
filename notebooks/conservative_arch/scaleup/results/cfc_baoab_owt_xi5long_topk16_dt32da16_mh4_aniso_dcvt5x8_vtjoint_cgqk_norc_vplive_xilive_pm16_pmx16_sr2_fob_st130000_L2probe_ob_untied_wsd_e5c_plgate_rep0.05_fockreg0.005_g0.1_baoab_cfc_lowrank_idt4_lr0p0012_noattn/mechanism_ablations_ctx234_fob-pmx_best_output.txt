@@ -1,0 +1,8 @@
+   [base done]
+   [xi_ctx_swap done]
+   [xi_ctx_posmean done]
+MECHANISM ABLATIONS: fob-pmx  K = 16  (pm16_pmx16_sr2_fob_st130000, fock_cfc_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_vplive_xilive_pm16_pmx16_sr2_fob_st130000_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn_step126500_best.pt; 4 x 4 x 512 tokens, batch seed 20261009)
+   base perplexity 48.75   xi channel alphas [0.864, 0.427, 0.852, 0.996, 0.981]
+   context channels (given by ctx=, swapped by xi_ctx_*): [2, 3, 4]   channels kept: [0, 1]
+   xi_ctx_swap   perplexity    275.10   change  +464.33%  (per-sequence spread 44.08%, n = 16)
+   xi_ctx_posmean perplexity    105.52   change  +116.46%  (per-sequence spread 23.37%, n = 16)

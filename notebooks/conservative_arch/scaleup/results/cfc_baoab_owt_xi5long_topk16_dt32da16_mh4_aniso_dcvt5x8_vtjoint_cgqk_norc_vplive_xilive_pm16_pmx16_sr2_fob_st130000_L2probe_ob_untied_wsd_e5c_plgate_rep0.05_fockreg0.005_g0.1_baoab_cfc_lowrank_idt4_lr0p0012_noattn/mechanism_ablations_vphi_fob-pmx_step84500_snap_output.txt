@@ -1,0 +1,6 @@
+   [base done]
+   [vphi_off done]
+MECHANISM ABLATIONS: fob-pmx  K = 16  (pm16_pmx16_sr2_fob_st130000, fock_cfc_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_vplive_xilive_pm16_pmx16_sr2_fob_st130000_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn_step84500_snap.pt; 4 x 4 x 512 tokens, batch seed 20261009)
+   base perplexity 56.80   xi channel alphas [0.819, 0.427, 0.858, 0.996, 0.983]
+   context channels (alpha above 0.8, swapped by xi_ctx_*): [0, 2, 3, 4]   channels kept: [1]
+   vphi_off      perplexity    109.46   change   +92.72%  (per-sequence spread 17.01%, n = 16)

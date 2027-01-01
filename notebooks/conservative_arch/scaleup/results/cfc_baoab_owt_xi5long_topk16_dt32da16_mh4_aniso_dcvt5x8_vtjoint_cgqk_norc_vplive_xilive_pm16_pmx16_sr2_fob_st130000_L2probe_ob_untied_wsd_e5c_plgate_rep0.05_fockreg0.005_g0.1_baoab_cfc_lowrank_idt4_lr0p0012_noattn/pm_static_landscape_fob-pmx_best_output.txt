@@ -1,0 +1,8 @@
+WELLS: CLOCK OR FIXED LANDSCAPE? fob-pmx  K = 16  (fock_cfc_owt_xi5long_topk16_dt32da16_mh4_aniso_dcvt5x8_vtjoint_cgqk_norc_vplive_xilive_pm16_pmx16_sr2_fob_st130000_L2probe_ob_untied_wsd_e5c_plgate_rep0.05_fockreg0.005_g0.1_baoab_cfc_lowrank_idt4_lr0p0012_noattn_step126500_best.pt; 4 x 4 x 512 tokens, batch seed 20261009)
+   base perplexity 48.75
+   perplexity change by position bucket (paired by sequence; per-sequence spread in brackets)
+   variant                   all           t 0-15          t 16-63         t 64-127        t 128-255        t 256-511
+   static        +10.80% ( 2.65)  +812.30% (73.77)   +20.68% ( 8.59)    +5.75% ( 5.20)    +2.83% ( 2.03)    +0.38% ( 0.71)
+   static_128     +0.27% ( 0.25)    -0.00% ( 0.00)    -0.00% ( 0.00)    -0.00% ( 0.00)    +1.12% ( 1.01)    -0.02% ( 0.35)
+   off         +3258.07% (39.96)  +813.75% (61.30) +2127.26% (39.00) +3007.57% (63.97) +3275.22% (34.71) +3900.96% (65.37)
+   base perplexity by bucket: t 0-15: 104.7, t 16-63: 61.5, t 64-127: 58.7, t 128-255: 50.4, t 256-511: 41.8
