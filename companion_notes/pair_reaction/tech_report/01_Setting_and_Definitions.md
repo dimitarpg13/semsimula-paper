@@ -40,7 +40,7 @@ $$
 G_t = - \nabla_{h} V_\theta(\xi_t, h) \Big|_{h = h_t} ,
 $$
 
-minus the gradient of a learned scalar $V_\theta$ in the token's own state, taken with the context held (Definition 5). $V_\theta$ is one small network, shared by all tokens and layers.
+minus the gradient of a learned scalar $V_\theta$ in the token's own state, taken with the context held (Definition 5). In the test models $V_\theta$ is one small network, shared by all tokens and layers. In the Gen 3 models it is a bank of Gaussian wells (§1.7).
 
 **Definition 5 (held quantity).** A quantity computed from the states is *held* by a force when the force treats it as a constant: the force is a partial gradient in which the held quantity does not move. Three quantities can be held in these models:
 
@@ -178,11 +178,25 @@ The classical pair force of the semantic simulation framework (book §6) is symm
 
 ## 1.7 The test models and the Gen 3 models
 
-The definitions above describe the *test models* of the programme (part 7): small models built for this report on the model class of `notebooks/conservative_arch/parf/model_parf.py`. The *Gen 3 models* are the trained models a result would have to carry to. The two differ in the step, in the context and, for one trained model, in the projection. The measured value of the one-way pair force in the Gen 3 models depends on the first of these.
+The definitions above describe the *test models* of the programme (part 7): small models built for this report on the model class of `notebooks/conservative_arch/parf/model_parf.py`. The *Gen 3 models* are the trained models a result would have to carry to. The two differ in the single-particle potential, in the step, in the context, in the pair potential and the read-out and, for three trained models, in the projection. The measured value of the one-way pair force in the Gen 3 models depends on the step.
+
+### The single-particle potential
+
+In the test models $V_\theta$ is a network: a multilayer perceptron of the context and the state, with two hidden layers of width 256, GELU nonlinearities and one scalar output (`ScalarPotential`). It is the potential of the original SPLM and of the first models with a pair force.
+
+In the Gen 3 models $V_\theta$ is not a network. It is a bank of $K$ Gaussian wells, with $K = 8$ in the models named here:
+
+$$
+V_\theta(\xi, h) = - \sum_{k = 1}^{K} w_k \exp \left( - \tfrac{1}{2} (h - \mu_k)^{\top} P_k (h - \mu_k) \right) , \qquad P_k = \mathrm{diag}(a_k) + B_k B_k^{\top} ,
+$$
+
+with each $B_k$ of rank 4. The weights $w_k$, the centres $\mu_k$ and the shapes $a_k$ and $B_k$ are computed from the token's context channels, read jointly, and from a learned code of the layer. None of them depends on the token's own state $h$, so $V_\theta$ is an explicit sum of Gaussians in $h$ (`JointContextAnisotropicGaussianVTheta` in `parf/model_aniso_gaussian_vtheta.py`).
+
+In both kinds of model one $V_\theta$ serves all tokens and layers, and the single-particle force is minus its gradient in the token's own state at a held context (Definition 4). No proposition of the report uses more than that. The form matters to the step: a sum of Gaussians in $h$ has a quadratic part of low rank in closed form, which the Gen 3 step integrates exactly, and a network has none.
 
 ### The step
 
-**The Gen 3 step.** The Gen 3 models integrate the equation of motion of Definition 2, with a mass per token and a fixed damping $\gamma = 0.1$. Within a layer the context and a quadratic part of $V_\theta$, of rank at most 16, are taken once, at the layer's input. The layer step is then a palindromic splitting: an exact half step of the linear damped motion (drift, friction and that quadratic), a kick by the rest of the force, and a second exact half step ([Near_Flow_Criteria.md](../../depth_ladder/Near_Flow_Criteria.md), §3.1). A pair force belongs to the rest of the force: it enters as the kick, once per layer. Two forms of the linear half step have been trained:
+**The Gen 3 step.** The Gen 3 models integrate the equation of motion of Definition 2, with a mass per token and a fixed damping $\gamma = 0.1$. Within a layer the context and a quadratic part of the well bank, of rank at most 16, are taken once, at the layer's input. The layer step is then a palindromic splitting: an exact half step of the linear damped motion (drift, friction and that quadratic), a kick by the rest of the force, and a second exact half step ([Near_Flow_Criteria.md](../../depth_ladder/Near_Flow_Criteria.md), §3.1). A pair force belongs to the rest of the force: it enters as the kick, once per layer. Two forms of the linear half step have been trained:
 
 - the **split step**, which rotates each mode of the quadratic exactly and applies the friction apart (F3.1);
 - the **exact flow**, which integrates the rotation and the friction of each mode together, in closed form (SR2 and the models built on it).
@@ -212,6 +226,12 @@ A result of the test models therefore carries to the Gen 3 models only through a
 ### The context
 
 The context of the test models is one uniform mean (Definition 4). The Gen 3 models read the earlier tokens through content-addressed context channels, a far stronger read. §7.10 of part 7 lists this among the limits: a gain in the test models would still have to be shown beside those channels.
+
+### The pair potential and the read-out
+
+**The pair potential.** The test models carry the structural potential of Definition 7 between a token and every earlier one, with one head. The Gen 3 models that have a pair force add a router that keeps 16 earlier tokens for each token, more heads and a value-transport term (§7.10 of part 7). The models of the current conservative core have no pair force.
+
+**The read-out.** The test models read the prediction with the transpose of the embedding table: their embeddings are tied. The Gen 3 models named here have a read-out matrix of their own, except SR2-T and SR2-NP-T. In the Gen 3 models the tie changes what the pair force does. Trained with tied embeddings, SR2-T relies on its pair force about sixty times as much as SR2 does (switching the force off costs 0.790 nats against 0.014), and it still settles 3.2% above its twin trained without one ([Stage3d_SR2_Tied_With_Pair_Force.md](../../productization/Stage3d_SR2_Tied_With_Pair_Force.md)). How far a trained test model leans on its pair force may therefore owe something to the tie.
 
 ### The projection
 

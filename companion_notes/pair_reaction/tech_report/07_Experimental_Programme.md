@@ -159,6 +159,7 @@ flowchart TD
 
 - **Small and short.** Width 64, about 32 tokens, 4,000 steps with 256 targets each. A null result does not exclude a gain at long context, which the cost puts out of reach for the mutual law.
 - **The step of Definition 2,** not a step of the Gen 3 models. In those models the value of the one-way pair force depends on the step: 5.7% under the split step and 0.3% under the exact flow (§1.7 of part 1). A result here carries to them only through a run on their step.
+- **A network for the single-particle potential and a tied read-out,** where the Gen 3 models have a bank of Gaussian wells and a read-out matrix of their own (§1.7 of part 1).
 - **A weak context,** one uniform mean. It favours the pair force under any law as a read, and weakens the first of the reaction's two routes (§7.7).
 - **Two pair potentials,** the structural form without routing and, if stage C runs, one head of the attention form. The large models add a top-16 router, more heads and a value-transport term.
 - **Prefix systems.** The mutual and two-sided arms are trained and scored on prefix systems. No gain measured on them carries to a model that decodes with kept states.

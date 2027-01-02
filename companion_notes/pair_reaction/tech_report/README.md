@@ -54,7 +54,7 @@ So one energy needs the mutual law (or a two-sided law with an exchange-symmetri
 
 | part | content |
 | --- | --- |
-| [1. Setting and definitions](01_Setting_and_Definitions.md) | Definitions 1 to 14: the step, the two potentials, held and trained quantities, action and reaction, prefix systems, the four force laws, classes of pair potential, structures, three scopes of "conservative"; how the test models differ from the Gen 3 models in the step, the context and the projection, and what the one-way pair force is worth under each Gen 3 step |
+| [1. Setting and definitions](01_Setting_and_Definitions.md) | Definitions 1 to 14: the step, the two potentials, held and trained quantities, action and reaction, prefix systems, the four force laws, classes of pair potential, structures, three scopes of "conservative"; how the test models differ from the Gen 3 models in the single-particle potential, the step, the context, the pair potential, the read-out and the projection, and what the one-way pair force is worth under each Gen 3 step |
 | [2. Force laws and causality](02_Force_Laws_and_Causality.md) | Propositions 1 to 7: causality, the cost, where and at what order the reaction enters a prediction, the training path, the two-sided law |
 | [3. Kernels and the third law](03_Kernels_and_the_Third_Law.md) | Propositions 8 to 11: the third law, central forces, the potentials of the repository, the dot-product identity, the centre of a system |
 | [4. Energy, momentum and structures](04_Energy_Momentum_and_Structures.md) | Propositions 12 to 15: the joint energy, the energy balance, momentum, forces between structures, prediction against simulation |
