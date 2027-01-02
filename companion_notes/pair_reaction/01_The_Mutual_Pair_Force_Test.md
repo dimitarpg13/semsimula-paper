@@ -23,7 +23,7 @@ The analysis of §3 is given in full, with proofs, a further force law that lies
 
 ## 1. The question
 
-In every trained model of this repository the pair force is the causal reduction of the book's §20.4: the earlier tokens of a pair are held as fixed sources, and the later token alone is pushed. Measured against a twin trained without it, that force has been worth little: 0.003 nats in SR2 against SR2-NP at 0.53B tokens, and −0.006 nats, a small loss, in the first-order model with wells ([Pair_Force_in_the_First_Order_Step.md](../depth_ladder/Pair_Force_in_the_First_Order_Step.md)).
+In every trained model of this repository the pair force is the causal reduction of the book's §20.4: the earlier tokens of a pair are held as fixed sources, and the later token alone is pushed. Measured against a twin trained without it, under the exact flow that every current model uses, that force has been worth little: 0.003 nats in SR2 against SR2-NP at 0.53B tokens, and −0.006 nats, a small loss, in the first-order model with wells ([Pair_Force_in_the_First_Order_Step.md](../depth_ladder/Pair_Force_in_the_First_Order_Step.md)). Under the split step it is worth 0.056 nats (F3.1 against VF0), and there a fixed landscape in the token's own state reproduces nearly all of what the trained model routes through it; §1.7 of the [technical report](tech_report/01_Setting_and_Definitions.md) sets the record out by step.
 
 Two readings of that record are possible:
 

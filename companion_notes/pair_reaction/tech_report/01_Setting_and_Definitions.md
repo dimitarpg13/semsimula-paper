@@ -189,9 +189,9 @@ The definitions above describe the *test models* of the programme (part 7): smal
 
 The step of Definition 2 is neither: it integrates no part of the force exactly.
 
-**What does not depend on the step.** The propositions of parts 2 and 5, and Propositions 8 to 10 of part 3, use the step through its layered structure alone: a layer computes the force on each token from the states it receives and applies it once. The Gen 3 step has that structure. The statements of part 4 are about the equation of motion in continuous time, which the steps share.
+**What does not depend on the step.** Propositions 7 to 10 and 16 to 18 are statements about potentials and forces, with no step in them. Propositions 1 to 6 use the step through its layered structure alone: a layer computes the force on each token from the states it receives and applies it once. The Gen 3 step has that structure. Propositions 12 to 15 are about the forces and about the equation of motion in continuous time, which the steps share.
 
-**What does.** Proposition 11 averages the step of Definition 2 over tokens of one common mass. In the Gen 3 step the kick of a mutual pair force with a difference-only potential still adds nothing to the total momentum, but the half step after the kick carries each token's velocity through the quadratic of its own state and context, and the masses differ from token to token. The centre of the states is then not fixed by the proposition. The constants of Proposition 6 are those of Definition 2 as well.
+**What does.** Proposition 11 averages the step of Definition 2 over tokens of one common mass. In the Gen 3 step the kick of a mutual pair force with a difference-only potential still adds nothing to the total momentum, but the half step after the kick carries each token's velocity through the quadratic of its own state and context, and the masses differ from token to token. The centre of the states is then not fixed by the proposition. The sizes measured for Proposition 6, the scale at which its two routes cross among them, are those of the test models and of Definition 2.
 
 **The value of the one-way pair force depends on the step.** F3.1 and SR2 differ only in the linear half step, and each has a twin trained without the pair force ([VF0_F31_Without_Pair_Force.md](../../depth_ladder/VF0_F31_Without_Pair_Force.md), §7.2). Settled perplexity at two layers and 0.53B tokens of OpenWebText, one run per cell:
 
@@ -200,7 +200,7 @@ The step of Definition 2 is neither: it integrates no part of the force exactly.
 | split step (F3.1, VF0) | 57.76 | 61.06 | 0.056 nats, 5.7% |
 | exact flow (SR2, SR2-NP) | 58.32 | 58.51 | 0.003 nats, 0.3% |
 
-Under the split step the one-way pair force earns its place; under the exact flow, the step of every current model, it is nearly idle. The two stand in for each other: the interaction is 0.052 nats, almost all of either one's value. Three more twins trained without the pair force agree with the second row: beside 16 Poisson-mode wells the force is worth −0.06% in second order and −0.6% in first order, and with tied embeddings it costs 3.2% ([Stage3f_PMX_K16_Without_Pair_Force.md](../../productization/Stage3f_PMX_K16_Without_Pair_Force.md), [Stage3d_SR2_Tied_With_Pair_Force.md](../../productization/Stage3d_SR2_Tied_With_Pair_Force.md)).
+Under the split step the one-way pair force earns its place; under the exact flow, the step of every current model, it is nearly idle. The two stand in for each other: the interaction is 0.052 nats, almost all of either one's value. Three more pairs, none on the split step, show no gain from the pair force either: beside 16 Poisson-mode wells it is worth −0.06% in second order and −0.6% in first order, and with tied embeddings it costs 3.2% ([Stage3f_PMX_K16_Without_Pair_Force.md](../../productization/Stage3f_PMX_K16_Without_Pair_Force.md), [Stage3d_SR2_Tied_With_Pair_Force.md](../../productization/Stage3d_SR2_Tied_With_Pair_Force.md)).
 
 Two consequences for this report.
 
@@ -215,11 +215,11 @@ The context of the test models is one uniform mean (Definition 4). The Gen 3 mod
 
 ### The projection
 
-The test models project after every step (Definition 3), as the Gen 3 models do. One Gen 3 model has been trained with the projection after the first layer's step only, and one LayerNorm before the read-out: SR2-NP-L8-LN0, eight layers, no pair force. It settles at 50.09 against 49.27 for its twin with the projection at every layer, 1.67% higher, at 0.53B tokens ([The_Plain_Arm_From_Scratch.md](../../layernorm/The_Plain_Arm_From_Scratch.md)). A trained model can thus do without the projection between layers, at a measured cost. The model has no pair force and says nothing about the reaction.
+The test models project after every step (Definition 3). So do the Gen 3 models, with one exception: SR2-NP-L8-LN0, and the two models continued from its checkpoint, were trained with the projection after the first layer's step only and one LayerNorm before the read-out. SR2-NP-L8-LN0 has eight layers and no pair force. It settles at 50.09 against 49.27 for its twin with the projection at every layer, 1.67% higher, at 0.53B tokens ([The_Plain_Arm_From_Scratch.md](../../layernorm/The_Plain_Arm_From_Scratch.md)). A trained model can thus do without the projection between layers, at a measured cost. The model has no pair force and says nothing about the reaction.
 
 The report depends on the projection in two opposite ways.
 
-- **Statements made without it.** Proposition 11 holds before the projection, and the projection lets a part of the pair forces through to the centre (§3.4). The statements of part 4 leave the projection out, and note that it does work of its own. At a layer that does not project, Proposition 11 holds for the whole step of Definition 2, and part 4 describes the layer with nothing left out.
+- **Statements made without it.** Proposition 11 holds before the projection, and the projection lets a part of the pair forces through to the centre (§3.4). The statements of part 4 leave the projection out, and note that it does work of its own. At a layer that does not project, Proposition 11 holds for the whole step of Definition 2, and the projection's work drops out of the balances of part 4.
 - **Statements that need it.** The reading of the dot-product kernel as a function of the distance between two states, and of attention's tied write as a pull toward the source (§3.3, §5.3), asks for states of one norm. The projection supplies them. Without it they hold as far as the norms stay equal: in SR2-NP-L8-LN0 the median norm of the states at a layer lay between 0.78 and 1.82 times $\sqrt{d}$ over training, from step 2,500 on.
 
 The harness of the test models inherits the two switches of that model (`ln_after_step_layers` and `ln_readout` in `model_parf.py`), so a test model that projects after the first step only is a change of settings. Part 7 lists it under stage E.

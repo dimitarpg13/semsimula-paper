@@ -48,13 +48,13 @@ So one energy needs the mutual law (or a two-sided law with an exchange-symmetri
 - **Stage B, proposed:** the two-sided law, arm PR-TS, which separates revision by later tokens from the reaction itself; calls PR8, PR9 and PR14.
 - **Stage C, proposed:** an attention-shaped kernel under the three laws, arms PR-OW-X, PR-TS-X and PR-MU-X; calls PR10 to PR13.
 - **Stage D:** four analyses of the trained models that need no training of their own.
-- **Stage E, conditional:** truncations of the mutual law that keep states (a revision horizon; mutual late layers), a stronger context, a longer context.
+- **Stage E, conditional:** truncations of the mutual law that keep states (a revision horizon; mutual late layers), a stronger context, a longer context, the projection after the first step only.
 
 ## Parts
 
 | part | content |
 | --- | --- |
-| [1. Setting and definitions](01_Setting_and_Definitions.md) | Definitions 1 to 14: the step, the two potentials, held and trained quantities, action and reaction, prefix systems, the four force laws, classes of pair potential, structures, three scopes of "conservative" |
+| [1. Setting and definitions](01_Setting_and_Definitions.md) | Definitions 1 to 14: the step, the two potentials, held and trained quantities, action and reaction, prefix systems, the four force laws, classes of pair potential, structures, three scopes of "conservative"; how the test models differ from the Gen 3 models in the step, the context and the projection, and what the one-way pair force is worth under each Gen 3 step |
 | [2. Force laws and causality](02_Force_Laws_and_Causality.md) | Propositions 1 to 7: causality, the cost, where and at what order the reaction enters a prediction, the training path, the two-sided law |
 | [3. Kernels and the third law](03_Kernels_and_the_Third_Law.md) | Propositions 8 to 11: the third law, central forces, the potentials of the repository, the dot-product identity, the centre of a system |
 | [4. Energy, momentum and structures](04_Energy_Momentum_and_Structures.md) | Propositions 12 to 15: the joint energy, the energy balance, momentum, forces between structures, prediction against simulation |
@@ -131,3 +131,5 @@ python3 companion_notes/figures/_make_pair_reaction_figs.py
 - The book, *Semantic Simulation*: §6 (the pair force), §7 (the force between structures), §20.4 (the causal reduction).
 - [04_Content_Routes_Compared.md](../../pair_force_without_content/04_Content_Routes_Compared.md): the routes to earlier tokens in one form, and the exchange field as attention.
 - [Pair_Force_in_the_First_Order_Step.md](../../depth_ladder/Pair_Force_in_the_First_Order_Step.md): the measured value of the one-way pair force in a trained model.
+- [VF0_F31_Without_Pair_Force.md](../../depth_ladder/VF0_F31_Without_Pair_Force.md): the value of the one-way pair force under the split step and under the exact flow.
+- [The_Plain_Arm_From_Scratch.md](../../layernorm/The_Plain_Arm_From_Scratch.md): the model trained with the projection after the first layer's step only.
