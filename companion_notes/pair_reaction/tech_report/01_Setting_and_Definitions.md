@@ -22,7 +22,9 @@ $$
 
 which the report uses whenever a statement is cleaner in continuous time. Each such statement says so.
 
-**Definition 3 (the projection).** After the step, each state passes through a LayerNorm without learned gain: its mean over the $d$ coordinates is removed and it is rescaled to unit variance. Every projected state therefore lies in the hyperplane of zero mean, on a sphere of radius $\sqrt{d}$ up to the constant $10^{-5}$ that the LayerNorm adds to the variance before it divides. At the starting weights of the Dyck arms the states after the first step have norms between 0.990 and 0.996 of $\sqrt{d}$, and later ones 1.000. The embeddings, from which the first step starts, are not projected. The projection acts on one token at a time and is not a force of the model.
+This is the step of the test models of part 7. The Gen 3 models, the current generation of trained models of the repository, integrate the same equation with another step; §1.7 sets the two side by side and says which statements of the report depend on the step.
+
+**Definition 3 (the projection).** After the step, each state passes through a LayerNorm without learned gain: its mean over the $d$ coordinates is removed and it is rescaled to unit variance. Every projected state therefore lies in the hyperplane of zero mean, on a sphere of radius $\sqrt{d}$ up to the constant $10^{-5}$ that the LayerNorm adds to the variance before it divides. At the starting weights of the Dyck arms the states after the first step have norms between 0.990 and 0.996 of $\sqrt{d}$, and later ones 1.000. The embeddings, from which the first step starts, are not projected. The projection acts on one token at a time and is not a force of the model. §1.7 lists the places where the report depends on it, and the trained model that applies it after the first step only.
 
 ## 1.2 The two potentials
 
@@ -173,6 +175,54 @@ and the internal force of $A$ is the same sum with $B = A$ and $j \ne i$. The bo
 - **Per system.** The pair forces on all the tokens of a system are the gradient of one scalar function of all their states, a joint pair energy. The scope concerns the pair forces: the single-particle force is the gradient of a scalar of one token at a held context, under every law (§6.4 of part 6 takes up a context that is not held).
 
 The classical pair force of the semantic simulation framework (book §6) is symmetric: it satisfies all three. The causal reduction keeps the first and gives up the other two. The book records the loss of the second, the conservation of the total momentum, as the cost of causality (§20.4, property ii); part 4 shows the loss of the third. Parts 3 and 4 work out which law and which class of potential restore which scope.
+
+## 1.7 The test models and the Gen 3 models
+
+The definitions above describe the *test models* of the programme (part 7): small models built for this report on the model class of `notebooks/conservative_arch/parf/model_parf.py`. The *Gen 3 models* are the trained models a result would have to carry to. The two differ in the step, in the context and, for one trained model, in the projection. The measured value of the one-way pair force in the Gen 3 models depends on the first of these.
+
+### The step
+
+**The Gen 3 step.** The Gen 3 models integrate the equation of motion of Definition 2, with a mass per token and a fixed damping $\gamma = 0.1$. Within a layer the context and a quadratic part of $V_\theta$, of rank at most 16, are taken once, at the layer's input. The layer step is then a palindromic splitting: an exact half step of the linear damped motion (drift, friction and that quadratic), a kick by the rest of the force, and a second exact half step ([Near_Flow_Criteria.md](../../depth_ladder/Near_Flow_Criteria.md), §3.1). A pair force belongs to the rest of the force: it enters as the kick, once per layer. Two forms of the linear half step have been trained:
+
+- the **split step**, which rotates each mode of the quadratic exactly and applies the friction apart (F3.1);
+- the **exact flow**, which integrates the rotation and the friction of each mode together, in closed form (SR2 and the models built on it).
+
+The step of Definition 2 is neither: it integrates no part of the force exactly.
+
+**What does not depend on the step.** The propositions of parts 2 and 5, and Propositions 8 to 10 of part 3, use the step through its layered structure alone: a layer computes the force on each token from the states it receives and applies it once. The Gen 3 step has that structure. The statements of part 4 are about the equation of motion in continuous time, which the steps share.
+
+**What does.** Proposition 11 averages the step of Definition 2 over tokens of one common mass. In the Gen 3 step the kick of a mutual pair force with a difference-only potential still adds nothing to the total momentum, but the half step after the kick carries each token's velocity through the quadratic of its own state and context, and the masses differ from token to token. The centre of the states is then not fixed by the proposition. The constants of Proposition 6 are those of Definition 2 as well.
+
+**The value of the one-way pair force depends on the step.** F3.1 and SR2 differ only in the linear half step, and each has a twin trained without the pair force ([VF0_F31_Without_Pair_Force.md](../../depth_ladder/VF0_F31_Without_Pair_Force.md), §7.2). Settled perplexity at two layers and 0.53B tokens of OpenWebText, one run per cell:
+
+| step | with the pair force | without it | value of the pair force |
+| --- | ---: | ---: | ---: |
+| split step (F3.1, VF0) | 57.76 | 61.06 | 0.056 nats, 5.7% |
+| exact flow (SR2, SR2-NP) | 58.32 | 58.51 | 0.003 nats, 0.3% |
+
+Under the split step the one-way pair force earns its place; under the exact flow, the step of every current model, it is nearly idle. The two stand in for each other: the interaction is 0.052 nats, almost all of either one's value. Three more twins trained without the pair force agree with the second row: beside 16 Poisson-mode wells the force is worth −0.06% in second order and −0.6% in first order, and with tied embeddings it costs 3.2% ([Stage3f_PMX_K16_Without_Pair_Force.md](../../productization/Stage3f_PMX_K16_Without_Pair_Force.md), [Stage3d_SR2_Tied_With_Pair_Force.md](../../productization/Stage3d_SR2_Tied_With_Pair_Force.md)).
+
+Two consequences for this report.
+
+- **The record to be explained is the second row.** The question of part 7, whether the one-way force is worth little because it is redundant or because it is incomplete, is a question about the exact flow. Under the split step the force is not worth little.
+- **Where the force is worth most, it acts as a landscape.** In the trained F3.1 a fixed potential of the token's own state, with eight fixed centres and no earlier token in it, recovers 96% of the cost of switching the pair force off, and 94% with one centre ([Probe_A_Field_Pair_Force.md](../../mean_field/Probe_A_Field_Pair_Force.md)). That is a statement about what the trained model routes through the force, not about its value in training. A fixed landscape has no sources, so it has no reaction: the 5.7% is not evidence that a read of earlier tokens pays, and it does not bear on what the reaction would add.
+
+A result of the test models therefore carries to the Gen 3 models only through a run on their step. Whether the step of Definition 2 leaves a pair force work to do is not known in advance; the force report of §7.7 is what shows it.
+
+### The context
+
+The context of the test models is one uniform mean (Definition 4). The Gen 3 models read the earlier tokens through content-addressed context channels, a far stronger read. §7.10 of part 7 lists this among the limits: a gain in the test models would still have to be shown beside those channels.
+
+### The projection
+
+The test models project after every step (Definition 3), as the Gen 3 models do. One Gen 3 model has been trained with the projection after the first layer's step only, and one LayerNorm before the read-out: SR2-NP-L8-LN0, eight layers, no pair force. It settles at 50.09 against 49.27 for its twin with the projection at every layer, 1.67% higher, at 0.53B tokens ([The_Plain_Arm_From_Scratch.md](../../layernorm/The_Plain_Arm_From_Scratch.md)). A trained model can thus do without the projection between layers, at a measured cost. The model has no pair force and says nothing about the reaction.
+
+The report depends on the projection in two opposite ways.
+
+- **Statements made without it.** Proposition 11 holds before the projection, and the projection lets a part of the pair forces through to the centre (§3.4). The statements of part 4 leave the projection out, and note that it does work of its own. At a layer that does not project, Proposition 11 holds for the whole step of Definition 2, and part 4 describes the layer with nothing left out.
+- **Statements that need it.** The reading of the dot-product kernel as a function of the distance between two states, and of attention's tied write as a pull toward the source (§3.3, §5.3), asks for states of one norm. The projection supplies them. Without it they hold as far as the norms stay equal: in SR2-NP-L8-LN0 the median norm of the states at a layer lay between 0.78 and 1.82 times $\sqrt{d}$ over training, from step 2,500 on.
+
+The harness of the test models inherits the two switches of that model (`ln_after_step_layers` and `ln_readout` in `model_parf.py`), so a test model that projects after the first step only is a change of settings. Part 7 lists it under stage E.
 
 ---
 
